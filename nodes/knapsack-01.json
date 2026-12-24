@@ -1,0 +1,325 @@
+{
+  "id": "knapsack-01",
+  "title": "0/1 knapsack",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "knapsack",
+    "knapsack-01"
+  ],
+  "summary": "For each item, update dp[c] from dp[c - weight] with c going down, so each item is used at most once.",
+  "core_problem": {
+    "what_it_solves": "You have n items, each with a weight and a value, and one capacity W, and you must pick each item either once or not at all to get the best total value (or to hit an exact weight). Trying every subset costs 2^n, which dies quickly once n is around 30. The key observation is that after you have looked at the first i items, the only thing worth remembering about a partial choice is how much capacity is left: all subsets that use the same weight are interchangeable, so they collapse into one number. That turns the exponential set of subsets into W + 1 states, each filled once per item.",
+    "signals": [
+      "each item may be taken once or left out",
+      "a capacity, weight limit, budget or bag size must not be exceeded",
+      "maximize total value, or count subsets whose weights add to an exact target",
+      "the answer for capacity c is built from capacity c - weight",
+      "words like subset sum, partition, or 'can we fill the bag exactly'",
+      "n is small enough for O(n * W) but far too big for 2^n"
+    ],
+    "brute_force": "Enumerate all 2^n subsets (or recurse take/skip on every item) and check the weight limit: O(n * 2^n) time, because the same remaining capacity is reached by many different subsets and is solved again each time."
+  },
+  "general_solution": {
+    "idea": "Keep one array dp indexed by capacity: dp[c] is the best value achievable with total weight at most c using the items seen so far. Start with dp[0..W] = 0, since nothing chosen means nothing gained. For each item (weight w, value v) sweep c from W down to w and set dp[c] = max(dp[c], dp[c - w] + v). Going downward is the whole trick: dp[c - w] is read before this item has touched it, so it still holds the best value using only earlier items, and the new item can therefore be added at most once. If you swept upward instead, dp[c - w] would already contain the current item and you would be packing unlimited copies of it. Correctness is an induction over items: after processing i items, dp[c] is exactly the optimum for capacity c among those i items.",
+    "state": [
+      {
+        "name": "dp[c]",
+        "meaning": "best value with total weight at most c, using the items processed so far"
+      },
+      {
+        "name": "dp[c - w]",
+        "meaning": "best value before this item was considered, at capacity c - w (the 'skip it' half of the choice)"
+      },
+      {
+        "name": "c",
+        "meaning": "the capacity currently being updated; runs from W down to w"
+      },
+      {
+        "name": "w, v",
+        "meaning": "weight and value of the item in the current outer iteration"
+      }
+    ],
+    "steps": [
+      "Initialise dp with W + 1 zeros, indexed by capacity",
+      "Loop over the items in any fixed order",
+      "For each item, loop c from W down to w (descending is what makes the item single-use)",
+      "Set dp[c] = max(dp[c], dp[c - w] + v)",
+      "After all items, the answer is dp[W]",
+      "For an exact-sum question, replace max with OR and start dp[0] = True"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def knapsack(weights, values, capacity):\n    dp = [0] * (capacity + 1)   # dp[c] = best value with weight at most c\n    for w, v in zip(weights, values):\n        # c goes DOWN so dp[c - w] is still the value from before this item\n        for c in range(capacity, w - 1, -1):\n            dp[c] = max(dp[c], dp[c - w] + v)\n    return dp[capacity]",
+      "sample_call": "knapsack([1, 2, 3], [6, 10, 12], 5)",
+      "expected": 22
+    },
+    "complexity": {
+      "time": "O(n * W)",
+      "space": "O(W)",
+      "why": "the outer loop runs once per item and the inner loop fills W + 1 capacities, each in O(1); only one row of W + 1 numbers is kept, since the descending sweep updates it in place"
+    },
+    "pitfalls": [
+      "sweeping c upward lets the same item be taken many times, which silently turns the problem into unbounded knapsack: always go from W down to w",
+      "the array must have W + 1 entries indexed by capacity, and dp[0] = 0 is the base case that every recurrence reads",
+      "writing dp[c] = dp[c - w] + v without max throws away the option of skipping the item and can lower the answer",
+      "subset-sum questions with negative numbers (Target Sum) need an offset, or a shift of the capacity axis, because c - w can go below zero"
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "cols": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      "steps": [
+        {
+          "note": "Base row: dp[c] = 0 for every capacity 0 to 5, because with no items the best value is 0.",
+          "dp": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cell": [
+            0
+          ],
+          "vars": {
+            "item": "none"
+          }
+        },
+        {
+          "note": "Item 1 (w = 1, v = 6) is scanned from c = 5 down to 1; each cell reads dp[c - 1] from the row before this item, so every capacity from 1 up now holds 6.",
+          "dp": [
+            0,
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "cell": [
+            5
+          ],
+          "deps": [
+            [
+              4
+            ]
+          ],
+          "vars": {
+            "item": "w=1, v=6"
+          }
+        },
+        {
+          "note": "Item 2 (w = 2, v = 10) starts at c = 5: dp[5] = max(6, dp[3] + 10) = 16, using dp[3] = 6 from the previous item.",
+          "dp": [
+            0,
+            6,
+            6,
+            6,
+            6,
+            16
+          ],
+          "cell": [
+            5
+          ],
+          "deps": [
+            [
+              3
+            ]
+          ],
+          "vars": {
+            "item": "w=2, v=10"
+          }
+        },
+        {
+          "note": "c = 4: dp[4] = max(6, dp[2] + 10) = 16.",
+          "dp": [
+            0,
+            6,
+            6,
+            6,
+            16,
+            16
+          ],
+          "cell": [
+            4
+          ],
+          "deps": [
+            [
+              2
+            ]
+          ],
+          "vars": {
+            "item": "w=2, v=10"
+          }
+        },
+        {
+          "note": "c = 3: dp[3] = max(6, dp[1] + 10) = 16.",
+          "dp": [
+            0,
+            6,
+            6,
+            16,
+            16,
+            16
+          ],
+          "cell": [
+            3
+          ],
+          "deps": [
+            [
+              1
+            ]
+          ],
+          "vars": {
+            "item": "w=2, v=10"
+          }
+        },
+        {
+          "note": "c = 2: dp[2] = max(6, dp[0] + 10) = 10; the sweep stops here because c must stay at least w = 2.",
+          "dp": [
+            0,
+            6,
+            10,
+            16,
+            16,
+            16
+          ],
+          "cell": [
+            2
+          ],
+          "deps": [
+            [
+              0
+            ]
+          ],
+          "vars": {
+            "item": "w=2, v=10"
+          }
+        },
+        {
+          "note": "Item 3 (w = 3, v = 12) at c = 5: dp[5] = max(16, dp[2] + 12) = 22, and dp[2] = 10 already includes item 2 but not item 3.",
+          "dp": [
+            0,
+            6,
+            10,
+            16,
+            16,
+            22
+          ],
+          "cell": [
+            5
+          ],
+          "deps": [
+            [
+              2
+            ]
+          ],
+          "vars": {
+            "item": "w=3, v=12"
+          }
+        },
+        {
+          "note": "c = 4: dp[4] = max(16, dp[1] + 12) = 18.",
+          "dp": [
+            0,
+            6,
+            10,
+            16,
+            18,
+            22
+          ],
+          "cell": [
+            4
+          ],
+          "deps": [
+            [
+              1
+            ]
+          ],
+          "vars": {
+            "item": "w=3, v=12"
+          }
+        },
+        {
+          "note": "c = 3: dp[3] = max(16, dp[0] + 12) = 16, so this cell does not change: taking item 3 alone is worse.",
+          "dp": [
+            0,
+            6,
+            10,
+            16,
+            18,
+            22
+          ],
+          "cell": [
+            3
+          ],
+          "deps": [
+            [
+              0
+            ]
+          ],
+          "vars": {
+            "item": "w=3, v=12"
+          }
+        },
+        {
+          "note": "The answer is dp[5] = 22 (items of weight 2 and 3), reached with 3 * 5 table updates instead of 2^3 subsets.",
+          "dp": [
+            0,
+            6,
+            10,
+            16,
+            18,
+            22
+          ],
+          "cell": [
+            5
+          ],
+          "output": 22
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Partition Equal Subset Sum",
+      "source": "LeetCode 416",
+      "how": "ask whether some subset weighs exactly total // 2; use the boolean version of the table with dp[0] = True and a descending capacity loop"
+    },
+    {
+      "name": "Target Sum",
+      "source": "LeetCode 494",
+      "how": "assigning + or - to every number is choosing a subset to remove, so count subsets summing to (total + target) // 2"
+    },
+    {
+      "name": "Last Stone Weight II",
+      "source": "LeetCode 1049",
+      "how": "splitting stones into two piles is a partition problem; maximise the subset sum up to total // 2 and the leftover is the answer"
+    },
+    {
+      "name": "Ones and Zeroes",
+      "source": "LeetCode 474",
+      "how": "two capacities (zeros and ones) make it a 2-D knapsack, but each word is still used once, so both loops run downward"
+    },
+    {
+      "name": "Subset Sum",
+      "source": "Classic",
+      "how": "the textbook form: fill dp over capacity and read dp[target] to know whether an exact subset weight exists"
+    }
+  ],
+  "related": [
+    "knapsack-unbounded",
+    "dp-1d",
+    "dp-subsequences",
+    "backtracking-subsets"
+  ]
+}

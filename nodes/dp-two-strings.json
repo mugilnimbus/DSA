@@ -1,0 +1,382 @@
+{
+  "id": "dp-two-strings",
+  "title": "Two strings",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-two-strings"
+  ],
+  "summary": "dp[i][j] answers the question for the first i letters of one string and the first j of the other.",
+  "core_problem": {
+    "what_it_solves": "You are given two strings and must compare them letter by letter: find the longest part they share, count how many edits turn one into the other, or count how many ways one can be built from the other. Plain recursion tries both \"match this letter\" and \"skip this letter\" at every position, which branches into about 2^n paths. The key observation is that the question about the first i letters of s and the first j letters of t only ever depends on shorter prefixes, and there are just (n+1) x (m+1) such prefixes, so each one is stored once in a table.",
+    "signals": [
+      "longest common subsequence or longest common substring of two strings",
+      "the minimum number of insert, delete or replace operations to turn one string into another",
+      "count the number of ways one string can be formed from the other",
+      "the two strings are matched in order, but gaps are allowed",
+      "the answer for prefixes depends on the answers for shorter prefixes"
+    ],
+    "brute_force": "Enumerate every subsequence of the shorter string (2^n of them) and test it against the other: about O(2^n * m) time, and recursion without memo repeats the same prefix pair many times."
+  },
+  "general_solution": {
+    "idea": "Define dp[i][j] as the answer for s[:i] against t[:j], the first i letters of the first string and the first j of the second. Look at the last two letters of those prefixes, s[i-1] and t[j-1]. If they are equal they can both be part of the answer, so the value is dp[i-1][j-1] + 1: the shorter prefixes before them were already solved. If they differ, at most one of them can be used, so drop s[i-1] (dp[i-1][j]) or drop t[j-1] (dp[i][j-1]) and keep the better. Filling the table row by row, left to right, guarantees all three neighbours are final when they are read; the zero row and zero column encode the empty prefix.",
+    "state": [
+      {
+        "name": "dp[i][j]",
+        "meaning": "answer for the prefixes s[:i] and t[:j]"
+      },
+      {
+        "name": "dp[i-1][j-1]",
+        "meaning": "answer when both last letters are matched and consumed"
+      },
+      {
+        "name": "dp[i-1][j]",
+        "meaning": "answer when s[i-1] is dropped"
+      },
+      {
+        "name": "dp[i][j-1]",
+        "meaning": "answer when t[j-1] is dropped"
+      }
+    ],
+    "steps": [
+      "Define dp[i][j] in one sentence: the answer for s[:i] against t[:j]",
+      "Set the base row and base column to the empty-prefix value (0 for lengths)",
+      "Loop i from 1 to n and, inside it, j from 1 to m",
+      "If s[i-1] == t[j-1], set dp[i][j] = dp[i-1][j-1] + 1",
+      "Otherwise set dp[i][j] = max(dp[i-1][j], dp[i][j-1])",
+      "Return dp[n][m]; keep only the previous row if the space matters"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def lcs(s, t):\n    n, m = len(s), len(t)\n    # dp[i][j] = length of the longest common subsequence of s[:i] and t[:j]\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if s[i - 1] == t[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1] + 1        # match: extend the shorter pair\n            else:\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])  # drop one letter\n    return dp[n][m]",
+      "sample_call": "lcs(\"abcde\", \"ace\")",
+      "expected": 3
+    },
+    "complexity": {
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "why": "each of the (n+1) x (m+1) entries is filled once from three neighbours; keeping only the previous row cuts the space to O(m) because dp[i] only reads dp[i-1]"
+    },
+    "pitfalls": [
+      "index shift: dp[i][j] covers s[:i] and t[:j], so the letters compared are s[i-1] and t[j-1]",
+      "the empty prefix must be seeded: 0 for lengths, but 1 for counting problems such as Distinct Subsequences, where dp[i][0] = 1",
+      "filling order matters: dp[i][j] reads dp[i-1][j-1], dp[i-1][j] and dp[i][j-1], so rows go top to bottom and left to right inside a row",
+      "collapsing to one row in place overwrites the diagonal dp[i-1][j-1]: save that value in a variable before updating the row"
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "cols": [
+          "none",
+          "a",
+          "c",
+          "e"
+        ],
+        "rows": [
+          "none",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      },
+      "steps": [
+        {
+          "note": "Row 0 is the empty prefix of s, so every entry is 0: an empty string shares nothing.",
+          "dp": [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "note": "s[0] = 'a' equals t[0] = 'a', so dp[1][1] = dp[0][0] + 1 = 1; 'a' matches neither 'c' nor 'e', so the rest of the row copies 1.",
+          "dp": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ]
+          ],
+          "cell": [
+            1,
+            1
+          ],
+          "deps": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "note": "'b' matches nothing in 'ace', so row 2 just carries the best value above it: max(dp[1][j], dp[2][j-1]) = 1.",
+          "dp": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ]
+          ],
+          "cell": [
+            2,
+            1
+          ],
+          "deps": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "'c' matches t[1] = 'c', so dp[3][2] = dp[2][1] + 1 = 2, and that 2 spreads right to dp[3][3].",
+          "dp": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              2,
+              2
+            ]
+          ],
+          "cell": [
+            3,
+            2
+          ],
+          "deps": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "'d' matches nothing, so row 4 copies row 3 and stays [0, 1, 2, 2].",
+          "dp": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              1,
+              2,
+              2
+            ]
+          ],
+          "cell": [
+            4,
+            1
+          ],
+          "deps": [
+            [
+              3,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "'e' matches t[2] = 'e', so dp[5][3] = dp[4][2] + 1 = 3.",
+          "dp": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              1,
+              2,
+              3
+            ]
+          ],
+          "cell": [
+            5,
+            3
+          ],
+          "deps": [
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "The answer is dp[5][3] = 3, the length of the common subsequence 'ace', found with 20 table entries instead of 2^5 subsequences.",
+          "dp": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              1,
+              2,
+              3
+            ]
+          ],
+          "cell": [
+            5,
+            3
+          ],
+          "output": 3
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Longest Common Subsequence",
+      "source": "LeetCode 1143",
+      "how": "the template exactly: match adds dp[i-1][j-1] + 1, otherwise take the max of dropping either letter"
+    },
+    {
+      "name": "Edit Distance",
+      "source": "LeetCode 72",
+      "how": "same table, but the mismatch case is min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]) + 1 for insert, delete and replace"
+    },
+    {
+      "name": "Distinct Subsequences",
+      "source": "LeetCode 115",
+      "how": "replace max with addition: dp[i][j] = dp[i-1][j-1] + dp[i-1][j] on a match, dp[i-1][j] otherwise, with dp[i][0] = 1"
+    },
+    {
+      "name": "Delete Operation for Two Strings",
+      "source": "LeetCode 583",
+      "how": "the answer is n + m - 2 * lcs(s, t), since every letter not in the common subsequence is deleted"
+    },
+    {
+      "name": "Uncrossed Lines",
+      "source": "LeetCode 1035",
+      "how": "two rows of numbers instead of two strings; matching equal values is the LCS recurrence"
+    },
+    {
+      "name": "Shortest Common Supersequence",
+      "source": "Classic",
+      "how": "walk the finished LCS table back from dp[n][m] to build the shared part, then glue the leftovers of each string on both sides"
+    }
+  ],
+  "related": [
+    "dp-subsequences",
+    "dp-grid",
+    "dp-state-machine",
+    "string-patterns"
+  ]
+}

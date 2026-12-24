@@ -1,0 +1,209 @@
+{
+  "id": "bst",
+  "title": "Binary search tree",
+  "path": [
+    "dsa",
+    "trees",
+    "bst"
+  ],
+  "summary": "Left subtree smaller, right subtree larger: one comparison picks one branch, so search costs O(h) and an in-order walk reads the values sorted.",
+  "core_problem": {
+    "what_it_solves": "You hold a changing collection of numbers and keep asking order questions: is this value present, what is the kth smallest, what lies between low and high. A plain array answers each question by scanning all n items, and a sorted array only turns that scan into a binary search over positions that must be shifted again on every insert. A binary search tree stores the values so that a node's left subtree holds only smaller values and its right subtree holds only larger ones. Because the rule holds at every node, one comparison throws away an entire half of the tree, and an in-order walk lists the values sorted with no separate sort.",
+    "signals": [
+      "values arrive in an unknown order but must come out sorted",
+      "search, insert and delete must all be fast on the same structure",
+      "the kth smallest or largest value, or the value closest to a target",
+      "a range query: count or list the values between low and high",
+      "the statement says BST, or asks whether a given tree is one",
+      "the rule for duplicates is spelled out"
+    ],
+    "brute_force": "Keep the values in an unsorted array: each search scans all n items for O(n), and splicing a new value into its sorted place costs another O(n) shift."
+  },
+  "general_solution": {
+    "idea": "The order lives in the links, not in array positions. Each node holds a value and two child links, and the rule left subtree < node < right subtree is enforced once, when a value arrives: the new value walks down from the root, taking the left link when it is smaller and the right link when it is larger, until it meets an empty link and is attached there. A search runs the same walk and attaches nothing. Correctness is by induction: if both subtrees of a node obey the rule and the node sits between them, the whole subtree obeys it, so at each node only one child can still hold the target and the other half is ruled out for good.",
+    "state": [
+      {
+        "name": "cur",
+        "meaning": "the node being looked at; starts at the root and moves down one link per step"
+      },
+      {
+        "name": "target",
+        "meaning": "the value being searched for"
+      },
+      {
+        "name": "steps",
+        "meaning": "nodes visited so far, i.e. how many comparisons the search made"
+      }
+    ],
+    "steps": [
+      "Insert the values one by one: each walks down and attaches at the first empty link",
+      "Set cur = root and steps = 0",
+      "While cur is not None, add one to steps",
+      "If target == cur.val, return steps",
+      "If target < cur.val set cur = cur.left, otherwise set cur = cur.right",
+      "If the walk falls off a leaf, the value is not stored: return -1"
+    ],
+    "template": {
+      "language": "python",
+      "code": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\ndef insert(root, val):\n    \"\"\"Walk down the ordered links; attach val at the first empty spot.\"\"\"\n    if root is None:\n        return TreeNode(val)\n    cur = root\n    while True:\n        if val < cur.val:\n            if cur.left is None:\n                cur.left = TreeNode(val)\n                return root\n            cur = cur.left\n        elif val > cur.val:\n            if cur.right is None:\n                cur.right = TreeNode(val)\n                return root\n            cur = cur.right\n        else:\n            return root            # duplicates are dropped\n\ndef search(root, target):\n    \"\"\"One comparison per level rules out a whole half of the tree.\"\"\"\n    cur, steps = root, 0\n    while cur is not None:\n        steps += 1\n        if target == cur.val:\n            return steps\n        if target < cur.val:\n            cur = cur.left         # target must be smaller than cur.val\n        else:\n            cur = cur.right        # target must be larger than cur.val\n    return -1                     # fell off a leaf: target is not stored\n\ndef bst_search(values, target):\n    root = None\n    for v in values:\n        root = insert(root, v)\n    return search(root, target)  # number of comparisons, or -1",
+      "sample_call": "bst_search([7, 3, 9, 1, 5, 8, 10], 5)",
+      "expected": 3
+    },
+    "complexity": {
+      "time": "O(h)",
+      "space": "O(1)",
+      "why": "search and insert follow one root-to-leaf path, one comparison per level; h is about log n in a balanced tree but n when values arrive sorted. The loop keeps only a pointer; the tree itself takes O(n)"
+    },
+    "pitfalls": [
+      "inserting already-sorted values builds a chain and search degrades to O(n): build a balanced tree, or use an AVL / red-black tree",
+      "in Validate Binary Search Tree, comparing a node only with its children is not enough: pass the allowed (low, high) range down, or check the in-order walk never decreases",
+      "duplicates: decide once whether equal values go left or right, or the tree silently drops half of them",
+      "deleting a node with two children: replace it with its in-order successor (smallest node of the right subtree) and delete that successor, instead of dropping the subtree"
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        7,
+        3,
+        9,
+        1,
+        5,
+        8,
+        10
+      ],
+      "steps": [
+        {
+          "note": "The values 7, 3, 9, 1, 5, 8, 10 were inserted in that order, each walking down and taking the left or right link, so 7 is the root and the tree is ordered.",
+          "vars": {
+            "target": 5,
+            "steps": 0
+          }
+        },
+        {
+          "note": "Start the search for 5 at the root, node 0 (value 7); nothing is ruled out yet.",
+          "pointers": {
+            "cur": 0
+          },
+          "labels": {
+            "0": "(-inf, +inf)"
+          },
+          "vars": {
+            "target": 5,
+            "steps": 0
+          }
+        },
+        {
+          "note": "5 < 7, so the whole right subtree (9, 8, 10) cannot hold it: follow the left link to node 1 (value 3).",
+          "highlight": [
+            0
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "labels": {
+            "0": "5 < 7 -> left"
+          },
+          "vars": {
+            "target": 5,
+            "steps": 1
+          }
+        },
+        {
+          "note": "5 > 3, so node 3 (value 1) is out: follow the right link to node 4 (value 5).",
+          "highlight": [
+            1
+          ],
+          "edges": [
+            [
+              1,
+              4
+            ]
+          ],
+          "labels": {
+            "1": "5 > 3 -> right"
+          },
+          "vars": {
+            "target": 5,
+            "steps": 2
+          }
+        },
+        {
+          "note": "Node 4 holds 5, so the search stops after 3 comparisons; scanning the 7 values in order would need 5.",
+          "highlight": [
+            4
+          ],
+          "done": [
+            4
+          ],
+          "labels": {
+            "4": "5 == 5 -> stop"
+          },
+          "vars": {
+            "target": 5,
+            "steps": 3
+          },
+          "output": [
+            3
+          ]
+        },
+        {
+          "note": "Each step threw away about half of what was left, which is why a balanced BST searches in O(log n).",
+          "pointers": {},
+          "labels": {
+            "0": "5 < 7 -> left",
+            "1": "5 > 3 -> right",
+            "4": "5 == 5 -> stop"
+          },
+          "vars": {
+            "target": 5,
+            "steps": 3
+          },
+          "output": [
+            3
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Validate Binary Search Tree",
+      "source": "LeetCode 98",
+      "how": "carry the allowed (low, high) range down, or check the in-order walk never decreases"
+    },
+    {
+      "name": "Kth Smallest Element in a BST",
+      "source": "LeetCode 230",
+      "how": "an in-order walk reads values sorted, so stop at the kth value popped from the stack"
+    },
+    {
+      "name": "Search in a Binary Search Tree",
+      "source": "LeetCode 700",
+      "how": "the template's search loop: one comparison per level picks the next link"
+    },
+    {
+      "name": "Insert into a Binary Search Tree",
+      "source": "LeetCode 701",
+      "how": "the template's insert: walk down until the link is empty, then attach"
+    },
+    {
+      "name": "Delete Node in a BST",
+      "source": "LeetCode 450",
+      "how": "a leaf drops out, a one-child node is spliced out, a two-child node takes its in-order successor"
+    },
+    {
+      "name": "Convert Sorted Array to Binary Search Tree",
+      "source": "LeetCode 108",
+      "how": "the reverse of insert: take the middle value as the root and recurse on each half"
+    }
+  ],
+  "related": [
+    "tree-dfs",
+    "ordered-search",
+    "binary-search-index",
+    "special-trees"
+  ]
+}

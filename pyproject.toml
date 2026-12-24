@@ -1,0 +1,15 @@
+[project]
+name = "dsa-explorer"
+version = "0.1.0"
+description = "Pipeline for DSA Explorer: checks and generates node pages"
+requires-python = ">=3.11"
+dependencies = ["jsonschema>=4.23"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+# Narration clips (pipeline/voice.py). pip lets Kokoro fetch its small spaCy model on first use.
+# torch 2.16 removed torch.jit.script, which Kokoro 0.9.4 needs.
+voice = ["kokoro>=0.9.4; python_version < '3.13'", "torch<2.16", "soundfile>=0.13", "pip"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

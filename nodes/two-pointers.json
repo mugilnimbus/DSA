@@ -1,0 +1,72 @@
+{
+  "id": "two-pointers",
+  "title": "Two pointers",
+  "path": ["dsa", "linear-data", "two-pointers"],
+  "summary": "Two indexes move toward each other (or the same way) so each pair is ruled out without being tried.",
+  "core_problem": {
+    "what_it_solves": "You need a pair (or a triple) of items in a sequence that meets a condition, such as a sum equal to a target, or you must rearrange an array in place. Checking every pair costs O(n^2). When the array is sorted, or when the items can be processed from both ends, one comparison tells you which end can never be part of the answer, so you can drop it and move on.",
+    "signals": [
+      "the array is sorted, or sorting it first is allowed",
+      "find a pair or triple whose sum equals, is closest to, or is below a target",
+      "compare items from the two ends, e.g. palindromes or the widest container",
+      "remove or move items in place with O(1) extra space",
+      "the answer depends on two positions, and moving one of them changes the value in a known direction"
+    ],
+    "brute_force": "Try every pair (i, j) with two nested loops and check the condition: O(n^2) time. For triples, three loops: O(n^3)."
+  },
+  "general_solution": {
+    "idea": "Put left at the first index and right at the last. In a sorted array, nums[left] + nums[right] is the smallest sum that uses nums[right] and the largest sum that uses nums[left]. If the sum is too big, nums[right] cannot be in any answer with an index at or after left, so right moves one step left. If it is too small, nums[left] cannot be in any answer, so left moves one step right. Each step rules out one item for good, so the two indexes meet after at most n steps.",
+    "state": [
+      {"name": "left", "meaning": "index of the smallest item still possible"},
+      {"name": "right", "meaning": "index of the largest item still possible"},
+      {"name": "total", "meaning": "nums[left] + nums[right], compared with the target"}
+    ],
+    "steps": [
+      "Sort the array if it is not sorted already",
+      "Set left = 0 and right = n - 1",
+      "While left < right, compute total = nums[left] + nums[right]",
+      "If total equals the target, return the pair",
+      "If total is smaller than the target, move left one step right",
+      "If total is larger than the target, move right one step left"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def pair_sum_sorted(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        total = nums[left] + nums[right]\n        if total == target:\n            return [left, right]\n        if total < target:\n            left += 1      # nums[left] is too small for any partner\n        else:\n            right -= 1     # nums[right] is too big for any partner\n    return []",
+      "sample_call": "pair_sum_sorted([1, 3, 4, 6, 8, 11], 10)",
+      "expected": [2, 3]
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "every step moves left or right one place toward the other, so there are at most n - 1 steps, and only two indexes are stored"
+    },
+    "pitfalls": [
+      "the array must be sorted: on unsorted input, use a hash map instead (Two Sum)",
+      "use left < right, not left <= right, or an item is paired with itself",
+      "in 3Sum, skip equal neighbouring values after a match, or the same triple is reported twice",
+      "sorting costs O(n log n) and loses the original indexes: store (value, index) pairs if the indexes are needed"
+    ],
+    "animation": {
+      "kind": "array",
+      "caption": "Find two values in [1, 3, 4, 6, 8, 11] that add up to 10.",
+      "input": [1, 3, 4, 6, 8, 11],
+      "steps": [
+        {"pointers": {"left": 0, "right": 5}, "vars": {"target": 10}, "note": "Start with left at the smallest value and right at the largest."},
+        {"highlight": [0, 5], "vars": {"target": 10, "total": 12}, "note": "1 + 11 = 12 is larger than 10, so 11 is too big for any partner: move right left."},
+        {"pointers": {"left": 0, "right": 4}, "highlight": [0, 4], "vars": {"target": 10, "total": 9}, "note": "1 + 8 = 9 is smaller than 10, so 1 is too small for any partner: move left right."},
+        {"pointers": {"left": 1, "right": 4}, "highlight": [1, 4], "vars": {"target": 10, "total": 11}, "note": "3 + 8 = 11 is larger than 10: move right left."},
+        {"pointers": {"left": 1, "right": 3}, "highlight": [1, 3], "vars": {"target": 10, "total": 9}, "note": "3 + 6 = 9 is smaller than 10: move left right."},
+        {"pointers": {"left": 2, "right": 3}, "done": [2, 3], "vars": {"target": 10, "total": 10}, "output": [2, 3], "note": "4 + 6 = 10: found the pair at indexes 2 and 3 after 5 checks instead of 15."}
+      ]
+    }
+  },
+  "problems": [
+    {"name": "Two Sum II - Input Array Is Sorted", "source": "LeetCode 167", "how": "exactly the template: move the pointer whose value makes the sum wrong"},
+    {"name": "3Sum", "source": "LeetCode 15", "how": "sort, fix the first value with a loop, then run two pointers on the rest for the target -first, skipping duplicates"},
+    {"name": "Container With Most Water", "source": "LeetCode 11", "how": "start at both ends and always move the shorter wall, since the shorter wall limits every narrower container"},
+    {"name": "Remove Duplicates from Sorted Array", "source": "LeetCode 26", "how": "same-direction pointers: read scans every item, write marks where the next new value goes"},
+    {"name": "Valid Palindrome", "source": "LeetCode 125", "how": "compare characters from both ends and move both inward, skipping non-letters"},
+    {"name": "Squares of a Sorted Array", "source": "LeetCode 977", "how": "the largest square is at one of the two ends, so fill the result from the back"}
+  ],
+  "related": ["hashing", "sliding-window-variable", "binary-search-index", "fast-slow-pointers"]
+}

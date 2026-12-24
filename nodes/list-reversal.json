@@ -1,0 +1,223 @@
+{
+  "id": "list-reversal",
+  "title": "List reversal",
+  "path": [
+    "dsa",
+    "linked-lists",
+    "list-reversal"
+  ],
+  "summary": "Walk with prev, cur and next; point cur back at prev, then step forward.",
+  "core_problem": {
+    "what_it_solves": "You must flip the direction of the links in a singly linked list: the whole list, a slice between two positions, or each block of k nodes. A singly linked list only stores a forward pointer, so you cannot walk backwards to undo the order, and copying the values into an array and back uses O(n) extra memory. The fix is to walk forward once while carrying three references: the reversed part built so far (prev), the node being turned around (cur), and the rest of the list (nxt). Each step rewrites exactly one pointer, so the whole list is reversed in one pass with no extra nodes.",
+    "signals": [
+      "reverse a linked list, in place",
+      "reverse the nodes between positions m and n",
+      "reverse nodes in groups of k",
+      "the list must be reversed using O(1) extra space",
+      "return the new head after the links are flipped",
+      "check whether a linked list is a palindrome"
+    ],
+    "brute_force": "Copy the values into an array, reverse the array, and write the values back into fresh nodes: O(n) time but O(n) space, and it allocates a second copy of every node. Recursing on head.next and reversing on the way back is also O(n) time but uses O(n) stack frames, which overflows on long lists."
+  },
+  "general_solution": {
+    "idea": "Keep prev pointing at the last node of the reversed part and cur at the node being turned around. Before touching cur.next, save it in nxt, because after the rewrite the rest of the list is unreachable from cur. Then set cur.next = prev: cur now points into the reversed part instead of forward. Finally advance prev to cur and cur to nxt. The invariant is that prev is the head of a correctly reversed prefix and cur is the first node of the untouched suffix, so when cur becomes null the prefix holds every node and prev is the new head.",
+    "state": [
+      {
+        "name": "prev",
+        "meaning": "head of the reversed part built so far; starts as None"
+      },
+      {
+        "name": "cur",
+        "meaning": "the node whose next pointer is being rewritten; starts at the head"
+      },
+      {
+        "name": "nxt",
+        "meaning": "cur.next saved before the rewrite, so the rest of the list is not lost"
+      }
+    ],
+    "steps": [
+      "Set prev = None and cur = head",
+      "While cur is not None, save nxt = cur.next",
+      "Point cur.next at prev",
+      "Advance prev to cur and cur to nxt",
+      "When cur is None, prev is the new head; return it"
+    ],
+    "template": {
+      "language": "python",
+      "code": "class ListNode:\n    def __init__(self, val, next=None):\n        self.val, self.next = val, next\n\ndef build_list(values):\n    \"\"\"Build a singly linked list from a plain list; returns the head.\"\"\"\n    dummy = ListNode(0)\n    tail = dummy\n    for v in values:\n        tail.next = ListNode(v)\n        tail = tail.next\n    return dummy.next\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\ndef reverse_list(values):\n    prev, cur = None, build_list(values)\n    while cur:\n        nxt = cur.next      # save the rest before rewiring\n        cur.next = prev     # point this node back at the reversed part\n        prev, cur = cur, nxt\n    return to_list(prev)    # prev is the new head",
+      "sample_call": "reverse_list([1, 2, 3, 4, 5])",
+      "expected": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ]
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "the loop runs once per node and each pass rewrites one pointer; only prev, cur and nxt are stored, no new nodes"
+    },
+    "pitfalls": [
+      "rewriting cur.next before saving it: the rest of the list is lost forever, so always take nxt = cur.next first",
+      "returning cur instead of prev: when the loop ends cur is None, and prev is the new head",
+      "for a partial reversal, start prev at the node just before position m and re-link its next to the reversed segment's tail",
+      "for k-groups, check that a full group of k nodes remains before reversing, and link the previous group's tail to the group's new head"
+    ],
+    "animation": {
+      "kind": "linked-list",
+      "input": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "steps": [
+        {
+          "note": "Start with prev = null and cur at node 0 (value 1); next still shows the original chain 0→1→2→3→4.",
+          "next": [
+            1,
+            2,
+            3,
+            4,
+            null
+          ],
+          "pointers": {
+            "prev": null,
+            "cur": 0
+          }
+        },
+        {
+          "note": "Save nxt = 1, point node 0 back at prev (null), then step: prev = 0, cur = 1. Node 0 is final.",
+          "next": [
+            null,
+            2,
+            3,
+            4,
+            null
+          ],
+          "pointers": {
+            "prev": 0,
+            "cur": 1
+          },
+          "done": [
+            0
+          ]
+        },
+        {
+          "note": "Node 1 now points to node 0, so the reversed part is 1→0; cur moves to node 2.",
+          "next": [
+            null,
+            0,
+            3,
+            4,
+            null
+          ],
+          "pointers": {
+            "prev": 1,
+            "cur": 2
+          },
+          "done": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "Node 2 points to node 1: the reversed part is now 2→1→0.",
+          "next": [
+            null,
+            0,
+            1,
+            4,
+            null
+          ],
+          "pointers": {
+            "prev": 2,
+            "cur": 3
+          },
+          "done": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Node 3 points to node 2 and cur is at node 4, the last node of the original list.",
+          "next": [
+            null,
+            0,
+            1,
+            2,
+            null
+          ],
+          "pointers": {
+            "prev": 3,
+            "cur": 4
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "note": "Node 4 points to node 3 and cur becomes null, so the loop stops; prev is the new head and the list reads 5→4→3→2→1.",
+          "next": [
+            null,
+            0,
+            1,
+            2,
+            3
+          ],
+          "pointers": {
+            "prev": 4,
+            "cur": null
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Reverse Linked List",
+      "source": "LeetCode 206",
+      "how": "exactly the template: prev, cur, nxt, one pointer rewrite per node"
+    },
+    {
+      "name": "Reverse Linked List II",
+      "source": "LeetCode 92",
+      "how": "walk to the node before position m, then run the same three-variable loop over exactly n - m + 1 nodes and splice the ends"
+    },
+    {
+      "name": "Reverse Nodes in k-Group",
+      "source": "LeetCode 25",
+      "how": "repeat the loop k nodes at a time, keeping the previous group's tail linked to the group's new head"
+    },
+    {
+      "name": "Swap Nodes in Pairs",
+      "source": "LeetCode 24",
+      "how": "a reversal of two nodes at a time: swap the two links inside each pair with a dummy head in front"
+    },
+    {
+      "name": "Palindrome Linked List",
+      "source": "LeetCode 234",
+      "how": "find the middle with slow/fast pointers, reverse the second half, then compare it with the first half"
+    }
+  ],
+  "related": [
+    "fast-slow-pointers",
+    "dummy-head-merge",
+    "linear-data",
+    "two-pointers"
+  ]
+}

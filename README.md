@@ -1,0 +1,92 @@
+# DSA Explorer
+
+**Which pattern solves this problem, and why does it work?**
+
+DSA Explorer is a map of 52 data structure and algorithm patterns. Each one has a short video with voice, a plain explanation and Python code.
+
+### [Open DSA Explorer](https://mugilnimbus.github.io/DSA/)
+
+It runs in the browser, on a phone or a computer. There is nothing to install and no account.
+
+![The home page: a tree that starts at DSA and splits into ten branches, from linear data to bits and maths](docs/images/home.jpg)
+
+## What you get for each pattern
+
+| Part | What it answers |
+|---|---|
+| **Video** | How does it work? About one minute, with voice, captions and a moving picture |
+| **Core problem** | When do I need this pattern, and what clues point to it? |
+| **General solution** | What is the idea, what are the steps, and what does the code look like? |
+| **Classic problems** | Which known problems use it, and how does the pattern apply to each? |
+
+Each video follows the same order: the question, the slow way, the trick, how it works, the cost, and one line to remember.
+
+![A video explanation of Dijkstra's algorithm: a graph, the heap, and the caption being spoken](docs/images/video.jpg)
+
+## What it covers
+
+| Branch | Examples |
+|---|---|
+| Linear data | Two pointers, sliding window, prefix sums, hashing |
+| Ordered search | Binary search on an index, binary search on the answer |
+| Stacks and queues | Monotonic stack, monotonic deque, two heaps |
+| Linked lists | Fast and slow pointers, list reversal |
+| Trees | Depth-first and breadth-first search, lowest common ancestor |
+| Graphs | Graph traversal, shortest path, topological sort, union-find |
+| Recursion and search | Backtracking, divide and conquer |
+| Dynamic programming | 1-D, grids, two strings, knapsack, intervals |
+| Greedy | Greedy choices |
+| Bits and maths | XOR tricks, bitmasks, number theory |
+
+## How to use it
+
+1. Click **+** on the tree to open a branch. To jump straight to a pattern, press **Ctrl K** and type its name.
+2. Click a pattern to open its page.
+3. Click **Watch the explanation**.
+
+| In the video | Touch or mouse | Key |
+|---|---|---|
+| Pause or play | Tap the video | Space |
+| Next or previous pattern | Swipe up or down, or scroll | ↓ ↑ |
+| Jump | Drag the bar at the top | ← → for 5 seconds |
+| Sound on or off | Speaker button | M |
+| Close | ✕ | Esc |
+
+New to this? Start with **Two pointers**, then **Sliding window**, then **Prefix sums**.
+
+## Run it on your own computer
+
+The site is plain HTML, CSS and JavaScript.
+
+1. Download the repository: **Code → Download ZIP**, then unpack it.
+2. Open a terminal in the unpacked folder and start a local web server:
+
+```
+python -m http.server 8417 --bind 127.0.0.1
+```
+
+3. Open http://127.0.0.1:8417.
+
+## Need to know
+
+- Every code template is run and its result is checked. The explanations and problem lists are not proven in this way, so a mistake is possible.
+- Most page text was written by a language model and then checked. The voice is computer-generated.
+- Code templates are in Python only.
+- The site loads its fonts from Google Fonts. It has no analytics and no login.
+
+Found a mistake? Open an issue with the name of the pattern.
+
+## Docs
+
+| Page | For |
+|---|---|
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | People who want to change the site, add a page or record a video |
+
+## Credits
+
+| Item | Use |
+|---|---|
+| Qwen (`qwen/qwen4-35b-a3b`) in LM Studio | Writes the generated pages |
+| Kokoro (`hexgrad/Kokoro-82M`, voice `af_heart`) | Speaks the videos |
+| jsonschema | Checks the page files |
+| Source Sans 3, Source Serif 4, JetBrains Mono (Google Fonts) | Text and code fonts |

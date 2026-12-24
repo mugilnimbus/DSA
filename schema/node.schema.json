@@ -1,0 +1,518 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsa-explorer.local/node.schema.json",
+  "title": "DSA Explorer pattern node",
+  "description": "Content of one pattern page. The page shows it in three parts: core problem, general solution, conventional problems.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "path",
+    "summary",
+    "core_problem",
+    "general_solution",
+    "problems",
+    "related"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 2
+    },
+    "path": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 200
+    },
+    "core_problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "what_it_solves",
+        "signals",
+        "brute_force"
+      ],
+      "properties": {
+        "what_it_solves": {
+          "type": "string",
+          "minLength": 80
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 5
+          },
+          "minItems": 3,
+          "maxItems": 8
+        },
+        "brute_force": {
+          "type": "string",
+          "minLength": 30
+        }
+      }
+    },
+    "general_solution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idea",
+        "state",
+        "steps",
+        "template",
+        "complexity",
+        "pitfalls",
+        "animation"
+      ],
+      "properties": {
+        "idea": {
+          "type": "string",
+          "minLength": 80
+        },
+        "state": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "meaning"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "meaning": {
+                "type": "string",
+                "minLength": 5
+              }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 5
+          },
+          "minItems": 3,
+          "maxItems": 10
+        },
+        "template": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "language",
+            "code",
+            "sample_call",
+            "expected"
+          ],
+          "properties": {
+            "language": {
+              "const": "python"
+            },
+            "code": {
+              "type": "string",
+              "minLength": 40
+            },
+            "sample_call": {
+              "type": "string",
+              "minLength": 3
+            },
+            "expected": {
+              "description": "Value the sample call returns, as JSON (tuples become lists)."
+            }
+          }
+        },
+        "complexity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "time",
+            "space",
+            "why"
+          ],
+          "properties": {
+            "time": {
+              "type": "string",
+              "pattern": "^O\\(.+\\)"
+            },
+            "space": {
+              "type": "string",
+              "pattern": "^O\\(.+\\)"
+            },
+            "why": {
+              "type": "string",
+              "minLength": 20
+            }
+          }
+        },
+        "pitfalls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 10
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "animation": {
+          "$ref": "#/$defs/animation"
+        }
+      }
+    },
+    "problems": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "source",
+          "how"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the problem is found, e.g. 'LeetCode 209' or 'Classic'."
+          },
+          "how": {
+            "type": "string",
+            "minLength": 15
+          }
+        }
+      }
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 6
+    }
+  },
+  "$defs": {
+    "cellRef": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "nodeRef": {
+      "type": [
+        "integer",
+        "string"
+      ]
+    },
+    "animation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "input",
+        "steps"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "array",
+            "grid",
+            "tree",
+            "graph",
+            "linked-list",
+            "dp",
+            "intervals",
+            "bits"
+          ]
+        },
+        "caption": {
+          "type": "string",
+          "description": "One line on what the animation shows."
+        },
+        "input": {
+          "description": "Starting data. array/bits: a list (or a string for array). grid: a list of rows. tree: a level-order list with null for gaps. graph: {nodes, edges, directed}. linked-list: a list of values. dp: {rows?, cols} axis labels. intervals: a list of [start, end]."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 30,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "note"
+      ],
+      "description": "One frame. Carried forward from the previous step when omitted: array, grid, next, intervals, dp, pointers, window, visited, labels, aux, vars, stack, queue, heap, map, output. Shown for this step only: highlight, done, cells, cell, deps, edges, aux_highlight.",
+      "properties": {
+        "note": {
+          "type": "string",
+          "minLength": 5,
+          "description": "What happens in this step and why, in one sentence.",
+          "maxLength": 300
+        },
+        "array": {
+          "type": "array",
+          "description": "array/bits/linked-list: new values of the main list.",
+          "maxItems": 40
+        },
+        "pointers": {
+          "type": "object",
+          "description": "Name to index (or [row, col] in a grid, or node id in a tree/graph). null hides a pointer.",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/cellRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxProperties": 8
+        },
+        "highlight": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/cellRef"
+              }
+            ]
+          },
+          "description": "Indexes, node ids or cells to emphasise now.",
+          "maxItems": 40
+        },
+        "window": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Inclusive [left, right] range shaded on the array; null clears it."
+        },
+        "done": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Indexes that are final.",
+          "maxItems": 40
+        },
+        "grid": {
+          "type": "array",
+          "items": {
+            "type": "array"
+          },
+          "maxItems": 40
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cellRef"
+          },
+          "maxItems": 40
+        },
+        "visited": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/cellRef"
+              }
+            ]
+          },
+          "maxItems": 40
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "description": "linked-list: next[i] is the index node i points to, or null.",
+          "maxItems": 40
+        },
+        "dp": {
+          "type": "array",
+          "description": "dp: the table so far, a list (1-D) or list of rows (2-D); null for not yet filled.",
+          "maxItems": 40
+        },
+        "cell": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "description": "dp: the entry being filled, [i] or [i, j]."
+        },
+        "deps": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "maxItems": 2
+          },
+          "description": "dp: entries the current one is computed from.",
+          "maxItems": 40
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/nodeRef"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "graph: edges to emphasise now, as [from, to].",
+          "maxItems": 40
+        },
+        "labels": {
+          "type": "object",
+          "description": "graph/tree: small text under each node, e.g. distances.",
+          "maxProperties": 30
+        },
+        "intervals": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "maxItems": 40
+        },
+        "aux": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "values"
+          ],
+          "description": "A second labelled row under the main data, e.g. the prefix array P or the LIS tails.",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "values": {
+              "type": "array",
+              "maxItems": 40
+            }
+          }
+        },
+        "aux_highlight": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Indexes of aux to emphasise now.",
+          "maxItems": 40
+        },
+        "vars": {
+          "type": "object",
+          "description": "Scalar variables shown as name = value.",
+          "maxProperties": 10
+        },
+        "stack": {
+          "type": "array",
+          "description": "Bottom first, top last.",
+          "maxItems": 40
+        },
+        "queue": {
+          "type": "array",
+          "description": "Front first.",
+          "maxItems": 40
+        },
+        "heap": {
+          "type": "array",
+          "description": "Heap contents; shown sorted, smallest first.",
+          "maxItems": 40
+        },
+        "map": {
+          "type": "object",
+          "description": "Hash map or set (values true) contents.",
+          "maxProperties": 30
+        },
+        "output": {
+          "description": "The answer built so far.",
+          "type": [
+            "integer",
+            "number",
+            "string",
+            "boolean",
+            "null",
+            "array",
+            "object"
+          ],
+          "maxItems": 40,
+          "maxLength": 300
+        }
+      }
+    }
+  }
+}

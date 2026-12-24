@@ -1,0 +1,418 @@
+{
+  "id": "minimum-spanning-tree",
+  "title": "Minimum spanning tree",
+  "path": [
+    "dsa",
+    "graphs",
+    "minimum-spanning-tree"
+  ],
+  "summary": "Sort the edges by weight and keep each one that joins two groups that are not yet connected, until n - 1 edges are taken.",
+  "core_problem": {
+    "what_it_solves": "You have a weighted graph and you must link every node together while paying as little as possible: cable between towns, servers joined by links, or sets of items merged through shared keys. The naive way is to try every set of n - 1 edges, and there are C(E, n - 1) such sets, so the search explodes. The key observation is that the cheapest edge joining two groups that are not yet connected can never hurt: it keeps everything connected and cannot block a cheaper choice later. Repeating that choice n - 1 times gives a minimum spanning tree.",
+    "signals": [
+      "connect all points, cities or stations with the least total cost",
+      "the cost of the network is the sum of the weights used",
+      "every pair can be linked directly with a known cost",
+      "the answer uses exactly n - 1 links",
+      "the graph is connected and any edge may be dropped",
+      "the largest edge you must pay, or the cheapest way to join everything"
+    ],
+    "brute_force": "Enumerate every subset of n - 1 edges and sum its weights: C(E, n - 1) subsets, exponential in E. Growing the tree edge by edge with backtracking is better but still explores many orderings, because the weight of an edge does not depend on which other edges were already chosen."
+  },
+  "general_solution": {
+    "idea": "Keep one array parent where parent[v] is the leader of v's group; at the start every node is its own leader, so there are n groups. Sort the edges by weight once, cheapest first. Walk that list and, for each edge (u, v, w), find the leader of u and the leader of v. If the leaders differ, the edge joins two separate groups: point one leader at the other, add w to the total, and count one more edge taken. If the leaders are the same, both ends are already connected, so the edge would close a cycle and is thrown away. After n - 1 edges are taken every node is in one group; the kept edges form a tree because each one merged two groups and never joined nodes that were already together.",
+    "state": [
+      {
+        "name": "parent",
+        "meaning": "parent[v] is the leader of v's group; every node starts as its own leader"
+      },
+      {
+        "name": "rank",
+        "meaning": "an upper bound on a group's tree height, used to hang the smaller group under the bigger one"
+      },
+      {
+        "name": "total",
+        "meaning": "sum of the weights of the edges taken so far"
+      },
+      {
+        "name": "taken",
+        "meaning": "number of edges taken so far; the loop stops at n - 1"
+      }
+    ],
+    "steps": [
+      "Set parent[v] = v for every node, so each node is its own group",
+      "Sort the edges by weight, cheapest first",
+      "For each edge in that order, find the leader of each end",
+      "If the two leaders differ, merge the groups, add the weight to total, and count the edge",
+      "If the leaders are equal, skip the edge: it would close a cycle",
+      "Stop as soon as n - 1 edges have been taken",
+      "Return total, and check that n - 1 edges were really taken or the graph was disconnected"
+    ],
+    "template": {
+      "language": "python",
+      "code": "from typing import List\n\ndef mst_cost(n: int, edges: List[List[int]]) -> int:\n    \"\"\"Kruskal: repeatedly take the cheapest edge that joins two different groups.\"\"\"\n    parent = list(range(n))      # parent[v]: leader of v's group\n    rank = [0] * n\n\n    def find(v):\n        while parent[v] != v:\n            parent[v] = parent[parent[v]]   # path halving\n            v = parent[v]\n        return v\n\n    edges.sort(key=lambda e: e[2])           # cheapest edge first\n    total = taken = 0\n    for u, v, w in edges:\n        if taken == n - 1:                    # n - 1 edges connect everything\n            break\n        ru, rv = find(u), find(v)\n        if ru == rv:\n            continue                            # same group: would close a cycle\n        if rank[ru] < rank[rv]:\n            ru, rv = rv, ru\n        parent[rv] = ru\n        if rank[ru] == rank[rv]:\n            rank[ru] += 1\n        total += w\n        taken += 1\n    return total",
+      "sample_call": "mst_cost(5, [[0,1,2],[0,2,3],[1,2,1],[1,3,4],[2,3,5],[3,4,1]])",
+      "expected": 8
+    },
+    "complexity": {
+      "time": "O(E log E)",
+      "space": "O(n + E)",
+      "why": "sorting the E edges dominates; each of the E edges costs two find calls, which is near O(1) with union by rank and path halving, and the arrays parent and rank take O(n)"
+    },
+    "pitfalls": [
+      "sorting rows [u, v, w] sorts by u first, not by weight: sort with key=lambda e: e[2] or store the rows as (w, u, v)",
+      "comparing find(u) == find(v) without doing the union: if you skip the merge, later edges still see two groups that are really one and the cycle test fails",
+      "a disconnected graph returns the cost of a spanning forest, not a tree: check that taken reached n - 1 and report failure otherwise",
+      "a recursive find can overflow the stack on a long chain: use the iterative loop with path halving",
+      "Prim's version that scans the whole node list for the cheapest frontier edge is O(n^2); use a heap when the graph is sparse"
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            3,
+            4
+          ],
+          [
+            2,
+            3,
+            5
+          ],
+          [
+            3,
+            4,
+            1
+          ]
+        ],
+        "directed": false
+      },
+      "steps": [
+        {
+          "note": "Start with five separate groups: every node is its own leader. The six edges are sorted by weight: 1, 1, 2, 3, 4, 5.",
+          "vars": {
+            "total": 0,
+            "taken": 0
+          },
+          "map": {
+            "0": 0,
+            "1": 1,
+            "2": 2,
+            "3": 3,
+            "4": 4
+          },
+          "output": []
+        },
+        {
+          "note": "The cheapest edge is 1-2 with weight 1. Nodes 1 and 2 have different leaders, so take it and total becomes 1.",
+          "highlight": [
+            1,
+            2
+          ],
+          "done": [
+            1,
+            2
+          ],
+          "edges": [
+            [
+              1,
+              2
+            ]
+          ],
+          "vars": {
+            "total": 1,
+            "taken": 1
+          },
+          "map": {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 3,
+            "4": 4
+          },
+          "output": [
+            [
+              1,
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Next is 3-4, also weight 1. Different leaders again, so take it: total becomes 2 and two groups have merged.",
+          "highlight": [
+            3,
+            4
+          ],
+          "done": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "edges": [
+            [
+              3,
+              4
+            ]
+          ],
+          "vars": {
+            "total": 2,
+            "taken": 2
+          },
+          "map": {
+            "0": 0,
+            "1": 1,
+            "2": 1,
+            "3": 3,
+            "4": 3
+          },
+          "output": [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              3,
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Edge 0-1 has weight 2 and joins the lone node 0 to the group {1,2}: take it, total becomes 4.",
+          "highlight": [
+            0,
+            1
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "vars": {
+            "total": 4,
+            "taken": 3
+          },
+          "map": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 3,
+            "4": 3
+          },
+          "output": [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              3,
+              4,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Edge 0-2 has weight 3, but 0 and 2 already share leader 0, so taking it would close a cycle: skip it and total stays 4.",
+          "highlight": [
+            0,
+            2
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ]
+          ],
+          "vars": {
+            "total": 4,
+            "taken": 3
+          },
+          "map": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 3,
+            "4": 3
+          },
+          "output": [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              3,
+              4,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Edge 1-3 has weight 4 and joins group {0,1,2} to group {3,4}: take it, total becomes 8.",
+          "highlight": [
+            1,
+            3
+          ],
+          "edges": [
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {
+            "total": 8,
+            "taken": 4
+          },
+          "map": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 3
+          },
+          "output": [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              3,
+              4,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1,
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "note": "Four edges have been taken, which is n - 1 = 4, so the loop stops. The last edge 2-3 (weight 5) is never examined.",
+          "vars": {
+            "total": 8,
+            "taken": 4
+          },
+          "map": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 3
+          },
+          "output": [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              3,
+              4,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1,
+              3,
+              4
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Min Cost to Connect All Points",
+      "source": "LeetCode 1584",
+      "how": "build every edge between the points, sort them by length, and run the template: the answer is the total after n - 1 edges"
+    },
+    {
+      "name": "Connecting Cities With Minimum Cost",
+      "source": "LeetCode 1135",
+      "how": "sort the city edges and take the cheapest one that joins two different groups, n - 1 times"
+    },
+    {
+      "name": "Number of Operations to Make Network Connected",
+      "source": "LeetCode 1319",
+      "how": "count the groups with the same leader array; spare cables are the extra edges sitting inside one group"
+    },
+    {
+      "name": "Redundant Connection",
+      "source": "LeetCode 684",
+      "how": "the first edge whose two ends already share a leader is the edge to remove"
+    },
+    {
+      "name": "Graph Valid Tree",
+      "source": "LeetCode 261",
+      "how": "the tree test is the MST test: exactly n - 1 edges and no edge joins two nodes already in one group"
+    },
+    {
+      "name": "Optimize Water Distribution in a Village",
+      "source": "LeetCode 1168",
+      "how": "add a virtual node for the well and run Kruskal over pipes plus well costs"
+    }
+  ],
+  "related": [
+    "union-find",
+    "graph-traversal",
+    "dijkstra",
+    "greedy"
+  ]
+}

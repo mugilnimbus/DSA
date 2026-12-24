@@ -1,0 +1,297 @@
+{
+  "id": "tree-dfs",
+  "title": "Tree DFS (recursion)",
+  "path": [
+    "dsa",
+    "trees",
+    "tree-dfs"
+  ],
+  "summary": "Each call answers only for its own subtree; the parent combines its two children's answers into one value.",
+  "core_problem": {
+    "what_it_solves": "You are asked for one fact about a whole tree: its height, whether it is balanced, whether some root-to-leaf path sums to a target, or the longest path anywhere. The naive way recomputes the same sub-answer over and over: checking balance by calling a depth function on every node costs O(n^2) on a skewed tree. The key observation is that a tree has no cycles and each node owns a disjoint subtree, so the answer for a node is a small combination of the two answers its children already returned. Write the function so it answers only for the subtree rooted at its own node, and the whole-tree answer falls out of the root's single call.",
+    "signals": [
+      "the height, depth, size, or number of nodes in a tree",
+      "is the tree balanced, or does a root-to-leaf path sum to a target",
+      "the longest path, which may or may not pass through the root",
+      "count nodes or count paths that meet a condition",
+      "an answer shaped like 'the best of the two children, plus this node'",
+      "the tree arrives as a nested list or a level-order list with nulls"
+    ],
+    "brute_force": "Recompute the answer from scratch at every node. For example, testing balance by calling a depth function on each node's children walks the subtree below that node again, giving O(n^2) on a chain. A queue traversal that stores (node, depth) pairs avoids the recompute but keeps the whole tree in memory and still needs a second pass to combine results."
+  },
+  "general_solution": {
+    "idea": "A recursive call does exactly one job: given a node, return the answer for the subtree rooted there. The call asks the left child first, then the right child, and only after both return does it combine the two values into its own — this is post-order, because a parent cannot answer before its children have. The base case is the empty child, which returns the neutral value for the question (0 for a height or a sum, a large number for a minimum). Correctness follows by induction: leaves are handled by the base case, and every other node is correct because both of its children were already correct. The call stack is the data structure holding the open calls, so no explicit stack or queue is needed.",
+    "state": [
+      {
+        "name": "node",
+        "meaning": "the node this call is responsible for; None is the empty-subtree base case"
+      },
+      {
+        "name": "left",
+        "meaning": "the answer returned by the call on node.left"
+      },
+      {
+        "name": "right",
+        "meaning": "the answer returned by the call on node.right"
+      },
+      {
+        "name": "best",
+        "meaning": "for questions whose answer is not at the root (diameter, maximum path sum): the best value any call has seen so far"
+      },
+      {
+        "name": "running",
+        "meaning": "for path questions: the value accumulated on the path from the root down to this node"
+      }
+    ],
+    "steps": [
+      "Write a helper that takes one node and returns the answer for its own subtree",
+      "Return the neutral value when the node is None",
+      "Recurse on node.left and node.right and keep both answers",
+      "Combine them into this node's answer, e.g. 1 + max(left, right) for a height",
+      "If the whole-tree answer can occur anywhere, update a variable outside the recursion here",
+      "Return the combined answer to the parent",
+      "Call the helper once on the root"
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import deque\n\nclass TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\ndef build_tree(values):\n    \"\"\"Build a tree from a level-order list with None for gaps.\"\"\"\n    if not values or values[0] is None:\n        return None\n    root = TreeNode(values[0])\n    queue, i = deque([root]), 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if i < len(values) and values[i] is not None:\n            node.left = TreeNode(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = TreeNode(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\ndef depth(node):\n    \"\"\"Return the number of nodes on the longest path from node down to a leaf.\"\"\"\n    if node is None:\n        return 0                    # base case: an empty subtree has height 0\n    left = depth(node.left)          # answer for the left subtree\n    right = depth(node.right)        # answer for the right subtree\n    return 1 + max(left, right)      # combine the two answers for this node\n\ndef max_depth(values):\n    return depth(build_tree(values))",
+      "sample_call": "max_depth([3, 9, 20, None, None, 15, 7])",
+      "expected": 3
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(h)",
+      "why": "each node is visited by exactly one call, so O(n) time; the call stack holds one frame per node on the current root-to-node path, so O(h) space, where h is the height (log n for a balanced tree, n for a chain)"
+    },
+    "pitfalls": [
+      "returning after only one child: a call must combine both, so in diameter or maximum path sum never `return` right after the left call",
+      "picking the wrong neutral value: the empty child of a height function returns 0, but the empty child of a minimum-depth function must return a large number, not 0",
+      "recomputing inside the recursion: Balanced Binary Tree becomes O(n^2) if you call a depth function on each child — return -1 as an 'unbalanced' sentinel instead",
+      "recursion depth on a skewed tree: Python's default limit is about 1000 frames, so a long chain raises RecursionError — use an explicit stack or raise the limit"
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        3,
+        9,
+        20,
+        null,
+        null,
+        15,
+        7
+      ],
+      "steps": [
+        {
+          "highlight": [
+            0
+          ],
+          "stack": [
+            "depth(3)"
+          ],
+          "note": "Start with one open call, depth(3) on the root. It cannot answer yet: it must ask both children first."
+        },
+        {
+          "highlight": [
+            1
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "stack": [
+            "depth(3)",
+            "depth(9)"
+          ],
+          "note": "The root asks its left child first: depth(9). The stack grows by one frame."
+        },
+        {
+          "highlight": [
+            1
+          ],
+          "visited": [
+            1
+          ],
+          "labels": {
+            "1": 1
+          },
+          "stack": [
+            "depth(3)"
+          ],
+          "note": "9 is a leaf: both empty children return 0, so depth(9) returns 1 + max(0, 0) = 1 and its frame pops."
+        },
+        {
+          "highlight": [
+            2
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ]
+          ],
+          "stack": [
+            "depth(3)",
+            "depth(20)"
+          ],
+          "note": "The root now asks its right child: depth(20)."
+        },
+        {
+          "highlight": [
+            5
+          ],
+          "edges": [
+            [
+              2,
+              5
+            ]
+          ],
+          "visited": [
+            1,
+            5
+          ],
+          "labels": {
+            "1": 1,
+            "5": 1
+          },
+          "stack": [
+            "depth(3)",
+            "depth(20)",
+            "depth(15)"
+          ],
+          "note": "20 asks its left child: 15 is a leaf, so depth(15) returns 1. Three frames is the deepest the stack gets."
+        },
+        {
+          "highlight": [
+            6
+          ],
+          "edges": [
+            [
+              2,
+              6
+            ]
+          ],
+          "visited": [
+            1,
+            5,
+            6
+          ],
+          "labels": {
+            "1": 1,
+            "5": 1,
+            "6": 1
+          },
+          "stack": [
+            "depth(3)",
+            "depth(20)",
+            "depth(7)"
+          ],
+          "note": "20 asks its right child: 7 is a leaf too, so depth(7) returns 1."
+        },
+        {
+          "highlight": [
+            2
+          ],
+          "edges": [
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "visited": [
+            1,
+            2,
+            5,
+            6
+          ],
+          "labels": {
+            "1": 1,
+            "5": 1,
+            "6": 1,
+            "2": 2
+          },
+          "stack": [
+            "depth(3)"
+          ],
+          "note": "Both children of 20 have answered: depth(20) returns 1 + max(1, 1) = 2."
+        },
+        {
+          "highlight": [
+            0
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            5,
+            6
+          ],
+          "labels": {
+            "1": 1,
+            "5": 1,
+            "6": 1,
+            "2": 2,
+            "0": 3
+          },
+          "stack": [],
+          "output": 3,
+          "note": "The root hears 1 from the left and 2 from the right and returns 1 + max(1, 2) = 3. The stack is empty."
+        }
+      ],
+      "caption": "Depth of the tree [3, 9, 20, null, null, 15, 7]. The number under a node is the depth it returned."
+    }
+  },
+  "problems": [
+    {
+      "name": "Maximum Depth of Binary Tree",
+      "source": "LeetCode 104",
+      "how": "the template exactly: return 1 + max(left, right)"
+    },
+    {
+      "name": "Diameter of Binary Tree",
+      "source": "LeetCode 543",
+      "how": "same call returns the height, but a variable outside the recursion records the best left + right seen at any node"
+    },
+    {
+      "name": "Balanced Binary Tree",
+      "source": "LeetCode 110",
+      "how": "return -1 as an 'unbalanced' sentinel so a bad child stops the work and the whole check stays O(n)"
+    },
+    {
+      "name": "Path Sum",
+      "source": "LeetCode 112",
+      "how": "pass the running sum down as an argument and let the base case test it at a leaf"
+    },
+    {
+      "name": "Binary Tree Maximum Path Sum",
+      "source": "LeetCode 124",
+      "how": "the call returns the best downward path while updating a global best of left + node + right"
+    },
+    {
+      "name": "Invert Binary Tree",
+      "source": "LeetCode 226",
+      "how": "post-order combine with no value: swap the two children after both calls return"
+    }
+  ],
+  "related": [
+    "tree-bfs",
+    "bst",
+    "lowest-common-ancestor",
+    "divide-and-conquer"
+  ]
+}

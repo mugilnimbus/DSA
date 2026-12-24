@@ -1,0 +1,625 @@
+{
+  "id": "dp-intervals",
+  "title": "Interval DP",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-intervals"
+  ],
+  "summary": "dp[i][j] is the best answer for the range i..j, built by trying every split point k inside it and combining two shorter ranges.",
+  "core_problem": {
+    "what_it_solves": "You have a row of items and the score of a block depends on how that block is broken up: which item is burst last, where the parentheses go, which half is cut first. A plain recursion that tries every split at every range solves the same range over and over, because many different orders pass through the same sub-range, and the number of orders grows like a Catalan number. The saving observation is that there are only about n^2/2 distinct ranges, so each one can be stored once. Filling the table by increasing width guarantees that the two shorter halves a split needs are already final when it is read.",
+    "signals": [
+      "burst, merge, or remove items in a range and the score depends on the neighbours left behind",
+      "split the array into two parts and pay a cost that depends on both halves",
+      "the answer for a[i..j] is built from the answers for shorter ranges",
+      "the order of operations or of parenthesisation changes the total",
+      "a recursive divide-and-conquer solution works but recomputes the same range many times",
+      "n is a few hundred to a thousand, so an O(n^3) table is acceptable"
+    ],
+    "brute_force": "Recurse on solve(i, j): try every split k, recurse on the two halves and add the cost. Without memoisation the same range is reached from many different parents; the number of burst orders or parenthesizations grows like the Catalan number C(n-1), roughly 4^n / n^1.5."
+  },
+  "general_solution": {
+    "idea": "Define dp[i][j] as the best value for one contiguous range, and write the recurrence by asking which split point k produced it: dp[i][j] = best over k of dp[i][k] + dp[k][j] + cost(i, k, j). The cost term is what the split itself earns, such as a[i] * a[k] * a[j] for Burst Balloons or a[i-1] * a[k] * a[j] for a matrix chain. Fill the table by width length = j - i, never by i alone, because every split reads two ranges that are strictly shorter than the one being written. Each of the O(n^2) entries is written once from O(n) splits, and every entry is final before anything reads it.",
+    "state": [
+      {
+        "name": "dp[i][j]",
+        "meaning": "best value for the range between the boundaries i and j"
+      },
+      {
+        "name": "length",
+        "meaning": "width j - i of the range being filled; ranges grow from shortest to longest"
+      },
+      {
+        "name": "k",
+        "meaning": "split point inside the range: the item burst last, or the corner of the cut"
+      },
+      {
+        "name": "a[i], a[j]",
+        "meaning": "fixed boundaries just outside the range, used by the cost term"
+      }
+    ],
+    "steps": [
+      "Pad the array with sentinels so the first and last items have neighbours",
+      "Define dp[i][j] in one sentence and set the empty ranges to 0",
+      "Loop length from the smallest non-empty width up to n",
+      "For each i, set j = i + length and try every split k inside the range",
+      "Keep the best of dp[i][k] + dp[k][j] + cost(i, k, j)",
+      "Return dp[0][n - 1] (or dp[0][n + 1] with sentinels on both ends)"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def max_coins(nums):\n    a = [1] + list(nums) + [1]        # sentinels give the first and last balloon a neighbour\n    n = len(a)\n    dp = [[0] * n for _ in range(n)]  # dp[i][j] = best coins for balloons strictly inside i..j\n    for length in range(2, n):         # width of the open range (i, j)\n        for i in range(0, n - length):\n            j = i + length\n            for k in range(i + 1, j):  # one balloon burst while the range is still open\n                dp[i][j] = max(dp[i][j], dp[i][k] + dp[k][j] + a[i] * a[k] * a[j])\n    return dp[0][n - 1]",
+      "sample_call": "max_coins([3, 1, 5, 8])",
+      "expected": 167
+    },
+    "complexity": {
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "why": "there are O(n^2) ranges and each one tries O(n) split points; the table itself holds O(n^2) entries, and only the widths already finished are ever read"
+    },
+    "pitfalls": [
+      "filling by i instead of by length: a range must be written after every shorter range it splits into, so the outer loop has to be the width",
+      "off-by-one in the padding: with sentinels at both ends the answer is dp[0][n + 1], and the inner split loop runs over k = i + 1 .. j - 1",
+      "mixing an open range (i, j) with an inclusive range (i..j): pick one meaning for dp[i][j] and use it everywhere",
+      "assuming the split is always at one point: some problems (Remove Boxes, Stone Game II) also need a third state for how many items hang off the current block"
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "cols": [
+          "j=0",
+          "j=1",
+          "j=2",
+          "j=3",
+          "j=4",
+          "j=5"
+        ],
+        "rows": [
+          "i=0",
+          "i=1",
+          "i=2",
+          "i=3",
+          "i=4",
+          "i=5"
+        ]
+      },
+      "steps": [
+        {
+          "note": "Base: dp[i][i+1] = 0 for every i, because there is no balloon strictly between two neighbours, so an empty range earns nothing.",
+          "dp": [
+            [
+              null,
+              0,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              0,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              0
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            1
+          ],
+          "vars": {
+            "length": 1
+          }
+        },
+        {
+          "note": "Width 2 fills the single-balloon ranges: dp[0][2] = a0*a1*a2 = 1*3*1 = 3 and dp[1][3] = a1*a2*a3 = 3*1*5 = 15.",
+          "dp": [
+            [
+              null,
+              0,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              0,
+              15,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              0
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            2
+          ],
+          "deps": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {
+            "length": 2,
+            "k": 1
+          }
+        },
+        {
+          "note": "Width 2 again: dp[2][4] = a2*a3*a4 = 1*5*8 = 40 and dp[3][5] = a3*a4*a5 = 5*8*1 = 40.",
+          "dp": [
+            [
+              null,
+              0,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              0,
+              15,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              40,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0,
+              40
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              0
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            2,
+            4
+          ],
+          "deps": [
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "vars": {
+            "length": 2,
+            "k": 3
+          }
+        },
+        {
+          "note": "Width 3 tries both inner balloons: dp[0][3] = max(k=1: 0+15+15 = 30, k=2: 3+0+5 = 8) = 30, dp[1][4] = max(k=2: 0+40+24 = 64, k=3: 15+0+120 = 135) = 135, dp[2][5] = max(k=3: 0+40+5 = 45, k=4: 40+0+8 = 48) = 48.",
+          "dp": [
+            [
+              null,
+              0,
+              3,
+              30,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              0,
+              15,
+              135,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              40,
+              48
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0,
+              40
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              0
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            3
+          ],
+          "deps": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "vars": {
+            "length": 3
+          }
+        },
+        {
+          "note": "Width 4: dp[0][4] peaks at k=1 (0 + 135 + 1*3*8 = 159) and dp[1][5] peaks at k=4 (135 + 0 + 3*8*1 = 159).",
+          "dp": [
+            [
+              null,
+              0,
+              3,
+              30,
+              159,
+              null
+            ],
+            [
+              null,
+              null,
+              0,
+              15,
+              135,
+              159
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              40,
+              48
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0,
+              40
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              0
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            4
+          ],
+          "deps": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              5
+            ]
+          ],
+          "vars": {
+            "length": 4
+          }
+        },
+        {
+          "note": "Width 5 covers every real balloon: the best split is k=4, giving dp[0][4] + dp[4][5] + a0*a4*a5 = 159 + 0 + 1*8*1 = 167.",
+          "dp": [
+            [
+              null,
+              0,
+              3,
+              30,
+              159,
+              167
+            ],
+            [
+              null,
+              null,
+              0,
+              15,
+              135,
+              159
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              40,
+              48
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0,
+              40
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              0
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            5
+          ],
+          "deps": [
+            [
+              0,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              5
+            ]
+          ],
+          "vars": {
+            "length": 5,
+            "k": 4
+          },
+          "output": 167
+        },
+        {
+          "note": "The answer is dp[0][5] = 167, reached with 4 widths and a handful of split checks instead of trying all 24 burst orders.",
+          "dp": [
+            [
+              null,
+              0,
+              3,
+              30,
+              159,
+              167
+            ],
+            [
+              null,
+              null,
+              0,
+              15,
+              135,
+              159
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              40,
+              48
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0,
+              40
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              0
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "output": 167
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Burst Balloons",
+      "source": "LeetCode 312",
+      "how": "dp[i][j] is the best coins from bursting everything strictly between i and j; the split k is the last balloon burst, worth a[i]*a[k]*a[j]"
+    },
+    {
+      "name": "Matrix Chain Multiplication",
+      "source": "Classic",
+      "how": "dp[i][j] is the cheapest way to multiply matrices i..j; the split k is where the product is parenthesised, costing p[i-1]*p[k]*p[j]"
+    },
+    {
+      "name": "Minimum Cost Tree From Leaf Values",
+      "source": "LeetCode 1130",
+      "how": "dp[i][j] is the best tree over leaves i..j; pick the deepest leaf k and pay max(left) * max(right)"
+    },
+    {
+      "name": "Minimum Score Triangulation of Polygon",
+      "source": "LeetCode 1039",
+      "how": "dp[i][j] is the cheapest triangulation of vertices i..j; the split k is the third corner of the first triangle"
+    },
+    {
+      "name": "Palindrome Partitioning II",
+      "source": "LeetCode 132",
+      "how": "dp[i][j] is the fewest cuts for s[i..j]; a split k is allowed only when s[i..k] is a palindrome"
+    },
+    {
+      "name": "Predict the Winner",
+      "source": "LeetCode 486",
+      "how": "dp[i][j] is the best score difference for the subarray i..j; each turn removes an end, so the range shrinks by one"
+    }
+  ],
+  "related": [
+    "dp-1d",
+    "dp-grid",
+    "dp-subsequences",
+    "divide-and-conquer"
+  ]
+}

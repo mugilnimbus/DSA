@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="graphite">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/kit.css"><link rel="stylesheet" href="css/app.css?v=10">
+<script src="js/kit.js" defer></script>
+<script src="js/anim.js?v=10" defer></script>
+<script src="js/reel.js?v=10" defer></script>
+<script src="js/app.js?v=10" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#/">DSA Explorer</a>
+    <div class="chips" aria-label="Progress">
+      <span class="chip" id="progress" data-hint="Pattern pages that have content. The others show what they will cover."><span class="mark idle"></span><b>–</b> pages written</span>
+    </div>
+    <button class="search" aria-label="Search patterns">Find a pattern <kbd>Ctrl K</kbd></button>
+  </header>
+  <main id="view" class="view" tabindex="-1"></main>
+</div>
+<div id="cmd-entries" hidden></div>
+</body>
+</html>

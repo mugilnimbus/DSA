@@ -1,0 +1,207 @@
+{
+  "id": "sliding-window-fixed",
+  "title": "Sliding window (fixed size)",
+  "path": [
+    "dsa",
+    "linear-data",
+    "sliding-window",
+    "sliding-window-fixed"
+  ],
+  "summary": "A window of exactly k items slides one step at a time: add the new item, remove the old one, and never look at the whole window again.",
+  "core_problem": {
+    "what_it_solves": "You must look at every contiguous block of exactly k items - the k items with the largest sum, the first place a substring of length k is an anagram of a pattern, the best average of k days. The obvious way re-adds the k items for each of the n - k + 1 blocks, which is O(n * k). The key observation is that two consecutive blocks overlap in k - 1 items: when the window moves one step right, exactly one item enters and exactly one leaves, so the answer for the new block is the old answer plus one item minus one item. Nothing inside the window has to be examined again.",
+    "signals": [
+      "\"exactly k consecutive elements\" or \"a window of size k\"",
+      "maximum (or minimum) sum, average, or count over every block of length k",
+      "find all anagrams / permutations of a pattern inside a longer string",
+      "the first index where a length-k substring has some property",
+      "the block length is given in the input, not chosen by the algorithm"
+    ],
+    "brute_force": "For each start i, loop over the k items nums[i:i + k] and combine them: O(n * k) time. For anagram checks that also re-counts the characters of each window, it is O(n * k) or O(n * k log k) if the window is sorted each time."
+  },
+  "general_solution": {
+    "idea": "Keep one running value that describes the current window: a sum, a count table of characters, or a count of matching items. Build the first window of size k once, then move right one index at a time. Each move adds nums[right] and removes nums[right - k], the item that just fell out of the window, so the running value stays exact without any inner loop. Because the window size never changes, there is no decision about when to shrink - the left bound is simply right - k + 1. Every one of the n - k + 1 windows is visited exactly once, and its value is correct by induction: it started correct and each step changed it by exactly the two items that differ.",
+    "state": [
+      {
+        "name": "right",
+        "meaning": "index of the item entering the window; the window is [right - k + 1, right]"
+      },
+      {
+        "name": "total",
+        "meaning": "running value of the current window (sum, vowel count, matched-character count)"
+      },
+      {
+        "name": "best",
+        "meaning": "best total seen over all complete windows"
+      },
+      {
+        "name": "counts",
+        "meaning": "for anagram-style problems: how many of each character are inside the window"
+      }
+    ],
+    "steps": [
+      "Build the value of the first window nums[0..k - 1] in one pass",
+      "Set best to that value",
+      "For each right from k to n - 1, add nums[right] and subtract nums[right - k]",
+      "After each update, compare total with best and keep the larger",
+      "Return best (or record the window's start index right - k + 1)"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def max_sum_k(nums, k):\n    if k <= 0 or k > len(nums):\n        return []\n    total = sum(nums[:k])          # first window, built once\n    best = total\n    for right in range(k, len(nums)):\n        total += nums[right]       # item entering the window\n        total -= nums[right - k]   # item leaving the window\n        if total > best:\n            best = total\n    return best",
+      "sample_call": "max_sum_k([2, 1, 5, 1, 3, 2], 3)",
+      "expected": 9
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "the loop runs n - k times and each iteration does two array reads and two arithmetic updates; only total and best are stored (the anagram version stores a table of at most the alphabet size, which is a constant)"
+    },
+    "pitfalls": [
+      "recomputing sum(nums[i:i + k]) inside the loop undoes the whole point: keep the running total and update it by +new, -old",
+      "subtracting the wrong item: the one leaving is nums[right - k], not nums[right - k + 1]",
+      "k larger than the array (or k = 0) makes the first window empty or negative-indexed: guard before the loop",
+      "in the anagram version, a count that drops to 0 must still be tracked; compare the whole count table (or a 'matched' counter) with the target, not just one character",
+      "do not shrink the window here: if the length should vary to satisfy a condition, this is the variable-size pattern instead"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        2,
+        1,
+        5,
+        1,
+        3,
+        2
+      ],
+      "steps": [
+        {
+          "note": "The window is fixed at size k = 3: left starts at 0 and right at k - 1 = 2, covering [2, 1, 5].",
+          "pointers": {
+            "left": 0,
+            "right": 2
+          },
+          "window": [
+            0,
+            2
+          ],
+          "vars": {
+            "k": 3,
+            "total": 0
+          }
+        },
+        {
+          "note": "Add the first window: 2 + 1 + 5 = 8. best starts at 8 because this is the first window seen.",
+          "highlight": [
+            0,
+            1,
+            2
+          ],
+          "vars": {
+            "k": 3,
+            "total": 8,
+            "best": 8
+          }
+        },
+        {
+          "note": "Slide one step: add nums[3] = 1 and drop nums[0] = 2, so total = 8 + 1 - 2 = 7, which does not beat 8.",
+          "pointers": {
+            "left": 1,
+            "right": 3
+          },
+          "window": [
+            1,
+            3
+          ],
+          "vars": {
+            "k": 3,
+            "total": 7,
+            "best": 8
+          },
+          "output": null
+        },
+        {
+          "note": "Add nums[4] = 3 and drop nums[1] = 1: total = 7 + 3 - 1 = 9, a new best.",
+          "pointers": {
+            "left": 2,
+            "right": 4
+          },
+          "window": [
+            2,
+            4
+          ],
+          "vars": {
+            "k": 3,
+            "total": 9,
+            "best": 9
+          },
+          "output": null
+        },
+        {
+          "note": "Add nums[5] = 2 and drop nums[2] = 5: total = 9 + 2 - 5 = 6, so best stays 9.",
+          "pointers": {
+            "left": 3,
+            "right": 5
+          },
+          "window": [
+            3,
+            5
+          ],
+          "vars": {
+            "k": 3,
+            "total": 6,
+            "best": 9
+          },
+          "output": null
+        },
+        {
+          "note": "right is at the last index, so all n - k + 1 = 4 windows were checked with 3 updates each; the answer is 9 from nums[2..4].",
+          "done": [
+            2,
+            3,
+            4
+          ],
+          "output": 9
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Maximum Average Subarray I",
+      "source": "LeetCode 643",
+      "how": "the template as written: keep the running sum of the length-k window and divide the best by k at the end"
+    },
+    {
+      "name": "Find All Anagrams in a String",
+      "source": "LeetCode 438",
+      "how": "window of length len(p) over s, with a 26-slot count table; record right - k + 1 whenever the table matches the pattern's counts"
+    },
+    {
+      "name": "Permutation in String",
+      "source": "LeetCode 567",
+      "how": "same fixed window of length len(s1) and count table, but stop as soon as one match is found"
+    },
+    {
+      "name": "Maximum Number of Vowels in a Substring of Given Length",
+      "source": "LeetCode 1456",
+      "how": "the running value is the vowel count: add 1 when the entering character is a vowel, subtract 1 when the leaving one is"
+    },
+    {
+      "name": "Sliding Window Maximum",
+      "source": "LeetCode 239",
+      "how": "the window is still fixed at k, but a sum cannot be decremented, so a monotonic deque holds the candidates instead"
+    },
+    {
+      "name": "Maximum sum of k consecutive elements",
+      "source": "Classic",
+      "how": "the textbook version of the template: slide a length-k window and keep the largest running total"
+    }
+  ],
+  "related": [
+    "sliding-window-variable",
+    "two-pointers",
+    "prefix-sums",
+    "hashing"
+  ]
+}

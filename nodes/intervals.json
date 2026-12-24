@@ -1,0 +1,469 @@
+{
+  "id": "intervals",
+  "title": "Intervals",
+  "path": [
+    "dsa",
+    "ordered-search",
+    "sorting-based",
+    "intervals"
+  ],
+  "summary": "Sort intervals by start; each one either overlaps the last kept interval or starts a new one.",
+  "core_problem": {
+    "what_it_solves": "You have a list of [start, end] pairs — bookings, time slots, ranges of numbers — and you must merge them, insert into them, count how many cover one moment, or delete the fewest so none overlap. Testing every pair for overlap costs O(n^2), and the pairs arrive in no useful order, so the same pair gets checked over and over. The key observation is that once the list is sorted by start, two intervals can only overlap if they are neighbours: if interval i starts after interval j ends, every later interval starts after j too. That turns the problem into one linear scan that keeps a single 'last kept interval' and stretches it when the next one touches it.",
+    "signals": [
+      "a list of [start, end] pairs is given",
+      "merge all overlapping intervals into disjoint ones",
+      "insert one new interval into an already sorted list and keep it sorted",
+      "find the minimum number of rooms, cars, or arrows needed for overlapping ranges",
+      "remove the fewest intervals so no two overlap",
+      "the answer is a set of disjoint ranges, or a count of how many overlap at a point"
+    ],
+    "brute_force": "Compare every pair of intervals to see whether they overlap: O(n^2) time. Counting how many overlap at a moment by scanning the timeline point by point can be O(n * range)."
+  },
+  "general_solution": {
+    "idea": "Sort the pairs by start. Walk the sorted list once, keeping the disjoint intervals built so far in a list called merged. Because the list is sorted, the current interval's start is at least as large as every earlier start, so the only interval it can collide with is the last one kept. If start <= merged[-1][1], the two touch or overlap, so the group grows: its end becomes max(merged[-1][1], end) — the max matters because the new interval may sit entirely inside the group. Otherwise start is past the last end, there is a real gap, and the interval opens a new group. Each interval is looked at once, and merged stays sorted and disjoint, so the result is correct.",
+    "state": [
+      {
+        "name": "order",
+        "meaning": "the intervals sorted by start (and by end for ties)"
+      },
+      {
+        "name": "merged",
+        "meaning": "disjoint intervals built so far, in increasing order of start"
+      },
+      {
+        "name": "start, end",
+        "meaning": "the pair currently being considered"
+      },
+      {
+        "name": "merged[-1][1]",
+        "meaning": "the end of the group being built; the current interval is compared against it"
+      }
+    ],
+    "steps": [
+      "Sort the intervals by start",
+      "Start with an empty merged list",
+      "For each interval, if merged is empty or start > merged[-1][1], append [start, end] as a new group",
+      "Otherwise stretch the last group: merged[-1][1] = max(merged[-1][1], end)",
+      "Return merged"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def merge_intervals(intervals):\n    # Sort by start: after this, intervals that can overlap are neighbours.\n    order = sorted(intervals, key=lambda p: (p[0], p[1]))\n    merged = []\n    for start, end in order:\n        if merged and start <= merged[-1][1]:\n            # touches or overlaps the group being built: stretch its end\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])   # real gap before this one: new group\n    return merged",
+      "sample_call": "merge_intervals([[2, 6], [1, 3], [8, 10], [15, 18], [4, 5]])",
+      "expected": [
+        [
+          1,
+          6
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          15,
+          18
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "the sort dominates; the scan then touches each interval once with only constant work per interval, and merged holds at most n disjoint pairs"
+    },
+    "pitfalls": [
+      "comparing against the original last interval instead of the running merged end: a contained pair like [4, 5] after [1, 6] must use max, or the group shrinks",
+      "touching intervals: [1, 3] and [3, 5] overlap only if endpoints are inclusive — use start <= end to merge them, start < end when counting real overlaps",
+      "sorting in place mutates the caller's list; use sorted(intervals) if the original order must survive",
+      "Meeting Rooms II is not a merge: it asks for the maximum number of intervals covering one moment, so sweep sorted starts against sorted ends (or use a heap of end times)"
+    ],
+    "animation": {
+      "kind": "intervals",
+      "input": [
+        [
+          2,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          15,
+          18
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "steps": [
+        {
+          "note": "The input is not in order: [2,6] is listed before [1,3], so overlap cannot be judged by looking at neighbours yet.",
+          "intervals": [
+            [
+              2,
+              6
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "vars": {
+            "n": 5
+          },
+          "highlight": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "Sorting by start gives [1,3], [2,6], [4,5], [8,10], [15,18]; now any two intervals that can overlap sit next to each other.",
+          "intervals": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ],
+          "vars": {
+            "n": 5
+          },
+          "output": []
+        },
+        {
+          "note": "[1,3] is the first in sorted order, so it opens the merged list and the running end is 3.",
+          "intervals": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ],
+          "vars": {
+            "last_end": 3
+          },
+          "output": [
+            [
+              1,
+              3
+            ]
+          ],
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "[2,6] starts at 2 <= last end 3, so it overlaps: the group's end becomes max(3, 6) = 6.",
+          "intervals": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ],
+          "vars": {
+            "last_end": 6
+          },
+          "output": [
+            [
+              1,
+              6
+            ]
+          ],
+          "highlight": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "[4,5] starts at 4 <= 6 and lies inside the group, so max(6, 5) keeps the end at 6 and nothing is added.",
+          "intervals": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ],
+          "vars": {
+            "last_end": 6
+          },
+          "output": [
+            [
+              1,
+              6
+            ]
+          ],
+          "highlight": [
+            2
+          ],
+          "done": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "[8,10] starts at 8 > 6, so there is a real gap and it opens a new group with end 10.",
+          "intervals": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ],
+          "vars": {
+            "last_end": 10
+          },
+          "output": [
+            [
+              1,
+              6
+            ],
+            [
+              8,
+              10
+            ]
+          ],
+          "highlight": [
+            3
+          ],
+          "done": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "note": "[15,18] starts at 15 > 10, so it is kept as it is.",
+          "intervals": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ],
+          "vars": {
+            "last_end": 18
+          },
+          "output": [
+            [
+              1,
+              6
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ],
+          "highlight": [
+            4
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "note": "One pass over the sorted list produced 3 disjoint intervals; the sort cost O(n log n) and the scan cost O(n).",
+          "intervals": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ],
+          "vars": {
+            "last_end": 18
+          },
+          "output": [
+            [
+              1,
+              6
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Merge Intervals",
+      "source": "LeetCode 56",
+      "how": "exactly the template: sort by start, then stretch the last kept interval or start a new one"
+    },
+    {
+      "name": "Insert Interval",
+      "source": "LeetCode 57",
+      "how": "the list is already sorted, so copy the pairs that end before the new start, merge the middle group, then copy the rest"
+    },
+    {
+      "name": "Meeting Rooms II",
+      "source": "LeetCode 253",
+      "how": "sort starts and ends separately and sweep them, or push ends on a min-heap: the heap size is the maximum number of overlapping intervals"
+    },
+    {
+      "name": "Non-overlapping Intervals",
+      "source": "LeetCode 435",
+      "how": "sort by end and greedily keep an interval whenever its start is at or after the last kept end; the answer is n minus the number kept"
+    },
+    {
+      "name": "Minimum Number of Arrows to Burst Balloons",
+      "source": "LeetCode 452",
+      "how": "sort by end, shoot one arrow at the end of the first unburst balloon, and skip every balloon that contains that point"
+    },
+    {
+      "name": "Car Pooling",
+      "source": "LeetCode 1094",
+      "how": "turn each trip into two events (+passengers at start, -passengers at end), sort the events by time, and check the running total never goes negative"
+    }
+  ],
+  "related": [
+    "sorting-based",
+    "custom-sort",
+    "difference-array",
+    "heap"
+  ]
+}

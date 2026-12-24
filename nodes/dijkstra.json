@@ -1,0 +1,356 @@
+{
+  "id": "dijkstra",
+  "title": "Dijkstra",
+  "path": [
+    "dsa",
+    "graphs",
+    "shortest-path",
+    "dijkstra"
+  ],
+  "summary": "Pop the closest unsettled node from a min-heap; its distance is final, then relax its outgoing edges.",
+  "core_problem": {
+    "what_it_solves": "You have a graph whose edges have non-negative weights and you need the cheapest route from one source: either to a single target or to every node. Exploring paths by depth-first search enumerates every route and costs exponential time, and Bellman-Ford re-scans all E edges V - 1 times for O(V * E). Dijkstra keeps one best-known cost per node and always expands the node with the smallest cost so far. Because no weight is negative, a route that leaves a node and comes back can only be longer, so the first time a node is popped from the heap its cost is already the true shortest distance and never needs to change again.",
+    "signals": [
+      "cheapest or minimum-cost route between two places",
+      "edges have weights and all weights are non-negative",
+      "shortest path from one source to every other node",
+      "minimum total time or cost for a signal, package, or robot to spread",
+      "the answer is a sum of edge weights along a path",
+      "a grid or map where each move has a cost, not just a step"
+    ],
+    "brute_force": "Enumerate every simple path from the source with DFS and keep the cheapest: exponential in the number of nodes. Bellman-Ford relaxes all E edges V - 1 times: O(V * E), correct but slower than needed when weights are non-negative."
+  },
+  "general_solution": {
+    "idea": "Keep an array dist where dist[v] is the best cost of reaching v found so far, initialised to infinity except dist[source] = 0. A min-heap holds (cost, node) pairs. Each round pops the pair with the smallest cost; if that node was already popped, the pair is a stale copy left over from an earlier improvement and is thrown away. Otherwise the node is finalised and every edge leaving it is relaxed: if cost + weight beats dist[next], dist[next] is lowered and the new pair is pushed. The heap always offers the cheapest unfinished frontier, so a node is finalised the moment it is popped, and each edge is relaxed at most once per improvement.",
+    "state": [
+      {
+        "name": "dist",
+        "meaning": "array of best known cost from the source to each node, infinity until improved"
+      },
+      {
+        "name": "heap",
+        "meaning": "min-heap of (cost, node) pairs waiting to be expanded"
+      },
+      {
+        "name": "done",
+        "meaning": "boolean per node: true once the node has been popped with its final cost"
+      },
+      {
+        "name": "d, node",
+        "meaning": "the pair just popped: its cost and the node it belongs to"
+      }
+    ],
+    "steps": [
+      "Build an adjacency list from the edge list",
+      "Set dist[source] = 0 and every other dist to infinity, push (0, source)",
+      "Pop the smallest pair (d, node); skip it if node is already done",
+      "Mark node done; if it is the target, return d",
+      "For each edge (node -> next, w), if d + w < dist[next], lower dist[next] and push (dist[next], next)",
+      "When the heap empties, the target was unreachable"
+    ],
+    "template": {
+      "language": "python",
+      "code": "import heapq\nimport math\nfrom typing import List\n\n\ndef build_graph(n: int, edges: List[List[int]]) -> List[List[tuple]]:\n    \"\"\"Adjacency list from an edge list [u, v, w] (directed).\"\"\"\n    adj = [[] for _ in range(n)]\n    for u, v, w in edges:\n        adj[u].append((v, w))\n    return adj\n\n\ndef shortest_path(n: int, edges: List[List[int]], source: int, target: int) -> int:\n    adj = build_graph(n, edges)\n    dist = [math.inf] * n          # best known cost from source to each node\n    dist[source] = 0\n    done = [False] * n             # node already popped with its final cost\n    heap = [(0, source)]           # min-heap of (cost, node)\n    while heap:\n        d, node = heapq.heappop(heap)\n        if done[node]:             # stale copy: a cheaper one was popped first\n            continue\n        done[node] = True\n        if node == target:         # first pop of the target is its true distance\n            return d\n        for nxt, w in adj[node]:   # relax every outgoing edge\n            if d + w < dist[nxt]:\n                dist[nxt] = d + w\n                heapq.heappush(heap, (dist[nxt], nxt))\n    return -1                      # target unreachable",
+      "sample_call": "shortest_path(5, [[0,1,4],[0,2,1],[2,1,2],[1,3,1],[3,4,3],[2,4,8]], 0, 4)",
+      "expected": 7
+    },
+    "complexity": {
+      "time": "O(E log V)",
+      "space": "O(V + E)",
+      "why": "each edge can cause at most one heap push, and every push or pop costs O(log E), which is O(log V) up to a constant; the adjacency list plus the dist and done arrays hold V nodes and E edges"
+    },
+    "pitfalls": [
+      "negative weights break the argument that the first pop is final: use Bellman-Ford instead",
+      "forget to skip stale heap entries: a node is expanded once per improvement, so check done[node] right after popping",
+      "push (cost, node), not (node, cost): with the wrong order the heap compares node ids when costs tie and expands the wrong node",
+      "for problems with a limit such as k stops, the limit belongs in the state: push (cost, node, stops) and only relax while stops < k"
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            1,
+            2
+          ],
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            3,
+            4,
+            3
+          ],
+          [
+            2,
+            4,
+            8
+          ]
+        ],
+        "directed": true
+      },
+      "steps": [
+        {
+          "note": "Start with dist[0] = 0 and every other node at infinity; the heap holds only (0, 0).",
+          "labels": {
+            "0": "0",
+            "1": "inf",
+            "2": "inf",
+            "3": "inf",
+            "4": "inf"
+          },
+          "heap": [
+            [
+              0,
+              0
+            ]
+          ],
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "Pop (0, 0): node 0 is final. Relaxing 0->1 sets dist[1] = 4 and 0->2 sets dist[2] = 1.",
+          "labels": {
+            "0": "0",
+            "1": "4",
+            "2": "1",
+            "3": "inf",
+            "4": "inf"
+          },
+          "heap": [
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "highlight": [
+            0
+          ],
+          "visited": [
+            0
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Pop (1, 2): node 2 is final. Its edge 2->1 lowers dist[1] from 4 to 3, and 2->4 sets dist[4] = 9.",
+          "labels": {
+            "0": "0",
+            "1": "3",
+            "2": "1",
+            "3": "inf",
+            "4": "9"
+          },
+          "heap": [
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              9,
+              4
+            ]
+          ],
+          "highlight": [
+            2
+          ],
+          "visited": [
+            0,
+            2
+          ],
+          "edges": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "note": "Pop (3, 1): node 1 is final at 3, not 4. Relaxing 1->3 sets dist[3] = 4.",
+          "labels": {
+            "0": "0",
+            "1": "3",
+            "2": "1",
+            "3": "4",
+            "4": "9"
+          },
+          "heap": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              9,
+              4
+            ]
+          ],
+          "highlight": [
+            1
+          ],
+          "visited": [
+            0,
+            1,
+            2
+          ],
+          "edges": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Pop (4, 1): this is a stale copy of node 1, which is already done, so it is thrown away.",
+          "heap": [
+            [
+              4,
+              3
+            ],
+            [
+              9,
+              4
+            ]
+          ],
+          "visited": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Pop (4, 3): node 3 is final. Relaxing 3->4 lowers dist[4] from 9 to 7.",
+          "labels": {
+            "0": "0",
+            "1": "3",
+            "2": "1",
+            "3": "4",
+            "4": "7"
+          },
+          "heap": [
+            [
+              7,
+              4
+            ],
+            [
+              9,
+              4
+            ]
+          ],
+          "highlight": [
+            3
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "edges": [
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "note": "Pop (7, 4): node 4 is the target, so its first pop is the answer, 7; the stale (9, 4) is never used.",
+          "heap": [
+            [
+              9,
+              4
+            ]
+          ],
+          "highlight": [
+            4
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "output": 7
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Network Delay Time",
+      "source": "LeetCode 743",
+      "how": "run the template from the given source node k and answer with the largest final distance among reachable nodes"
+    },
+    {
+      "name": "Path With Minimum Effort",
+      "source": "LeetCode 1631",
+      "how": "grid nodes with edge weight = |height difference|; replace the sum with a running maximum and pop the smallest effort"
+    },
+    {
+      "name": "Cheapest Flights Within K Stops",
+      "source": "LeetCode 787",
+      "how": "push (cost, node, stops) and only relax a neighbour while stops < k, then take the best cost at the destination"
+    },
+    {
+      "name": "Minimum Cost to Make at Least One Valid Path in a Grid",
+      "source": "LeetCode 1368",
+      "how": "each cell offers four moves with cost 0 in the arrow direction and 1 otherwise; Dijkstra finds the cheapest exit"
+    },
+    {
+      "name": "Path with Maximum Probability",
+      "source": "LeetCode 1514",
+      "how": "same heap but ordered by the largest product of probabilities instead of the smallest sum"
+    }
+  ],
+  "related": [
+    "heap",
+    "bfs-shortest-path",
+    "bellman-ford",
+    "topological-sort"
+  ]
+}

@@ -1,0 +1,348 @@
+{
+  "id": "trie",
+  "title": "Trie (prefix tree)",
+  "path": [
+    "dsa",
+    "trees",
+    "special-trees",
+    "trie"
+  ],
+  "summary": "Each edge is a letter; a word is a path from the root, and words that share a beginning share the nodes on that path.",
+  "core_problem": {
+    "what_it_solves": "You have many strings and you keep asking whether one of them is stored, or which stored strings start with a given prefix: autocomplete, a spell checker, a word game on a letter board. A plain list costs O(total characters) per query because every query scans every word, and a hash set is worse still: it answers 'is this exact word here' quickly but cannot answer 'what starts with ca'. The key observation is that two words with the same beginning follow the same path out of the root, so the shared letters should be stored once. A trie turns the common part of the strings into common nodes, and a query then costs only the length of the thing being looked up, not the number of words stored.",
+    "signals": [
+      "design a structure that adds words and answers whether a word was added",
+      "autocomplete and search suggestions over a fixed word list",
+      "count how many stored words have a given prefix",
+      "find every dictionary word that appears on a grid or board",
+      "many strings share long beginnings",
+      "the same word set is queried many times"
+    ],
+    "brute_force": "Keep the words in a list and scan all of them for every query, comparing letter by letter: O(total characters stored) per query, so O(n · L) for a batch. A hash set fixes exact lookups but is useless for prefix questions, so you would still have to scan the whole set."
+  },
+  "general_solution": {
+    "idea": "Each node holds a map from one character to its child nodes and a flag saying whether a stored word ends here. Inserting a word walks from the root one character at a time: if the current node has no child for that character, create one, then move down. The walk never creates a node twice for the same prefix, so 'cat' and 'car' reuse the nodes for 'c' and 'ca' and only branch at the last letter. A word is not stored as a string at all: it is the is_end flag on the node the walk finishes on. Searching is the same walk - a missing character means the word is not stored, and finishing on a node with is_end set means it is - so the cost of a query is the length of the word, not the size of the dictionary.",
+    "state": [
+      {
+        "name": "root",
+        "meaning": "the node for the empty prefix; every insert and every search starts here"
+      },
+      {
+        "name": "node.children",
+        "meaning": "map from one character to the next node; one entry per distinct letter seen at this point"
+      },
+      {
+        "name": "node.is_end",
+        "meaning": "True when a stored word ends exactly at this node"
+      },
+      {
+        "name": "node",
+        "meaning": "the node the walk is standing on; it moves down one letter per step"
+      },
+      {
+        "name": "nodes",
+        "meaning": "how many nodes have been created, which is the number of distinct prefixes plus the root"
+      }
+    ],
+    "steps": [
+      "Start at the root, the node that stands for the empty prefix",
+      "For each character of the word, look it up in node.children",
+      "If the character is missing, create a child node, link it, and count it",
+      "Move node down to that child and repeat",
+      "After the last character, set node.is_end = True",
+      "To search, run the same walk and stop as soon as a character is missing"
+    ],
+    "template": {
+      "language": "python",
+      "code": "class TrieNode:\n    __slots__ = (\"children\", \"is_end\")\n\n    def __init__(self):\n        self.children = {}      # character -> child node\n        self.is_end = False     # a stored word ends here\n\n\ndef insert_words(words):\n    \"\"\"Insert every word into one trie and return how many nodes were created.\"\"\"\n    root = TrieNode()\n    nodes = 1                       # the root stands for the empty prefix\n    for word in words:\n        node = root\n        for ch in word:\n            if ch not in node.children:\n                node.children[ch] = TrieNode()\n                nodes += 1            # one node per distinct prefix, created once\n            node = node.children[ch]\n        node.is_end = True            # the word ends here, not deeper\n    return nodes",
+      "sample_call": "insert_words([\"cat\", \"car\", \"bat\"])",
+      "expected": 8
+    },
+    "complexity": {
+      "time": "O(total characters)",
+      "space": "O(total characters)",
+      "why": "each character of each word causes one dictionary lookup and at most one node creation, so the time is the total number of letters; the nodes are exactly the distinct prefixes, so the space is bounded by the total number of letters and is much smaller when the words share long prefixes"
+    },
+    "pitfalls": [
+      "setting is_end on every node the walk passes, not only the last one: then every prefix counts as a stored word",
+      "treating 'reached a node' as 'found the word': searching for 'ca' must check is_end, because 'ca' is only a prefix of 'car'",
+      "rebuilding the trie for every query: build it once from the word list, then answer all queries in O(word length)",
+      "in Word Search II, walking the trie again from the root for each board cell is O(cells · word length); walk the trie along with the DFS and drop a branch as soon as its node is gone"
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            7
+          ]
+        ],
+        "directed": true
+      },
+      "steps": [
+        {
+          "note": "The trie starts as one node, the root, which stands for the empty prefix.",
+          "labels": {
+            "0": "''"
+          },
+          "vars": {
+            "node_count": 1
+          },
+          "highlight": [
+            0
+          ],
+          "visited": [
+            0
+          ]
+        },
+        {
+          "note": "Inserting 'cat': the root has no child 'c', so node 1 is created and the walk moves down to it.",
+          "labels": {
+            "0": "''",
+            "1": "c"
+          },
+          "vars": {
+            "node_count": 2
+          },
+          "highlight": [
+            1
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "visited": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "The letters 'a' and 't' are new as well, so nodes 2 and 3 are created; node 3 gets is_end = True, which is what stores the word 'cat'.",
+          "labels": {
+            "0": "''",
+            "1": "c",
+            "2": "ca",
+            "3": "cat"
+          },
+          "vars": {
+            "node_count": 4
+          },
+          "highlight": [
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "note": "Inserting 'car' walks through the existing nodes 1 and 2 for 'c' and 'ca'; only 'r' is new, so the count grows by one to 5.",
+          "labels": {
+            "0": "''",
+            "1": "c",
+            "2": "ca",
+            "3": "cat",
+            "4": "car"
+          },
+          "vars": {
+            "node_count": 5
+          },
+          "highlight": [
+            4
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "note": "Inserting 'bat' shares no prefix with 'cat', so it adds three new nodes: 5, 6 and 7.",
+          "labels": {
+            "0": "''",
+            "1": "c",
+            "2": "ca",
+            "3": "cat",
+            "4": "car",
+            "5": "b",
+            "6": "ba",
+            "7": "bat"
+          },
+          "vars": {
+            "node_count": 8
+          },
+          "highlight": [
+            7
+          ],
+          "edges": [
+            [
+              0,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "note": "All three words are stored: 7 letter nodes plus the root. Keeping the words as separate strings would need 9 letter nodes, so the shared 'c' and 'ca' saved 2.",
+          "labels": {
+            "0": "''",
+            "1": "c",
+            "2": "ca",
+            "3": "cat",
+            "4": "car",
+            "5": "b",
+            "6": "ba",
+            "7": "bat"
+          },
+          "vars": {
+            "node_count": 8
+          },
+          "highlight": [
+            3,
+            4,
+            7
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "output": [
+            "cat",
+            "car",
+            "bat"
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Implement Trie (Prefix Tree)",
+      "source": "LeetCode 208",
+      "how": "the template itself: insert walks the letters, search walks them again and checks is_end"
+    },
+    {
+      "name": "Design Add and Search Words Data Structure",
+      "source": "LeetCode 211",
+      "how": "a '.' in the search word means try every child of the current node instead of one letter"
+    },
+    {
+      "name": "Word Search II",
+      "source": "LeetCode 212",
+      "how": "put the whole word list in a trie, then DFS the board and prune a cell as soon as its letter has no node"
+    },
+    {
+      "name": "Replace Words",
+      "source": "LeetCode 648",
+      "how": "for each word, walk the trie and stop at the first node whose is_end is set"
+    },
+    {
+      "name": "Longest Word in Dictionary",
+      "source": "LeetCode 720",
+      "how": "insert the words in sorted order and keep the longest one that ends at a node with is_end"
+    },
+    {
+      "name": "Map Sum Pairs",
+      "source": "LeetCode 677",
+      "how": "store a running sum on every node instead of a boolean, so a prefix query reads one node"
+    }
+  ],
+  "related": [
+    "hashing",
+    "string-patterns",
+    "backtracking-constraints",
+    "special-trees"
+  ]
+}

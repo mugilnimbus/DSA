@@ -1,0 +1,212 @@
+{
+  "id": "dummy-head-merge",
+  "title": "Merge with a dummy head",
+  "path": [
+    "dsa",
+    "linked-lists",
+    "dummy-head-merge"
+  ],
+  "summary": "Start from a dummy node and append to a tail pointer, so the first node is never a special case.",
+  "core_problem": {
+    "what_it_solves": "You have to build or edit a list by appending nodes: merging two sorted lists, splitting one list in two, or deleting a node. The first node of the result is often not known until you have read the data, so the usual code writes the head as a special case: head starts as None, then an if head is None branch for the first node and a plain append for the rest. That branch is where the bugs live: miss it and the first node is silently lost, and every function that builds a list repeats it. The pattern is to allocate one throwaway node in front of the real list, keep a tail pointer naming the last node added, and append the same way every time; the answer is simply dummy.next.",
+    "signals": [
+      "merge two sorted lists into one",
+      "the first node of the answer is not known in advance",
+      "remove a node, and it may be the head",
+      "split or partition a list into two parts",
+      "build a list by appending one node at a time",
+      "the length of the result changes as you go"
+    ],
+    "brute_force": "Handle the head with its own branch and append the rest with a tail pointer: it works, but that head branch is copied into every function that builds or edits a list, and an off-by-one there drops or duplicates the first node."
+  },
+  "general_solution": {
+    "idea": "Before any real node exists you allocate one extra node, the dummy, and point tail at it. Every append is then the same two statements - tail.next = node, then tail = tail.next - whether the list was empty or already held a hundred nodes, because the dummy always sits in front of the first real node. Nothing inside the loop tests for an empty list. For a merge you also hold the two input heads and hand the smaller one to the tail; for a removal you park a second pointer a fixed number of nodes ahead, so the node just before the target is found without counting the whole list. When the work ends the answer is dummy.next, which is None if nothing was appended.",
+    "state": [
+      {
+        "name": "dummy",
+        "meaning": "a node that is never part of the answer; dummy.next is the head of the result"
+      },
+      {
+        "name": "tail",
+        "meaning": "the last node appended so far; the next node is always hung here"
+      },
+      {
+        "name": "fast",
+        "meaning": "held n + 1 nodes ahead of slow, so the gap stays fixed"
+      },
+      {
+        "name": "slow",
+        "meaning": "ends on the node just before the one to remove"
+      }
+    ],
+    "steps": [
+      "Create the dummy node and set tail = dummy",
+      "For every node to keep, write tail.next = node and then tail = tail.next",
+      "Never test for an empty list inside the loop: the append is the same statement every time",
+      "For a removal, park fast n + 1 nodes ahead of the dummy and move both until fast falls off the end",
+      "After the loop, link tail to whatever is left of the other list",
+      "Return dummy.next, which is None when nothing was appended"
+    ],
+    "template": {
+      "language": "python",
+      "code": "class ListNode:\n    def __init__(self, val=0, next=None):\n        self.val, self.next = val, next\n\ndef build_list(values):\n    \"\"\"Dummy head + tail pointer: the first node is appended like any other.\"\"\"\n    dummy = ListNode()\n    tail = dummy\n    for v in values:\n        tail.next = ListNode(v)   # hang the new node on the tail\n        tail = tail.next          # then move the tail to it\n    return dummy.next\n\ndef to_list(head):\n    out = []\n    while head:\n        out.append(head.val)\n        head = head.next\n    return out\n\ndef merge_two_sorted(a, b):\n    \"\"\"Merge two sorted lists with one dummy head and one tail pointer.\"\"\"\n    dummy = ListNode()\n    tail = dummy\n    while a and b:\n        if a.val <= b.val:\n            tail.next, a = a, a.next\n        else:\n            tail.next, b = b, b.next\n        tail = tail.next\n    tail.next = a or b            # link whatever is left of the other list\n    return to_list(dummy.next)\n\ndef remove_nth_from_end(values, n):\n    head = build_list(values)\n    dummy = ListNode(0, head)     # dummy in front: index 0 is not special\n    fast = slow = dummy\n    for _ in range(n + 1):        # keep a gap of n + 1 nodes\n        fast = fast.next\n    while fast:                   # move both until fast falls off the end\n        fast, slow = fast.next, slow.next\n    slow.next = slow.next.next    # unlink the n-th node from the end\n    return to_list(dummy.next)",
+      "sample_call": "remove_nth_from_end([1, 2, 3, 4, 5], 2)",
+      "expected": [
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "each node is touched once by a pointer that only moves forward, and the only extra storage is the dummy node plus a few pointers"
+    },
+    "pitfalls": [
+      "returning head instead of dummy.next: head still names the old first node, which a removal may have deleted - always return dummy.next",
+      "writing tail = tail.next before tail.next = node: on an empty list tail.next is None and the assignment crashes - hang the node first, then move the tail",
+      "moving fast only n steps: slow then lands on the node to delete and two nodes disappear - keep the gap at n + 1 nodes",
+      "forgetting the final tail.next = a or b in a merge: the result stops at the last node compared and the rest of the other list is lost"
+    ],
+    "animation": {
+      "kind": "linked-list",
+      "input": [
+        "D",
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "steps": [
+        {
+          "pointers": {
+            "slow": 0,
+            "fast": 0
+          },
+          "next": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            null
+          ],
+          "vars": {
+            "n": 2
+          },
+          "note": "A dummy node D sits in front of the list and both pointers start on it, so deleting the first node needs no special case."
+        },
+        {
+          "pointers": {
+            "slow": 0,
+            "fast": 3
+          },
+          "highlight": [
+            3
+          ],
+          "note": "Walk fast n + 1 = 3 nodes forward from the dummy: it lands on 3, which fixes the gap between the two pointers."
+        },
+        {
+          "pointers": {
+            "slow": 1,
+            "fast": 4
+          },
+          "highlight": [
+            1,
+            4
+          ],
+          "note": "Move both one step: fast goes to 4 and slow leaves the dummy for 1."
+        },
+        {
+          "pointers": {
+            "slow": 2,
+            "fast": 5
+          },
+          "highlight": [
+            2,
+            5
+          ],
+          "note": "Move both again: fast is on 5, the last node, and slow is on 2; the gap is still 3 nodes."
+        },
+        {
+          "pointers": {
+            "slow": 3,
+            "fast": null
+          },
+          "highlight": [
+            3
+          ],
+          "note": "fast falls off the end, so the loop stops with slow on 3, the node just before the one to delete."
+        },
+        {
+          "pointers": {
+            "slow": 3,
+            "fast": null
+          },
+          "next": [
+            1,
+            2,
+            3,
+            5,
+            null,
+            null
+          ],
+          "done": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "output": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "note": "slow.next = slow.next.next makes 3 point straight to 5, so 4 leaves the list and the answer is [1, 2, 3, 5]."
+        }
+      ],
+      "caption": "Remove the 2nd node from the end of 1→2→3→4→5. D is the dummy node."
+    }
+  },
+  "problems": [
+    {
+      "name": "Merge Two Sorted Lists",
+      "source": "LeetCode 21",
+      "how": "the template: one dummy, one tail, always append the smaller head"
+    },
+    {
+      "name": "Remove Nth Node From End of List",
+      "source": "LeetCode 19",
+      "how": "a gap of n + 1 nodes puts slow on the node before the one to unlink"
+    },
+    {
+      "name": "Partition List",
+      "source": "LeetCode 86",
+      "how": "two dummy heads, one for the less-than list and one for the greater-or-equal list, then join them"
+    },
+    {
+      "name": "Remove Linked List Elements",
+      "source": "LeetCode 203",
+      "how": "a dummy in front lets the head be dropped by the same unlink statement"
+    },
+    {
+      "name": "Reverse Linked List II",
+      "source": "LeetCode 92",
+      "how": "dummy in front, then walk to position m and splice the reversed piece back in"
+    },
+    {
+      "name": "Sort List",
+      "source": "LeetCode 148",
+      "how": "split with two pointers, sort each half, and merge them with the dummy-head merge"
+    }
+  ],
+  "related": [
+    "linked-lists",
+    "fast-slow-pointers",
+    "list-reversal",
+    "k-way-merge"
+  ]
+}

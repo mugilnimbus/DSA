@@ -1,0 +1,248 @@
+{
+  "id": "top-k",
+  "title": "Top k",
+  "path": [
+    "dsa",
+    "stacks-queues",
+    "heap",
+    "top-k"
+  ],
+  "summary": "Keep a min-heap of size k: push every item, pop the root when the heap grows past k, and it ends holding the k best.",
+  "core_problem": {
+    "what_it_solves": "You must keep only the k largest (or k smallest, or k most frequent) items out of n, and sorting everything to do it feels natural. Sorting costs O(n log n) and does work you throw away: once the array is ordered you discard all but k items. When k is small next to n, or when items arrive one at a time and you must answer at any moment, you only ever need to know the current best k. A min-heap of size k gives you exactly that: the root is always the weakest value you are still keeping, so one comparison decides whether a new item belongs in the answer.",
+    "signals": [
+      "find the kth largest or kth smallest element",
+      "return the top k most frequent items",
+      "k closest points, k biggest values, k most common words",
+      "the data arrives as a stream and the answer is needed after every item",
+      "k is much smaller than n, so ordering the whole input is wasteful",
+      "merge k sorted lists and keep only the best k results"
+    ],
+    "brute_force": "Sort the whole array and cut off the last k items: O(n log n) time and O(n) space. Scanning for the maximum k times costs O(nk). For a stream, re-sorting after every arrival costs O(n log n) per item."
+  },
+  "general_solution": {
+    "idea": "Keep one list that is a min-heap and never let it grow past k items. For each incoming value, push it, then if the heap holds k + 1 items pop the root. Because a min-heap stores its smallest element at index 0, that pop removes exactly the weakest value seen so far, and that value can never be in the top k again. After n pushes the heap holds the k largest values, with heap[0] equal to the kth largest. The heap array is the only storage: nothing is sorted, nothing is rescanned, and each push or pop touches only log k levels.",
+    "state": [
+      {
+        "name": "heap",
+        "meaning": "min-heap of at most k items; heap[0] is the smallest value still kept"
+      },
+      {
+        "name": "k",
+        "meaning": "how many items to keep; the heap is trimmed as soon as it holds k + 1"
+      },
+      {
+        "name": "counts",
+        "meaning": "for frequency questions, a map from value to how many times it appeared"
+      }
+    ],
+    "steps": [
+      "Count occurrences first if the question is about frequency, not size",
+      "Push each item onto the min-heap",
+      "After each push, if len(heap) > k, pop the root",
+      "When the input is exhausted, the heap holds the k best and heap[0] is the kth largest",
+      "Sort the heap, or pop it empty, if the answer must come out in order"
+    ],
+    "template": {
+      "language": "python",
+      "code": "import heapq\n\ndef top_k_largest(nums, k):\n    heap = []                          # min-heap, never more than k items\n    for x in nums:\n        heapq.heappush(heap, x)\n        if len(heap) > k:\n            heapq.heappop(heap)          # root is the weakest value kept\n    return sorted(heap, reverse=True)   # heap[0] is the kth largest",
+      "sample_call": "top_k_largest([3, 1, 5, 1, 2, 4], 2)",
+      "expected": [
+        5,
+        4
+      ]
+    },
+    "complexity": {
+      "time": "O(n log k)",
+      "space": "O(k)",
+      "why": "each of the n items causes one push and at most one pop, and each heap operation walks log k levels; the heap never holds more than k + 1 values"
+    },
+    "pitfalls": [
+      "forgetting the pop when len(heap) > k: the heap grows to n items and the cost silently becomes O(n log n)",
+      "heap[0] is the kth largest, not the largest; sort the heap (or use heapq.nlargest) if you need the biggest first",
+      "pushing everything into a max-heap and popping k times works but keeps all n items in memory; a min-heap of size k keeps memory at O(k)",
+      "with tuple entries like (count, value), ties compare the second field, so values that are not comparable with each other break the heap; push a tie-breaker index instead"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        3,
+        1,
+        5,
+        1,
+        2,
+        4
+      ],
+      "steps": [
+        {
+          "note": "Start with an empty heap and k = 2. Push 3: the heap is [3], still under the limit, so nothing is popped.",
+          "pointers": {
+            "i": 0
+          },
+          "highlight": [
+            0
+          ],
+          "heap": [
+            3
+          ],
+          "output": null
+        },
+        {
+          "note": "Push 1: the heap is [1, 3] with the smallest at the front. Two items is exactly k, so no pop yet.",
+          "pointers": {
+            "i": 1
+          },
+          "done": [
+            0
+          ],
+          "heap": [
+            1,
+            3
+          ],
+          "output": null,
+          "highlight": [
+            1
+          ]
+        },
+        {
+          "note": "Push 5: the heap becomes [1, 3, 5], which is one too many, so the root 1 is popped and is gone for good.",
+          "pointers": {
+            "i": 2
+          },
+          "done": [
+            0,
+            1
+          ],
+          "heap": [
+            3,
+            5
+          ],
+          "output": null,
+          "highlight": [
+            2
+          ]
+        },
+        {
+          "note": "Push 1 again: 1 is smaller than the root 3, so it is pushed and immediately popped; the heap is unchanged.",
+          "pointers": {
+            "i": 3
+          },
+          "done": [
+            0,
+            1,
+            2
+          ],
+          "heap": [
+            3,
+            5
+          ],
+          "output": null,
+          "highlight": [
+            3
+          ]
+        },
+        {
+          "note": "Push 2: the heap is [2, 3, 5] and 2 becomes the root, so 2 is popped. The best two so far are still 3 and 5.",
+          "pointers": {
+            "i": 4
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "heap": [
+            3,
+            5
+          ],
+          "output": null,
+          "highlight": [
+            4
+          ]
+        },
+        {
+          "note": "Push 4: the heap is [3, 4, 5]; popping removes 3, leaving 4 and 5 as the two largest seen.",
+          "pointers": {
+            "i": 5
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "heap": [
+            4,
+            5
+          ],
+          "output": null,
+          "highlight": [
+            5
+          ]
+        },
+        {
+          "note": "The input is exhausted: the heap holds the 2 largest values, 4 and 5, and heap[0] is the kth largest. Sorting gives [5, 4].",
+          "pointers": {
+            "i": null
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "heap": [
+            4,
+            5
+          ],
+          "output": [
+            5,
+            4
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Kth Largest Element in an Array",
+      "source": "LeetCode 215",
+      "how": "exactly the template with k = n - index + 1; the answer is heap[0] after one pass"
+    },
+    {
+      "name": "Top K Frequent Elements",
+      "source": "LeetCode 347",
+      "how": "count occurrences in a hash map, then push (count, value) pairs into a size-k min-heap"
+    },
+    {
+      "name": "K Closest Points to Origin",
+      "source": "LeetCode 973",
+      "how": "push (distance, x, y) into a size-k min-heap so the farthest point is the one popped"
+    },
+    {
+      "name": "Kth Smallest Element in a Sorted Matrix",
+      "source": "LeetCode 378",
+      "how": "push the first element of each row and repeatedly pop the smallest, pushing the cell below it"
+    },
+    {
+      "name": "Kth Largest Element in a Stream",
+      "source": "LeetCode 703",
+      "how": "the same size-k min-heap kept across calls, one add per new value"
+    },
+    {
+      "name": "Top K Frequent Words",
+      "source": "LeetCode 692",
+      "how": "push (count, word) with a reversed-word tie-breaker so equal counts order alphabetically"
+    }
+  ],
+  "related": [
+    "heap",
+    "k-way-merge",
+    "two-heaps",
+    "sorting-based"
+  ]
+}

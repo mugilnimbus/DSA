@@ -1,0 +1,384 @@
+{
+  "id": "topological-sort",
+  "title": "Topological sort",
+  "path": [
+    "dsa",
+    "graphs",
+    "topological-sort"
+  ],
+  "summary": "Repeatedly take a node with in-degree 0, put it in the answer, and delete its outgoing edges; if some node never reaches in-degree 0, the graph has a cycle.",
+  "core_problem": {
+    "what_it_solves": "You have items that must be done in some order: courses with prerequisites, build tasks, letters of an alphabet, jobs that read each other's output. The constraints form a directed graph and you need one order in which every edge points forward. Trying all permutations costs n! and even checking a single candidate order costs O(V + E). The key observation is that a node whose in-degree is 0 has no unfinished prerequisite, so it can be placed next; placing it deletes one edge and may free new nodes. If the graph has a cycle, the nodes on it never reach in-degree 0, and the produced order comes out short — which is exactly the cycle test.",
+    "signals": [
+      "prerequisites, dependencies, or 'must be finished before'",
+      "find any valid order or sequence that satisfies the rules",
+      "can all tasks be completed, or is there a circular dependency?",
+      "the input gives pairs (a, b) meaning a before b",
+      "build order, compile order, event order, alphabet order",
+      "counting how many things point into each node"
+    ],
+    "brute_force": "Try all V! permutations and check each one against every edge: O(V! · (V + E)). Even backtracking over edges re-walks the same blocked nodes many times, because a node cannot be placed until all of its prerequisites are placed."
+  },
+  "general_solution": {
+    "idea": "Store the graph as adjacency lists plus one counter per node, indeg[v]: the number of edges still pointing into v. Every node with indeg 0 has no unfinished prerequisite, so it goes into a queue. Pop a node, append it to the answer, and for each edge leaving it decrement the target's counter; when a counter reaches 0 that node becomes ready and joins the queue. Each edge is removed exactly once and each node is queued exactly once, so the whole run is linear in the graph. A node is only popped after all of its prerequisites have been popped, so the answer respects every edge; if a cycle exists, its nodes never reach 0 and the answer is shorter than V.",
+    "state": [
+      {
+        "name": "indeg",
+        "meaning": "per node, how many incoming edges are still unremoved; 0 means the node is ready"
+      },
+      {
+        "name": "queue",
+        "meaning": "nodes that are ready now (in-degree 0), taken front first"
+      },
+      {
+        "name": "order",
+        "meaning": "the answer, appended at the moment a node becomes ready"
+      },
+      {
+        "name": "adj",
+        "meaning": "outgoing edges of each node, used to decrement indeg"
+      }
+    ],
+    "steps": [
+      "Build adj and indeg from the edge list: for [a, b], append b to adj[a] and add 1 to indeg[b]",
+      "Push every node with indeg 0 into the queue",
+      "While the queue is not empty, pop a node from the front and append it to order",
+      "For each neighbour of that node, decrement its indeg; if it hits 0, push it",
+      "Return order if it holds all V nodes, otherwise return [] to report a cycle"
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import deque\n\ndef topo_order(n, edges):\n    \"\"\"edges[i] = [a, b] means a must come before b.\n    Returns one valid order, or [] if the graph has a cycle.\"\"\"\n    adj = [[] for _ in range(n)]\n    indeg = [0] * n\n    for a, b in edges:\n        adj[a].append(b)\n        indeg[b] += 1                  # one more prerequisite for b\n\n    queue = deque(i for i in range(n) if indeg[i] == 0)   # nothing blocks it yet\n    order = []\n    while queue:\n        node = queue.popleft()          # safe to place now\n        order.append(node)\n        for nxt in adj[node]:\n            indeg[nxt] -= 1             # this edge is gone\n            if indeg[nxt] == 0:\n                queue.append(nxt)        # all its prerequisites are placed\n    return order if len(order) == n else []",
+      "sample_call": "topo_order(6, [[2, 0], [2, 3], [3, 1], [4, 0], [4, 1], [5, 2], [5, 4]])",
+      "expected": [
+        5,
+        2,
+        4,
+        3,
+        0,
+        1
+      ]
+    },
+    "complexity": {
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "why": "every node is pushed and popped once and every edge is walked once; the counters, the queue and the adjacency lists hold at most V nodes and E edges"
+    },
+    "pitfalls": [
+      "returning order without checking len(order) == n: nodes on a cycle never reach in-degree 0, so a short order is the cycle signal — return [] or raise",
+      "using a list with pop(0) instead of collections.deque: each pop costs O(V) and the run becomes O(V^2)",
+      "decrementing the wrong end: for an edge [a, b], only b's in-degree drops when a is placed; dropping a's counts the edge backwards and hides cycles",
+      "assuming the order is unique: any valid order is accepted, but if the problem asks for the lexicographically smallest one, replace the FIFO queue with a min-heap"
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "edges": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            4
+          ]
+        ],
+        "directed": true
+      },
+      "steps": [
+        {
+          "note": "Count in-degrees first: only node 5 has in-degree 0, so it is the only node with no prerequisites and it is the only thing in the queue.",
+          "output": [],
+          "labels": {
+            "0": 2,
+            "1": 2,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 0
+          },
+          "queue": [
+            5
+          ],
+          "visited": [],
+          "highlight": [
+            5
+          ]
+        },
+        {
+          "note": "Pop 5 and append it to the order. Its edges 5→2 and 5→4 drop the in-degree of 2 and 4 from 1 to 0, so both become ready.",
+          "output": [
+            5
+          ],
+          "labels": {
+            "0": 2,
+            "1": 2,
+            "2": 0,
+            "3": 1,
+            "4": 0,
+            "5": 0
+          },
+          "queue": [
+            2,
+            4
+          ],
+          "visited": [
+            5
+          ],
+          "highlight": [
+            5
+          ],
+          "edges": [
+            [
+              5,
+              2
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        },
+        {
+          "note": "Pop 2. Edge 2→3 makes node 3 ready (in-degree 1 → 0), but edge 2→0 only takes node 0 from in-degree 2 to 1, so 0 stays blocked.",
+          "output": [
+            5,
+            2
+          ],
+          "labels": {
+            "0": 1,
+            "1": 2,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "queue": [
+            4,
+            3
+          ],
+          "visited": [
+            5,
+            2
+          ],
+          "highlight": [
+            2
+          ],
+          "edges": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Pop 4. Edge 4→0 brings node 0 to in-degree 0 and it joins the queue; edge 4→1 leaves node 1 at in-degree 1 because 3→1 is still there.",
+          "output": [
+            5,
+            2,
+            4
+          ],
+          "labels": {
+            "0": 0,
+            "1": 1,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "queue": [
+            3,
+            0
+          ],
+          "visited": [
+            5,
+            2,
+            4
+          ],
+          "highlight": [
+            4
+          ],
+          "edges": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Pop 3. Its only edge 3→1 drops node 1 to in-degree 0, so 1 becomes ready behind node 0.",
+          "output": [
+            5,
+            2,
+            4,
+            3
+          ],
+          "labels": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "queue": [
+            0,
+            1
+          ],
+          "visited": [
+            5,
+            2,
+            4,
+            3
+          ],
+          "highlight": [
+            3
+          ],
+          "edges": [
+            [
+              3,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Pop 0. It has no outgoing edges, so nothing becomes ready and the queue shrinks to just node 1.",
+          "output": [
+            5,
+            2,
+            4,
+            3,
+            0
+          ],
+          "labels": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "queue": [
+            1
+          ],
+          "visited": [
+            5,
+            2,
+            4,
+            3,
+            0
+          ],
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "Pop 1. The queue is empty and the order holds all 6 nodes, so there is no cycle: [5, 2, 4, 3, 0, 1].",
+          "output": [
+            5,
+            2,
+            4,
+            3,
+            0,
+            1
+          ],
+          "labels": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "queue": [],
+          "visited": [
+            5,
+            2,
+            4,
+            3,
+            0,
+            1
+          ],
+          "highlight": [
+            1
+          ]
+        }
+      ],
+      "caption": "The small number under a node is its in-degree: how many arrows into it are still waiting."
+    }
+  },
+  "problems": [
+    {
+      "name": "Course Schedule",
+      "source": "LeetCode 207",
+      "how": "each course is a node and each prerequisite an edge; the answer is yes exactly when the order covers all n courses"
+    },
+    {
+      "name": "Course Schedule II",
+      "source": "LeetCode 210",
+      "how": "the template itself: return the order list, or an empty list when it is shorter than n"
+    },
+    {
+      "name": "Alien Dictionary",
+      "source": "LeetCode 269",
+      "how": "compare adjacent words to get 'x before y' edges, then run Kahn's algorithm on the letters"
+    },
+    {
+      "name": "Longest Increasing Path in a Matrix",
+      "source": "LeetCode 329",
+      "how": "cells are nodes and each increasing step is an edge; longest path is DP taken in topological order"
+    },
+    {
+      "name": "Find Eventual Safe States",
+      "source": "LeetCode 802",
+      "how": "peel nodes with in-degree 0 repeatedly; whatever is never peeled lies on or behind a cycle"
+    },
+    {
+      "name": "Minimum Height Trees",
+      "source": "LeetCode 310",
+      "how": "same peeling on an undirected graph: remove all leaves in rounds until 1 or 2 nodes remain"
+    }
+  ],
+  "related": [
+    "graph-traversal",
+    "shortest-path",
+    "custom-sort",
+    "heap"
+  ]
+}

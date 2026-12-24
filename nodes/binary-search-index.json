@@ -1,0 +1,226 @@
+{
+  "id": "binary-search-index",
+  "title": "Binary search on index",
+  "path": [
+    "dsa",
+    "ordered-search",
+    "binary-search-index"
+  ],
+  "summary": "Keep a range [lo, hi] that must contain the answer and halve it each step.",
+  "core_problem": {
+    "what_it_solves": "You must find something inside data that is already ordered: the index of a value, the first position where a condition turns true, or the boundary between two groups. Walking from the left costs O(n) per query, and with many queries or a very large array that cost dominates. The key observation is that one comparison at the middle index says which half of the range can never hold the answer: if nums[mid] is too small, every index up to mid is too small, and if nums[mid] is big enough, the answer is mid or earlier. Each comparison therefore deletes half of what is left, so 15 items settle in 4 steps and a million in about 20.",
+    "signals": [
+      "the array is sorted, or sorting it first is allowed",
+      "find the index of a target, or the first / last position where a condition becomes true",
+      "count how many items are less than or equal to x, or where a new value would be inserted",
+      "the data splits into a 'no' part followed by a 'yes' part and you need the boundary",
+      "the array is rotated, so it is sorted except for one break",
+      "n is large and the same question is asked many times"
+    ],
+    "brute_force": "Scan left to right until the condition holds: O(n) per query, so O(n * q) for q queries. On a rotated array, or when you must find a boundary, the scan is still O(n) and cannot be beaten by looking at fewer items."
+  },
+  "general_solution": {
+    "idea": "Two indexes describe the slice of the array that could still hold the answer: lo at the left edge and hi at the right edge. Each step looks at mid = (lo + hi) // 2 and asks one question about nums[mid], and the answer to that question decides which half survives. If nums[mid] is too small, indexes lo..mid are all too small, so lo jumps to mid + 1; if nums[mid] is big enough, mid itself is a valid answer but maybe not the first one, so it is recorded and hi drops to mid - 1. The recorded answer is never inside a range that gets thrown away, so when lo passes hi the loop has examined only about log2(n) items and the recorded index is the first one that satisfies the condition.",
+    "state": [
+      {
+        "name": "lo",
+        "meaning": "left edge of the range that can still hold the answer"
+      },
+      {
+        "name": "hi",
+        "meaning": "right edge of that range; the loop runs while lo <= hi"
+      },
+      {
+        "name": "mid",
+        "meaning": "(lo + hi) // 2, the index tested in this step"
+      },
+      {
+        "name": "found",
+        "meaning": "the best index seen so far that satisfies the condition, -1 if none yet"
+      }
+    ],
+    "steps": [
+      "Set lo = 0 and hi = n - 1 (or hi = n for the half-open form)",
+      "While lo <= hi, compute mid = (lo + hi) // 2",
+      "If nums[mid] satisfies the condition, record found = mid and set hi = mid - 1",
+      "Otherwise set lo = mid + 1",
+      "Stop when lo passes hi; found is the first index that satisfies the condition, or -1",
+      "If the value may be absent, check nums[found] before returning it"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def first_at_least(nums, target):\n    lo, hi = 0, len(nums) - 1      # the answer, if any, lies inside [lo, hi]\n    found = -1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] >= target:     # mid works, but an earlier index might too\n            found = mid\n            hi = mid - 1            # keep only the left half\n        else:\n            lo = mid + 1            # nums[mid] is too small: drop the left half\n    return found",
+      "sample_call": "first_at_least([-9, -4, 1, 3, 5, 7, 9, 12, 15, 18, 21, 25, 30, 36, 40], 15)",
+      "expected": 8
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(1)",
+      "why": "On the sample the candidate range holds 15, then 7, then 3, then 1 index, then 0, so the loop runs floor(log2 n) + 1 = 4 times; each step only reassigns lo, hi, mid and found, so no extra array is built"
+    },
+    "pitfalls": [
+      "pair the loop condition with the range: hi = n - 1 goes with lo <= hi, and hi = n (half-open) goes with lo < hi; mixing them either skips the last index or loops forever",
+      "write hi = mid - 1 after a hit, not hi = mid: with hi = mid the range never shrinks when mid == lo and the loop spins",
+      "returning lo when the value is missing gives the insertion point, not a match: verify nums[lo] == target if the answer must be -1",
+      "(lo + hi) overflows fixed-size integers in C++ and Java; use lo + (hi - lo) // 2 there. Python integers do not overflow"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        -9,
+        -4,
+        1,
+        3,
+        5,
+        7,
+        9,
+        12,
+        15,
+        18,
+        21,
+        25,
+        30,
+        36,
+        40
+      ],
+      "steps": [
+        {
+          "note": "Start with the whole array as the candidate range: lo = 0 and hi = 14 cover all 15 values.",
+          "pointers": {
+            "lo": 0,
+            "hi": 14
+          },
+          "window": [
+            0,
+            14
+          ],
+          "vars": {
+            "target": 15,
+            "found": -1
+          }
+        },
+        {
+          "note": "mid = (0 + 14) // 2 = 7 and nums[7] = 12 is below 15, so indexes 0..7 are all too small.",
+          "pointers": {
+            "lo": 0,
+            "hi": 14
+          },
+          "highlight": [
+            7
+          ],
+          "window": [
+            0,
+            14
+          ],
+          "vars": {
+            "target": 15,
+            "found": -1
+          }
+        },
+        {
+          "note": "lo moved to 8; mid = (8 + 14) // 2 = 11 and nums[11] = 25 is at least 15, so index 11 works and is recorded while hi drops to 10.",
+          "pointers": {
+            "lo": 8,
+            "hi": 14
+          },
+          "highlight": [
+            11
+          ],
+          "window": [
+            8,
+            14
+          ],
+          "vars": {
+            "target": 15,
+            "found": 11
+          }
+        },
+        {
+          "note": "mid = (8 + 10) // 2 = 9 and nums[9] = 18 is also at least 15, so found improves to 9 and hi drops to 8.",
+          "pointers": {
+            "lo": 8,
+            "hi": 10
+          },
+          "highlight": [
+            9
+          ],
+          "window": [
+            8,
+            10
+          ],
+          "vars": {
+            "target": 15,
+            "found": 9
+          }
+        },
+        {
+          "note": "mid = (8 + 8) // 2 = 8 and nums[8] = 15 is exactly the target, so found becomes 8 and hi falls to 7.",
+          "pointers": {
+            "lo": 8,
+            "hi": 8
+          },
+          "highlight": [
+            8
+          ],
+          "window": [
+            8,
+            8
+          ],
+          "vars": {
+            "target": 15,
+            "found": 8
+          }
+        },
+        {
+          "note": "lo = 8 is now past hi = 7, the range is empty and the loop stops after 4 comparisons: the first value at least 15 sits at index 8.",
+          "pointers": {
+            "lo": 8,
+            "hi": 7
+          },
+          "done": [
+            8
+          ],
+          "output": 8
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Binary Search",
+      "source": "LeetCode 704",
+      "how": "the template with the condition nums[mid] == target; a hit returns mid, a miss moves lo or hi"
+    },
+    {
+      "name": "Search Insert Position",
+      "source": "LeetCode 35",
+      "how": "run the loop for 'first index with value >= target'; when the value is absent, lo is the insertion index"
+    },
+    {
+      "name": "Find First and Last Position of Element in Sorted Array",
+      "source": "LeetCode 34",
+      "how": "run the search twice with '>=' and '<=' to get the left and right boundary of the block of equal values"
+    },
+    {
+      "name": "Search in Rotated Sorted Array",
+      "source": "LeetCode 33",
+      "how": "at mid, one half is sorted; test whether the target lies inside that sorted half and move lo or hi accordingly"
+    },
+    {
+      "name": "Find Peak Element",
+      "source": "LeetCode 162",
+      "how": "compare nums[mid] with nums[mid + 1] and throw away the half that cannot contain a peak"
+    },
+    {
+      "name": "First Bad Version",
+      "source": "LeetCode 278",
+      "how": "the array is the sequence of versions and the condition isBadVersion(mid) is monotone, so binary search finds the first true"
+    }
+  ],
+  "related": [
+    "binary-search-answer",
+    "sorting-based",
+    "two-pointers",
+    "ordered-search"
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "id": "tree-construction",
+  "title": "Tree construction",
+  "path": [
+    "dsa",
+    "trees",
+    "tree-construction"
+  ],
+  "summary": "Preorder names the root, inorder says how to split the rest into left and right subtrees; recurse on each half.",
+  "core_problem": {
+    "what_it_solves": "You are handed two traversal lists of the same tree and must rebuild the tree, or you must write a tree out as a flat list and read it back. Rebuilding by hand does not scale, and finding the root by scanning the inorder list for it costs O(n) per node, O(n^2) overall. The key observation is that a preorder list always starts with the root of the current piece, and the inorder list places that root exactly between its two subtrees: everything to its left belongs to the left subtree, everything to its right to the right subtree. Once that split is O(1), the same question is asked on two smaller pieces and each preorder value becomes a node exactly once.",
+    "signals": [
+      "rebuild a binary tree from two traversal lists",
+      "given preorder and inorder (or inorder and postorder), return the root",
+      "serialize a tree to a flat list or string and read it back",
+      "the traversal order tells you which value is the root and which values are its children",
+      "build a binary search tree from a traversal, where the order alone encodes the shape",
+      "two traversals do not always determine the tree: count how many trees match"
+    ],
+    "brute_force": "For every node, scan the inorder list to locate the root value and slice it into two halves: O(n) per node, so O(n^2) total, and each slice copies the list. Working from a single traversal leaves many candidate trees, so guessing the shape is not a fix."
+  },
+  "general_solution": {
+    "idea": "Keep one read head into the preorder list and two bounds, lo and hi, into the inorder list. The value at the read head is the root of the current piece, and a hash map from value to inorder index gives its position mid in constant time. The inorder range splits at mid: grow(lo, mid) rebuilds the left subtree and grow(mid + 1, hi) the right one. Because the recursive calls happen in the order root, left, right, the read head walks the preorder list in exactly the order nodes are created, so no search into preorder is ever needed. Every value is consumed once and every lookup is O(1), so the whole tree appears in a single pass.",
+    "state": [
+      {
+        "name": "pos",
+        "meaning": "hash map from value to its index in the inorder list, so the split is O(1)"
+      },
+      {
+        "name": "head",
+        "meaning": "how many preorder values have been consumed; it is the next root to place"
+      },
+      {
+        "name": "lo, hi",
+        "meaning": "bounds of the inorder range being rebuilt now, hi exclusive"
+      },
+      {
+        "name": "mid",
+        "meaning": "index of the current root inside inorder; it cuts the range in two"
+      }
+    ],
+    "steps": [
+      "Put every inorder value in a hash map pos: value -> its index",
+      "Start head at 0 and call grow(0, n) on the whole inorder range",
+      "In grow(lo, hi): if lo >= hi the range is empty, return None",
+      "Take preorder[head], advance head, and make a node from that value",
+      "Look up mid = pos[value]; the left child is grow(lo, mid), the right child is grow(mid + 1, hi)",
+      "Return the node; when head has consumed all n values the tree is complete"
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import deque\n\nclass TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\ndef build(preorder, inorder):\n    pos = {v: i for i, v in enumerate(inorder)}   # value -> inorder index\n    head = [0]                                     # how much of preorder is used\n    def grow(lo, hi):                                # rebuild inorder[lo:hi]\n        if lo >= hi:\n            return None\n        val = preorder[head[0]]\n        head[0] += 1                                  # preorder order: root, left, right\n        node = TreeNode(val)\n        mid = pos[val]\n        node.left = grow(lo, mid)                       # values left of mid\n        node.right = grow(mid + 1, hi)                  # values right of mid\n        return node\n    return grow(0, len(inorder))\n\ndef level_order(root):\n    out, queue = [], deque([root] if root else [])\n    while queue:\n        node = queue.popleft()\n        if node is None:\n            out.append(None)\n            continue\n        out.append(node.val)\n        queue.append(node.left)\n        queue.append(node.right)\n    while out and out[-1] is None:\n        out.pop()\n    return out\n\ndef solve(preorder, inorder):\n    return level_order(build(preorder, inorder))",
+      "sample_call": "solve([1, 2, 4, 5, 3, 6, 7], [4, 2, 5, 1, 6, 3, 7])",
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)",
+      "why": "each of the n preorder values creates one node and does one O(1) hash lookup, and the map plus the recursion stack hold O(n) entries (O(h) stack for a tree of height h)"
+    },
+    "pitfalls": [
+      "scanning the inorder list for the root with list.index is O(n) per node and O(n^2) overall: build the value -> index hash map once before recursing",
+      "passing slices such as grow(inorder[lo:mid]) copies the list at every node: pass lo and hi bounds instead and never slice",
+      "duplicate values break the map (only the last index survives) and preorder + inorder no longer determines the tree: use a traversal that marks nulls, e.g. preorder with None placeholders",
+      "calling the right child before the left makes head consume preorder in the wrong order: the recursive calls must be root, then left, then right"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        1,
+        2,
+        4,
+        5,
+        3,
+        6,
+        7
+      ],
+      "steps": [
+        {
+          "note": "The read head p sits on preorder[0] = 1: in preorder the first value is always the root of the current piece.",
+          "aux": {
+            "name": "inorder",
+            "values": [
+              4,
+              2,
+              5,
+              1,
+              6,
+              3,
+              7
+            ]
+          },
+          "vars": {
+            "root": 1
+          },
+          "pointers": {
+            "p": 0
+          },
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "1 is at inorder index 3, so the range splits into [4,2,5] for the left subtree and [6,3,7] for the right.",
+          "aux_highlight": [
+            3
+          ],
+          "vars": {
+            "root": 1,
+            "place": "root"
+          },
+          "pointers": {
+            "p": 0
+          },
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "p moves to preorder[1] = 2, the root of the left half; 2 is at inorder index 1, so [4] is its left child.",
+          "aux_highlight": [
+            1
+          ],
+          "vars": {
+            "root": 2,
+            "place": "left child of 1"
+          },
+          "pointers": {
+            "p": 1
+          },
+          "highlight": [
+            1
+          ],
+          "done": [
+            0
+          ]
+        },
+        {
+          "note": "p moves to preorder[2] = 4; its inorder range is empty on both sides, so 4 becomes a leaf under 2.",
+          "aux_highlight": [
+            0
+          ],
+          "vars": {
+            "root": 4,
+            "place": "left child of 2"
+          },
+          "pointers": {
+            "p": 2
+          },
+          "highlight": [
+            2
+          ],
+          "done": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "p moves to preorder[3] = 5; 5 sits right of 2 in inorder, so it becomes 2's right child and the left half is finished.",
+          "aux_highlight": [
+            2
+          ],
+          "vars": {
+            "root": 5,
+            "place": "right child of 2"
+          },
+          "pointers": {
+            "p": 3
+          },
+          "highlight": [
+            3
+          ],
+          "done": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "note": "The head jumps to preorder[4] = 3, the root of the right half; 3 is at inorder index 5, splitting [6] and [7].",
+          "aux_highlight": [
+            5
+          ],
+          "vars": {
+            "root": 3,
+            "place": "right child of 1"
+          },
+          "pointers": {
+            "p": 4
+          },
+          "highlight": [
+            4
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "note": "p moves to preorder[5] = 6; 6 is left of 3 in inorder, so it becomes 3's left child.",
+          "aux_highlight": [
+            4
+          ],
+          "vars": {
+            "root": 6,
+            "place": "left child of 3"
+          },
+          "pointers": {
+            "p": 5
+          },
+          "highlight": [
+            5
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "note": "p moves to preorder[6] = 7; 7 is right of 3 in inorder, so it becomes 3's right child.",
+          "aux_highlight": [
+            6
+          ],
+          "vars": {
+            "root": 7,
+            "place": "right child of 3"
+          },
+          "pointers": {
+            "p": 6
+          },
+          "highlight": [
+            6
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "note": "All 7 preorder values are consumed; the level-order walk of the rebuilt tree is [1, 2, 3, 4, 5, 6, 7].",
+          "output": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "pointers": {
+            "p": null
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "vars": {}
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Construct Binary Tree from Preorder and Inorder Traversal",
+      "source": "LeetCode 105",
+      "how": "exactly the template: preorder gives the root, the inorder map splits the rest into two ranges"
+    },
+    {
+      "name": "Construct Binary Tree from Inorder and Postorder Traversal",
+      "source": "LeetCode 106",
+      "how": "same split, but read postorder from the back so the last unused value is the current root"
+    },
+    {
+      "name": "Serialize and Deserialize Binary Tree",
+      "source": "LeetCode 297",
+      "how": "write preorder with null markers; the markers say where each subtree ends, so no inorder is needed to read it back"
+    },
+    {
+      "name": "Construct Binary Tree from Preorder and Postorder Traversal",
+      "source": "LeetCode 889",
+      "how": "the split still works, but a node with one child is ambiguous, so pick a convention (prefer the left child) and say so"
+    },
+    {
+      "name": "Construct Binary Search Tree from Preorder Traversal",
+      "source": "LeetCode 1008",
+      "how": "no inorder needed: the BST order is implied, so recurse with a (low, high) bound instead of a position map"
+    },
+    {
+      "name": "Convert Sorted Array to Binary Search Tree",
+      "source": "LeetCode 108",
+      "how": "the same divide by a split: the middle element is the root and the two halves become the subtrees"
+    }
+  ],
+  "related": [
+    "tree-dfs",
+    "tree-bfs",
+    "bst",
+    "divide-and-conquer"
+  ]
+}

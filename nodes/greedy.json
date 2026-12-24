@@ -1,0 +1,224 @@
+{
+  "id": "greedy",
+  "title": "Greedy",
+  "path": [
+    "dsa",
+    "greedy"
+  ],
+  "summary": "Take the locally best choice at each step and never undo it; an exchange argument shows the local best is part of a global best.",
+  "core_problem": {
+    "what_it_solves": "You must pick a set of items - intervals, cookies, stations, jumps - so that some total is as large or as small as possible. Trying every subset costs 2^n, and trying every order costs n!. The way out is that many of these problems have an exchange structure: once you sort the items by the key the choice depends on, the first item still compatible with what you have taken is always part of some optimal answer. So you commit to it immediately, never look back, and one pass gives the optimum.",
+    "signals": [
+      "count the maximum number of items you can keep, or the minimum you must remove",
+      "intervals or ranges that must not overlap, or must be covered",
+      "the items can be sorted, and the best choice depends only on an end or a size",
+      "a running total that must never go negative (gas, fuel, water)",
+      "the answer is 'as many as possible' or 'as few as possible' with no weights that trade off against each other",
+      "choosing early never blocks a better choice later"
+    ],
+    "brute_force": "Try every subset, or every order of the items, and keep the best: O(2^n) subsets or O(n!) orders. Even a DP over 'how many taken so far' is O(n^2) where a single sorted pass suffices."
+  },
+  "general_solution": {
+    "idea": "Sort the items by the key the greedy criterion uses - the end of an interval, the size of a cookie, the deadline of a task - then walk them once. Keep one scalar that records the best state reachable so far: in Jump Game II that is farthest, the furthest index any jump inside the current window reaches, and current_end, the last index covered by the jumps spent. When the scan reaches an index past current_end the window is exhausted, so you spend one more jump and push current_end out to farthest. Each committed choice is safe by an exchange argument: if some optimal answer used a different item here, swapping in the one you took cannot make it worse. Nothing is ever undone, so the whole run is one pass.",
+    "state": [
+      {
+        "name": "i",
+        "meaning": "index currently being scanned"
+      },
+      {
+        "name": "farthest",
+        "meaning": "furthest index reachable from inside the current window"
+      },
+      {
+        "name": "current_end",
+        "meaning": "last index covered by the jumps spent so far"
+      },
+      {
+        "name": "jumps",
+        "meaning": "number of jumps committed"
+      }
+    ],
+    "steps": [
+      "Put the items in the order the greedy criterion wants (by end, by size, by index)",
+      "Walk them once, keeping the best-so-far in one scalar",
+      "Commit to an item the moment it is the best choice available; never undo it",
+      "When the running state breaks (i passes farthest, tank goes negative), reset it at the current item",
+      "Count each committed choice and return the count"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def min_jumps(nums):\n    n = len(nums)\n    if n <= 1:\n        return 0                  # already at the end\n    jumps = 0\n    current_end = 0               # last index covered by the jumps spent\n    farthest = 0                 # furthest index reachable from that window\n    for i in range(n - 1):\n        if i > current_end:\n            return -1             # a zero blocks the path: end unreachable\n        farthest = max(farthest, i + nums[i])\n        if i == current_end:      # window used up: spend one more jump\n            jumps += 1\n            current_end = farthest\n            if current_end >= n - 1:\n                return jumps\n    return -1",
+      "sample_call": "min_jumps([2, 3, 1, 1, 4, 1, 1])",
+      "expected": 3
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "the loop visits each index once and only four scalars are kept; sorting the items first would add O(n log n)"
+    },
+    "pitfalls": [
+      "the greedy needs an order: sort by the key the choice depends on (interval end, cookie size, deadline), not by index",
+      "a locally best choice is wrong when taking an item blocks a much better one later (weighted interval scheduling): use DP instead",
+      "ties drift: when several choices look equal, break them with the same key you sort on",
+      "if you ever need to undo a committed choice, the problem is not greedy - stop and re-check the exchange argument"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        2,
+        3,
+        1,
+        1,
+        4,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "note": "Start at index 0: only index 0 is covered, so the window is [0, 0] and no jump has been spent.",
+          "pointers": {
+            "i": 0
+          },
+          "vars": {
+            "jumps": 0,
+            "current_end": 0,
+            "farthest": 0
+          },
+          "output": null,
+          "window": [
+            0,
+            0
+          ]
+        },
+        {
+          "note": "nums[0] = 2 reaches index 2, so one jump now covers indexes 1 and 2 and the window end moves to 2.",
+          "pointers": {
+            "i": 0
+          },
+          "vars": {
+            "jumps": 1,
+            "current_end": 2,
+            "farthest": 2
+          },
+          "output": null,
+          "window": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "nums[1] = 3 reaches index 4, so farthest becomes 4, but index 1 is still inside the window so no jump is spent.",
+          "pointers": {
+            "i": 1
+          },
+          "vars": {
+            "jumps": 1,
+            "current_end": 2,
+            "farthest": 4
+          },
+          "output": null,
+          "window": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Index 2 is the last index of the window: spend a second jump and push the window end out to 4.",
+          "pointers": {
+            "i": 2
+          },
+          "vars": {
+            "jumps": 2,
+            "current_end": 4,
+            "farthest": 4
+          },
+          "output": null,
+          "window": [
+            3,
+            4
+          ]
+        },
+        {
+          "note": "nums[3] = 1 only reaches index 4, so farthest stays 4 and the window does not grow.",
+          "pointers": {
+            "i": 3
+          },
+          "vars": {
+            "jumps": 2,
+            "current_end": 4,
+            "farthest": 4
+          },
+          "output": null,
+          "window": [
+            3,
+            4
+          ]
+        },
+        {
+          "note": "nums[4] = 4 jumps past the end (index 6), so the third jump finishes the run.",
+          "pointers": {
+            "i": 4
+          },
+          "vars": {
+            "jumps": 3,
+            "current_end": 8,
+            "farthest": 8
+          },
+          "output": null,
+          "window": [
+            5,
+            6
+          ]
+        },
+        {
+          "note": "The answer is 3 jumps: 0 -> 1 -> 4 -> past the end, found in one pass with no backtracking.",
+          "done": [
+            0,
+            1,
+            4
+          ],
+          "output": 3,
+          "window": null
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Jump Game II",
+      "source": "LeetCode 45",
+      "how": "the window [current_end, farthest] is the greedy: spend one jump exactly when the window runs out"
+    },
+    {
+      "name": "Jump Game",
+      "source": "LeetCode 55",
+      "how": "keep farthest = max(farthest, i + nums[i]); if i ever passes farthest the end is unreachable"
+    },
+    {
+      "name": "Non-overlapping Intervals",
+      "source": "LeetCode 435",
+      "how": "sort by end and keep an interval whenever it starts at or after the last kept end - the activity selection greedy"
+    },
+    {
+      "name": "Assign Cookies",
+      "source": "LeetCode 455",
+      "how": "sort both lists and hand each child the smallest cookie that satisfies them"
+    },
+    {
+      "name": "Gas Station",
+      "source": "LeetCode 134",
+      "how": "if the running tank goes negative at station i, the whole gap since the last start is dead: restart at i + 1"
+    },
+    {
+      "name": "Partition Labels",
+      "source": "LeetCode 763",
+      "how": "sweep once, stretching the current label's end to the last occurrence of each character seen"
+    }
+  ],
+  "related": [
+    "sorting-based",
+    "intervals",
+    "heap",
+    "dynamic-programming"
+  ]
+}

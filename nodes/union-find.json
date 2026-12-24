@@ -1,0 +1,299 @@
+{
+  "id": "union-find",
+  "title": "Union-Find",
+  "path": [
+    "dsa",
+    "graphs",
+    "union-find"
+  ],
+  "summary": "Each set is a tree with one root; find walks up to the root and union hangs one root under another, so grouping questions cost almost nothing.",
+  "core_problem": {
+    "what_it_solves": "Items keep getting grouped by a stream of \"these two are the same\" facts, and you must answer questions like \"are these two together?\" or \"how many groups are left?\". Rebuilding the groups from scratch after every fact costs O(n) each time, so n facts cost O(n^2). The key observation is that a group can be stored as a tree whose root names the whole group: two items are together exactly when they reach the same root. find walks parent pointers up to that root, union hangs one root under another with a single pointer write, and with path compression and union by size each of those costs barely more than constant time.",
+    "signals": [
+      "count the connected components of an undirected graph",
+      "are two nodes in the same group, set, or island?",
+      "add edges one at a time and report the first one that closes a cycle",
+      "merge groups as facts arrive and answer group questions online",
+      "the answer only depends on which items are together, not on their order",
+      "an edge list processed in order, where each edge either joins two groups or is rejected"
+    ],
+    "brute_force": "Rebuild the groups after every edge with a fresh BFS/DFS or a scan of all labels: O(n) per edge, O(n * e) overall. Testing every pair for \"same group\" with a nested loop is O(n^2)."
+  },
+  "general_solution": {
+    "idea": "Keep an array parent where parent[i] is the node i points to, and parent[i] == i marks a root, the name of that set. find(x) climbs the parent pointers until it reaches a root, then points every node it passed straight at that root, which flattens the chain for later finds. union(a, b) computes both roots; if they differ it makes one root point at the other, merging the two sets in one write. Attaching the smaller tree under the bigger one (union by size) keeps trees shallow, so even without compression the height is O(log n). Correctness follows from the fact that a set only ever changes by a union, and a union is exactly the statement \"these two roots are now one\", so the roots always partition the nodes; a component counter starts at n and drops by one on each successful merge.",
+    "state": [
+      {
+        "name": "parent",
+        "meaning": "parent[i] is i's parent; parent[i] == i means i is the root of its set"
+      },
+      {
+        "name": "size",
+        "meaning": "size[r] = how many nodes are in the set whose root is r"
+      },
+      {
+        "name": "components",
+        "meaning": "number of distinct roots left; starts at n and drops on every successful union"
+      }
+    ],
+    "steps": [
+      "Set parent[i] = i and size[i] = 1 for every node, and components = n",
+      "For each edge (a, b), compute ra = find(a) and rb = find(b)",
+      "If ra == rb the two ends are already together: skip the edge (it would close a cycle)",
+      "Otherwise hang the smaller tree under the bigger root: parent[rb] = ra and size[ra] += size[rb]",
+      "Decrement components on every successful merge",
+      "Answer with components, or group items by their root"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def count_components(n, edges):\n    parent = list(range(n))     # parent[i] = i means i is a root\n    size = [1] * n              # size[root] = nodes in that set\n    components = n\n\n    def find(x):                # climb to the root, then flatten the path\n        root = x\n        while parent[root] != root:\n            root = parent[root]\n        while parent[x] != root:\n            parent[x], x = root, parent[x]\n        return root\n\n    for a, b in edges:\n        ra, rb = find(a), find(b)\n        if ra == rb:\n            continue             # already together: this edge closes a cycle\n        if size[ra] < size[rb]:\n            ra, rb = rb, ra     # smaller set hangs under the bigger root\n        parent[rb] = ra\n        size[ra] += size[rb]\n        components -= 1\n    return components",
+      "sample_call": "count_components(6, [[0, 1], [2, 3], [1, 3], [0, 3], [4, 5]])",
+      "expected": 2
+    },
+    "complexity": {
+      "time": "O(n · α(n))",
+      "space": "O(n)",
+      "why": "with path compression and union by size each find or union costs α(n) amortized, the inverse Ackermann function, which is at most 4 for any n you will meet, so it behaves like O(1) per operation; parent and size hold n entries"
+    },
+    "pitfalls": [
+      "skipping path compression: find then walks long chains and the whole run degrades toward O(n^2); compress every path you walk",
+      "unioning by index instead of by root (parent[a] = b): always attach find(a) to find(b), or the trees grow tall and the sets stop matching the real groups",
+      "decrementing the component counter on every edge: only subtract when find(a) != find(b), or duplicate edges and self-loops lose components",
+      "union-find never splits a set, so it cannot undo an edge or answer \"what if this edge were removed\"; use BFS/DFS or a dynamic structure for deletions"
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "directed": false
+      },
+      "steps": [
+        {
+          "note": "Start with parent[i] = i for all 6 nodes: every node is its own root, so there are 6 components.",
+          "vars": {
+            "components": 6
+          },
+          "output": null,
+          "map": {
+            "0": 0,
+            "1": 1,
+            "2": 2,
+            "3": 3,
+            "4": 4,
+            "5": 5
+          }
+        },
+        {
+          "note": "Edge 0-1: find(0) = 0 and find(1) = 1 are different roots, so parent[1] = 0 and the count drops to 5.",
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "vars": {
+            "components": 5
+          },
+          "map": {
+            "0": 0,
+            "1": 0,
+            "2": 2,
+            "3": 3,
+            "4": 4,
+            "5": 5
+          },
+          "highlight": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "Edge 2-3: roots 2 and 3 differ, so parent[3] = 2; the count is now 4.",
+          "edges": [
+            [
+              2,
+              3
+            ]
+          ],
+          "vars": {
+            "components": 4
+          },
+          "map": {
+            "0": 0,
+            "1": 0,
+            "2": 2,
+            "3": 2,
+            "4": 4,
+            "5": 5
+          },
+          "highlight": [
+            2,
+            3
+          ]
+        },
+        {
+          "note": "Edge 1-3: find(1) = 0 and find(3) = 2 differ, so parent[2] = 0 merges {0,1} with {2,3}; the count is 3.",
+          "edges": [
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {
+            "components": 3
+          },
+          "map": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 2,
+            "4": 4,
+            "5": 5
+          },
+          "highlight": [
+            1,
+            3
+          ]
+        },
+        {
+          "note": "Edge 0-3: find(0) = 0 and find(3) = 0 are already the same root, so nothing changes; this edge would close a cycle.",
+          "edges": [
+            [
+              0,
+              3
+            ]
+          ],
+          "vars": {
+            "components": 3
+          },
+          "map": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 2,
+            "4": 4,
+            "5": 5
+          },
+          "highlight": [
+            0,
+            3
+          ]
+        },
+        {
+          "note": "Edge 4-5: roots 4 and 5 differ, so parent[5] = 4; the count drops to 2.",
+          "edges": [
+            [
+              4,
+              5
+            ]
+          ],
+          "vars": {
+            "components": 2
+          },
+          "map": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 2,
+            "4": 4,
+            "5": 4
+          },
+          "highlight": [
+            4,
+            5
+          ]
+        },
+        {
+          "note": "Only two roots remain, 0 and 4, so the graph has 2 connected components: {0,1,2,3} and {4,5}.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "vars": {
+            "components": 2
+          },
+          "output": 2,
+          "map": {
+            "0": 0,
+            "1": 0,
+            "2": 0,
+            "3": 2,
+            "4": 4,
+            "5": 4
+          }
+        }
+      ],
+      "caption": "The map shows the parent of each node. A node that is its own parent is a leader."
+    }
+  },
+  "problems": [
+    {
+      "name": "Number of Provinces",
+      "source": "LeetCode 547",
+      "how": "read the adjacency matrix, union every pair with a 1, and return the component counter"
+    },
+    {
+      "name": "Redundant Connection",
+      "source": "LeetCode 684",
+      "how": "add edges in order; the first edge whose two ends already share a root is the answer"
+    },
+    {
+      "name": "Accounts Merge",
+      "source": "LeetCode 721",
+      "how": "union each email inside one account to that account's index, then group accounts by root"
+    },
+    {
+      "name": "Number of Islands",
+      "source": "LeetCode 200",
+      "how": "union each land cell with its land neighbours; the number of successful merges plus one gives the island count"
+    },
+    {
+      "name": "Satisfiability of Equality Equations",
+      "source": "LeetCode 990",
+      "how": "union the two variables of every \"==\", then check each \"!=\" pair has different roots"
+    },
+    {
+      "name": "Number of Operations to Make Network Connected",
+      "source": "LeetCode 1319",
+      "how": "count the edges that merge two sets; the answer is (components - 1) when the graph is connected"
+    }
+  ],
+  "related": [
+    "graph-traversal",
+    "minimum-spanning-tree",
+    "hashing",
+    "trees"
+  ]
+}

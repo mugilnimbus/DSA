@@ -1,0 +1,418 @@
+{
+  "id": "dp-state-machine",
+  "title": "State machine DP",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-state-machine"
+  ],
+  "summary": "Track the best value for each mode (holding, not holding, cooling) and move between modes each day.",
+  "core_problem": {
+    "what_it_solves": "You walk a sequence left to right making a decision at each step, but the decisions are not independent: what you may do next depends on the mode you are in now (holding a share, having just sold, waiting out a cooldown). One number per position is not enough, because two histories that both say \"best so far = 5\" can allow different future moves. Plain recursion over the choices re-explores the same (day, mode) pair over and over. The fix is to keep one best value per mode and advance the modes one day at a time, since each new value is a max or min over a fixed small set of old values.",
+    "signals": [
+      "you may hold at most one item, and buying or selling changes what is allowed next",
+      "there is a cooldown, a fee, or a limit on the number of actions",
+      "the answer depends on a small set of modes such as holding, sold, rest",
+      "at most k transactions or at most k of something may be taken",
+      "a recursive solution that carries a state argument (day, mode) times out"
+    ],
+    "brute_force": "Enumerate every sequence of actions (every set of buy and sell days): about 2^n combinations, because the same (day, mode) pair is reached from many different histories."
+  },
+  "general_solution": {
+    "idea": "Name a few modes that fully describe where you stand at the end of a day, and store the best profit achievable in each mode. Moving to the next day, every mode is rewritten from a fixed small set of yesterday's modes: holding is either kept or entered by buying, sold is entered only by holding and selling, and rest is entered by waiting or by cooling down after a sale. Because each new value is computed from the old values only, you must build all three new values before storing any of them. Correctness follows by induction: after day i, each mode holds the true best value for histories ending in that mode, so the answer is the best over the modes that are allowed to end the run.",
+    "state": [
+      {
+        "name": "hold",
+        "meaning": "best profit if the day ends with one share in hand"
+      },
+      {
+        "name": "sold",
+        "meaning": "best profit if the share was sold today (next day must be a rest day)"
+      },
+      {
+        "name": "rest",
+        "meaning": "best profit if the day ends with nothing held and nothing owed"
+      },
+      {
+        "name": "p",
+        "meaning": "the price of the current day, used to buy or sell"
+      }
+    ],
+    "steps": [
+      "List the modes that describe your position at the end of a day",
+      "Write how each new mode is built from the old ones",
+      "Set the base values before the loop: reachable modes to 0, impossible ones to -infinity",
+      "Sweep the days, computing all new values from the old ones before assigning",
+      "Return the best value among the modes allowed to end the run"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def max_profit_with_cooldown(prices):\n    n = len(prices)\n    if n == 0:\n        return 0\n    NEG = float(\"-inf\")\n    # Three modes for the end of the current day.\n    hold = NEG   # carrying one share\n    sold = NEG   # sold today, so tomorrow must be a rest day\n    rest = 0     # holding nothing, nothing owed\n    for p in prices:\n        # Each new value reads only yesterday's values, so build all three first.\n        new_hold = max(hold, rest - p)   # keep the share, or buy today\n        new_sold = hold + p              # sell the share we hold\n        new_rest = max(rest, sold)       # wait, or cool down after selling\n        hold, sold, rest = new_hold, new_sold, new_rest\n    return max(sold, rest)",
+      "sample_call": "max_profit_with_cooldown([1, 2, 3, 0, 2])",
+      "expected": 3
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "one pass over the prices, and each day does a constant amount of work using only three stored numbers; a full (day, mode) table would cost O(n) space but the modes never look further back than yesterday"
+    },
+    "pitfalls": [
+      "updating the modes in place while reading them: compute new_hold, new_sold and new_rest from the old values, then assign all three at once",
+      "initialising hold to 0 instead of -infinity, which lets you \"buy\" a share for free and inflates the answer",
+      "forgetting that a sale forces a rest day: rest must be allowed to come from sold, and sold only from hold",
+      "returning rest alone drops the case where the last day is a sale; return the best over the modes that may end the run",
+      "in the fee version, subtract the fee once per transaction (on the buy or on the sell), not on both"
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "cols": [
+          "base",
+          "day 1: 1",
+          "day 2: 2",
+          "day 3: 3",
+          "day 4: 0",
+          "day 5: 2"
+        ],
+        "rows": [
+          "hold",
+          "sold",
+          "rest"
+        ]
+      },
+      "steps": [
+        {
+          "note": "Base column: rest = 0 (nothing held yet), while hold and sold are impossible and stay empty.",
+          "dp": [
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            2,
+            0
+          ]
+        },
+        {
+          "note": "Day 1, p = 1: hold = max(impossible, rest 0 - 1) = -1; sold stays impossible; rest stays 0.",
+          "dp": [
+            [
+              null,
+              -1,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              0,
+              0,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            1
+          ],
+          "deps": [
+            [
+              2,
+              0
+            ]
+          ],
+          "vars": {
+            "p": 1
+          }
+        },
+        {
+          "note": "Day 2, p = 2: sold = hold -1 + 2 = 1 (bought at 1, sold at 2); hold stays -1 and rest stays 0.",
+          "dp": [
+            [
+              null,
+              -1,
+              -1,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              1,
+              null,
+              null,
+              null
+            ],
+            [
+              0,
+              0,
+              0,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            1,
+            2
+          ],
+          "deps": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "vars": {
+            "p": 2
+          }
+        },
+        {
+          "note": "Day 3, p = 3: sold = -1 + 3 = 2, and rest = max(0, sold 1) = 1, so a cooldown day is now recorded.",
+          "dp": [
+            [
+              null,
+              -1,
+              -1,
+              -1,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              1,
+              2,
+              null,
+              null
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            1,
+            3
+          ],
+          "deps": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "vars": {
+            "p": 3
+          }
+        },
+        {
+          "note": "Day 4, p = 0: hold = max(-1, rest 1 - 0) = 1, because buying at 0 beats holding the share bought at 1.",
+          "dp": [
+            [
+              null,
+              -1,
+              -1,
+              -1,
+              1,
+              null
+            ],
+            [
+              null,
+              null,
+              1,
+              2,
+              -1,
+              null
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              2,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            4
+          ],
+          "deps": [
+            [
+              0,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {
+            "p": 0
+          }
+        },
+        {
+          "note": "Day 5, p = 2: sold = hold 1 + 2 = 3, and rest = max(2, -1) = 2.",
+          "dp": [
+            [
+              null,
+              -1,
+              -1,
+              -1,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              1,
+              2,
+              -1,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              2,
+              2
+            ]
+          ],
+          "cell": [
+            1,
+            5
+          ],
+          "deps": [
+            [
+              0,
+              4
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          "vars": {
+            "p": 2
+          }
+        },
+        {
+          "note": "Answer = max(sold, rest) = max(3, 2) = 3: buy at 1, sell at 2, rest on day 3, buy at 0, sell at 2.",
+          "dp": [
+            [
+              null,
+              -1,
+              -1,
+              -1,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              1,
+              2,
+              -1,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              2,
+              2
+            ]
+          ],
+          "output": 3
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Best Time to Buy and Sell Stock with Cooldown",
+      "source": "LeetCode 309",
+      "how": "the template exactly: hold, sold, rest, where rest may only be entered from sold"
+    },
+    {
+      "name": "Best Time to Buy and Sell Stock with Transaction Fee",
+      "source": "LeetCode 714",
+      "how": "same three modes, but subtract the fee once when a sale is made"
+    },
+    {
+      "name": "Best Time to Buy and Sell Stock II",
+      "source": "LeetCode 122",
+      "how": "drop the cooldown so rest = max(rest, hold + p) with no delay, which collapses to summing every rise"
+    },
+    {
+      "name": "Best Time to Buy and Sell Stock III",
+      "source": "LeetCode 123",
+      "how": "add a transaction counter to the state: hold[k] and sold[k] for k = 0, 1, 2"
+    },
+    {
+      "name": "Best Time to Buy and Sell Stock IV",
+      "source": "LeetCode 188",
+      "how": "the same counter capped at k transactions; clamp k to n / 2 so the table stays O(nk)"
+    },
+    {
+      "name": "Paint House",
+      "source": "LeetCode 256",
+      "how": "the mode is the colour of the previous house: dp[colour] = cost[colour] + min of the other two modes"
+    }
+  ],
+  "related": [
+    "dp-1d",
+    "dp-grid",
+    "knapsack-01",
+    "dp-intervals"
+  ]
+}

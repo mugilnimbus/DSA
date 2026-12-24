@@ -1,0 +1,466 @@
+{
+  "id": "backtracking-permutations",
+  "title": "Permutations",
+  "path": [
+    "dsa",
+    "recursion-search",
+    "backtracking",
+    "backtracking-permutations"
+  ],
+  "summary": "Fill one slot at a time with an item that is still free, then mark it free again before trying the next item.",
+  "core_problem": {
+    "what_it_solves": "You must list, count, or search every ordering of n items: an arrangement where each item takes one slot and no item is reused. Writing the orderings by hand, or shuffling repeatedly and checking, is slow and can repeat or miss orders. The key observation is that a partial arrangement is a prefix: once the first k slots are filled, the remaining slots can only hold the items still free. So the search tree has exactly n! leaves, and choosing an item is just marking it used while undoing the choice is marking it free again.",
+    "signals": [
+      "return all permutations, or all orderings, of the input",
+      "the answer is an arrangement where every item is used exactly once",
+      "count how many valid orderings exist",
+      "find the kth ordering in lexicographic order",
+      "assign items to slots (seats, workers, queues) with no repeats",
+      "the input has duplicates and only distinct orderings are wanted"
+    ],
+    "brute_force": "Enumerate orderings with nested loops over every item, or shuffle the list again and again and keep the ones that pass the check: O(n * n!) time. For n = 10 that is 3,628,800 orderings, and shuffling gives them in random order and can repeat one."
+  },
+  "general_solution": {
+    "idea": "Keep one boolean array used[i] and one list path holding the arrangement built so far. The recursion depth is the slot being filled: at depth d, path has d items and the loop tries every index i with used[i] false. Taking nums[i] sets used[i] = true and appends the value; the two lines after the recursive call undo exactly that change with path.pop() and used[i] = false. Because the undo happens on the way back up, every level sees the same starting state, so each loop really does try every free item. When len(path) == n the arrangement is complete and a copy is stored, since path keeps changing afterwards.",
+    "state": [
+      {
+        "name": "used",
+        "meaning": "used[i] is true while nums[i] is already in the current path"
+      },
+      {
+        "name": "path",
+        "meaning": "the arrangement built so far, one item per filled slot"
+      },
+      {
+        "name": "i",
+        "meaning": "loop index over the input at the current level"
+      },
+      {
+        "name": "out",
+        "meaning": "completed arrangements, copied out at the leaves"
+      }
+    ],
+    "steps": [
+      "Start with used all false and path empty",
+      "Call dfs: if len(path) == n, copy path into out and return",
+      "Otherwise loop over every index i and skip it when used[i] is true",
+      "Set used[i] = true, append nums[i] to path, and recurse",
+      "After the call, run path.pop() and used[i] = false to undo the choice",
+      "The loop then tries the next free index at the same slot"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def permute(nums):\n    n = len(nums)\n    used = [False] * n        # used[i]: nums[i] is already in the current path\n    path = []\n    out = []\n\n    def dfs():\n        if len(path) == n:    # every slot is filled: one complete ordering\n            out.append(path[:])   # copy it; path keeps changing\n            return\n        for i in range(n):\n            if used[i]:\n                continue\n            used[i] = True     # choose nums[i] for this slot\n            path.append(nums[i])\n            dfs()\n            path.pop()         # undo the choice ...\n            used[i] = False    # ... and free the item for the next branch\n\n    dfs()\n    return out",
+      "sample_call": "permute([1, 2, 3])",
+      "expected": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          3,
+          2
+        ],
+        [
+          2,
+          1,
+          3
+        ],
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          3,
+          1,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(n * n!)",
+      "space": "O(n)",
+      "why": "the tree has n! leaves and copying a full arrangement costs O(n), so the work is O(n * n!); the extra memory is the used array, the path of length at most n, and the recursion depth n (the output itself is O(n * n!))"
+    },
+    "pitfalls": [
+      "appending path instead of path[:] stores the same list n! times and it ends up empty or full: always copy at the leaf",
+      "forgetting used[i] = False after the recursive call leaves the item marked forever, so later branches produce nothing",
+      "duplicates in the input give duplicate orderings: sort first, then skip index i when i > 0, nums[i] == nums[i - 1] and used[i - 1] is false",
+      "testing membership with 'nums[i] not in path' is O(n) per lookup: use the boolean array (or a set) for O(1)"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        1,
+        2,
+        3
+      ],
+      "steps": [
+        {
+          "note": "Nothing is placed yet: the stack is empty and all three items are free.",
+          "stack": [],
+          "map": {
+            "1 used": false,
+            "2 used": false,
+            "3 used": false
+          },
+          "output": []
+        },
+        {
+          "note": "Slot 0 takes 1: used[0] becomes true and the stack is [1].",
+          "highlight": [
+            0
+          ],
+          "stack": [
+            1
+          ],
+          "map": {
+            "1 used": true,
+            "2 used": false,
+            "3 used": false
+          },
+          "done": [
+            0
+          ],
+          "output": []
+        },
+        {
+          "note": "Slot 1 skips the used 1 and takes the next free item, 2: the stack is [1, 2].",
+          "highlight": [
+            1
+          ],
+          "stack": [
+            1,
+            2
+          ],
+          "map": {
+            "1 used": true,
+            "2 used": true,
+            "3 used": false
+          },
+          "done": [
+            0,
+            1
+          ],
+          "output": []
+        },
+        {
+          "note": "Slot 2 takes the last free item 3, the stack is full, so a copy [1, 2, 3] goes into the output.",
+          "highlight": [
+            2
+          ],
+          "done": [
+            0,
+            1,
+            2
+          ],
+          "stack": [
+            1,
+            2,
+            3
+          ],
+          "map": {
+            "1 used": true,
+            "2 used": true,
+            "3 used": true
+          },
+          "output": [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "The loop at slot 2 is finished: 3 is popped and marked free again, control returns to slot 1.",
+          "stack": [
+            1,
+            2
+          ],
+          "map": {
+            "1 used": true,
+            "2 used": true,
+            "3 used": false
+          },
+          "done": [
+            0,
+            1
+          ],
+          "output": [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Slot 1 tries its next free item, 3, so the stack becomes [1, 3].",
+          "highlight": [
+            2
+          ],
+          "stack": [
+            1,
+            3
+          ],
+          "map": {
+            "1 used": true,
+            "2 used": false,
+            "3 used": true
+          },
+          "done": [
+            0,
+            2
+          ],
+          "output": [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Slot 2 takes the only free item left, 2, and records [1, 3, 2].",
+          "highlight": [
+            1
+          ],
+          "done": [
+            0,
+            2,
+            1
+          ],
+          "stack": [
+            1,
+            3,
+            2
+          ],
+          "map": {
+            "1 used": true,
+            "2 used": true,
+            "3 used": true
+          },
+          "output": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Both branches under 1 are done, so 1 is popped too: the stack is empty and every item is free again.",
+          "stack": [],
+          "map": {
+            "1 used": false,
+            "2 used": false,
+            "3 used": false
+          },
+          "output": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Slot 0 now skips the used 1 and takes 2: the stack is [2].",
+          "highlight": [
+            1
+          ],
+          "stack": [
+            2
+          ],
+          "map": {
+            "1 used": false,
+            "2 used": true,
+            "3 used": false
+          },
+          "done": [
+            1
+          ],
+          "output": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Slot 1 takes the free 1, giving [2, 1].",
+          "highlight": [
+            0
+          ],
+          "stack": [
+            2,
+            1
+          ],
+          "map": {
+            "1 used": true,
+            "2 used": true,
+            "3 used": false
+          },
+          "done": [
+            1,
+            0
+          ],
+          "output": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Slot 2 takes 3 and records [2, 1, 3]; the same walk then starts with 3 and finds the last two orderings.",
+          "highlight": [
+            2
+          ],
+          "done": [
+            1,
+            0,
+            2
+          ],
+          "stack": [
+            2,
+            1,
+            3
+          ],
+          "map": {
+            "1 used": true,
+            "2 used": true,
+            "3 used": true
+          },
+          "output": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              2
+            ],
+            [
+              2,
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "The walk ends with the stack empty and all items free; the output holds all 3! = 6 orderings in lexicographic order.",
+          "stack": [],
+          "map": {
+            "1 used": false,
+            "2 used": false,
+            "3 used": false
+          },
+          "output": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              2
+            ],
+            [
+              2,
+              1,
+              3
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              3,
+              1,
+              2
+            ],
+            [
+              3,
+              2,
+              1
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Permutations",
+      "source": "LeetCode 46",
+      "how": "the template exactly: one used[] flag per item, choose, recurse, undo"
+    },
+    {
+      "name": "Letter Combinations of a Phone Number",
+      "source": "LeetCode 17",
+      "how": "the slots are the digits and the free items are the letters of digits[i]; no used[] array is needed because each level picks from its own digit"
+    },
+    {
+      "name": "Permutations II",
+      "source": "LeetCode 47",
+      "how": "sort first and skip index i when nums[i] == nums[i - 1] and used[i - 1] is false, so only one copy of an equal value starts a branch"
+    },
+    {
+      "name": "Permutation Sequence",
+      "source": "LeetCode 60",
+      "how": "do not generate all n! orderings: at each slot pick the free item at position k // (remaining - 1)! and shrink k with k % (remaining - 1)!"
+    },
+    {
+      "name": "Palindrome Partitioning",
+      "source": "LeetCode 131",
+      "how": "same choose/undo loop, but the choice is a cut position instead of an item, and the branch is kept only when the prefix is a palindrome"
+    },
+    {
+      "name": "N-Queens",
+      "source": "LeetCode 51",
+      "how": "one recursion level per row, and the free items are the columns not attacked by the queens placed above"
+    }
+  ],
+  "related": [
+    "backtracking",
+    "backtracking-subsets",
+    "backtracking-constraints",
+    "recursion-search"
+  ]
+}

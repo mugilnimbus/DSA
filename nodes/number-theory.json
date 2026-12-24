@@ -1,0 +1,289 @@
+{
+  "id": "number-theory",
+  "title": "Number theory",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "number-theory"
+  ],
+  "summary": "Euclid for GCD, the sieve for primes, squaring for fast powers, and mod at every step.",
+  "core_problem": {
+    "what_it_solves": "You are asked about the numbers themselves rather than their positions: count the primes below n, reduce a fraction, compute x to the power n, or return an answer modulo 1e9 + 7. The obvious ways scale with the size of the numbers, not with the number of items: trial-dividing every candidate costs O(n sqrt n) for all values up to n, and multiplying x by itself n times builds a number with about n log n bits before you ever take a remainder. The pattern rests on three facts about integers: a composite always has a factor at most its square root, gcd(a, b) = gcd(b, a mod b), and (a * b) mod m = ((a mod m) * (b mod m)) mod m. Those let you swap a big number for an equivalent but small one: a flag array indexed by value, a shrinking pair, or a remainder that never grows.",
+    "signals": [
+      "count the primes below n, or the number of divisors of a value",
+      "return the answer modulo 1e9 + 7, or the result must fit in 32 bits",
+      "values reach 10^9 while n is small, so per-value work must be O(1) or O(log)",
+      "simplify a fraction, or split items into equal groups of the same size",
+      "compute a power, a factorial, or a product that would overflow",
+      "the answer depends on factors and remainders, not on order"
+    ],
+    "brute_force": "Test each candidate v by dividing by 2..v-1: O(n sqrt n) for all values up to n. Compute x^n with n multiplications and reduce only at the end: the intermediate integer grows to about n log n bits. Both costs follow the size of the numbers, so they blow up long before an array of the same length does."
+  },
+  "general_solution": {
+    "idea": "A sieve is a boolean array indexed by value: for each p still marked prime, clear p*p, then p*p + p, p*p + 2p, and every later multiple up to n. A composite m always has a factor at most sqrt(m), so some p at most sqrt(m) clears it, and starting the inner loop at p*p skips multiples of p that a smaller factor already removed. Euclid's gcd replaces the pair (a, b) with (b, a mod b): every common divisor of a and b also divides a mod b, so the gcd never changes while the two numbers shrink, roughly halving every two steps. Binary exponentiation reads the exponent in binary, squaring the base and halving the exponent each round, so x^n costs about log n multiplications instead of n. Taking the remainder after every add or multiply keeps each intermediate value below the modulus, so arithmetic stays O(1) per operation no matter how large the numbers get.",
+    "state": [
+      {
+        "name": "is_prime",
+        "meaning": "is_prime[v] is True while the value v has not been crossed out; the index is the value itself, so the array has n + 1 slots"
+      },
+      {
+        "name": "p",
+        "meaning": "the candidate divisor being sieved now; the outer loop stops once p * p > n"
+      },
+      {
+        "name": "m",
+        "meaning": "the multiple currently being crossed out; for prime p it takes the values p*p, p*p + p, p*p + 2p, up to n"
+      },
+      {
+        "name": "a, b",
+        "meaning": "the pair in Euclid's algorithm; each round replaces them with (b, a mod b) until b is 0"
+      },
+      {
+        "name": "base, exp, result",
+        "meaning": "binary exponentiation state: base is squared and exp halved each round, and base is folded into result when exp is odd"
+      },
+      {
+        "name": "mod",
+        "meaning": "the modulus; every add and multiply is reduced by it immediately so no intermediate value grows"
+      }
+    ],
+    "steps": [
+      "Allocate a flag array is_prime of length n + 1, set is_prime[0] and is_prime[1] to False, and start p at 2",
+      "For each p while p * p <= n, if is_prime[p] is True, clear p*p, p*p + p, p*p + 2p, and every later multiple of p up to n",
+      "Count the values v that are still True; that count is the number of primes up to n",
+      "For a gcd, replace the pair (a, b) with (b, a mod b) until b is 0; the other value is the gcd",
+      "For a power, square the base and halve the exponent each round, folding the base into the result whenever the exponent is odd",
+      "Reduce mod m after every add or multiply, and map negatives into [0, m) with ((x % m) + m) % m"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def count_primes(nums):\n    # Sieve of Eratosthenes: every prime crosses out its own multiples\n    n = max(nums)\n    if n < 2:\n        return 0\n    is_prime = [True] * (n + 1)      # is_prime[v] = is v prime?\n    is_prime[0] = is_prime[1] = False\n    p = 2\n    while p * p <= n:                # a composite <= n has a factor <= sqrt(n)\n        if is_prime[p]:\n            for m in range(p * p, n + 1, p):\n                is_prime[m] = False   # m has p as a factor, so m is not prime\n        p += 1\n    return sum(1 for v in nums if is_prime[v])",
+      "sample_call": "count_primes([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10])",
+      "expected": 4
+    },
+    "complexity": {
+      "time": "O(n log log n)",
+      "space": "O(n)",
+      "why": "the inner loop runs n/p times for each prime p <= n, and the sum of 1/p over primes up to n is about log log n; the flag array holds n + 1 entries"
+    },
+    "pitfalls": [
+      "stopping the outer loop at n instead of sqrt(n): a composite m always has a factor at most sqrt(m), so every larger p was already crossed out by a smaller one",
+      "starting the inner loop at 2 * p instead of p * p: it is still correct but re-crosses values; p * p is the first multiple of p that p itself did not clear",
+      "reducing mod m only at the end: reduce after every multiply, and write ((x % m) + m) % m when x can be negative, since C/C++/Java keep the sign of the dividend",
+      "treating 0 and 1 as prime, or forgetting that n < 2 has no primes at all"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "steps": [
+        {
+          "note": "Allocate is_prime with n + 1 = 11 slots, one per value 0..10; every slot starts as a candidate.",
+          "aux": {
+            "name": "is_prime",
+            "values": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "vars": {
+            "n": 10
+          }
+        },
+        {
+          "note": "0 and 1 are not prime, so clear them before sieving; p starts at the first prime, 2.",
+          "pointers": {
+            "p": 2
+          },
+          "done": [
+            0,
+            1
+          ],
+          "aux": {
+            "name": "is_prime",
+            "values": [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "vars": {
+            "n": 10,
+            "p": 2
+          }
+        },
+        {
+          "note": "2 is still flagged, so cross out its multiples from p * p = 4: 4, 6, 8 and 10.",
+          "pointers": {
+            "p": 2
+          },
+          "highlight": [
+            4,
+            6,
+            8,
+            10
+          ],
+          "aux": {
+            "name": "is_prime",
+            "values": [
+              0,
+              0,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          "vars": {
+            "n": 10,
+            "p": 2
+          }
+        },
+        {
+          "note": "3 is still flagged and 3 * 3 = 9 <= 10, so cross out 9; 6 had already been removed by 2.",
+          "pointers": {
+            "p": 3
+          },
+          "highlight": [
+            9
+          ],
+          "aux": {
+            "name": "is_prime",
+            "values": [
+              0,
+              0,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          "vars": {
+            "n": 10,
+            "p": 3
+          }
+        },
+        {
+          "note": "4 is already crossed out, and 4 * 4 = 16 > 10, so the outer loop stops with p = 4.",
+          "pointers": {
+            "p": 4
+          },
+          "highlight": [
+            4
+          ],
+          "aux": {
+            "name": "is_prime",
+            "values": [
+              0,
+              0,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          "vars": {
+            "n": 10,
+            "p": 4
+          }
+        },
+        {
+          "note": "Only 2, 3, 5 and 7 are still flagged, so count_primes returns 4.",
+          "pointers": {
+            "p": null
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            7
+          ],
+          "output": 4
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Count Primes",
+      "source": "LeetCode 204",
+      "how": "the template is the answer: sieve flags up to n in O(n log log n) instead of trial-dividing each value"
+    },
+    {
+      "name": "Pow(x, n)",
+      "source": "LeetCode 50",
+      "how": "square the base and halve the exponent each round; take the reciprocal first for a negative n and reduce mod 1e9 + 7 when asked"
+    },
+    {
+      "name": "CountDiv",
+      "source": "Codility lesson 5",
+      "how": "the number of multiples of K in [A, B] is B // K - A // K, plus 1 when A is itself divisible by K"
+    },
+    {
+      "name": "ChocolatesByNumbers",
+      "source": "Codility lesson 12",
+      "how": "eating every M-th chocolate on N circles gives N // gcd(N, M); Euclid makes that gcd O(log min(N, M))"
+    },
+    {
+      "name": "X of a Kind in a Deck of Cards",
+      "source": "LeetCode 914",
+      "how": "the group size must divide every card count, so the answer is yes exactly when the gcd of all counts is greater than 1"
+    },
+    {
+      "name": "CountNonDivisible",
+      "source": "Codility lesson 11",
+      "how": "sieve divisor counts the same way as primes: for each value v add 1 to every multiple, giving all divisor counts in O(n log n)"
+    }
+  ],
+  "related": [
+    "bits-maths",
+    "xor-tricks",
+    "bitmasks",
+    "prefix-sums"
+  ]
+}

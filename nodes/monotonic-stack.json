@@ -1,0 +1,347 @@
+{
+  "id": "monotonic-stack",
+  "title": "Monotonic stack",
+  "path": [
+    "dsa",
+    "stacks-queues",
+    "monotonic-stack"
+  ],
+  "summary": "Keep a stack of decreasing values; each pop has just found its next greater element.",
+  "core_problem": {
+    "what_it_solves": "You must, for every position, find the next (or previous) item that is larger or smaller, or find how far a value dominates its neighbours. Scanning right from each index until you meet a bigger value is O(n) per position, so O(n^2) overall, and it repeats the same comparisons. The key observation is that a value blocks everything behind it: while a smaller value sits to the left and unbroken, that smaller value cannot be the answer for anything further right, so it can be thrown away for good. Keeping only the indexes whose values are still decreasing turns the search into a single pass.",
+    "signals": [
+      "find the next greater or next smaller element for every index",
+      "how many days until something is warmer / bigger / cheaper",
+      "the largest rectangle or square that fits under a bar chart",
+      "count subarrays in which a value is the minimum or the maximum",
+      "a value dominates a whole stretch and you need the length of that stretch",
+      "'nearest element to the left that is greater/less'"
+    ],
+    "brute_force": "For each index, walk right (or left) until you find a bigger or smaller value: O(n) per index, O(n^2) total. On a histogram this also recomputes the same heights over and over."
+  },
+  "general_solution": {
+    "idea": "Walk the array once and keep on the stack the indexes of items you have not answered yet, arranged so their values decrease from bottom to top. When the current value t arrives, every stacked item colder than t has just found its answer: t is the first bigger value after it, so the distance is i - j and that item is finished and removed. Items that are >= t stay, because they may still be answered by something later. Each index is pushed once and popped once, so the whole scan costs O(n) even though the inner while loop looks like a second loop.",
+    "state": [
+      {
+        "name": "stack",
+        "meaning": "indexes of items still waiting for a bigger value; values decrease bottom to top"
+      },
+      {
+        "name": "i",
+        "meaning": "current index being scanned"
+      },
+      {
+        "name": "answer",
+        "meaning": "answer[i], filled in the moment item i is popped"
+      }
+    ],
+    "steps": [
+      "Start with an empty stack and an answer array of the right size",
+      "For each index i, while the stack is not empty and temperatures[stack[-1]] < temperatures[i], pop j and set answer[j] = i - j",
+      "Push i onto the stack",
+      "After the loop, any index left on the stack never found a bigger value; its answer stays 0",
+      "Return the answer array"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def daily_temperatures(temperatures):\n    n = len(temperatures)\n    answer = [0] * n\n    stack = []                          # indexes, values decreasing bottom to top\n    for i, t in enumerate(temperatures):\n        # everything on the stack is colder than t and still waiting\n        while stack and temperatures[stack[-1]] < t:\n            j = stack.pop()               # j just found its next warmer day\n            answer[j] = i - j\n        stack.append(i)                   # i is still waiting for something warmer\n    return answer",
+      "sample_call": "daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73])",
+      "expected": [
+        1,
+        1,
+        4,
+        2,
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)",
+      "why": "each index is pushed exactly once and popped at most once, so the while loop runs at most n times in total; the stack holds at most n indexes"
+    },
+    "pitfalls": [
+      "store indexes, not values: the answer is usually a distance or a width, and you need the index to compute it",
+      "use < for 'next strictly greater' and <= for 'next greater or equal'; picking the wrong one changes answers with duplicate values",
+      "do not pop with a plain stack when you need the smallest so far in a window (sliding window maximum) - that needs a monotonic deque, or you lose items from the front",
+      "items left on the stack at the end are unanswered: fill the answer array with 0 (or -1) up front instead of patching them afterwards"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        73,
+        74,
+        75,
+        71,
+        69,
+        72,
+        76,
+        73
+      ],
+      "steps": [
+        {
+          "note": "Start with an empty stack and answer = [0,0,0,0,0,0,0,0]; every day is still waiting for a warmer day.",
+          "stack": [],
+          "output": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "note": "i = 0, t = 73: the stack is empty so nothing pops, and index 0 is pushed as a day still waiting.",
+          "pointers": {
+            "i": 0
+          },
+          "highlight": [
+            0
+          ],
+          "stack": [
+            0
+          ],
+          "output": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "note": "i = 1, t = 74: 74 > 73, so index 0 is popped and its answer is 1 - 0 = 1 day.",
+          "pointers": {
+            "i": 1
+          },
+          "highlight": [
+            1
+          ],
+          "stack": [
+            1
+          ],
+          "output": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "note": "i = 2, t = 75: 75 > 74, so index 1 is popped and its answer is 2 - 1 = 1 day.",
+          "pointers": {
+            "i": 2
+          },
+          "highlight": [
+            2
+          ],
+          "stack": [
+            2
+          ],
+          "output": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "note": "i = 3, t = 71: 71 < 75, so nothing pops; index 3 is pushed on top of index 2 and the stack is decreasing again.",
+          "pointers": {
+            "i": 3
+          },
+          "highlight": [
+            3
+          ],
+          "stack": [
+            2,
+            3
+          ],
+          "output": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "note": "i = 4, t = 69: 69 < 71, so index 4 is pushed; the stack now holds 75, 71, 69 from bottom to top.",
+          "pointers": {
+            "i": 4
+          },
+          "highlight": [
+            4
+          ],
+          "stack": [
+            2,
+            3,
+            4
+          ],
+          "output": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "note": "i = 5, t = 72: 72 beats 69 and 71, so indexes 4 and 3 pop with answers 5 - 4 = 1 and 5 - 3 = 2; 72 < 75 stops the loop.",
+          "pointers": {
+            "i": 5
+          },
+          "highlight": [
+            5
+          ],
+          "stack": [
+            2,
+            5
+          ],
+          "output": [
+            1,
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "note": "i = 6, t = 76: 76 beats 72 and 75, so indexes 5 and 2 pop with answers 6 - 5 = 1 and 6 - 2 = 4; the stack empties.",
+          "pointers": {
+            "i": 6
+          },
+          "highlight": [
+            6
+          ],
+          "stack": [
+            6
+          ],
+          "output": [
+            1,
+            1,
+            4,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "note": "i = 7, t = 73: 73 < 76, so nothing pops and index 7 is pushed; the stack ends as 76, 73.",
+          "pointers": {
+            "i": 7
+          },
+          "highlight": [
+            7
+          ],
+          "stack": [
+            6,
+            7
+          ],
+          "output": [
+            1,
+            1,
+            4,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "note": "Done in one pass: indexes 6 and 7 never met a warmer day, so their answers stay 0 and the result is [1,1,4,2,1,1,0,0].",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "stack": [
+            6,
+            7
+          ],
+          "output": [
+            1,
+            1,
+            4,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Daily Temperatures",
+      "source": "LeetCode 739",
+      "how": "exactly the template: pop while the day on the stack is colder, and record the day gap"
+    },
+    {
+      "name": "Next Greater Element I",
+      "source": "LeetCode 496",
+      "how": "scan the second array with a decreasing stack of indexes, record each popped index's next greater value in a hash map, then read answers for the first array"
+    },
+    {
+      "name": "Largest Rectangle in Histogram",
+      "source": "LeetCode 84",
+      "how": "keep indexes of increasing heights; when a shorter bar arrives, pop it and its width runs from the new stack top to the current index"
+    },
+    {
+      "name": "Online Stock Span",
+      "source": "LeetCode 901",
+      "how": "same stack of (price, count) pairs; a new price pops and merges every cheaper group, so the span is the summed count"
+    },
+    {
+      "name": "Trapping Rain Water",
+      "source": "LeetCode 42",
+      "how": "pop from a decreasing stack of indexes; each popped valley is filled between the bar left of it and the current taller bar"
+    },
+    {
+      "name": "Sum of Subarray Minimums",
+      "source": "LeetCode 907",
+      "how": "for each index find the previous smaller and next smaller element with one pass; the value times that width counts once per subarray where it is the minimum"
+    }
+  ],
+  "related": [
+    "plain-stack",
+    "monotonic-deque",
+    "heap",
+    "top-k"
+  ]
+}

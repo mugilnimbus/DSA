@@ -1,0 +1,307 @@
+{
+  "id": "bellman-ford",
+  "title": "Bellman-Ford",
+  "path": [
+    "dsa",
+    "graphs",
+    "shortest-path",
+    "bellman-ford"
+  ],
+  "summary": "Relax every edge n - 1 times; after that, any edge that still improves proves a reachable negative cycle.",
+  "core_problem": {
+    "what_it_solves": "You need shortest paths in a directed graph whose edges may have negative weights, or you must decide whether a negative cycle makes the answer meaningless. Dijkstra's greedy rule breaks here: it treats a node as final the moment it is popped, but a negative edge discovered later can still shorten the route through that node. Patching Dijkstra by re-pushing nodes turns it into SPFA, whose worst case is still O(n * m), and trying every simple path is exponential. Bellman-Ford instead relaxes every edge in turn, and after k rounds dist[v] holds the best path that uses at most k edges. A path with no repeated node has at most n - 1 edges, so n - 1 rounds are enough; a round n that still improves something means the gain came from walking a negative cycle.",
+    "signals": [
+      "the edge weights can be negative",
+      "shortest path in a directed graph given as an edge list",
+      "detect whether a negative-weight cycle exists",
+      "a limit on the number of edges or stops used",
+      "profit or arbitrage loops between currencies or states",
+      "the answer is 'impossible / unbounded' when a cycle keeps improving"
+    ],
+    "brute_force": "Run Dijkstra from every source and hope the negative edges are handled by re-pushing nodes: the worst case is still O(n * m) per source, so O(n^2 * m) overall. Enumerating simple paths is exponential. Floyd-Warshall does handle negative edges but costs O(n^3) time and O(n^2) space even when only one source matters."
+  },
+  "general_solution": {
+    "idea": "Keep one array dist of length n with dist[src] = 0 and every other entry at infinity. Then repeat n - 1 times: walk the whole edge list in a fixed order and, for each edge u -> v with weight w, replace dist[v] by min(dist[v], dist[u] + w). A relaxation never raises a distance, it only lowers it. After the first round dist[v] is the best value reachable with one edge, after the second round the best with two edges, and so on, because a round can extend any already-known path by exactly one edge. Since a node-simple path uses at most n - 1 edges, n - 1 rounds finish the job; if one more round still lowers a value, that value was improved by repeating a negative cycle, so no finite shortest path exists.",
+    "state": [
+      {
+        "name": "dist",
+        "meaning": "array of n best-known distances from src; infinity means no path has been found yet"
+      },
+      {
+        "name": "src",
+        "meaning": "the source node, the only entry initialised to 0"
+      },
+      {
+        "name": "changed",
+        "meaning": "whether any edge improved during the current round; false means the distances are stable"
+      },
+      {
+        "name": "round",
+        "meaning": "how many full passes have run; after k rounds dist[v] is the best path using at most k edges"
+      }
+    ],
+    "steps": [
+      "Set dist to [inf] * n and dist[src] = 0",
+      "Repeat n - 1 times, scanning every edge [u, v, w] in the same order",
+      "Relax: if dist[u] is finite and dist[u] + w < dist[v], write the smaller value into dist[v]",
+      "Break out early if a whole round changed nothing",
+      "Scan the edges once more; if any still relaxes, a negative cycle is reachable from src, so return None",
+      "Return dist"
+    ],
+    "template": {
+      "language": "python",
+      "code": "from typing import List, Optional\n\nINF = float(\"inf\")\n\ndef bellman_ford(n: int, edges: List[List[int]], src: int) -> Optional[List[float]]:\n    \"\"\"edges is a list of [u, v, w]; returns dist from src, or None if a\n    negative cycle reachable from src makes the distances meaningless.\"\"\"\n    dist = [INF] * n\n    dist[src] = 0\n    for _ in range(n - 1):                 # a node-simple path uses at most n - 1 edges\n        changed = False\n        for u, v, w in edges:               # relax every edge, same order each round\n            if dist[u] != INF and dist[u] + w < dist[v]:\n                dist[v] = dist[u] + w\n                changed = True\n        if not changed:\n            break                            # distances are stable, nothing left to improve\n    for u, v, w in edges:                    # one more round: any gain is a negative cycle\n        if dist[u] != INF and dist[u] + w < dist[v]:\n            return None\n    return dist",
+      "sample_call": "bellman_ford(5, [[3, 4, 3], [2, 3, 1], [1, 2, -2], [0, 1, 1], [0, 3, 5], [1, 4, 7]], 0)",
+      "expected": [
+        0,
+        1,
+        -1,
+        0,
+        3
+      ]
+    },
+    "complexity": {
+      "time": "O(n * m)",
+      "space": "O(n)",
+      "why": "n - 1 rounds each scan all m edges, and only the dist array of length n is stored besides the input edge list"
+    },
+    "pitfalls": [
+      "Dijkstra's rule 'once a node is popped it is final' is false with negative edges: use Bellman-Ford here, or Johnson's algorithm (reweight with potentials, then Dijkstra from every node) when many sources are needed",
+      "run the full n - 1 rounds before the check round: stopping one round early leaves a node whose shortest path uses n - 1 edges still too large",
+      "the check round must scan every edge, not only the ones touched in the last round: a negative cycle can sit anywhere in the graph",
+      "use float('inf') for unreachable entries, or guard with dist[u] != INF: with a finite sentinel such as 10**9 the sum dist[u] + w can look like a real improvement and poison dist[v]"
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "edges": [
+          [
+            3,
+            4,
+            3
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            1,
+            2,
+            -2
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            3,
+            5
+          ],
+          [
+            1,
+            4,
+            7
+          ]
+        ],
+        "directed": true
+      },
+      "steps": [
+        {
+          "note": "Initialise dist: dist[0] = 0 because the search starts at node 0, and every other entry is infinity. Nothing has been relaxed yet.",
+          "labels": {
+            "0": "0",
+            "1": "inf",
+            "2": "inf",
+            "3": "inf",
+            "4": "inf"
+          },
+          "vars": {
+            "round": 0,
+            "changed": "-"
+          },
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "Round 1 walks the edge list in order: 0->1 sets dist[1] = 0 + 1 = 1, 0->3 sets dist[3] = 5, and 1->4 sets dist[4] = 1 + 7 = 8. The edges 3->4, 2->3 and 1->2 come first in the list but do nothing because their source is still infinity.",
+          "labels": {
+            "0": "0",
+            "1": "1",
+            "2": "inf",
+            "3": "5",
+            "4": "8"
+          },
+          "vars": {
+            "round": 1,
+            "changed": true
+          },
+          "highlight": [
+            1,
+            3,
+            4
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "note": "Round 2: the negative edge 1->2 finally has a finite source, so dist[2] falls from infinity to 1 + (-2) = -1.",
+          "labels": {
+            "0": "0",
+            "1": "1",
+            "2": "-1",
+            "3": "5",
+            "4": "8"
+          },
+          "vars": {
+            "round": 2,
+            "changed": true
+          },
+          "highlight": [
+            2
+          ],
+          "edges": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Round 3: 2->3 uses the new dist[2] = -1, so dist[3] drops from 5 to -1 + 1 = 0.",
+          "labels": {
+            "0": "0",
+            "1": "1",
+            "2": "-1",
+            "3": "0",
+            "4": "8"
+          },
+          "vars": {
+            "round": 3,
+            "changed": true
+          },
+          "highlight": [
+            3
+          ],
+          "edges": [
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Round 4: 3->4 improves dist[4] from 8 to 0 + 3 = 3. Each round carried the improvement one edge further along the chain 0->1->2->3->4.",
+          "labels": {
+            "0": "0",
+            "1": "1",
+            "2": "-1",
+            "3": "0",
+            "4": "3"
+          },
+          "vars": {
+            "round": 4,
+            "changed": true
+          },
+          "highlight": [
+            4
+          ],
+          "edges": [
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "note": "The check round finds no edge that still improves, so no negative cycle is reachable from node 0 and the distances are final: [0, 1, -1, 0, 3].",
+          "labels": {
+            "0": "0",
+            "1": "1",
+            "2": "-1",
+            "3": "0",
+            "4": "3"
+          },
+          "vars": {
+            "round": 5,
+            "changed": false
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "output": [
+            0,
+            1,
+            -1,
+            0,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Cheapest Flights Within K Stops",
+      "source": "LeetCode 787",
+      "how": "the stop limit is a bound on the number of edges, so run exactly k + 1 relaxation rounds over the flight list instead of n - 1"
+    },
+    {
+      "name": "Negative cycle detection",
+      "source": "Classic",
+      "how": "run n rounds of relaxation over all edges; if round n still lowers a distance, a negative cycle is reachable"
+    },
+    {
+      "name": "Shortest path with at most k edges",
+      "source": "Classic",
+      "how": "keep a snapshot of dist each round so round k reads the previous round's values, not the ones updated in the same round"
+    },
+    {
+      "name": "Currency arbitrage",
+      "source": "Classic",
+      "how": "a profitable exchange loop is exactly a negative cycle; relax until distances keep dropping or use -log(rate) weights"
+    },
+    {
+      "name": "Path with Maximum Probability",
+      "source": "LeetCode 1514",
+      "how": "same rounds, but replace the sum with a product and the min with a max, starting from prob[src] = 1"
+    },
+    {
+      "name": "System of difference constraints",
+      "source": "Classic",
+      "how": "each constraint x_j - x_i <= w becomes an edge i -> j of weight w, and the feasible values come from dist after relaxation"
+    }
+  ],
+  "related": [
+    "dijkstra",
+    "bfs-shortest-path",
+    "topological-sort",
+    "graphs"
+  ]
+}

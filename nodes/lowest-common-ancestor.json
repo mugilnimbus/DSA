@@ -1,0 +1,306 @@
+{
+  "id": "lowest-common-ancestor",
+  "title": "Lowest common ancestor",
+  "path": [
+    "dsa",
+    "trees",
+    "lowest-common-ancestor"
+  ],
+  "summary": "The lowest node where the two targets fall on different sides, or that is one of them.",
+  "core_problem": {
+    "what_it_solves": "You have two nodes in a tree and you need the shallowest node that has both of them below it. The obvious way is to record the path from the root to each node and compare the two paths, but a plain binary tree node has no parent pointer, so building those paths already costs a full O(n) search. The useful observation is that every node only has to answer one small question: did a target show up in my left subtree, in my right subtree, or in both? A node whose two children give different answers is the lowest common ancestor, and nothing above it can be better.",
+    "signals": [
+      "the node closest to the root that contains both X and Y",
+      "the two nodes lie in different subtrees",
+      "the deepest node shared by two root-to-node paths",
+      "two nodes are given and their shared ancestor is asked for",
+      "the tree is a BST, so the values are ordered",
+      "many queries run on the same tree"
+    ],
+    "brute_force": "Walk from each node up to the root (or collect both root paths) and compare them from the end: O(h) time per query but O(h) extra memory, and on a binary tree you must first add parent pointers with a full O(n) search, so every query pays O(n)."
+  },
+  "general_solution": {
+    "idea": "Each recursive call returns one node: a target, the ancestor found inside that subtree, or None if the subtree holds nothing. A call stops the moment its own node is one of the two targets and never looks deeper, because no node below it can be a common ancestor of both. Otherwise it asks both children. If both children returned something, the two targets were split across this node, so this node is the answer and the search ends. If only one child returned something, that value is passed straight up unchanged: the real answer is still higher in the tree.",
+    "state": [
+      {
+        "name": "left",
+        "meaning": "what the left child returned: a target node, the answer, or None"
+      },
+      {
+        "name": "right",
+        "meaning": "what the right child returned"
+      },
+      {
+        "name": "answer",
+        "meaning": "the first node whose two children returned different things"
+      }
+    ],
+    "steps": [
+      "If the node is null, or its value is p or q, return it at once",
+      "Otherwise recurse into the left child and the right child",
+      "If both results are non-null, this node is the answer: return it",
+      "If exactly one result is non-null, return that one",
+      "If both are null, return null",
+      "Read the value of the node returned at the root"
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import deque\nfrom typing import Optional\n\nclass TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\ndef build_tree(values):\n    \"\"\"Build a tree from a level-order list with None for gaps.\"\"\"\n    if not values or values[0] is None:\n        return None\n    root = TreeNode(values[0])\n    queue, i = deque([root]), 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if i < len(values) and values[i] is not None:\n            node.left = TreeNode(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = TreeNode(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\ndef lca(values, p, q):\n    root = build_tree(values)\n\n    def walk(node):\n        # stop here: this node is a target, or we fell off the tree\n        if node is None or node.val == p or node.val == q:\n            return node\n        left, right = walk(node.left), walk(node.right)\n        if left is not None and right is not None:\n            return node                        # targets split across this node\n        return left if left is not None else right   # pass the one side up\n\n    ans = walk(root)\n    return ans.val if ans is not None else None",
+      "sample_call": "lca([3,5,1,6,2,0,8,None,None,7,4], 7, 4)",
+      "expected": 2
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(h)",
+      "why": "the walk stops at the first node that is a target, so each node is entered at most once; the stack holds one frame per level, h deep, which is O(log n) for a balanced tree and O(n) for a skewed one"
+    },
+    "pitfalls": [
+      "using the BST shortcut (descend left while both values are smaller, right while both are larger) on an ordinary binary tree: values there are not ordered, so the walk leaves the correct branch; use the two-sided recursion instead",
+      "matching on values when the tree can hold duplicates: two different nodes share a value and the wrong one is returned; pass node references and compare with is",
+      "assuming both targets exist: if q is missing the walk quietly returns p, so validate with a separate search when the answer must be exact",
+      "running one O(n) walk per query on the same tree: store parent pointers once, or lift both nodes to equal depth and answer in O(log n) per query"
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        3,
+        5,
+        1,
+        6,
+        2,
+        0,
+        8,
+        null,
+        null,
+        7,
+        4
+      ],
+      "steps": [
+        {
+          "note": "The walk starts at the root, node 0 (value 3). It is neither 7 nor 4, so the answer must be deeper.",
+          "pointers": {
+            "p": 9,
+            "q": 10,
+            "node": 0
+          },
+          "highlight": [
+            0
+          ],
+          "visited": [
+            0
+          ]
+        },
+        {
+          "note": "Node 0 is not a target, so the walk enters its left child, node 1 (value 5). Node 5 is not a target either.",
+          "pointers": {
+            "p": 9,
+            "q": 10,
+            "node": 1
+          },
+          "highlight": [
+            1
+          ],
+          "visited": [
+            0,
+            1
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Node 3 (value 6) is a leaf holding no target, so it returns null and adds nothing to node 1's left side.",
+          "pointers": {
+            "p": 9,
+            "q": 10,
+            "node": 3
+          },
+          "highlight": [
+            3
+          ],
+          "visited": [
+            0,
+            1,
+            3
+          ],
+          "edges": [
+            [
+              1,
+              3
+            ]
+          ],
+          "labels": {
+            "3": "null"
+          }
+        },
+        {
+          "note": "The walk takes node 1's right child, node 4 (value 2). It is not a target, so both of its children are asked.",
+          "pointers": {
+            "p": 9,
+            "q": 10,
+            "node": 4
+          },
+          "highlight": [
+            4
+          ],
+          "visited": [
+            0,
+            1,
+            3,
+            4
+          ],
+          "edges": [
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "note": "Node 9 (value 7) equals p, so the walk stops immediately and hands node 9 back up without going deeper.",
+          "pointers": {
+            "p": 9,
+            "q": 10,
+            "node": 9
+          },
+          "highlight": [
+            9
+          ],
+          "visited": [
+            0,
+            1,
+            3,
+            4,
+            9
+          ],
+          "edges": [
+            [
+              4,
+              9
+            ]
+          ],
+          "labels": {
+            "9": "7 = p"
+          }
+        },
+        {
+          "note": "Node 10 (value 4) equals q. Node 4 now has a target on both sides, so node 4 is the lowest common ancestor.",
+          "pointers": {
+            "p": 9,
+            "q": 10,
+            "node": 10
+          },
+          "highlight": [
+            10
+          ],
+          "visited": [
+            0,
+            1,
+            3,
+            4,
+            9,
+            10
+          ],
+          "edges": [
+            [
+              4,
+              10
+            ]
+          ],
+          "labels": {
+            "9": "7 = p",
+            "10": "4 = q",
+            "4": "2"
+          }
+        },
+        {
+          "note": "The walk still explores node 0's right child, node 2 (value 1). Its children, nodes 5 (value 0) and 6 (value 8), hold no target, so it returns null.",
+          "pointers": {
+            "p": 9,
+            "q": 10,
+            "node": 2
+          },
+          "highlight": [
+            2,
+            5,
+            6
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ]
+          ],
+          "labels": {
+            "1": "2",
+            "2": "null"
+          }
+        },
+        {
+          "note": "At the root the left side returned node 4 and the right side returned null, so the walk returns node 4: the answer is 2.",
+          "pointers": {
+            "p": 9,
+            "q": 10,
+            "node": 0
+          },
+          "highlight": [
+            0
+          ],
+          "done": [
+            4
+          ],
+          "output": [
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Lowest Common Ancestor of a Binary Tree",
+      "source": "LeetCode 236",
+      "how": "the template exactly: return the node as soon as it is p or q, otherwise combine the two child results"
+    },
+    {
+      "name": "Lowest Common Ancestor of a Binary Search Tree",
+      "source": "LeetCode 235",
+      "how": "drop the recursion: while both targets are below the current value go left, while both are above go right, stop when they split"
+    },
+    {
+      "name": "Lowest Common Ancestor of a Binary Tree III",
+      "source": "LeetCode 1650",
+      "how": "nodes carry a parent pointer, so lift the deeper node up until both depths match, then walk both up together"
+    },
+    {
+      "name": "Lowest Common Ancestor of Deepest Leaves",
+      "source": "LeetCode 1123",
+      "how": "same combine step, but a child returns (depth, node) and the parent keeps the deeper side"
+    },
+    {
+      "name": "Smallest Subtree with all the Deepest Nodes",
+      "source": "LeetCode 865",
+      "how": "each call returns the deepest subtree it saw; the parent keeps the deeper of the two"
+    }
+  ],
+  "related": [
+    "tree-dfs",
+    "bst",
+    "union-find",
+    "tree-construction"
+  ]
+}

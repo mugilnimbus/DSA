@@ -1,0 +1,356 @@
+{
+  "id": "difference-array",
+  "title": "Difference array",
+  "path": [
+    "dsa",
+    "linear-data",
+    "prefix-sums",
+    "difference-array"
+  ],
+  "summary": "Record +x at the start and -x after the end of each range update; one prefix sum applies them all.",
+  "core_problem": {
+    "what_it_solves": "You get many updates that each add a value to every cell of a range, and you only need the final array (or a few snapshots). Touching each range cell by cell costs O(length) per update, so k updates over an n-cell array cost O(k * n). The key observation is that a range add is fully described by just two numbers: how much starts at index l and how much stops after index r. Store those two marks in a difference array, then one left-to-right running sum turns the marks into the real values.",
+    "signals": [
+      "apply an add to every element of a range, many times",
+      "the final array is asked for, not the array after each update",
+      "k updates over an array of length n with k large",
+      "bookings, trips, or reservations that cover a continuous interval",
+      "a count grid built from many rectangle or interval additions"
+    ],
+    "brute_force": "Loop from l to r and add x for every update: O(r - l + 1) per update, so O(k * n) in the worst case."
+  },
+  "general_solution": {
+    "idea": "Keep a diff array of length n + 1, all zeros. For an update that adds x to indices l..r, do diff[l] += x and diff[r + 1] -= x. The first mark starts the extra x at index l; the second mark cancels it from index r + 1 onward. Because the running sum of diff up to index i equals the total of all marks at or before i, a mark at l contributes +x to every i >= l while its cancelling mark contributes -x to every i >= r + 1, so the running sum is exactly the amount added to cell i. The array must have one extra slot so the cancelling mark of a range ending at n - 1 has somewhere to live.",
+    "state": [
+      {
+        "name": "diff",
+        "meaning": "diff[i] holds the change that starts at index i; length n + 1"
+      },
+      {
+        "name": "run",
+        "meaning": "running sum of diff, the total added to the current cell"
+      },
+      {
+        "name": "out",
+        "meaning": "result cell = original value + run"
+      }
+    ],
+    "steps": [
+      "Allocate diff with n + 1 zeros",
+      "For each update (l, r, x): diff[l] += x and diff[r + 1] -= x",
+      "Walk the array left to right, keeping a running total of diff",
+      "Add the running total to the original value to get the final cell",
+      "Return the result array"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def apply_ranges(nums, ops):\n    n = len(nums)\n    diff = [0] * (n + 1)          # one extra slot for the mark after the last cell\n    for l, r, x in ops:\n        diff[l] += x              # extra x starts here\n        diff[r + 1] -= x         # extra x stops after r\n    out, run = [], 0\n    for i in range(n):\n        run += diff[i]           # running sum = total added to cell i\n        out.append(nums[i] + run)\n    return out",
+      "sample_call": "apply_ranges([1, 2, 3, 4, 5], [[0, 1, 3], [2, 4, -2]])",
+      "expected": [
+        4,
+        5,
+        1,
+        2,
+        3
+      ]
+    },
+    "complexity": {
+      "time": "O(n + k)",
+      "space": "O(n)",
+      "why": "each of the k updates writes two cells in O(1), then one pass over the n cells builds the running sum"
+    },
+    "pitfalls": [
+      "diff needs n + 1 slots: an update ending at index n - 1 writes to index n, which would raise IndexError",
+      "the -x mark goes at r + 1, not r, or the last cell of the range is not counted",
+      "add the original values back in: diff alone gives the total added, not the final array",
+      "if queries are interleaved with updates and you must answer between them, a difference array is stale: use a Fenwick tree instead"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "steps": [
+        {
+          "note": "Start with a diff row of six zeros; the last slot exists only to cancel a range that ends at index 4.",
+          "aux": {
+            "name": "diff",
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "vars": {
+            "run": 0
+          }
+        },
+        {
+          "note": "Update [0, 1, +3]: put +3 at index 0 and -3 at index 2, the cell just after the range ends.",
+          "highlight": [
+            0,
+            1
+          ],
+          "aux": {
+            "name": "diff",
+            "values": [
+              3,
+              0,
+              -3,
+              0,
+              0,
+              0
+            ]
+          },
+          "aux_highlight": [
+            0,
+            2
+          ]
+        },
+        {
+          "note": "Update [2, 4, -2]: index 2 now holds -3 + -2 = -5, and the extra slot at index 5 becomes +2 to cancel the -2 past the end.",
+          "highlight": [
+            2,
+            3,
+            4
+          ],
+          "aux": {
+            "name": "diff",
+            "values": [
+              3,
+              0,
+              -5,
+              0,
+              0,
+              2
+            ]
+          },
+          "aux_highlight": [
+            2,
+            5
+          ]
+        },
+        {
+          "note": "Sweep left to right: at index 0 the running sum is 3, so the cell becomes 1 + 3 = 4.",
+          "pointers": {
+            "i": 0
+          },
+          "highlight": [
+            0
+          ],
+          "done": [
+            0
+          ],
+          "vars": {
+            "run": 3
+          },
+          "output": [
+            4
+          ],
+          "aux_highlight": [
+            0
+          ],
+          "array": [
+            4,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "note": "Index 1 adds diff[1] = 0, so the running sum stays 3 and the cell becomes 2 + 3 = 5.",
+          "pointers": {
+            "i": 1
+          },
+          "highlight": [
+            1
+          ],
+          "done": [
+            0,
+            1
+          ],
+          "vars": {
+            "run": 3
+          },
+          "output": [
+            4,
+            5
+          ],
+          "aux_highlight": [
+            1
+          ],
+          "array": [
+            4,
+            5,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "note": "Index 2 adds -5, dropping the running sum to 3 - 5 = -2, so the cell becomes 3 - 2 = 1.",
+          "pointers": {
+            "i": 2
+          },
+          "highlight": [
+            2
+          ],
+          "done": [
+            0,
+            1,
+            2
+          ],
+          "vars": {
+            "run": -2
+          },
+          "output": [
+            4,
+            5,
+            1
+          ],
+          "aux_highlight": [
+            2
+          ],
+          "array": [
+            4,
+            5,
+            1,
+            4,
+            5
+          ]
+        },
+        {
+          "note": "Index 3 adds diff[3] = 0, so the running sum stays -2 and the cell becomes 4 - 2 = 2.",
+          "pointers": {
+            "i": 3
+          },
+          "highlight": [
+            3
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "vars": {
+            "run": -2
+          },
+          "output": [
+            4,
+            5,
+            1,
+            2
+          ],
+          "aux_highlight": [
+            3
+          ],
+          "array": [
+            4,
+            5,
+            1,
+            2,
+            5
+          ]
+        },
+        {
+          "note": "Index 4 adds diff[4] = 0, so the cell becomes 5 - 2 = 3 and the sweep is finished.",
+          "pointers": {
+            "i": 4
+          },
+          "highlight": [
+            4
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "vars": {
+            "run": -2
+          },
+          "output": [
+            4,
+            5,
+            1,
+            2,
+            3
+          ],
+          "aux_highlight": [
+            4
+          ],
+          "array": [
+            4,
+            5,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "note": "The mark at index 5 is never read: it only cancels the -2 for cells past the end of the array.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "output": [
+            4,
+            5,
+            1,
+            2,
+            3
+          ],
+          "aux_highlight": [
+            5
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Range Addition",
+      "source": "LeetCode 370",
+      "how": "start from a zero array, apply each (start, end, increment) as two marks, then one prefix sum gives the result"
+    },
+    {
+      "name": "Corporate Flight Bookings",
+      "source": "LeetCode 1109",
+      "how": "each booking [first, last] adds 1 to a seat range: mark +1 at first and -1 at last + 1, then prefix sum over seats"
+    },
+    {
+      "name": "Car Pooling",
+      "source": "LeetCode 1094",
+      "how": "build a diff array over locations 0..199 with +count at the start and -count at the end, then check the running sum against capacity"
+    },
+    {
+      "name": "Range Addition II",
+      "source": "LeetCode 598",
+      "how": "count how many operations cover each cell with a difference grid, then take the largest count"
+    },
+    {
+      "name": "My Calendar I",
+      "source": "LeetCode 729",
+      "how": "when the day range is small, mark booked days in a difference array and read the running sum to test overlap"
+    }
+  ],
+  "related": [
+    "prefix-sums",
+    "segment-fenwick",
+    "sliding-window-fixed",
+    "intervals"
+  ]
+}

@@ -1,0 +1,373 @@
+{
+  "id": "bitmasks",
+  "title": "Bitmasks",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "bitmasks"
+  ],
+  "summary": "Bit i of an integer says whether item i is in the set; loop over 0..2^n - 1 for every subset.",
+  "core_problem": {
+    "what_it_solves": "A collection small enough to enumerate (n around 20 or fewer) where every subset must be tested, or a search whose state is a set of used items that many different orders can reach. The obvious way keeps each subset as a list or a Python set, so building one costs O(n) to copy, every membership test hashes n items, and recursion re-walks the same choices in different orders. The key observation is that an integer is already a row of on/off flags: bit i of a mask is 1 exactly when item i is chosen, so a single int stands for the whole set. The numbers 0 .. 2^n - 1 are then precisely the 2^n subsets, each one once, and testing, adding, or removing an item is one shift combined with and, or, or xor.",
+    "signals": [
+      "n is small (about 20 or fewer), so all 2^n subsets fit in time",
+      "each item is either taken or left, with no order to the choice",
+      "the state of a search is a set of used items, and the same set can be reached in many orders",
+      "count subsets whose sum, XOR, or set of used items has a property",
+      "an operation must add, remove, or flip one item in O(1)",
+      "a state can be revisited, so results are memoised on a compact key"
+    ],
+    "brute_force": "Enumerate subsets with recursion or nested loops and keep the chosen items in a list or a set: still 2^n subsets, but each one costs O(n) to build and copy, and a Python set adds hashing on every test. Memoising on a set of indexes is also slow because hashing a set is O(n)."
+  },
+  "general_solution": {
+    "idea": "Store the whole subset in one integer. Bit i of mask is 1 when item i is chosen, so mask is a set that fits in a machine word: test with mask >> i & 1, add with mask |= 1 << i, remove with mask &= ~(1 << i), flip with mask ^= 1 << i. Because there is a one-to-one pairing between masks 0..2^n - 1 and subsets, looping mask over range(1 << n) visits every subset exactly once, in increasing order, with no recursion and no copying. The same pairing gives a DP: value[mask] = value[mask & (mask - 1)] + weight of the lowest set bit, since mask & (mask - 1) is mask with its lowest 1 cleared, a subset with one fewer item. Every subset is then computed in O(1) from a smaller one.",
+    "state": [
+      {
+        "name": "mask",
+        "meaning": "an integer whose bit i is 1 when item i is in the current subset; it stands for the whole set"
+      },
+      {
+        "name": "total",
+        "meaning": "sum of the items whose bits are set in mask"
+      },
+      {
+        "name": "count",
+        "meaning": "how many masks so far passed the test"
+      },
+      {
+        "name": "full",
+        "meaning": "1 << n, the number of subsets; masks run 0 .. full - 1"
+      }
+    ],
+    "steps": [
+      "Set n = len(items) and full = 1 << n",
+      "Loop mask over range(full): this is every subset, once",
+      "For each item i, test bit i with mask >> i & 1 and add items[i] to total",
+      "Compare total with the target and update the answer",
+      "To change a set in place: add with mask |= 1 << i, remove with mask &= ~(1 << i), flip with mask ^= 1 << i",
+      "For the DP form, fill value[mask] = value[mask & (mask - 1)] + weight of the lowest set bit"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def count_subsets_with_sum(nums, target):\n    n = len(nums)\n    count = 0\n    for mask in range(1 << n):        # 0 .. 2^n - 1: every subset exactly once\n        total = 0\n        for i in range(n):\n            if mask >> i & 1:          # bit i set means item i is in the subset\n                total += nums[i]\n        if total == target:\n            count += 1\n    return count",
+      "sample_call": "count_subsets_with_sum([1, 2, 3, 4], 5)",
+      "expected": 2
+    },
+    "complexity": {
+      "time": "O(n * 2^n)",
+      "space": "O(1)",
+      "why": "there are 2^n masks and each one costs O(n) bit tests to total up; only a few integers are kept, so the extra space is constant"
+    },
+    "pitfalls": [
+      "range(1 << n) gives 0 .. 2^n - 1; writing range(1 << n - 1) silently drops the last mask, the full set",
+      "test with mask & (1 << i), not mask & i: i is an index, but item i lives in the bit whose value is 1 << i",
+      "changing mask inside a for loop does not change the loop, because range has already produced the next value; use a while loop if you need to walk masks yourself",
+      "n above about 25 makes 2^n too slow (2^25 is about 33 million): switch to the DP form value[mask] = value[mask & (mask - 1)] + w, or split the items in half and meet in the middle"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "steps": [
+        {
+          "note": "n = 4, so there are 1 << 4 = 16 masks. mask 0 has no bits set: the empty subset, total 0.",
+          "vars": {
+            "mask": 0,
+            "total": 0,
+            "count": 0
+          },
+          "output": 0,
+          "aux": {
+            "name": "bit",
+            "values": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "note": "mask 1 is 0001: only bit 0 is set, so only item 0 (value 1) is in the subset.",
+          "highlight": [
+            0
+          ],
+          "vars": {
+            "mask": 1,
+            "total": 1,
+            "count": 0
+          },
+          "aux": {
+            "name": "bit",
+            "values": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          "aux_highlight": [
+            0
+          ]
+        },
+        {
+          "note": "mask 2 is 0010: bit 1 is set, so the subset is just the item of value 2.",
+          "highlight": [
+            1
+          ],
+          "vars": {
+            "mask": 2,
+            "total": 2,
+            "count": 0
+          },
+          "aux": {
+            "name": "bit",
+            "values": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "aux_highlight": [
+            1
+          ]
+        },
+        {
+          "note": "mask 3 is 0011: bits 0 and 1 are set, total = 1 + 2 = 3.",
+          "highlight": [
+            0,
+            1
+          ],
+          "vars": {
+            "mask": 3,
+            "total": 3,
+            "count": 0
+          },
+          "aux": {
+            "name": "bit",
+            "values": [
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          "aux_highlight": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "mask 4 is 0100: bit 2 is set, so the subset is the item of value 3 and total is again 3.",
+          "highlight": [
+            2
+          ],
+          "vars": {
+            "mask": 4,
+            "total": 3,
+            "count": 0
+          },
+          "aux": {
+            "name": "bit",
+            "values": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          "aux_highlight": [
+            2
+          ]
+        },
+        {
+          "note": "mask 5 is 0101: bits 0 and 2 are set, total = 1 + 3 = 4, still short of the target 5.",
+          "highlight": [
+            0,
+            2
+          ],
+          "vars": {
+            "mask": 5,
+            "total": 4,
+            "count": 0
+          },
+          "aux": {
+            "name": "bit",
+            "values": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          "aux_highlight": [
+            0,
+            2
+          ]
+        },
+        {
+          "note": "mask 6 is 0110: bits 1 and 2 are set, total = 2 + 3 = 5, so count becomes 1.",
+          "highlight": [
+            1,
+            2
+          ],
+          "vars": {
+            "mask": 6,
+            "total": 5,
+            "count": 1
+          },
+          "aux": {
+            "name": "bit",
+            "values": [
+              0,
+              1,
+              1,
+              0
+            ]
+          },
+          "aux_highlight": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "mask 7 is 0111: all three low bits are set, total = 1 + 2 + 3 = 6, too big.",
+          "highlight": [
+            0,
+            1,
+            2
+          ],
+          "vars": {
+            "mask": 7,
+            "total": 6,
+            "count": 1
+          },
+          "aux": {
+            "name": "bit",
+            "values": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          "aux_highlight": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "note": "mask 8 is 1000: only bit 3 is set, so the subset is the single item of value 4 and total is 4.",
+          "highlight": [
+            3
+          ],
+          "vars": {
+            "mask": 8,
+            "total": 4,
+            "count": 1
+          },
+          "aux": {
+            "name": "bit",
+            "values": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          "aux_highlight": [
+            3
+          ]
+        },
+        {
+          "note": "mask 9 is 1001: bits 0 and 3 are set, total = 1 + 4 = 5, so count becomes 2.",
+          "highlight": [
+            0,
+            3
+          ],
+          "vars": {
+            "mask": 9,
+            "total": 5,
+            "count": 2
+          },
+          "aux": {
+            "name": "bit",
+            "values": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          "aux_highlight": [
+            0,
+            3
+          ]
+        },
+        {
+          "note": "Masks 10..15 all set bit 3 and add at least one more item, giving totals 6, 7, 7, 8, 9, 10, so none matches. After all 16 masks the answer is 2: the subsets {1, 4} and {2, 3}. No list was ever copied.",
+          "output": 2,
+          "aux": {
+            "name": "bit",
+            "values": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "vars": {
+            "mask": 15,
+            "total": 10,
+            "count": 2
+          }
+        }
+      ],
+      "caption": "Subsets of [1, 2, 3, 4] that add up to 5. The row below holds the bits of the mask: 1 means the item is in."
+    }
+  },
+  "problems": [
+    {
+      "name": "Subsets",
+      "source": "LeetCode 78",
+      "how": "loop mask over range(1 << n) and append nums[i] whenever bit i of mask is set"
+    },
+    {
+      "name": "Counting Bits",
+      "source": "LeetCode 338",
+      "how": "bits[i] = bits[i >> 1] + (i & 1): dropping the last bit halves the number and removes one 1"
+    },
+    {
+      "name": "Number of 1 Bits",
+      "source": "LeetCode 191",
+      "how": "n &= n - 1 clears the lowest set bit each round, so the loop runs exactly popcount(n) times"
+    },
+    {
+      "name": "Partition to K Equal Sum Subsets",
+      "source": "LeetCode 698",
+      "how": "the search state is which indexes are used, so recurse on a mask instead of a boolean array"
+    },
+    {
+      "name": "Maximum XOR of Two Numbers in an Array",
+      "source": "LeetCode 421",
+      "how": "keep a mask of the bits seen so far and greedily try to take the highest bit that can still be flipped"
+    },
+    {
+      "name": "Gray Code",
+      "source": "LeetCode 89",
+      "how": "the i-th code is i ^ (i >> 1), so consecutive codes differ in exactly one bit"
+    }
+  ],
+  "related": [
+    "xor-tricks",
+    "number-theory",
+    "backtracking-subsets",
+    "dp-1d"
+  ]
+}

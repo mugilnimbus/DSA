@@ -1,0 +1,251 @@
+{
+  "id": "hashing",
+  "title": "Hashing",
+  "path": [
+    "dsa",
+    "linear-data",
+    "hashing"
+  ],
+  "summary": "A hash map or set answers 'have I seen this?' in O(1), turning pair searches into one pass.",
+  "core_problem": {
+    "what_it_solves": "You are walking a sequence once and, at each item, need to know whether some related value already appeared: the partner that completes a target, an earlier prefix with the same remainder, or a word you have already grouped. The naive way is to search the part you have already passed, which costs O(n) per item and O(n^2) overall, or to sort first and pay O(n log n) plus the loss of the original order. The key observation is that a hash table stores a value where its own hash points, so a lookup, an insert and a count are all O(1) on average. That turns 'is the partner already here?' into a single table probe, and the whole scan becomes one pass.",
+    "signals": [
+      "find two numbers that add up to a target, in an unsorted array",
+      "count how many times each value, word or key occurs",
+      "group items by a key, such as anagrams sharing the same letters",
+      "the answer needs an earlier index with the same property (same remainder, same prefix sum)",
+      "'have I seen this before?' or 'is this a duplicate?'",
+      "the array is unsorted and sorting would destroy the indexes you must report"
+    ],
+    "brute_force": "For each item, scan the rest of the array looking for the value you need: O(n^2) time. Sorting first and then searching costs O(n log n) but loses the original positions unless you carry them along."
+  },
+  "general_solution": {
+    "idea": "Keep one dictionary that records everything the scan has already passed. For each item x, compute the value you would need next to x (for a target, that is target - x) and ask the dictionary whether it is there. If it is, the stored index plus the current index is the answer; if not, store x with its index and move on. The order of the two operations matters: look up first, then insert, so an item is never matched with itself. Because a dictionary probe is O(1), the whole array is touched exactly once, and the same trick works for counting, grouping and for storing prefix values instead of plain values.",
+    "state": [
+      {
+        "name": "seen",
+        "meaning": "hash map from a value to the index (or count) where it was last seen"
+      },
+      {
+        "name": "need",
+        "meaning": "the value that would pair with the current item, e.g. target - x"
+      },
+      {
+        "name": "i",
+        "meaning": "index of the item currently being read"
+      }
+    ],
+    "steps": [
+      "Create an empty dictionary",
+      "Walk the array once, keeping the index i",
+      "Compute need, the value that would complete the pair with the current item",
+      "If need is already a key, return the stored index and i",
+      "Otherwise store the current value with its index and continue"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def two_sum(nums, target):\n    seen = {}                       # value -> index where it was seen\n    for i, x in enumerate(nums):\n        need = target - x            # the partner that would complete the pair\n        if need in seen:             # O(1) \"have I seen this?\"\n            return [seen[need], i]\n        seen[x] = i                 # record only after the lookup\n    return []",
+      "sample_call": "two_sum([2, 7, 11, 15, 3, 6], 21)",
+      "expected": [
+        3,
+        5
+      ]
+    },
+    "complexity": {
+      "time": "O(n) average",
+      "space": "O(n)",
+      "why": "the loop body does one dictionary lookup and one insert per item, both O(1) on average, so n items cost O(n); the dictionary can hold up to n keys"
+    },
+    "pitfalls": [
+      "insert before you look up and an item can pair with itself (x + x == target): always test `need in seen` first, then store",
+      "overwriting seen[x] = i on duplicates hides the earliest index: use `if x not in seen` or a count when the first or all occurrences matter",
+      "replacing the dictionary with a list makes the lookup O(n) again, so the whole scan is O(n^2) back",
+      "lists are not hashable: convert to a tuple, or to a sorted string when grouping anagrams, before using it as a key"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        2,
+        7,
+        11,
+        15,
+        3,
+        6
+      ],
+      "steps": [
+        {
+          "note": "Start with an empty map: nothing has been seen yet.",
+          "vars": {
+            "target": 21
+          },
+          "map": {},
+          "output": null
+        },
+        {
+          "note": "nums[0] = 2 needs 19 to reach 21; 19 is not in the map, so record 2 -> 0 and move on.",
+          "pointers": {
+            "i": 0
+          },
+          "highlight": [
+            0
+          ],
+          "vars": {
+            "target": 21,
+            "x": 2,
+            "need": 19
+          },
+          "map": {
+            "2": 0
+          }
+        },
+        {
+          "note": "nums[1] = 7 needs 14; not seen, so record 7 -> 1.",
+          "pointers": {
+            "i": 1
+          },
+          "highlight": [
+            1
+          ],
+          "vars": {
+            "target": 21,
+            "x": 7,
+            "need": 14
+          },
+          "map": {
+            "2": 0,
+            "7": 1
+          }
+        },
+        {
+          "note": "nums[2] = 11 needs 10; not seen, so record 11 -> 2.",
+          "pointers": {
+            "i": 2
+          },
+          "highlight": [
+            2
+          ],
+          "vars": {
+            "target": 21,
+            "x": 11,
+            "need": 10
+          },
+          "map": {
+            "2": 0,
+            "7": 1,
+            "11": 2
+          }
+        },
+        {
+          "note": "nums[3] = 15 needs 6; 6 has not appeared yet, so record 15 -> 3. This entry is the one that pays off later.",
+          "pointers": {
+            "i": 3
+          },
+          "highlight": [
+            3
+          ],
+          "vars": {
+            "target": 21,
+            "x": 15,
+            "need": 6
+          },
+          "map": {
+            "2": 0,
+            "7": 1,
+            "11": 2,
+            "15": 3
+          }
+        },
+        {
+          "note": "nums[4] = 3 needs 18; not seen, so record 3 -> 4.",
+          "pointers": {
+            "i": 4
+          },
+          "highlight": [
+            4
+          ],
+          "vars": {
+            "target": 21,
+            "x": 3,
+            "need": 18
+          },
+          "map": {
+            "2": 0,
+            "7": 1,
+            "11": 2,
+            "15": 3,
+            "3": 4
+          }
+        },
+        {
+          "note": "nums[5] = 6 needs 15, and the map says 15 was seen at index 3: the answer is [3, 5] after a single pass.",
+          "pointers": {
+            "i": 5
+          },
+          "highlight": [
+            3,
+            5
+          ],
+          "done": [
+            3,
+            5
+          ],
+          "vars": {
+            "target": 21,
+            "x": 6,
+            "need": 15
+          },
+          "map": {
+            "2": 0,
+            "7": 1,
+            "11": 2,
+            "15": 3,
+            "3": 4,
+            "6": 5
+          },
+          "output": [
+            3,
+            5
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Two Sum",
+      "source": "LeetCode 1",
+      "how": "the template: look up target - x before storing x, so the pair is found in one pass"
+    },
+    {
+      "name": "Group Anagrams",
+      "source": "LeetCode 49",
+      "how": "use the sorted letters of each word as the dictionary key and append the word to that bucket"
+    },
+    {
+      "name": "Longest Consecutive Sequence",
+      "source": "LeetCode 128",
+      "how": "put every number in a set, then start a walk only from values whose x - 1 is missing"
+    },
+    {
+      "name": "Contains Duplicate",
+      "source": "LeetCode 217",
+      "how": "a set answers 'have I seen this value?' in O(1), so the first repeat ends the scan"
+    },
+    {
+      "name": "Top K Frequent Elements",
+      "source": "LeetCode 347",
+      "how": "count occurrences in a hash map, then keep the k largest buckets with a heap or a bucket sort"
+    },
+    {
+      "name": "Isomorphic Strings",
+      "source": "LeetCode 205",
+      "how": "keep two maps, one per alphabet, and require both to propose the same partner every time"
+    }
+  ],
+  "related": [
+    "prefix-sums",
+    "sliding-window-variable",
+    "sorting-based",
+    "trie"
+  ]
+}

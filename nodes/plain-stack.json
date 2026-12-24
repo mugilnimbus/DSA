@@ -1,0 +1,232 @@
+{
+  "id": "plain-stack",
+  "title": "Plain stack",
+  "path": [
+    "dsa",
+    "stacks-queues",
+    "plain-stack"
+  ],
+  "summary": "Push what is open, pop when it closes; the top is always the most recent unfinished item.",
+  "core_problem": {
+    "what_it_solves": "Items come in a stream and each one that opens something must be finished later: a bracket that needs its closer, an operand that needs its operator, a directory that needs its parent. The naive way is to search backwards for the matching partner every time you meet a closer, which rescans the same prefix over and over. The key observation is that nesting is last-in-first-out: the closer you just met must belong to the most recent opener you have not closed yet. A single LIFO list holds exactly the open items, so each character is pushed once and popped at most once.",
+    "signals": [
+      "a string of brackets or delimiters that must be balanced",
+      "match each closing token with the nearest earlier unmatched opening token",
+      "an expression given in prefix (RPN) form, scanned left to right",
+      "nested text such as a decoded string, HTML tags, or a URL path",
+      "undo history, or 'the last thing added must be removed first'",
+      "an explicit stack is used to walk a tree or graph without recursion"
+    ],
+    "brute_force": "On every closer, scan backwards through everything seen so far to find the nearest unmatched opener: O(n) per closer, O(n^2) in total (O(n * depth) for balanced input). Rebuilding the whole expression string after each operator costs the same kind of repeated work."
+  },
+  "general_solution": {
+    "idea": "Use one list as a LIFO container. When you read an opener, append it: it becomes the most recent unfinished item. When you read a closer, the item that must be finished is the one opened last, which is exactly the top of the list, so pop it and check it is the right kind. If the list is empty when a closer arrives, or the popped opener does not match, the input is invalid. At the end the list must be empty, because every opener found a partner. The same shape solves expression evaluation: operands are pushed, and an operator pops the two most recent operands, applies itself, and pushes the result back, so the top of the stack is always the value being worked on.",
+    "state": [
+      {
+        "name": "stack",
+        "meaning": "items that are open and not yet closed, oldest at index 0, newest at the top"
+      },
+      {
+        "name": "ch",
+        "meaning": "the current character or token being read"
+      },
+      {
+        "name": "depth",
+        "meaning": "len(stack): how many items are open right now"
+      }
+    ],
+    "steps": [
+      "Start with an empty list",
+      "For each opener, append it to the stack",
+      "For each closer, check the stack is not empty, pop the top, and compare it with the matching opener",
+      "If the stack is empty or the popped item is the wrong kind, stop and report invalid",
+      "After the whole input, the input is valid only if the stack is empty"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def is_valid(s):\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []                       # open items, oldest at the bottom\n    for ch in s:\n        if ch in '([{':\n            stack.append(ch)           # a new opener is the most recent unfinished one\n        elif not stack or stack.pop() != pairs[ch]:\n            return False                # nothing open, or the nearest opener is the wrong kind\n    return not stack                   # valid only if nothing was left open",
+      "sample_call": "is_valid(\"{[()]}\")",
+      "expected": true
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)",
+      "why": "every character is pushed once and popped at most once, so at most 2n stack operations; the stack holds up to n open items on a string of all openers"
+    },
+    "pitfalls": [
+      "checking only that the stack is empty at the end is not enough: also compare the popped opener with the closer, or '([)]' would be accepted",
+      "popping from an empty stack crashes: test 'not stack' before popping, or push a sentinel opener at the start",
+      "never pop from the front of a Python list (stack.pop(0) is O(n)); use append/pop at the end",
+      "in Reverse Polish Notation, Python's // floors toward negative infinity while the expected answer truncates toward zero: use int(a / b)"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": "{[()]}",
+      "steps": [
+        {
+          "note": "The stack starts empty and cell 0 is '{', an opener, so it is about to be pushed.",
+          "stack": [],
+          "output": null,
+          "pointers": {
+            "i": 0
+          },
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "'{' at index 0 is pushed: it is now the only unfinished item, depth 1.",
+          "stack": [
+            "{"
+          ],
+          "output": null,
+          "pointers": {
+            "i": 0
+          },
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "'[' at index 1 is pushed on top; the top is always the most recent opener.",
+          "stack": [
+            "{",
+            "["
+          ],
+          "output": null,
+          "pointers": {
+            "i": 1
+          },
+          "highlight": [
+            1
+          ]
+        },
+        {
+          "note": "'(' at index 2 is pushed; three openers are waiting, so depth is 3.",
+          "stack": [
+            "{",
+            "[",
+            "("
+          ],
+          "output": null,
+          "pointers": {
+            "i": 2
+          },
+          "highlight": [
+            2
+          ]
+        },
+        {
+          "note": "')' at index 3 closes: pop the top '(' , it matches, so cells 2 and 3 are done and depth drops to 2.",
+          "stack": [
+            "{",
+            "["
+          ],
+          "output": null,
+          "pointers": {
+            "i": 3
+          },
+          "highlight": [
+            3
+          ],
+          "done": [
+            2,
+            3
+          ]
+        },
+        {
+          "note": "']' at index 4 closes: pop the top '[' , it matches, depth is 1 and only '{' is still open.",
+          "stack": [
+            "{"
+          ],
+          "output": null,
+          "pointers": {
+            "i": 4
+          },
+          "highlight": [
+            4
+          ],
+          "done": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "note": "'}' at index 5 closes: pop the top '{' , it matches, and the stack is empty again.",
+          "stack": [],
+          "output": null,
+          "pointers": {
+            "i": 5
+          },
+          "highlight": [
+            5
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "note": "The input ended with an empty stack, so every opener found its closer: the answer is True.",
+          "stack": [],
+          "output": true,
+          "pointers": {
+            "i": null
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Valid Parentheses",
+      "source": "LeetCode 20",
+      "how": "exactly the template: push openers, pop and compare on each closer, accept only if the stack ends empty"
+    },
+    {
+      "name": "Evaluate Reverse Polish Notation",
+      "source": "LeetCode 150",
+      "how": "push numbers, and on an operator pop the two most recent numbers, apply it, and push the result back"
+    },
+    {
+      "name": "Min Stack",
+      "source": "LeetCode 155",
+      "how": "keep a second stack of the minimum so far, so the current minimum is always the top of that stack"
+    },
+    {
+      "name": "Decode String",
+      "source": "LeetCode 394",
+      "how": "one stack of (previous string, repeat count); a '[' pushes a new level and a ']' pops it and appends to the level below"
+    },
+    {
+      "name": "Simplify Path",
+      "source": "LeetCode 71",
+      "how": "split the path on '/', push each real name and pop on '..', the stack is the canonical path"
+    },
+    {
+      "name": "Basic Calculator",
+      "source": "LeetCode 224",
+      "how": "push the running result and flip a sign variable on each parenthesis, so a ')' finishes the inner expression"
+    }
+  ],
+  "related": [
+    "monotonic-stack",
+    "monotonic-deque",
+    "tree-dfs",
+    "heap"
+  ]
+}

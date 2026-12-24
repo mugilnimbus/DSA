@@ -1,0 +1,72 @@
+{
+  "id": "dp-1d",
+  "title": "1-D DP",
+  "path": ["dsa", "dynamic-programming", "dp-1d"],
+  "summary": "dp[i] is built from dp[i-1] and dp[i-2] (or a few earlier entries).",
+  "core_problem": {
+    "what_it_solves": "You make a decision at each position of a sequence (take this item or not, take one step or two), and the best result or the number of ways at position i depends only on the results at a few earlier positions. Plain recursion recomputes the same positions again and again, which costs exponential time. Storing each position's answer once in an array dp makes it linear.",
+    "signals": [
+      "the number of ways to reach step n, or to decode a string",
+      "the maximum or minimum total when neighbouring items cannot both be chosen",
+      "the answer for i is built from the answers for i - 1 and i - 2",
+      "a recursive solution works but times out on larger inputs",
+      "choices are made left to right and only the last one or two choices matter"
+    ],
+    "brute_force": "Recurse on both choices at every position: about 2^n calls, because the same position is solved again from many different paths."
+  },
+  "general_solution": {
+    "idea": "Define dp[i] as the answer for the first i items. Write the recurrence by asking what the last decision was: for House Robber, either house i is skipped (dp[i - 1]) or it is robbed, which forbids house i - 1 (dp[i - 2] + nums[i - 1]). Fill dp from small i to large i, so both entries a value needs are already final. Each entry is computed once from a constant number of earlier entries, so the table costs O(n). Because only the last two entries are read, two variables can replace the array.",
+    "state": [
+      {"name": "dp[i]", "meaning": "best loot from the first i houses"},
+      {"name": "dp[i - 1]", "meaning": "best loot if house i is skipped"},
+      {"name": "dp[i - 2] + nums[i - 1]", "meaning": "best loot if house i is robbed"}
+    ],
+    "steps": [
+      "Define what dp[i] means in one sentence",
+      "Write the recurrence from the last decision",
+      "Set the base cases: dp[0], and dp[1] if the recurrence reaches back two entries",
+      "Fill dp in increasing i",
+      "Return dp[n]; optionally keep only the last two values"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def rob(nums):\n    n = len(nums)\n    dp = [0] * (n + 1)          # dp[i] = best loot from the first i houses\n    if n:\n        dp[1] = nums[0]\n    for i in range(2, n + 1):\n        skip = dp[i - 1]\n        take = dp[i - 2] + nums[i - 1]\n        dp[i] = max(skip, take)\n    return dp[n]",
+      "sample_call": "rob([2, 7, 9, 3, 1])",
+      "expected": 12
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)",
+      "why": "each of the n + 1 entries is filled once from two earlier entries; keeping only the last two values reduces the space to O(1)"
+    },
+    "pitfalls": [
+      "index shift: dp[i] covers the first i houses, so house i is nums[i - 1]",
+      "missing base cases: dp[1] must be set before the loop reads dp[i - 2]",
+      "filling in the wrong order reads entries that are not final yet",
+      "a circular street (House Robber II) breaks the recurrence: solve twice, without the first house and without the last"
+    ],
+    "animation": {
+      "kind": "dp",
+      "caption": "House Robber on [2, 7, 9, 3, 1]: dp[i] is the best loot from the first i houses. Column labels show the house each entry adds.",
+      "input": {"cols": ["none", "+2", "+7", "+9", "+3", "+1"]},
+      "steps": [
+        {"dp": [0, null, null, null, null, null], "cell": [0], "note": "dp[0] = 0: with no houses there is nothing to rob."},
+        {"dp": [0, 2, null, null, null, null], "cell": [1], "deps": [[0]], "note": "dp[1] = 2: with one house, rob it."},
+        {"dp": [0, 2, 7, null, null, null], "cell": [2], "deps": [[1], [0]], "vars": {"skip": 2, "take": 7}, "note": "dp[2] = max(skip = dp[1] = 2, take = dp[0] + 7 = 7) = 7."},
+        {"dp": [0, 2, 7, 11, null, null], "cell": [3], "deps": [[2], [1]], "vars": {"skip": 7, "take": 11}, "note": "dp[3] = max(dp[2] = 7, dp[1] + 9 = 11) = 11: rob houses 1 and 3."},
+        {"dp": [0, 2, 7, 11, 11, null], "cell": [4], "deps": [[3], [2]], "vars": {"skip": 11, "take": 10}, "note": "dp[4] = max(dp[3] = 11, dp[2] + 3 = 10) = 11: skipping house 4 is better."},
+        {"dp": [0, 2, 7, 11, 11, 12], "cell": [5], "deps": [[4], [3]], "vars": {"skip": 11, "take": 12}, "note": "dp[5] = max(dp[4] = 11, dp[3] + 1 = 12) = 12."},
+        {"output": 12, "cell": [5], "note": "The answer is dp[5] = 12 (houses with 2, 9 and 1), found with 5 small steps instead of 2^5 recursive calls."}
+      ]
+    }
+  },
+  "problems": [
+    {"name": "Climbing Stairs", "source": "LeetCode 70", "how": "ways(i) = ways(i - 1) + ways(i - 2), since the last move was one step or two"},
+    {"name": "House Robber", "source": "LeetCode 198", "how": "the template: dp[i] = max(dp[i - 1], dp[i - 2] + nums[i - 1])"},
+    {"name": "Decode Ways", "source": "LeetCode 91", "how": "dp[i] adds dp[i - 1] if the last digit is valid and dp[i - 2] if the last two digits form 10 to 26"},
+    {"name": "Min Cost Climbing Stairs", "source": "LeetCode 746", "how": "dp[i] = cost[i] + min(dp[i - 1], dp[i - 2])"},
+    {"name": "House Robber II", "source": "LeetCode 213", "how": "run the template twice, once without the first house and once without the last, and take the larger"},
+    {"name": "Fibonacci Number", "source": "LeetCode 509", "how": "the simplest case of the recurrence: F(i) = F(i - 1) + F(i - 2)"}
+  ],
+  "related": ["dp-grid", "knapsack-01", "dp-state-machine", "kadane"]
+}

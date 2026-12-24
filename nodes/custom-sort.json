@@ -1,0 +1,198 @@
+{
+  "id": "custom-sort",
+  "title": "Custom sort order",
+  "path": [
+    "dsa",
+    "ordered-search",
+    "sorting-based",
+    "custom-sort"
+  ],
+  "summary": "Define how two items compare, and let the sort build the answer.",
+  "core_problem": {
+    "what_it_solves": "The answer is not a count or a sum, it is an order: arrange the numbers so their concatenation is largest, list characters from most to least frequent, put letter logs before digit logs. The natural order (< and alphabetical) is the wrong order here, so hand-written rules get long and inconsistent fast. The key observation is that a sort never needs to understand the items, it only needs a rule that says which of two items comes first. Once that rule is a consistent total order, the built-in sort does the O(n log n) work and the ordering is the answer.",
+    "signals": [
+      "arrange the numbers so the concatenation is the largest or smallest possible",
+      "return the items ordered by frequency, breaking ties alphabetically",
+      "sort by one field and use a second field only as a tie-break",
+      "the answer is the order of the items, not a number computed from them",
+      "two items are 'equal' under the main rule and need a stated secondary rule",
+      "equivalent items must end up adjacent"
+    ],
+    "brute_force": "Compare every pair and bubble the item that should come first to the front: O(n^2) comparisons, and the hand-written rules usually disagree with each other once ties appear."
+  },
+  "general_solution": {
+    "idea": "Write one function that answers a single question: given two items a and b, which one goes first? Either return a negative, zero or positive number from a comparator, or better, turn each item into a key (a string, a count, a tuple) that the default sort can already compare. The sort then makes about n log n comparisons using only that rule, and the resulting list is the answer, so you just walk it once to build the output. Correctness depends on the rule being consistent: if 'bigger number first' and 'longer string first' are mixed, the rule is not transitive and the output depends on which sort runs. For Largest Number the rule is 'glue the two candidates together, the bigger concatenation goes first'; for frequency sorting the key is simply (-count, character).",
+    "state": [
+      {
+        "name": "rule / key",
+        "meaning": "the single comparison used for every pair: a comparator function or a key function returning a tuple"
+      },
+      {
+        "name": "counts",
+        "meaning": "hash map of how often each item appears, when the order is by frequency"
+      },
+      {
+        "name": "ordered",
+        "meaning": "the items after sorting, already in the answer's order"
+      }
+    ],
+    "steps": [
+      "Decide what 'comes first' means for two items and write it once, as a key function or a comparator",
+      "Make the rule a total order: one main field, then a stated tie-break",
+      "Sort with the built-in sort, which makes about n log n comparisons of your rule",
+      "Walk the sorted list once to build the answer (join, repeat, or collect)",
+      "Handle the degenerate case afterwards, such as all zeros or an empty input"
+    ],
+    "template": {
+      "language": "python",
+      "code": "from functools import cmp_to_key\n\n\ndef largest_number(nums):\n    def before(a, b):\n        # the only rule: glue the two candidates, bigger concatenation first\n        ab, ba = str(a) + str(b), str(b) + str(a)\n        return -1 if ab > ba else (1 if ab < ba else 0)\n\n    ordered = sorted(nums, key=cmp_to_key(before))   # O(n log n) comparisons\n    return \"\".join(map(str, ordered)).lstrip(\"0\") or \"0\"",
+      "sample_call": "largest_number([3, 30, 34, 5, 9])",
+      "expected": "9534330"
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "the sort makes about n log n comparisons and each comparison glues two strings of length L, so the real cost is O(n log n * L); the sorted list and the joined answer hold all n items"
+    },
+    "pitfalls": [
+      "an inconsistent rule (mixing 'bigger number first' with 'longer string first') makes the result depend on the sort algorithm: use one rule, or a key tuple with a stated tie-break",
+      "comparing the numbers with < instead of their concatenations gives 34, 9, 5, 30, 3 and the string '3495303' instead of '9534330'",
+      "leading zeros: [0, 0] must return '0', not an empty string, so strip them after joining",
+      "sorting by frequency alone leaves ties in input order; add a tie-break key such as the character itself",
+      "cmp_to_key is slower than a plain key function: whenever the rule can be written as a key tuple like (-count, char), use that"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        3,
+        30,
+        34,
+        5,
+        9
+      ],
+      "steps": [
+        {
+          "note": "The sort will only ever ask the rule about two items at a time; it never looks at the numbers themselves.",
+          "pointers": {
+            "i": 0,
+            "j": 1
+          },
+          "highlight": [
+            0,
+            1
+          ],
+          "vars": {}
+        },
+        {
+          "note": "Rule on 3 and 30: '3'+'30' = '330' beats '30'+'3' = '303', so 3 stays ahead of 30.",
+          "pointers": {
+            "i": 0,
+            "j": 1
+          },
+          "highlight": [
+            0,
+            1
+          ],
+          "vars": {
+            "3 + 30": "330",
+            "30 + 3": "303",
+            "first": 3
+          }
+        },
+        {
+          "note": "Rule on 30 and 34: '30'+'34' = '3034' is smaller than '34'+'30' = '3430', so 34 must come before 30.",
+          "pointers": {
+            "i": 1,
+            "j": 2
+          },
+          "highlight": [
+            1,
+            2
+          ],
+          "vars": {
+            "30 + 34": "3034",
+            "34 + 30": "3430",
+            "first": 34
+          }
+        },
+        {
+          "note": "Rule on 5 and 9: '5'+'9' = '59' is smaller than '9'+'5' = '95', so 9 must come before 5.",
+          "pointers": {
+            "i": 3,
+            "j": 4
+          },
+          "highlight": [
+            3,
+            4
+          ],
+          "vars": {
+            "5 + 9": "59",
+            "9 + 5": "95",
+            "first": 9
+          }
+        },
+        {
+          "note": "Every decision was a local swap of two neighbours, so the list ends as 9, 5, 34, 3, 30.",
+          "array": [
+            9,
+            5,
+            34,
+            3,
+            30
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "output": "9534330",
+          "vars": {}
+        },
+        {
+          "note": "Joining in this order gives '9534330'; the leading-zero strip only matters when the input is all zeros.",
+          "output": "9534330"
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Largest Number",
+      "source": "LeetCode 179",
+      "how": "sort with the rule 'str(a)+str(b) beats str(b)+str(a)', then join the sorted items"
+    },
+    {
+      "name": "Sort Characters By Frequency",
+      "source": "LeetCode 451",
+      "how": "count characters in a hash map, then sort by the key (-count, char) and repeat each character"
+    },
+    {
+      "name": "Reorder Data in Log Files",
+      "source": "LeetCode 937",
+      "how": "key = (is_letter_log, identifier, body) puts letter logs first, each group in its own order"
+    },
+    {
+      "name": "Sort Colors",
+      "source": "LeetCode 75",
+      "how": "the order rule is 0 < 1 < 2; counting each colour places every block in one pass"
+    },
+    {
+      "name": "Group Anagrams",
+      "source": "LeetCode 49",
+      "how": "sort each word (or count its letters) to build the key that makes equivalent words adjacent"
+    },
+    {
+      "name": "Relative Sort Array",
+      "source": "LeetCode 1122",
+      "how": "sort by the position of each value in the second array, pushing missing values to the end"
+    }
+  ],
+  "related": [
+    "sorting-based",
+    "intervals",
+    "hashing",
+    "top-k"
+  ]
+}

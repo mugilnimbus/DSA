@@ -1,0 +1,403 @@
+{
+  "id": "backtracking-subsets",
+  "title": "Subsets and combinations",
+  "path": [
+    "dsa",
+    "recursion-search",
+    "backtracking",
+    "backtracking-subsets"
+  ],
+  "summary": "Take an item or skip it, and pass a start index down so every subset is built in exactly one order.",
+  "core_problem": {
+    "what_it_solves": "You must list every way to choose some items from a set: all 2^n subsets, all combinations of size k, or all multisets that add up to a target. The answer itself is exponentially large, so no clever trick can avoid looking at each choice. The naive way is to loop over every bit mask, or to rebuild a fresh list for each candidate, which repeats the same prefix work over and over. The pattern keeps one list, the path, plus a single integer, start: at each position you either take the item and recurse, or skip it and only consider later items. Because a branch may only use indexes at or after start, a set of items is never produced in two different orders.",
+    "signals": [
+      "list all subsets, or all combinations of k items",
+      "the answer has 2^n entries, so exponential output is expected",
+      "choose items with no repeats and no regard to order",
+      "the input has duplicate values and the answer must not repeat a subset",
+      "candidates may be reused or used once, and the chosen total must reach a target",
+      "n is small (around 20 or less), so an exhaustive search is the intended answer"
+    ],
+    "brute_force": "Enumerate all 2^n bit masks and rebuild each subset from scratch: O(n * 2^n) time. Calling a fresh combination generator for every starting item costs the same but produces each subset in several orders when values repeat."
+  },
+  "general_solution": {
+    "idea": "The input array is never changed. A second list, path, holds the current choice: an item is appended before a recursive call and popped after it returns, so path is always exactly the items taken so far. The recursion carries one integer, start, the smallest index still allowed; taking nums[i] means the next call gets start = i + 1, so an item can never be reused and every subset is written in increasing index order. Because path is a valid subset at every call, it is copied into the output on entry, before exploring further. The call tree has one node per subset, so the search visits exactly 2^n leaves for distinct items and never explores the same choice twice.",
+    "state": [
+      {
+        "name": "path",
+        "meaning": "the items taken so far, in increasing index order; a valid subset at every call"
+      },
+      {
+        "name": "start",
+        "meaning": "smallest index the current branch may still use"
+      },
+      {
+        "name": "out",
+        "meaning": "finished subsets copied out of path"
+      }
+    ],
+    "steps": [
+      "Sort the input if duplicate values must be collapsed",
+      "Write a recursive function extend(start) that copies path into out on entry",
+      "Loop i from start to n - 1",
+      "Append nums[i] to path, call extend(i + 1), then pop",
+      "For a target, break the loop once the running sum passes the target",
+      "For duplicates, skip i when i > start and nums[i] == nums[i - 1]"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def subsets(nums):\n    nums = sorted(nums)           # sorting lets equal values be skipped\n    out, path = [], []\n\n    def extend(start):\n        out.append(path[:])       # path is a valid subset at every call\n        for i in range(start, len(nums)):\n            if i > start and nums[i] == nums[i - 1]:\n                continue           # same value at the same depth: skip\n            path.append(nums[i])  # take item i\n            extend(i + 1)         # only indexes after i may follow\n            path.pop()            # undo the take before trying i + 1\n\n    extend(0)\n    return out",
+      "sample_call": "subsets([1, 2, 3])",
+      "expected": [
+        [],
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(n * 2^n)",
+      "space": "O(n)",
+      "why": "the call tree has one leaf per subset, so 2^n leaves for distinct items, and each node copies a path of length up to n; besides the output only path, the recursion stack and the loop index are kept"
+    },
+    "pitfalls": [
+      "appending path instead of path[:] puts the same list object in out eight times, all of which change together: always copy",
+      "using range(0, len(nums)) instead of range(start, len(nums)) lets an item be followed by an earlier one, so the same subset appears in several orders",
+      "forgetting path.pop() after the recursive call leaves the item in path forever, so every later branch carries stale items",
+      "with duplicate values, sort first and skip i > start when nums[i] == nums[i - 1], or each equal value produces its own copy of the subset"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        1,
+        2,
+        3
+      ],
+      "steps": [
+        {
+          "note": "extend(0) is entered with start = 0; the empty path is copied out first, so out = [[]].",
+          "pointers": {
+            "start": 0
+          },
+          "stack": [],
+          "output": [
+            []
+          ]
+        },
+        {
+          "note": "Take nums[0] = 1 and recurse: extend(1) copies out [1].",
+          "pointers": {
+            "start": 1
+          },
+          "stack": [
+            1
+          ],
+          "output": [
+            [],
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Take nums[1] = 2; extend(2) copies out [1, 2].",
+          "pointers": {
+            "start": 2
+          },
+          "stack": [
+            1,
+            2
+          ],
+          "output": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Take nums[2] = 3; extend(3) has start = 3, which is past the last index, so its loop is empty and it only copies out [1, 2, 3].",
+          "pointers": {
+            "start": null
+          },
+          "stack": [
+            1,
+            2,
+            3
+          ],
+          "output": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "3 is popped and extend(3) returns immediately: the branch that took 1 and 2 is finished, and nothing new is written.",
+          "pointers": {
+            "start": null
+          },
+          "stack": [
+            1,
+            2
+          ],
+          "output": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "2 is popped, extend(1) moves its loop to i = 2, and taking 3 writes [1, 3].",
+          "pointers": {
+            "start": 1
+          },
+          "stack": [
+            1,
+            3
+          ],
+          "output": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "3 is popped, extend(1) ends and 1 is popped: the path is empty and extend(0) moves to i = 1.",
+          "pointers": {
+            "start": 0
+          },
+          "stack": [],
+          "output": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Take nums[1] = 2; extend(2) writes [2] and then [2, 3], two subsets from one branch.",
+          "pointers": {
+            "start": 2
+          },
+          "stack": [
+            2
+          ],
+          "output": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Last branch: take nums[2] = 3 alone and write [3]; start is now 3, past the end, so no further item can be taken.",
+          "pointers": {
+            "start": null
+          },
+          "stack": [
+            3
+          ],
+          "output": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Done: 8 subsets = 2^3 for 3 items, each written exactly once because a branch only looks at indexes >= start.",
+          "done": [
+            0,
+            1,
+            2
+          ],
+          "stack": [],
+          "output": [
+            [],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Subsets",
+      "source": "LeetCode 78",
+      "how": "the template as written: copy path on entry, then extend using only indexes after the last taken item"
+    },
+    {
+      "name": "Subsets II",
+      "source": "LeetCode 90",
+      "how": "sort first and skip i > start when nums[i] == nums[i - 1], so equal values are used once per depth"
+    },
+    {
+      "name": "Combination Sum",
+      "source": "LeetCode 39",
+      "how": "same loop, but recurse with i instead of i + 1 so a candidate may be reused, and stop when the running sum passes the target"
+    },
+    {
+      "name": "Combinations",
+      "source": "LeetCode 77",
+      "how": "add a size guard: stop extending a branch once len(path) == k"
+    },
+    {
+      "name": "Generate Parentheses",
+      "source": "LeetCode 22",
+      "how": "the path is the string built so far; a branch may add '(' while it still has one left, and ')' only when it is unbalanced"
+    },
+    {
+      "name": "Palindrome Partitioning",
+      "source": "LeetCode 131",
+      "how": "start is the current cut position; each branch tries a longer prefix and keeps it only when it reads the same backwards"
+    }
+  ],
+  "related": [
+    "backtracking",
+    "backtracking-permutations",
+    "backtracking-constraints",
+    "bitmasks"
+  ]
+}

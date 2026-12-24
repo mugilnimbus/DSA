@@ -1,0 +1,341 @@
+{
+  "id": "divide-and-conquer",
+  "title": "Divide and conquer",
+  "path": [
+    "dsa",
+    "recursion-search",
+    "divide-and-conquer"
+  ],
+  "summary": "Split the input, solve each half recursively, and combine the two answers.",
+  "core_problem": {
+    "what_it_solves": "You need an answer for a whole array, and the answer for the whole can be built from the answers for two halves. The naive way keeps rescanning the same items: counting every pair is O(n^2), and re-sorting overlapping ranges repeats work. The key observation is that the two halves are independent, so each can be solved by the same function on half the items, and the combine step only has to stitch two finished pieces together. When the split is even and the combine is linear, the work per recursion level is n items in total, and there are log n levels, so the whole thing costs O(n log n).",
+    "signals": [
+      "the array can be cut in half and each half answered the same way",
+      "count pairs, inversions, or reversals that cross the middle",
+      "find the kth smallest or largest without sorting everything",
+      "the answer for the whole is the merge of the two half answers",
+      "the input is a tree, an interval, or a rotated sorted range with a natural midpoint",
+      "one half can be discarded after a single check"
+    ],
+    "brute_force": "Compare every pair of items, or re-scan the whole array for each piece: O(n^2) for pair and inversion counts, and O(n^2) if each of the n positions is filled by scanning the rest. Sorting the whole array is O(n log n) but keeps all n items when only one of them is wanted."
+  },
+  "general_solution": {
+    "idea": "Write one function solve(lo, hi) that answers the index range nums[lo:hi]. It stops when the range holds 0 or 1 items, because such a range is already correct. Otherwise it cuts at mid = (lo + hi) // 2, calls itself on [lo, mid) and [mid, hi), and then combines the two finished pieces. The combine reads the two pieces with two cursors and writes them back into the same slots of nums, so the parent sees one sorted range and never re-reads work already done. Because a call at depth d handles n / 2^d items and there are 2^d calls at that depth, each level touches every item once: log n levels of O(n) work.",
+    "state": [
+      {
+        "name": "lo, hi",
+        "meaning": "index bounds of the piece being solved; the piece is nums[lo:hi]"
+      },
+      {
+        "name": "mid",
+        "meaning": "(lo + hi) // 2, the cut between the two halves"
+      },
+      {
+        "name": "left, right",
+        "meaning": "the two finished halves, copied out before they are written back over nums"
+      },
+      {
+        "name": "i, j",
+        "meaning": "cursors reading the left and right run during the merge"
+      },
+      {
+        "name": "k",
+        "meaning": "write position in nums, the next free slot of the merged piece"
+      }
+    ],
+    "steps": [
+      "Write solve(lo, hi) that answers the range nums[lo:hi] and never copies the whole array",
+      "Stop when hi - lo <= 1: a piece of 0 or 1 items is already the answer",
+      "Cut at mid = (lo + hi) // 2 and recurse on [lo, mid) and [mid, hi)",
+      "Combine with two cursors, always taking the smaller head of the two runs",
+      "Write the combined piece back into the same slots so the parent sees one sorted range",
+      "For counting problems, count the cross pairs inside the merge instead of scanning again"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def sort_array(nums):\n    nums = nums[:]                          # copy so the caller's list is untouched\n\n    def solve(lo, hi):                        # sorts nums[lo:hi] in place\n        if hi - lo <= 1:\n            return                              # base case: 0 or 1 item is sorted\n        mid = (lo + hi) // 2\n        solve(lo, mid)                           # divide: sort the left half\n        solve(mid, hi)                            # divide: sort the right half\n        merge(lo, mid, hi)                         # combine the two sorted halves\n\n    def merge(lo, mid, hi):\n        left, right = nums[lo:mid], nums[mid:hi]\n        i = j = 0\n        k = lo\n        while i < len(left) and j < len(right):\n            if left[i] <= right[j]:            # take the smaller head\n                nums[k] = left[i]\n                i += 1\n            else:\n                nums[k] = right[j]\n                j += 1\n            k += 1\n        while i < len(left):\n            nums[k] = left[i]\n            i += 1\n            k += 1\n        while j < len(right):\n            nums[k] = right[j]\n            j += 1\n            k += 1\n\n    solve(0, len(nums))\n    return nums",
+      "sample_call": "sort_array([5, 2, 4, 1, 7, 3, 8, 6])",
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "each call halves the piece, so there are log2 n levels and every level merges all n items once; the two runs copied out by merge hold up to n items and the recursion stack is log n deep"
+    },
+    "pitfalls": [
+      "slicing the array inside the recursion allocates a new list at every level: pass index bounds lo, hi and write back into the original array",
+      "the base case must be a piece of size 0 or 1; splitting a piece of size 1 forever is an infinite recursion, so test hi - lo <= 1 before computing mid",
+      "when counting inversions during a merge, taking one item from the right half means every still-unmerged left item is also larger, so add mid - i, not 1",
+      "quickselect inherits the same split but must pick a random or median-of-three pivot, otherwise sorted input degrades it to O(n^2)"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        5,
+        2,
+        4,
+        1,
+        7,
+        3,
+        8,
+        6
+      ],
+      "steps": [
+        {
+          "note": "solve(0, 8) cuts the whole array at mid = 4; the cuts keep halving until every piece holds one item, and a single item needs no work.",
+          "window": null,
+          "vars": {
+            "sorted pieces": 8
+          }
+        },
+        {
+          "note": "First merge: the pieces [5] and [2] at indexes 0-1 become [2, 5], because 2 is the smaller head.",
+          "window": [
+            0,
+            1
+          ],
+          "done": [
+            0,
+            1
+          ],
+          "vars": {
+            "sorted pieces": 7
+          },
+          "array": [
+            2,
+            5,
+            4,
+            1,
+            7,
+            3,
+            8,
+            6
+          ]
+        },
+        {
+          "note": "Merge [4] and [1] at indexes 2-3 into [1, 4]; the left half is now two sorted pairs.",
+          "window": [
+            2,
+            3
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "array": [
+            2,
+            5,
+            1,
+            4,
+            7,
+            3,
+            8,
+            6
+          ],
+          "vars": {
+            "sorted pieces": 6
+          }
+        },
+        {
+          "note": "Merge [7] and [3] at indexes 4-5 into [3, 7].",
+          "window": [
+            4,
+            5
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "array": [
+            2,
+            5,
+            1,
+            4,
+            3,
+            7,
+            8,
+            6
+          ],
+          "vars": {
+            "sorted pieces": 5
+          }
+        },
+        {
+          "note": "Merge [8] and [6] at indexes 6-7 into [6, 8]; the bottom level is done and four sorted pairs remain.",
+          "window": [
+            6,
+            7
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "vars": {
+            "sorted pieces": 4
+          },
+          "array": [
+            2,
+            5,
+            1,
+            4,
+            3,
+            7,
+            6,
+            8
+          ]
+        },
+        {
+          "note": "The pairs [2, 5] and [1, 4] merge into [1, 2, 4, 5]: 1 and 2 come from the right run, then 4 and 5.",
+          "window": [
+            0,
+            3
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "array": [
+            1,
+            2,
+            4,
+            5,
+            3,
+            7,
+            6,
+            8
+          ],
+          "vars": {
+            "sorted pieces": 3
+          }
+        },
+        {
+          "note": "The pairs [3, 7] and [6, 8] merge into [3, 6, 7, 8]: 3 first, then 6, 7, 8.",
+          "window": [
+            4,
+            7
+          ],
+          "done": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "vars": {
+            "sorted pieces": 2
+          },
+          "array": [
+            1,
+            2,
+            4,
+            5,
+            3,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "note": "Final merge of [1, 2, 4, 5] and [3, 6, 7, 8]: 3 is taken before 4 and 5, giving the sorted array in 7 merges instead of 28 pairwise checks.",
+          "window": [
+            0,
+            7
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "vars": {
+            "sorted pieces": 1
+          },
+          "output": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "array": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Sort an Array",
+      "source": "LeetCode 912",
+      "how": "the template itself: split the index range in half, sort both halves, merge with two cursors"
+    },
+    {
+      "name": "Kth Largest Element in an Array",
+      "source": "LeetCode 215",
+      "how": "quickselect: partition around a pivot, then recurse into only the half that contains index n - k"
+    },
+    {
+      "name": "Reverse Pairs",
+      "source": "LeetCode 493",
+      "how": "count inversions inside the merge: taking an item from the right half makes every remaining left item an inversion"
+    },
+    {
+      "name": "Count of Smaller Numbers After Self",
+      "source": "LeetCode 315",
+      "how": "same merge, but each right-half item records how many left items are still unmerged"
+    },
+    {
+      "name": "Search in Rotated Sorted Array",
+      "source": "LeetCode 33",
+      "how": "split at mid; one half is sorted, so one check decides which half can hold the target and the other is dropped"
+    },
+    {
+      "name": "Construct Binary Tree from Preorder and Inorder Traversal",
+      "source": "LeetCode 105",
+      "how": "the first preorder value is the root and splits the inorder list into left and right subtrees, built recursively"
+    }
+  ],
+  "related": [
+    "binary-search-index",
+    "sorting-based",
+    "heap",
+    "k-way-merge"
+  ]
+}

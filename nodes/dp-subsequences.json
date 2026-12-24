@@ -1,0 +1,303 @@
+{
+  "id": "dp-subsequences",
+  "title": "Subsequences (LIS)",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-subsequences"
+  ],
+  "summary": "Keep the smallest possible tail of an increasing run of each length; binary search where each value goes.",
+  "core_problem": {
+    "what_it_solves": "You must pick some items from a sequence, keeping their order but not their positions, to get the longest increasing run, or to count how many longest runs there are. Trying every subset costs 2^n, and the usual table dp[i] = 1 + best dp[j] over earlier j with nums[j] < nums[i] costs O(n^2), which is too slow once n reaches 10^5. The key observation is that among all increasing runs of the same length, only the smallest last value can matter: a smaller tail leaves more room for later values, so a bigger tail is never useful. Keeping exactly one tail per length gives a sorted list that you can binary search, which turns the O(n^2) table into O(n log n).",
+    "signals": [
+      "longest increasing (or decreasing) subsequence, not a contiguous one",
+      "the picked items keep their order but gaps are allowed",
+      "count how many longest increasing subsequences there are",
+      "fit one shape inside another, e.g. envelopes inside envelopes",
+      "the best run ending at item i depends only on earlier, smaller items",
+      "n is around 10^5, so an O(n^2) table is too slow"
+    ],
+    "brute_force": "Try every subset: 2^n. The standard table dp[i] = 1 + max(dp[j]) for j < i with nums[j] < nums[i] is O(n^2) time and O(n) space - fine up to a few thousand items, too slow at 10^5."
+  },
+  "general_solution": {
+    "idea": "Keep a list tails where tails[k] is the smallest value that can end an increasing run of length k + 1 seen so far. A longer run always ends in a bigger value, so tails is sorted and bisect finds the slot for a new value x in O(log n): the first position whose tail is >= x. If x is larger than every tail it extends the longest run and the list grows by one; otherwise it overwrites that slot, so the same length is still available but now ends in a smaller value and every later value has more room. Overwriting loses nothing, because the run that used the old bigger tail had the same length, and length is all the answer needs. At the end, len(tails) is the length of the longest increasing subsequence.",
+    "state": [
+      {
+        "name": "tails",
+        "meaning": "tails[k] = smallest value ending an increasing run of length k + 1; the list stays sorted"
+      },
+      {
+        "name": "pos",
+        "meaning": "index returned by bisect: the length slot the current value fills"
+      },
+      {
+        "name": "counts",
+        "meaning": "counting variants only: how many runs of each length end at the current value"
+      }
+    ],
+    "steps": [
+      "Start with an empty tails list",
+      "For each value x in order, find pos = bisect_left(tails, x), the first tail that is >= x",
+      "If pos equals len(tails), append x: it extends the longest run by one",
+      "Otherwise write tails[pos] = x: the same length now ends in a smaller value",
+      "Return len(tails)",
+      "For non-decreasing runs use bisect_right instead, and for counting variants keep a counts list beside tails"
+    ],
+    "template": {
+      "language": "python",
+      "code": "from bisect import bisect_left\n\ndef longest_increasing(nums):\n    tails = []                       # tails[k] = smallest tail of an increasing run of length k + 1\n    for x in nums:\n        pos = bisect_left(tails, x)   # first tail that is >= x\n        if pos == len(tails):\n            tails.append(x)            # x extends the longest run so far\n        else:\n            tails[pos] = x             # x is a cheaper tail for the same length\n    return len(tails)",
+      "sample_call": "longest_increasing([10, 9, 2, 5, 3, 7, 101, 18])",
+      "expected": 4
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "each of the n values does one binary search over a list of at most n entries, and tails holds at most n numbers"
+    },
+    "pitfalls": [
+      "bisect_left counts strictly increasing runs, bisect_right counts non-decreasing ones: pick from the wording of the problem",
+      "tails is not the answer subsequence, it is one value per length; reconstruct the items with parent pointers or an O(n^2) dp if the sequence itself is required",
+      "sorting the input first breaks problems where the original order matters, e.g. Russian Doll Envelopes: sort by width ascending and height descending, then run LIS on the heights",
+      "the O(n^2) dp[i] loop times out at n = 10^5, and for counting longest runs you must keep counts per length, not just the maximum"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        10,
+        9,
+        2,
+        5,
+        3,
+        7,
+        101,
+        18
+      ],
+      "steps": [
+        {
+          "note": "10 is the first value, so it becomes the tail of the only run length seen so far: tails = [10].",
+          "pointers": {
+            "i": 0
+          },
+          "highlight": [
+            0
+          ],
+          "aux": {
+            "name": "tails",
+            "values": [
+              10
+            ]
+          },
+          "aux_highlight": [
+            0
+          ],
+          "vars": {
+            "pos": 0
+          }
+        },
+        {
+          "note": "9 is smaller than 10, so bisect_left returns index 0 and replaces 10: a length-1 run can now end at 9.",
+          "pointers": {
+            "i": 1
+          },
+          "highlight": [
+            1
+          ],
+          "aux": {
+            "name": "tails",
+            "values": [
+              9
+            ]
+          },
+          "aux_highlight": [
+            0
+          ],
+          "vars": {
+            "pos": 0
+          }
+        },
+        {
+          "note": "2 replaces 9 at index 0; the length-1 tail keeps getting smaller, which only helps later values.",
+          "pointers": {
+            "i": 2
+          },
+          "highlight": [
+            2
+          ],
+          "aux": {
+            "name": "tails",
+            "values": [
+              2
+            ]
+          },
+          "aux_highlight": [
+            0
+          ],
+          "vars": {
+            "pos": 0
+          }
+        },
+        {
+          "note": "5 is bigger than every tail, so pos = 1 = len(tails) and it is appended: tails = [2, 5], answer 2.",
+          "pointers": {
+            "i": 3
+          },
+          "highlight": [
+            3
+          ],
+          "aux": {
+            "name": "tails",
+            "values": [
+              2,
+              5
+            ]
+          },
+          "aux_highlight": [
+            1
+          ],
+          "vars": {
+            "pos": 1
+          }
+        },
+        {
+          "note": "3 is smaller than 5, so it overwrites index 1: length 2 now ends at 3 instead of 5.",
+          "pointers": {
+            "i": 4
+          },
+          "highlight": [
+            4
+          ],
+          "aux": {
+            "name": "tails",
+            "values": [
+              2,
+              3
+            ]
+          },
+          "aux_highlight": [
+            1
+          ],
+          "vars": {
+            "pos": 1
+          }
+        },
+        {
+          "note": "7 is bigger than all tails, so it extends the run to length 3: tails = [2, 3, 7].",
+          "pointers": {
+            "i": 5
+          },
+          "highlight": [
+            5
+          ],
+          "aux": {
+            "name": "tails",
+            "values": [
+              2,
+              3,
+              7
+            ]
+          },
+          "aux_highlight": [
+            2
+          ],
+          "vars": {
+            "pos": 2
+          }
+        },
+        {
+          "note": "101 extends the run again, giving length 4: tails = [2, 3, 7, 101].",
+          "pointers": {
+            "i": 6
+          },
+          "highlight": [
+            6
+          ],
+          "aux": {
+            "name": "tails",
+            "values": [
+              2,
+              3,
+              7,
+              101
+            ]
+          },
+          "aux_highlight": [
+            3
+          ],
+          "vars": {
+            "pos": 3
+          }
+        },
+        {
+          "note": "18 replaces 101 at index 3; the length stays 4, and the answer is len(tails) = 4 after 8 binary searches.",
+          "pointers": {
+            "i": 7
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "aux": {
+            "name": "tails",
+            "values": [
+              2,
+              3,
+              7,
+              18
+            ]
+          },
+          "aux_highlight": [
+            3
+          ],
+          "vars": {
+            "pos": 3
+          },
+          "output": 4
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Longest Increasing Subsequence",
+      "source": "LeetCode 300",
+      "how": "the template exactly: one binary search per value, answer is len(tails)"
+    },
+    {
+      "name": "Number of Longest Increasing Subsequence",
+      "source": "LeetCode 673",
+      "how": "same scan, but keep counts of how many runs of each length end at the current value and combine them at the end"
+    },
+    {
+      "name": "Russian Doll Envelopes",
+      "source": "LeetCode 354",
+      "how": "sort by width ascending and height descending for equal widths, then the answer is the LIS length of the heights"
+    },
+    {
+      "name": "Longest String Chain",
+      "source": "LeetCode 1048",
+      "how": "sort the words by length and run LIS on them, where 'predecessor' replaces 'smaller value'"
+    },
+    {
+      "name": "Maximum Length of Pair Chain",
+      "source": "LeetCode 646",
+      "how": "sort the pairs by start and take the LIS of the ends, since a chain needs strictly increasing pairs"
+    },
+    {
+      "name": "Longest Increasing Path in a Matrix",
+      "source": "LeetCode 329",
+      "how": "the same 'best length ending here' recurrence, but the earlier items are the four neighbours, so memoise a DFS instead of scanning in order"
+    }
+  ],
+  "related": [
+    "dp-1d",
+    "binary-search-index",
+    "custom-sort",
+    "dp-two-strings"
+  ]
+}

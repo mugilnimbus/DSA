@@ -1,0 +1,219 @@
+{
+  "id": "binary-search-answer",
+  "title": "Binary search on answer",
+  "path": [
+    "dsa",
+    "ordered-search",
+    "binary-search-answer"
+  ],
+  "summary": "Guess a value in a range, test it with a cheap yes/no check, and halve the range until only the best value is left.",
+  "core_problem": {
+    "what_it_solves": "The question asks for a number, not a position: the smallest speed that finishes in time, the largest gap you can force, the fewest days a capacity can handle. The range of possible answers can be huge (1 to max(piles), or 1 to the total sum), so trying every candidate is slow. The trick is that the check is monotone: if a value works, every value beyond it in the same direction works too. That makes the set of working values one solid block, and the boundary between \"works\" and \"fails\" is exactly what binary search finds in log steps.",
+    "signals": [
+      "find the minimum value that still satisfies the condition, or the maximum that still fails",
+      "the answer is a number you can bound, like 1..max(piles) or 0..sum",
+      "the statement says \"at most D days\", \"within K hours\", \"minimum capacity\"",
+      "you can test a candidate answer in O(n) but the candidate range is much larger than n",
+      "the check is monotone: if x works, every larger (or smaller) x works too",
+      "the input can be sorted first, and the condition compares a threshold against each item"
+    ],
+    "brute_force": "Loop over every candidate answer from lo to hi and run the O(n) feasibility check on each: O((hi - lo) * n). For Koko that is speeds 1..11 tested one by one; for a large sum the range can be millions wide."
+  },
+  "general_solution": {
+    "idea": "Stop searching the array and search the answer line instead. Pick a range [lo, hi] that is guaranteed to contain the answer, then repeatedly test the middle value mid = (lo + hi) // 2 with a feasibility check that costs O(n). The check is monotone, so its result splits the line into a block of values that work and a block that do not, with the boundary in one place. If mid works, mid is a valid answer and the best possible one is at mid or below, so hi = mid; if mid fails, mid and everything below it fail, so lo = mid + 1. Each test throws away half of the remaining values, so after about log2(hi - lo) tests lo and hi meet on the answer.",
+    "state": [
+      {
+        "name": "lo",
+        "meaning": "smallest value that could still be the answer; starts at the true lower bound"
+      },
+      {
+        "name": "hi",
+        "meaning": "largest value that could still be the answer; starts at a value known to work (or just past the top bound)"
+      },
+      {
+        "name": "mid",
+        "meaning": "the candidate value tested this round"
+      },
+      {
+        "name": "feasible(x)",
+        "meaning": "yes/no check on one candidate; must be monotone in x"
+      }
+    ],
+    "steps": [
+      "Write the range of possible answers: lo = smallest value that could work, hi = largest",
+      "Write feasible(x) as an O(n) yes/no test, and make sure it is monotone",
+      "While lo < hi, set mid = (lo + hi) // 2",
+      "If feasible(mid), set hi = mid: mid works, so look for something smaller",
+      "If not feasible(mid), set lo = mid + 1: mid and everything below it fail",
+      "Return lo, which now equals hi"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def min_eating_speed(piles, h):\n    def feasible(speed):\n        hours = 0\n        for p in piles:\n            hours += (p + speed - 1) // speed   # ceil(p / speed)\n            if hours > h:\n                return False                     # too slow, stop early\n        return True\n\n    lo, hi = 1, max(piles)          # the answer is a number in [lo, hi]\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if feasible(mid):\n            hi = mid                 # mid works: best so far, look lower\n        else:\n            lo = mid + 1             # mid is too slow: throw it away\n    return lo",
+      "sample_call": "min_eating_speed([3, 6, 7, 11], 8)",
+      "expected": 4
+    },
+    "complexity": {
+      "time": "O(n log(hi - lo))",
+      "space": "O(1)",
+      "why": "each of the about log2(hi - lo) rounds runs one O(n) feasibility check, and only three integers are stored"
+    },
+    "pitfalls": [
+      "use ceil division (p + speed - 1) // speed in the check; plain p // speed undercounts the hours and returns a value that is too small",
+      "in the minimum form update with hi = mid, not hi = mid - 1, or the true answer is discarded; pair it with lo < hi and lo = mid + 1 so the loop still ends",
+      "the range must really contain the answer: hi = max(piles) for a speed, hi = sum for a rate, hi = max row sum when splitting; a too-small hi silently returns a wrong value",
+      "the check must be monotone; if feasibility can flip from yes to no and back, binary search is invalid and you need DP or greedy instead"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        3,
+        6,
+        7,
+        11
+      ],
+      "steps": [
+        {
+          "note": "The answer is a speed, so the search runs over numbers, not indexes: lo = 1 (the slowest possible) and hi = max(piles) = 11.",
+          "vars": {
+            "lo": 1,
+            "hi": 11
+          },
+          "output": null
+        },
+        {
+          "note": "mid = (1 + 11) // 2 = 6. At speed 6 the hours are 1 + 1 + 2 + 2 = 6, which fits in h = 8, so 6 works and hi drops to 6.",
+          "vars": {
+            "lo": 1,
+            "hi": 6,
+            "mid": 6,
+            "total hours": 6,
+            "fits in 8": true
+          },
+          "output": null,
+          "aux": {
+            "name": "hours",
+            "values": [
+              1,
+              1,
+              2,
+              2
+            ]
+          }
+        },
+        {
+          "note": "mid = (1 + 6) // 2 = 3. The hours are 1 + 2 + 3 + 4 = 10, which is more than 8, so speed 3 fails and lo jumps to mid + 1 = 4.",
+          "vars": {
+            "lo": 4,
+            "hi": 6,
+            "mid": 3,
+            "total hours": 10,
+            "fits in 8": false
+          },
+          "output": null,
+          "aux": {
+            "name": "hours",
+            "values": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        {
+          "note": "mid = (4 + 6) // 2 = 5. The hours are 1 + 2 + 2 + 3 = 8, exactly h, so 5 works and hi becomes 5.",
+          "vars": {
+            "lo": 4,
+            "hi": 5,
+            "mid": 5,
+            "total hours": 8,
+            "fits in 8": true
+          },
+          "output": null,
+          "aux": {
+            "name": "hours",
+            "values": [
+              1,
+              2,
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "note": "mid = (4 + 5) // 2 = 4. The hours are again 1 + 2 + 2 + 3 = 8, so 4 works and hi becomes 4.",
+          "vars": {
+            "lo": 4,
+            "hi": 4,
+            "mid": 4,
+            "total hours": 8,
+            "fits in 8": true
+          },
+          "output": null,
+          "aux": {
+            "name": "hours",
+            "values": [
+              1,
+              2,
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "note": "lo == hi == 4, so the loop stops: 4 is the smallest speed that finishes all four piles in 8 hours.",
+          "vars": {
+            "lo": 4,
+            "hi": 4
+          },
+          "output": 4,
+          "done": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Koko Eating Bananas",
+      "source": "LeetCode 875",
+      "how": "binary search the eating speed in [1, max(piles)]; the check sums ceil(pile / speed) and compares with h"
+    },
+    {
+      "name": "Capacity To Ship Packages Within D Days",
+      "source": "LeetCode 1011",
+      "how": "binary search the ship capacity between max(weights) and sum(weights); the check greedily fills each day's load"
+    },
+    {
+      "name": "Split Array Largest Sum",
+      "source": "LeetCode 410",
+      "how": "binary search the largest allowed subarray sum between max(nums) and sum(nums); the check counts how many pieces are needed"
+    },
+    {
+      "name": "Magnetic Force Between Two Balls",
+      "source": "LeetCode 1552",
+      "how": "sort the stalls, then binary search the minimum distance and check how many balls can be placed that far apart"
+    },
+    {
+      "name": "Minimum Number of Days to Make m Bouquets",
+      "source": "LeetCode 1482",
+      "how": "binary search the number of days; the check scans for m groups of k consecutive flowers at least that many days apart"
+    },
+    {
+      "name": "Sqrt(x)",
+      "source": "LeetCode 69",
+      "how": "the answer is the value whose square is at most x: binary search 0..x and keep the largest r with r * r <= x"
+    }
+  ],
+  "related": [
+    "binary-search-index",
+    "sorting-based",
+    "prefix-sums",
+    "greedy"
+  ]
+}

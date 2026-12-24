@@ -1,0 +1,202 @@
+{
+  "id": "xor-tricks",
+  "title": "XOR tricks",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "xor-tricks"
+  ],
+  "summary": "x ^ x = 0 and x ^ 0 = x, so XORing a whole array cancels every pair and leaves only the value that appears an odd number of times.",
+  "core_problem": {
+    "what_it_solves": "You are handed a multiset where every value appears exactly twice except one, or where one value from 0..n is missing, or where two values appear once and the rest appear twice. Counting values in a hash map solves it but costs O(n) extra space, and sorting costs O(n log n) and destroys the input. XOR is its own inverse: x ^ x = 0 and x ^ 0 = x, and it is commutative and associative, so the order of the array does not matter at all. Folding every element into one running integer cancels each pair automatically and leaves only the odd one out, in a single pass with one integer of extra space.",
+    "signals": [
+      "every element appears twice except one, or three times",
+      "find the missing value in 0..n, or the duplicate in 1..n",
+      "O(1) extra space is required and the array must not be modified",
+      "the answer is the value that occurs an odd number of times",
+      "two values occur once and all others occur twice",
+      "compute a sum or a difference without using + or -"
+    ],
+    "brute_force": "Count values in a hash map: O(n) time but O(n) space. Sort and scan neighbours: O(n log n) time and the original order is lost. Compare every value with every other value to find the one without a partner: O(n^2)."
+  },
+  "general_solution": {
+    "idea": "Keep one integer x, start it at 0, and fold the array into it with x ^= v. Because XOR is commutative and associative, the result is the XOR of all elements in any order; a value that occurs twice contributes v ^ v = 0 and vanishes, and 0 is the identity, so only values with an odd count survive. The same identity works on indexes: XOR the indexes 0..n-1 with the values and every present value cancels its own index, leaving the missing value together with the index n that has no value. When two different values are the odd ones, XORing everything gives a ^ b, and the lowest set bit of that (x & -x) is a bit where a and b differ, so splitting the array on that bit puts one odd value in each group.",
+    "state": [
+      {
+        "name": "x",
+        "meaning": "running XOR of everything folded in so far; starts at 0, the identity of XOR"
+      },
+      {
+        "name": "i",
+        "meaning": "index, folded in as well for the missing-number variant"
+      },
+      {
+        "name": "low",
+        "meaning": "x & -x, the lowest set bit, used to split values into two groups"
+      }
+    ],
+    "steps": [
+      "Start x = 0, because x ^ 0 = x",
+      "Fold every value in with x ^= v; the order of the array is irrelevant",
+      "For the missing number, fold in the index too: x ^= i ^ v, then x ^= n at the end",
+      "For two odd values, take low = x & -x and split the array on whether v & low is set",
+      "XOR each group separately; each group now holds one odd value and the rest in pairs",
+      "Return the survivor without any hash map, sort, or second array"
+    ],
+    "template": {
+      "language": "python",
+      "code": "from typing import List\n\ndef single_number(nums: List[int]) -> int:\n    # Every value appears exactly twice except one.\n    # x ^ x = 0 and x ^ 0 = x, and XOR is commutative and associative,\n    # so the order of the array is irrelevant: each pair cancels itself\n    # and only the value with an odd count survives.\n    x = 0\n    for v in nums:\n        x ^= v\n    return x\n\ndef missing_number(nums: List[int]) -> int:\n    # Same fold over indexes: XOR 0..n-1 with the values 0..n.\n    # Every value that is present cancels its own index, so the only\n    # leftovers are the missing value and the index n that has no value.\n    x = 0\n    for i, v in enumerate(nums):\n        x ^= i ^ v\n    return x ^ len(nums)\n\ndef single_numbers_two(nums: List[int]) -> List[int]:\n    # Two values appear once, the rest appear twice: x is now a ^ b.\n    # low = x & -x is a bit where a and b differ, so it splits them.\n    x = 0\n    for v in nums:\n        x ^= v\n    low = x & -x\n    a = b = 0\n    for v in nums:\n        if v & low:\n            a ^= v\n        else:\n            b ^= v\n    return [a, b]",
+      "sample_call": "single_number([4, 1, 2, 1, 2])",
+      "expected": 4
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "one pass over the array keeping a single integer x; no hash map, no sort, no second array"
+    },
+    "pitfalls": [
+      "XOR leaves a value only when its count is odd: a value appearing three times survives, and a value appearing once whose partner is absent gives a wrong answer, so read the counts in the statement first",
+      "the missing-number fold needs the index range to match the value range: XOR 0..n-1 with the values and then fold in the extra index n, or the result is n ^ missing",
+      "x & -x is 0 when x is 0 (everything paired up), so guard the split instead of dividing or masking by it",
+      "XOR gives the value, not its position: if the problem asks for the indexes of the odd values, keep a hash map of counts instead"
+    ],
+    "animation": {
+      "kind": "bits",
+      "input": [
+        4,
+        1,
+        2,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "note": "x starts at 0 because x ^ 0 = x, so the running value is just the XOR of everything seen so far.",
+          "pointers": {
+            "i": 0
+          },
+          "vars": {
+            "x": 0
+          }
+        },
+        {
+          "note": "x = 0 ^ 4 = 4; nothing has cancelled yet.",
+          "pointers": {
+            "i": 0
+          },
+          "highlight": [
+            0
+          ],
+          "vars": {
+            "x": 4
+          },
+          "output": null
+        },
+        {
+          "note": "x = 4 ^ 1 = 5: bits 100 and 001 do not overlap, so both are kept.",
+          "pointers": {
+            "i": 1
+          },
+          "highlight": [
+            0,
+            1
+          ],
+          "vars": {
+            "x": 5
+          },
+          "output": null
+        },
+        {
+          "note": "x = 5 ^ 2 = 7: 101 ^ 010 = 111, all three bits set.",
+          "pointers": {
+            "i": 2
+          },
+          "highlight": [
+            0,
+            1,
+            2
+          ],
+          "vars": {
+            "x": 7
+          },
+          "output": null
+        },
+        {
+          "note": "x = 7 ^ 1 = 6: the second 1 cancels the first 1, leaving 110.",
+          "pointers": {
+            "i": 3
+          },
+          "highlight": [
+            1,
+            3
+          ],
+          "vars": {
+            "x": 6
+          },
+          "output": null
+        },
+        {
+          "note": "x = 6 ^ 2 = 4: the second 2 cancels the first 2.",
+          "pointers": {
+            "i": 4
+          },
+          "highlight": [
+            2,
+            4
+          ],
+          "vars": {
+            "x": 4
+          },
+          "output": null
+        },
+        {
+          "note": "Every value appeared twice and cancelled itself; only 4 = 100 is left.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "vars": {
+            "x": 4
+          },
+          "output": 4
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Single Number",
+      "source": "LeetCode 136",
+      "how": "the template: XOR the whole array, every pair cancels and the odd value survives"
+    },
+    {
+      "name": "Missing Number",
+      "source": "LeetCode 268",
+      "how": "XOR the indexes 0..n-1 with the values, then XOR in the index n that has no value"
+    },
+    {
+      "name": "Single Number III",
+      "source": "LeetCode 260",
+      "how": "XOR everything to get a ^ b, split the array on the lowest set bit, XOR each half"
+    },
+    {
+      "name": "Sum of Two Integers",
+      "source": "LeetCode 371",
+      "how": "a + b = (a ^ b) + 2 * ((a & b) << 1), repeated until the carry term is 0"
+    },
+    {
+      "name": "Find the Difference",
+      "source": "LeetCode 389",
+      "how": "XOR both strings character by character; the surviving bit is the added character"
+    }
+  ],
+  "related": [
+    "bitmasks",
+    "number-theory",
+    "hashing",
+    "in-place-index-tricks"
+  ]
+}

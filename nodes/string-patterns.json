@@ -1,0 +1,218 @@
+{
+  "id": "string-patterns",
+  "title": "String patterns",
+  "path": [
+    "dsa",
+    "linear-data",
+    "string-patterns"
+  ],
+  "summary": "Expand from each centre for palindromes; reuse matched prefixes (KMP) to search a pattern in O(n + m).",
+  "core_problem": {
+    "what_it_solves": "You are asked about a string: its longest or most frequent palindrome, or where a pattern occurs inside it. Testing every substring and re-checking it costs O(n^2) or O(n*m). Palindromes are symmetric, so a pair of pointers growing outward from a centre confirms or kills a whole substring with one comparison per character; and a pattern search can reuse the part of the pattern already matched instead of restarting at the beginning.",
+    "signals": [
+      "find the longest palindromic substring, or count palindromic substrings",
+      "a substring must read the same forwards and backwards",
+      "find the first index where a pattern occurs in a text",
+      "the search must run in linear time, so restarting the comparison is not allowed",
+      "at most one character may be removed or changed to make a palindrome"
+    ],
+    "brute_force": "Take every substring and test it: O(n^2) substrings, O(n) each, so O(n^3). Naive string search compares the pattern at every start position and restarts after a mismatch: O(n * m)."
+  },
+  "general_solution": {
+    "idea": "For palindromes, each of the 2n - 1 centres (one per character, one per gap) grows two indexes outward while the characters match; the first mismatch stops that centre, and the longest run seen is the answer. Because a palindrome is decided only by its middle, no substring is ever re-checked from scratch. For searching, the KMP failure table stores, for each prefix of the pattern, how long its longest proper prefix that is also a suffix is. On a mismatch the text pointer stays put and the pattern pointer jumps into that table, so no text character is ever compared twice.",
+    "state": [
+      {
+        "name": "best",
+        "meaning": "the longest palindromic slice found so far, as s[l:r]"
+      },
+      {
+        "name": "l, r",
+        "meaning": "the two indexes growing outward from the current centre"
+      },
+      {
+        "name": "fail",
+        "meaning": "fail[i] = length of the longest proper prefix of pattern[:i] that is also a suffix"
+      }
+    ],
+    "steps": [
+      "Loop over each centre index c in the string",
+      "Try both centres: (c, c) for odd length and (c, c + 1) for even length",
+      "Grow l and r outward while the characters match",
+      "When they stop matching, the slice s[l+1:r] is the palindrome for that centre",
+      "Keep it only if it is longer than best",
+      "For search, build the failure table from the pattern, then walk text and pattern pointers together"
+    ],
+    "template": {
+      "language": "python",
+      "code": "def longest_palindrome(s):\n    best = \"\"\n    for c in range(len(s)):\n        for lo, hi in ((c, c), (c, c + 1)):   # odd centre and gap centre\n            l, r = lo, hi\n            while l >= 0 and r < len(s) and s[l] == s[r]:\n                l -= 1\n                r += 1\n            if r - l - 1 > len(best):          # grew past the best so far\n                best = s[l + 1:r]\n    return best",
+      "sample_call": "longest_palindrome(\"babad\")",
+      "expected": "bab"
+    },
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "why": "there are 2n - 1 centres and each can grow up to n steps; only a few integer indexes are stored. KMP search is O(n + m) with an O(m) failure table"
+    },
+    "pitfalls": [
+      "forget the even centre (c, c + 1): a string like \"cbbd\" has no odd-length answer",
+      "after the while loop l and r point one step too far out, so the slice is s[l+1:r], not s[l:r]",
+      "in KMP, do not advance the text pointer when the pattern pointer falls back, or you skip characters",
+      "comparing with == on the whole substring is O(n) per test; grow the two indexes instead"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": "babad",
+      "steps": [
+        {
+          "note": "Centre at index 0 ('b'): the single character is a palindrome, so best = \"b\".",
+          "pointers": {
+            "left": 0,
+            "right": 0
+          },
+          "highlight": [
+            0
+          ],
+          "vars": {
+            "best": "b"
+          }
+        },
+        {
+          "note": "Centre at index 1 ('a'): s[1] matches itself, then s[0] = 'b' equals s[2] = 'b', so the run is length 3 and best becomes \"bab\".",
+          "pointers": {
+            "left": 0,
+            "right": 2
+          },
+          "highlight": [
+            0,
+            1,
+            2
+          ],
+          "done": [
+            0,
+            2
+          ],
+          "vars": {
+            "best": "bab"
+          }
+        },
+        {
+          "note": "Centre at index 2 ('b'): s[2] and s[3] match, then s[0] = 'b' vs s[4] = 'd' fails, giving length 3 - not longer than \"bab\", so best is unchanged.",
+          "pointers": {
+            "left": 0,
+            "right": 4
+          },
+          "highlight": [
+            0,
+            4
+          ],
+          "done": [
+            0,
+            2
+          ],
+          "vars": {
+            "best": "bab"
+          }
+        },
+        {
+          "note": "The gap centre (2, 3) compares s[2] = 'b' with s[3] = 'a' and fails at once, so nothing is added.",
+          "pointers": {
+            "left": 2,
+            "right": 3
+          },
+          "highlight": [
+            2,
+            3
+          ],
+          "done": [
+            0,
+            2
+          ],
+          "vars": {
+            "best": "bab"
+          }
+        },
+        {
+          "note": "Centre at index 3 ('a') stops right after the single character: s[2] = 'b' vs s[4] = 'd' does not match.",
+          "pointers": {
+            "left": 2,
+            "right": 4
+          },
+          "highlight": [
+            2,
+            4
+          ],
+          "done": [
+            0,
+            2
+          ],
+          "vars": {
+            "best": "bab"
+          }
+        },
+        {
+          "note": "The last centre is index 4 ('d'), a length-1 palindrome; the scan over all 2n - 1 centres is finished.",
+          "pointers": {
+            "left": 4,
+            "right": 4
+          },
+          "highlight": [
+            4
+          ],
+          "done": [
+            0,
+            2
+          ],
+          "vars": {
+            "best": "bab"
+          }
+        },
+        {
+          "note": "Return \"bab\": no substring was ever copied and re-checked in full, only the two indexes were moved.",
+          "done": [
+            0,
+            2
+          ],
+          "output": "bab"
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Longest Palindromic Substring",
+      "source": "LeetCode 5",
+      "how": "exactly the template: expand from all 2n - 1 centres and keep the longest slice"
+    },
+    {
+      "name": "Palindromic Substrings",
+      "source": "LeetCode 647",
+      "how": "count every successful expansion instead of keeping only the longest"
+    },
+    {
+      "name": "Valid Palindrome II",
+      "source": "LeetCode 680",
+      "how": "expand from the middle and allow one skip of either side when the characters differ"
+    },
+    {
+      "name": "Find the Index of the First Occurrence in a String",
+      "source": "LeetCode 28",
+      "how": "KMP: build the failure table of the needle, then slide it over the haystack without restarting"
+    },
+    {
+      "name": "Shortest Palindrome",
+      "source": "LeetCode 214",
+      "how": "run KMP on the reversed string; the failure value at the end is the longest palindromic prefix to mirror"
+    },
+    {
+      "name": "Longest Common Prefix",
+      "source": "Classic",
+      "how": "compare the strings character by character and stop at the first mismatch, like a pattern that never matches"
+    }
+  ],
+  "related": [
+    "two-pointers",
+    "hashing",
+    "trie",
+    "dp-two-strings"
+  ]
+}

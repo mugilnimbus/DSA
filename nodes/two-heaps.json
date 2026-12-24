@@ -1,0 +1,239 @@
+{
+  "id": "two-heaps",
+  "title": "Two heaps",
+  "path": [
+    "dsa",
+    "stacks-queues",
+    "heap",
+    "two-heaps"
+  ],
+  "summary": "Split the seen values into a max-heap of the lower half and a min-heap of the upper half; the middle always sits at one of the two tops.",
+  "core_problem": {
+    "what_it_solves": "Values arrive one at a time and after each one you must answer a question about the middle of everything seen so far: the median, the k-th largest, or the middle of a window that is sliding. Re-sorting the whole collection for every new value costs O(n log n) per value, so O(n^2 log n) for n values. The middle does not need the full order, only a clean split: everything below it and everything above it. So keep two heaps that cut the data at the middle - a max-heap low holding the smaller half and a min-heap high holding the larger half. Each top is a boundary value, so the answer is one top or the average of the two, and a new value costs O(log n).",
+    "signals": [
+      "the median (or middle value) of a growing set is asked after every insertion",
+      "values arrive as a stream and cannot be kept sorted",
+      "the k-th largest or k-th smallest of a collection that keeps changing",
+      "the middle of a window as it slides left and right",
+      "you must repeatedly take the best or worst item while new items keep arriving",
+      "the answer depends on order statistics, not on the order of arrival"
+    ],
+    "brute_force": "Keep the values in a list and sort it (or insert into a sorted list) after every new value: O(n log n) per value, O(n^2 log n) for n values. Scanning the list for the middle each time is O(n) per value, O(n^2) overall."
+  },
+  "general_solution": {
+    "idea": "Two heaps split the data at the middle. low is a max-heap (in Python, store -x so heapq behaves as a max-heap) holding the smaller half, so its top is the largest value below the middle; high is a min-heap holding the larger half, so its top is the smallest value above the middle. Every new value is pushed into low first and then low's top is moved into high, which guarantees that every value in low is less than or equal to every value in high - exactly the split the median needs. A size rule then keeps the halves even: low holds the same count as high, or one more. With an odd total the median is -low[0]; with an even total it is (-low[0] + high[0]) / 2. Nothing else is ever read, so each value costs at most three heap operations.",
+    "state": [
+      {
+        "name": "low",
+        "meaning": "max-heap of the lower half (stored negated); its top is the largest value below the middle"
+      },
+      {
+        "name": "high",
+        "meaning": "min-heap of the upper half; its top is the smallest value above the middle"
+      },
+      {
+        "name": "len(low) - len(high)",
+        "meaning": "balance counter: 0 or 1, so the middle is always at a top"
+      },
+      {
+        "name": "pending",
+        "meaning": "in the sliding-window version, how many values are queued for removal but still sitting inside a heap"
+      }
+    ],
+    "steps": [
+      "Push the new value into low, negated so heapq gives a max-heap",
+      "Move low's top into high; now every value in low is <= every value in high",
+      "If high holds more values than low, move high's top back into low",
+      "Read the answer: -low[0] when the total count is odd, (-low[0] + high[0]) / 2 when it is even",
+      "For a sliding window, mark the leaving value as pending and drop it only when it surfaces as a top",
+      "For a k-th largest question, keep low at size k and ignore anything <= low's top"
+    ],
+    "template": {
+      "language": "python",
+      "code": "import heapq\n\ndef median_stream(nums):\n    low, high = [], []          # low = max-heap (negated), high = min-heap\n    medians = []\n    for x in nums:\n        heapq.heappush(low, -x)                  # new value joins the lower half\n        heapq.heappush(high, -heapq.heappop(low))  # the largest of it moves up\n        if len(high) > len(low):                  # low stays equal or one bigger\n            heapq.heappush(low, -heapq.heappop(high))\n        # low's top is the middle when the count is odd\n        medians.append(-low[0] if len(low) != len(high) else (-low[0] + high[0]) / 2)\n    return medians",
+      "sample_call": "median_stream([5, 2, 7, 1, 9])",
+      "expected": [
+        5,
+        3.5,
+        5,
+        3.5,
+        5
+      ]
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "each of the n values causes at most three heap operations on heaps holding at most n values, so O(log n) each; the two heaps together store every value"
+    },
+    "pitfalls": [
+      "heapq is only a min-heap: to get the max-heap for the lower half store -x and negate again when you read it",
+      "check the balance rule after moving low's top into high, not before, or the median is read from the wrong top",
+      "a heap cannot delete from the middle: for a sliding window keep a count of pending removals and drop a value only when it reaches a top",
+      "with an even count the answer is the average of the two tops; in fixed-size integer languages the sum can overflow before the division"
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        5,
+        2,
+        7,
+        1,
+        9
+      ],
+      "steps": [
+        {
+          "note": "5 is pushed into low, the max-heap of the lower half; with one value the median is low's top, 5.",
+          "pointers": {
+            "i": 0
+          },
+          "highlight": [
+            0
+          ],
+          "vars": {
+            "low": [
+              5
+            ],
+            "high": [],
+            "median": 5
+          },
+          "output": [
+            5
+          ]
+        },
+        {
+          "note": "2 joins low, then low's top 5 moves up into high; the two tops 2 and 5 average to 3.5.",
+          "pointers": {
+            "i": 1
+          },
+          "highlight": [
+            1
+          ],
+          "vars": {
+            "low": [
+              2
+            ],
+            "high": [
+              5
+            ],
+            "median": 3.5
+          },
+          "output": [
+            5,
+            3.5
+          ]
+        },
+        {
+          "note": "7 joins low and low's top 7 moves to high, so high holds 2 values against low's 1; high's top 5 is pushed back into low and the median is 5.",
+          "pointers": {
+            "i": 2
+          },
+          "highlight": [
+            2
+          ],
+          "vars": {
+            "low": [
+              5,
+              2
+            ],
+            "high": [
+              7
+            ],
+            "median": 5
+          },
+          "output": [
+            5,
+            3.5,
+            5
+          ]
+        },
+        {
+          "note": "1 joins low, low's top 5 moves to high, and the two halves are equal again, so the median is (2 + 5) / 2 = 3.5.",
+          "pointers": {
+            "i": 3
+          },
+          "highlight": [
+            3
+          ],
+          "vars": {
+            "low": [
+              2,
+              1
+            ],
+            "high": [
+              5,
+              7
+            ],
+            "median": 3.5
+          },
+          "output": [
+            5,
+            3.5,
+            5,
+            3.5
+          ]
+        },
+        {
+          "note": "9 joins low, its top 9 moves to high, high now holds 3 against low's 2, so 5 returns to low and the median is 5.",
+          "pointers": {
+            "i": 4
+          },
+          "highlight": [
+            4
+          ],
+          "vars": {
+            "low": [
+              5,
+              2,
+              1
+            ],
+            "high": [
+              7,
+              9
+            ],
+            "median": 5
+          },
+          "output": [
+            5,
+            3.5,
+            5,
+            3.5,
+            5
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Find Median from Data Stream",
+      "source": "LeetCode 295",
+      "how": "exactly the template: addNum pushes into low, moves low's top into high, and findMedian reads the two tops"
+    },
+    {
+      "name": "Sliding Window Median",
+      "source": "LeetCode 480",
+      "how": "same two heaps plus lazy deletion: a value leaving the window is marked pending and dropped only when it surfaces as a top"
+    },
+    {
+      "name": "IPO",
+      "source": "LeetCode 502",
+      "how": "keep a max-heap of the projects you can afford; pop the best one each round, which pushes newly affordable projects into the same heap"
+    },
+    {
+      "name": "Kth Largest Element in a Stream",
+      "source": "LeetCode 703",
+      "how": "keep low at size k and throw away anything <= low's top, so low's top is the k-th largest seen so far"
+    },
+    {
+      "name": "Maximum Performance of a Team",
+      "source": "LeetCode 1383",
+      "how": "a min-heap of efficiency decides who is in the team and a max-heap tracks the chosen speeds while the best sum is kept"
+    }
+  ],
+  "related": [
+    "heap",
+    "top-k",
+    "k-way-merge",
+    "sliding-window-fixed"
+  ]
+}
