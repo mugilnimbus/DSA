@@ -52,12 +52,12 @@
     box.className = 'reel';
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.tabIndex = -1;
     box.innerHTML = `<div class="reel-frame">
-      <div class="reel-bar" role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0"><i></i></div>
       <header class="reel-head"><div><p class="reel-chapter"></p><h2></h2></div>
         <button class="reel-btn" data-r="mute" aria-label="Sound"></button><button class="reel-btn" data-r="close" aria-label="Close">${ICON.close}</button></header>
       <div class="reel-scene"><div class="reel-stage"></div><div class="reel-cost" hidden></div></div>
       <div class="reel-side"><div></div></div>
       <p class="reel-cap"></p>
+      <div class="reel-bar" role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0"><i></i></div>
       <div class="reel-big" hidden>${ICON.play}</div>
       <div class="reel-end" hidden><button class="btn" data-r="again">Watch again</button><button class="btn primary" data-r="next"></button></div>
       </div>

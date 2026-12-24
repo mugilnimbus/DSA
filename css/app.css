@@ -145,8 +145,8 @@ ol.probs li::before { content: counter(p) "."; grid-row: span 2; font-family: va
 
 .reel { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; gap: var(--s4); background: color-mix(in srgb, var(--bg) 88%, #000); outline: none; touch-action: none; user-select: none; -webkit-user-select: none; }
 .reel-open, .reel-open body { overflow: hidden; }
-.reel-frame { position: relative; height: min(100dvh - 32px, 900px); aspect-ratio: 9 / 16; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: var(--s3); padding: var(--s4) var(--s4) var(--s5); background: var(--bg); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; cursor: pointer; }
-.reel-bar { height: 20px; margin: -8px 0; display: flex; align-items: center; cursor: pointer; border-radius: 4px; background: linear-gradient(var(--border), var(--border)) center / 100% 4px no-repeat; }
+.reel-frame { position: relative; height: min(100dvh - 32px, 900px); aspect-ratio: 9 / 16; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: var(--s3); padding: var(--s4) var(--s4) var(--s3); background: var(--bg); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; cursor: pointer; }
+.reel-bar { height: 28px; margin: -4px 0 -8px; display: flex; align-items: center; cursor: pointer; border-radius: 4px; background: linear-gradient(var(--border), var(--border)) center / 100% 4px no-repeat; }
 .reel-bar i { display: block; height: 4px; width: 0; border-radius: 2px; background: var(--accent); }
 .reel-bar:focus-visible, .reel-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .reel-head { display: flex; align-items: flex-start; gap: var(--s2); }
@@ -265,7 +265,7 @@ ol.probs li::before { content: counter(p) "."; grid-row: span 2; font-family: va
   .tree-wrap { height: calc(100dvh - 110px); }
 }
 @media (max-width: 560px) {
-  .reel-frame { width: 100%; height: 100dvh; aspect-ratio: auto; border: 0; border-radius: 0; padding-bottom: calc(var(--s5) + env(safe-area-inset-bottom)); }
+  .reel-frame { width: 100%; height: 100dvh; aspect-ratio: auto; border: 0; border-radius: 0; padding-bottom: calc(var(--s3) + env(safe-area-inset-bottom)); }
   .reel-nav { display: none; }
 }
 @media (max-width: 520px) {

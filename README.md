@@ -48,7 +48,7 @@ Each video follows the same order: the question, the slow way, the trick, how it
 |---|---|---|
 | Pause or play | Tap the video | Space |
 | Next or previous pattern | Swipe up or down, or scroll | ↓ ↑ |
-| Jump | Drag the bar at the top | ← → for 5 seconds |
+| Jump | Drag the bar at the bottom | ← → for 5 seconds |
 | Sound on or off | Speaker button | M |
 | Close | ✕ | Esc |
 
