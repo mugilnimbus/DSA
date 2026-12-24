@@ -45,7 +45,7 @@
   }
   const lastBefore = (list, t) => { let k = 0; while (k + 1 < list.length && list[k + 1].at <= t) k++; return k; };
 
-  let box = null, ui = {}, src = null, item = null, caps = [], fs = [], at = -1, capAt = -1, wordAt = -1, raf = 0, seq = 0, tries = -1, returnTo = null;
+  let box = null, ui = {}, src = null, item = null, caps = [], fs = [], at = -1, capAt = -1, wordAt = -1, raf = 0, seq = 0, mark = -1, returnTo = null;
 
   function build() {
     box = document.createElement('div');
@@ -94,24 +94,22 @@
     ui.chapter.textContent = b.stage || 'How it works';
     ui.frame.dataset.stage = (b.stage || 'steps').toLowerCase().replace(/\s+/g, '-');
     ui.cost.hidden = b.stage !== 'The cost'; ui.stage.hidden = !ui.cost.hidden;
-    tries = -1;
+    mark = -1;
     if (animate && !calm() && (k === 0 || b.stage === 'The trick')) {
       ui.stage.querySelectorAll(PIECES).forEach((p, i) => p.animate(k === 0
         ? [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }]
         : [{ transform: 'none' }, { transform: 'translateY(-7px)' }, { transform: 'none' }], { duration: k === 0 ? 380 : 520, delay: i * 55, fill: 'backwards', easing: 'ease-out' }));
     }
   }
-  /* "The slow way": the picture tries pair after pair, faster and faster, while the voice explains why that hurts. */
+  /* "The slow way": one mark passes over the data again and again, a little faster each time. It shows
+     repeated work and claims no number, because each pattern's slow way does a different thing. */
   function slowWay(t, b) {
-    const parts = [...ui.stage.querySelectorAll(PIECES)], n = parts.length;
-    if (n < 2) return;
-    const s = Math.max(0, t - b.at), now = Math.floor(3 * s + 0.9 * s * s);
-    if (now === tries) return;
-    tries = now;
-    let i = 0, j = now % (n * (n - 1) / 2);
-    while (j >= n - 1 - i) { j -= n - 1 - i; i++; }
-    parts.forEach((p, k) => p.classList.toggle('scan', k === i || k === i + 1 + j));
-    ui.side.innerHTML = `<div class="reel-tries">attempt <b>${now + 1}</b></div>`;
+    const parts = [...ui.stage.querySelectorAll(PIECES)];
+    if (parts.length < 2) return;
+    const s = Math.max(0, t - b.at), now = Math.floor(5 * s + 0.3 * s * s) % parts.length;
+    if (now === mark) return;
+    mark = now;
+    parts.forEach((p, k) => p.classList.toggle('scan', k === now));
   }
 
   /* ---------- clock ---------- */

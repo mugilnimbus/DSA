@@ -169,7 +169,6 @@ ol.probs li::before { content: counter(p) "."; grid-row: span 2; font-family: va
 .reel-side .s-box:has(.s-vars) h5 { display: none; }
 .reel-side .s-vars { justify-content: center; }
 .reel-side .s-stack { display: flex; flex-wrap: wrap; gap: 4px; }
-.reel-tries { font: 500 20px var(--mono); color: var(--warning); font-variant-numeric: tabular-nums; }
 .reel-cost { display: grid; gap: var(--s5); text-align: center; }
 .reel-cost b { display: block; font: 600 40px/1.2 var(--mono); }
 .reel-cost span { color: var(--muted); }
