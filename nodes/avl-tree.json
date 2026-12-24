@@ -1,0 +1,244 @@
+{
+  "id": "avl-tree",
+  "title": "AVL tree",
+  "path": [
+    "dsa",
+    "trees",
+    "balanced-trees",
+    "avl-tree"
+  ],
+  "summary": "A search tree that compares the heights of both sides after every insert and rotates where they differ by two.",
+  "core_problem": {
+    "what_it_solves": "A plain search tree is fast only while it is low. Insert 1, 2, 3, 4, 5 in order and it becomes a chain, so a search takes O(n). An AVL tree stores the height of every node. When the two sides of a node differ by more than one, a rotation lifts the higher side. The tree never becomes a chain.",
+    "signals": [
+      "search, insert and delete in guaranteed O(log n)",
+      "keys arrive in sorted or almost sorted order",
+      "more lookups than changes",
+      "keep a sorted set that can also find neighbours"
+    ],
+    "brute_force": "A plain binary search tree: O(n) per operation when the keys arrive in order."
+  },
+  "general_solution": {
+    "idea": "After an insert only the nodes on the path to the root can be out of balance. On the way back, update each height and compare the two sides. A rotation makes the higher child the new top, and the old top becomes its child. The subtree between them changes its parent, and the sorted order stays the same. If the child leans the other way, rotate the child first.",
+    "state": [
+      {
+        "name": "height",
+        "meaning": "height of the subtree at each node"
+      },
+      {
+        "name": "balance",
+        "meaning": "height of the left side minus height of the right side"
+      }
+    ],
+    "steps": [
+      "Insert the key as in a plain search tree.",
+      "On the way back, update the height of each node.",
+      "If the left side is too high, rotate right; if the right side is, rotate left.",
+      "If the high child leans to the inside, rotate that child first."
+    ],
+    "template": {
+      "language": "python",
+      "code": "class Node:\n    def __init__(self, key):\n        self.key, self.left, self.right, self.height = key, None, None, 1\n\ndef h(node):\n    return node.height if node else 0\n\ndef fix(node):\n    node.height = 1 + max(h(node.left), h(node.right))\n\ndef rotate_left(a):                      # the right child b becomes the top\n    b = a.right\n    a.right, b.left = b.left, a\n    fix(a); fix(b)\n    return b\n\ndef rotate_right(a):\n    b = a.left\n    a.left, b.right = b.right, a\n    fix(a); fix(b)\n    return b\n\ndef insert(node, key):\n    if not node:\n        return Node(key)\n    if key < node.key:\n        node.left = insert(node.left, key)\n    else:\n        node.right = insert(node.right, key)\n    fix(node)\n    balance = h(node.left) - h(node.right)\n    if balance > 1:\n        if h(node.left.left) < h(node.left.right):\n            node.left = rotate_left(node.left)\n        return rotate_right(node)\n    if balance < -1:\n        if h(node.right.right) < h(node.right.left):\n            node.right = rotate_right(node.right)\n        return rotate_left(node)\n    return node\n\ndef to_list(root):                       # level by level, None for a gap\n    out, queue = [], [root]\n    while any(queue):\n        node = queue.pop(0)\n        out.append(node.key if node else None)\n        if node:\n            queue += [node.left, node.right]\n    while out and out[-1] is None:\n        out.pop()\n    return out\n\ndef avl(keys):\n    root = None\n    for key in keys:\n        root = insert(root, key)\n    return to_list(root)\n",
+      "sample_call": "avl([1, 2, 3, 4, 5, 6])",
+      "expected": [
+        4,
+        2,
+        5,
+        1,
+        3,
+        null,
+        6
+      ]
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(n)",
+      "why": "This is the cost of one search or insert. With sides that differ by at most one, the height stays below about 1.44 * log2(n). Each node stores one more number, its height."
+    },
+    "pitfalls": [
+      "Forgetting the double rotation: when the child leans to the inside, one rotation only moves the problem.",
+      "Updating the heights in the wrong order: first the old top, then the new one.",
+      "Not returning the new top: the parent must link to the node that is on top after the rotation."
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        1
+      ],
+      "steps": [
+        {
+          "note": "Insert one, then two. Two is bigger, so it hangs on the right. That is still fine.",
+          "tree": [
+            1,
+            null,
+            2
+          ],
+          "highlight": [
+            2
+          ],
+          "labels": {
+            "0": "h 2",
+            "2": "h 1"
+          }
+        },
+        {
+          "note": "Three goes to the right again. Now the right side of one is two levels high, and the left side is empty.",
+          "tree": [
+            1,
+            null,
+            2,
+            null,
+            3
+          ],
+          "highlight": [
+            0
+          ],
+          "labels": {
+            "0": "h 3",
+            "2": "h 2",
+            "4": "h 1"
+          }
+        },
+        {
+          "note": "So we rotate. Two moves up, and one comes down on its left. The order is still right.",
+          "tree": [
+            2,
+            1,
+            3
+          ],
+          "highlight": [
+            0,
+            1
+          ],
+          "labels": {
+            "0": "h 2",
+            "1": "h 1",
+            "2": "h 1"
+          }
+        },
+        {
+          "note": "Four and five arrive. Now three has the same problem.",
+          "tree": [
+            2,
+            1,
+            3,
+            null,
+            null,
+            null,
+            4,
+            null,
+            5
+          ],
+          "highlight": [
+            2
+          ],
+          "labels": {
+            "2": "h 3",
+            "6": "h 2",
+            "8": "h 1"
+          }
+        },
+        {
+          "note": "Rotate at three. Four moves up.",
+          "tree": [
+            2,
+            1,
+            4,
+            null,
+            null,
+            3,
+            5
+          ],
+          "highlight": [
+            2,
+            5
+          ],
+          "labels": {
+            "0": "h 3",
+            "1": "h 1",
+            "2": "h 2"
+          }
+        },
+        {
+          "note": "Six arrives. Below the root, the left side has one level, and the right side has three.",
+          "tree": [
+            2,
+            1,
+            4,
+            null,
+            null,
+            3,
+            5,
+            null,
+            null,
+            null,
+            6
+          ],
+          "highlight": [
+            0
+          ],
+          "labels": {
+            "1": "h 1",
+            "2": "h 3"
+          }
+        },
+        {
+          "note": "Rotate at the root. Four is the new top. The three was between two and four, so it moves over to two.",
+          "tree": [
+            4,
+            2,
+            5,
+            1,
+            3,
+            null,
+            6
+          ],
+          "highlight": [
+            0,
+            1,
+            4
+          ],
+          "labels": {
+            "0": "h 3",
+            "1": "h 2",
+            "2": "h 2"
+          }
+        },
+        {
+          "note": "Six keys in sorted order, and still only three levels.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Balance a Binary Search Tree",
+      "source": "LeetCode 1382",
+      "how": "The same goal for a finished tree: rebuild it from the sorted keys."
+    },
+    {
+      "name": "Balanced Binary Tree",
+      "source": "LeetCode 110",
+      "how": "Test the AVL rule at every node."
+    },
+    {
+      "name": "Count of Smaller Numbers After Self",
+      "source": "LeetCode 315",
+      "how": "Store subtree sizes and insert from right to left."
+    }
+  ],
+  "related": [
+    "bst",
+    "red-black-tree",
+    "treap",
+    "splay-tree"
+  ]
+}

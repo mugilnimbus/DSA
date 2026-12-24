@@ -1,0 +1,378 @@
+{
+  "id": "doubly-linked-list",
+  "title": "Doubly linked list",
+  "path": [
+    "dsa",
+    "structures",
+    "doubly-linked-list"
+  ],
+  "summary": "Each node knows its neighbour on both sides, so a node you hold can be removed or moved in constant time.",
+  "core_problem": {
+    "what_it_solves": "You need to remove an item from the middle of a sequence, or move it to the front, very often. In an array every later item must shift. In a singly linked list you must first walk to the node before it. If every node also stores the node before it, the node itself tells you which two neighbours to join.",
+    "signals": [
+      "remove or move an item in constant time when you already hold it",
+      "insert and remove at both ends",
+      "move back and forward: browser history, music playlist",
+      "the inside of an LRU cache"
+    ],
+    "brute_force": "Removing from the middle of an array shifts up to n items, O(n). A singly linked list needs an O(n) walk to find the node before."
+  },
+  "general_solution": {
+    "idea": "Every node has prev and next. To remove a node, let its two neighbours point to each other. To insert one, set four pointers. The ends are special cases in a plain list. Two fixed nodes without data, head and tail, remove them: every real node then always has a neighbour on both sides, and the same four lines work everywhere.",
+    "state": [
+      {
+        "name": "head, tail",
+        "meaning": "two fixed nodes without data at the ends"
+      },
+      {
+        "name": "prev, next",
+        "meaning": "the neighbours of each node"
+      }
+    ],
+    "steps": [
+      "Create head and tail and link them to each other.",
+      "To insert after a node, connect the new node to both neighbours, then the neighbours to it.",
+      "To remove a node, link node.prev and node.next to each other.",
+      "To move a node, remove it and insert it again."
+    ],
+    "template": {
+      "language": "python",
+      "code": "class Node:\n    def __init__(self, value=None):\n        self.value, self.prev, self.next = value, None, None\n\nclass LinkedList:\n    def __init__(self):\n        self.head, self.tail = Node(), Node()       # fixed ends, no data\n        self.head.next, self.tail.prev = self.tail, self.head\n\n    def insert_after(self, left, node):\n        right = left.next\n        node.prev, node.next = left, right\n        left.next = right.prev = node\n\n    def remove(self, node):\n        node.prev.next, node.next.prev = node.next, node.prev\n\ndef move_to_front(values, wanted):\n    lst, at = LinkedList(), {}\n    for v in values:\n        at[v] = Node(v)\n        lst.insert_after(lst.tail.prev, at[v])\n    lst.remove(at[wanted])                          # both steps are O(1)\n    lst.insert_after(lst.head, at[wanted])\n    out, node = [], lst.head.next\n    while node is not lst.tail:\n        out.append(node.value)\n        node = node.next\n    return out\n",
+      "sample_call": "move_to_front([\"A\", \"B\", \"C\"], \"B\")",
+      "expected": [
+        "B",
+        "A",
+        "C"
+      ]
+    },
+    "complexity": {
+      "time": "O(1)",
+      "space": "O(n)",
+      "why": "This is the cost of one insert or remove when you hold the node: a fixed number of pointers changes. Finding a node by value still takes O(n), unless you keep a map to the nodes. Each item needs two extra pointers."
+    },
+    "pitfalls": [
+      "Changing left.next before you saved it: read right = left.next first.",
+      "Special code for the first and last node: two fixed end nodes make it unnecessary.",
+      "Expecting fast access by position: reaching item i still means walking there."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          "head",
+          "A",
+          "B",
+          "C",
+          "tail"
+        ],
+        "edges": [
+          [
+            "head",
+            "A"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "C",
+            "tail"
+          ],
+          [
+            "A",
+            "head"
+          ],
+          [
+            "B",
+            "A"
+          ],
+          [
+            "C",
+            "B"
+          ],
+          [
+            "tail",
+            "C"
+          ]
+        ],
+        "directed": true,
+        "pos": {
+          "head": [
+            0.0,
+            0.4
+          ],
+          "A": [
+            0.25,
+            0.4
+          ],
+          "B": [
+            0.5,
+            0.4
+          ],
+          "C": [
+            0.75,
+            0.4
+          ],
+          "tail": [
+            1.0,
+            0.4
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Every node points forward and backward. At both ends stand two fixed nodes, head and tail, without any data.",
+          "done": [],
+          "highlight": [
+            "head",
+            "tail"
+          ]
+        },
+        {
+          "note": "We want to remove B. B itself knows its neighbours, A and C.",
+          "highlight": [
+            "B"
+          ],
+          "edges": [
+            [
+              "B",
+              "A"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ]
+        },
+        {
+          "note": "Now A points to C, and C points back to A. B is out of the line. Nobody else had to move.",
+          "graph": {
+            "nodes": [
+              "head",
+              "A",
+              "C",
+              "tail",
+              "B"
+            ],
+            "edges": [
+              [
+                "head",
+                "A"
+              ],
+              [
+                "A",
+                "C"
+              ],
+              [
+                "C",
+                "tail"
+              ],
+              [
+                "A",
+                "head"
+              ],
+              [
+                "C",
+                "A"
+              ],
+              [
+                "tail",
+                "C"
+              ]
+            ],
+            "directed": true,
+            "pos": {
+              "head": [
+                0.0,
+                0.4
+              ],
+              "A": [
+                0.3333333333333333,
+                0.4
+              ],
+              "C": [
+                0.6666666666666666,
+                0.4
+              ],
+              "tail": [
+                1.0,
+                0.4
+              ],
+              "B": [
+                0.5,
+                0.95
+              ]
+            }
+          },
+          "highlight": [
+            "A",
+            "C"
+          ],
+          "edges": [
+            [
+              "A",
+              "C"
+            ],
+            [
+              "C",
+              "A"
+            ]
+          ]
+        },
+        {
+          "note": "Let's put B at the front. Between head and A.",
+          "highlight": [
+            "head",
+            "A",
+            "B"
+          ],
+          "edges": [
+            [
+              "head",
+              "A"
+            ],
+            [
+              "A",
+              "head"
+            ]
+          ]
+        },
+        {
+          "note": "Four pointers change. B gets both of its neighbours, and both neighbours get B.",
+          "graph": {
+            "nodes": [
+              "head",
+              "B",
+              "A",
+              "C",
+              "tail"
+            ],
+            "edges": [
+              [
+                "head",
+                "B"
+              ],
+              [
+                "B",
+                "A"
+              ],
+              [
+                "A",
+                "C"
+              ],
+              [
+                "C",
+                "tail"
+              ],
+              [
+                "B",
+                "head"
+              ],
+              [
+                "A",
+                "B"
+              ],
+              [
+                "C",
+                "A"
+              ],
+              [
+                "tail",
+                "C"
+              ]
+            ],
+            "directed": true,
+            "pos": {
+              "head": [
+                0.0,
+                0.4
+              ],
+              "B": [
+                0.25,
+                0.4
+              ],
+              "A": [
+                0.5,
+                0.4
+              ],
+              "C": [
+                0.75,
+                0.4
+              ],
+              "tail": [
+                1.0,
+                0.4
+              ]
+            }
+          },
+          "highlight": [
+            "B"
+          ],
+          "edges": [
+            [
+              "head",
+              "B"
+            ],
+            [
+              "B",
+              "head"
+            ],
+            [
+              "B",
+              "A"
+            ],
+            [
+              "A",
+              "B"
+            ]
+          ]
+        },
+        {
+          "note": "B moved to the front in constant time, no matter how long the line is.",
+          "done": [
+            "B",
+            "A",
+            "C"
+          ],
+          "output": [
+            "B",
+            "A",
+            "C"
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "LRU Cache",
+      "source": "LeetCode 146",
+      "how": "A map finds the node, the list moves it to the front."
+    },
+    {
+      "name": "Design Browser History",
+      "source": "LeetCode 1472",
+      "how": "Back and forward follow prev and next."
+    },
+    {
+      "name": "Design Linked List",
+      "source": "LeetCode 707",
+      "how": "The structure itself, with an index for each operation."
+    },
+    {
+      "name": "Flatten a Multilevel Doubly Linked List",
+      "source": "LeetCode 430",
+      "how": "Cut each child list in between a node and its next."
+    }
+  ],
+  "related": [
+    "lru-cache",
+    "list-reversal",
+    "dummy-head-merge",
+    "circular-buffer"
+  ]
+}

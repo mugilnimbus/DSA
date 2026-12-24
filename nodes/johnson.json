@@ -1,0 +1,322 @@
+{
+  "id": "johnson",
+  "title": "Johnson's algorithm",
+  "path": [
+    "dsa",
+    "graphs",
+    "shortest-path",
+    "johnson"
+  ],
+  "summary": "Shift all edge weights so that none is negative, without changing any shortest path; then run Dijkstra from every node.",
+  "core_problem": {
+    "what_it_solves": "You need the distances between all pairs in a large graph with few edges, and some edges are negative. Floyd-Warshall takes O(V^3) however few edges there are. Dijkstra from every node would be faster, but does not accept negative edges. Johnson's algorithm changes the weights once, so that all are zero or positive and every shortest path stays the shortest.",
+    "signals": [
+      "shortest distances between all pairs",
+      "many nodes but few edges",
+      "negative edges, but no negative cycle",
+      "Floyd-Warshall is too slow"
+    ],
+    "brute_force": "Bellman-Ford from every node: O(V^2 * E). Floyd-Warshall: O(V^3), also for a graph with few edges."
+  },
+  "general_solution": {
+    "idea": "Give each node a height h and change every weight to w + h[u] - h[v]. Along a path the heights cancel, except for the first and the last. So all paths between the same two nodes change by the same amount, and the best one stays the best. Take as h the shortest distances from an extra node that is connected to all others with weight 0. Then h[v] <= h[u] + w holds for every edge, so no new weight is negative. Dijkstra now works, and subtracting the heights gives the true distances.",
+    "state": [
+      {
+        "name": "h",
+        "meaning": "the height of each node, from one run of Bellman-Ford"
+      },
+      {
+        "name": "new weight",
+        "meaning": "w + h[u] - h[v], never negative"
+      }
+    ],
+    "steps": [
+      "Start with height 0 for every node; this replaces the extra node.",
+      "Run Bellman-Ford to get the heights; if they still improve after n rounds, there is a negative cycle.",
+      "Change every weight to w + h[u] - h[v].",
+      "Run Dijkstra from every node.",
+      "Undo the shift: add h[v] - h[u] to each distance."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from heapq import heappush, heappop\n\ndef johnson(n, edges):\n    h = [0] * n                                      # like an extra node with free edges\n    for _ in range(n):\n        for u, v, w in edges:\n            h[v] = min(h[v], h[u] + w)\n    if any(h[u] + w < h[v] for u, v, w in edges):\n        return None                                  # a negative cycle\n    adj = [[] for _ in range(n)]\n    for u, v, w in edges:\n        adj[u].append((v, w + h[u] - h[v]))          # never negative\n    out = []\n    for s in range(n):\n        dist, heap = [None] * n, [(0, s)]\n        while heap:                                  # Dijkstra\n            d, u = heappop(heap)\n            if dist[u] is not None:\n                continue\n            dist[u] = d\n            for v, w in adj[u]:\n                if dist[v] is None:\n                    heappush(heap, (d + w, v))\n        out.append([None if dist[v] is None else dist[v] + h[v] - h[s] for v in range(n)])\n    return out\n",
+      "sample_call": "johnson(4, [[0, 1, -2], [1, 2, -1], [0, 2, 4], [2, 3, 2], [1, 3, 4]])",
+      "expected": [
+        [
+          0,
+          -2,
+          -3,
+          -1
+        ],
+        [
+          null,
+          0,
+          -1,
+          1
+        ],
+        [
+          null,
+          null,
+          0,
+          2
+        ],
+        [
+          null,
+          null,
+          null,
+          0
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(V * E log V)",
+      "space": "O(V^2)",
+      "why": "Bellman-Ford runs once, O(V * E). Then Dijkstra runs from each of the V nodes, O(E log V) each. The result has one distance per pair."
+    },
+    "pitfalls": [
+      "Adding the same number to every edge instead: long paths would grow more than short ones, and the best path could change.",
+      "Forgetting to undo the shift at the end.",
+      "A dense graph: Floyd-Warshall is simpler and just as fast there."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            -2
+          ],
+          [
+            1,
+            2,
+            -1
+          ],
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            2,
+            3,
+            2
+          ],
+          [
+            1,
+            3,
+            4
+          ]
+        ],
+        "directed": true,
+        "pos": {
+          "0": [
+            0,
+            0.5
+          ],
+          "1": [
+            0.5,
+            0
+          ],
+          "2": [
+            0.5,
+            1
+          ],
+          "3": [
+            1,
+            0.5
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Two of these roads are negative. We want the distances between all nodes.",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "highlight": []
+        },
+        {
+          "note": "First, one run of Bellman-Ford gives each node a height. Zero, minus two, minus three, minus one.",
+          "labels": {
+            "0": "h 0",
+            "1": "h -2",
+            "2": "h -3",
+            "3": "h -1"
+          },
+          "highlight": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "note": "Each road gets a new cost. The old cost, plus the height at its start, minus the height at its end.",
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "highlight": [
+            0,
+            1
+          ],
+          "vars": {
+            "0 → 1": "-2 + 0 + 2 = 0"
+          }
+        },
+        {
+          "note": "Do that for all roads. Zero, zero, seven, zero and three. Nothing is negative any more.",
+          "weights": [
+            0,
+            0,
+            7,
+            0,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {}
+        },
+        {
+          "note": "Along a route, the heights in the middle cancel out. So the best route is still the best one.",
+          "highlight": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Now Dijkstra works. From zero to three it finds the cost zero.",
+          "done": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "vars": {
+            "new cost": 0
+          }
+        },
+        {
+          "note": "Take the heights back out. Zero, minus one, minus zero. The true cost is minus one. Repeat this from every node.",
+          "weights": null,
+          "done": [
+            0,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "vars": {
+            "true cost": -1
+          },
+          "output": [
+            0,
+            -2,
+            -3,
+            -1
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "All pairs in a sparse graph with negative edges",
+      "source": "Classic",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Minimum-cost flow",
+      "source": "Classic",
+      "how": "The same heights keep the costs positive after each path."
+    },
+    {
+      "name": "Find the City With the Smallest Number of Neighbors at a Threshold Distance",
+      "source": "LeetCode 1334",
+      "how": "No negative edges there, so Dijkstra from every node is enough."
+    }
+  ],
+  "related": [
+    "floyd-warshall",
+    "dijkstra",
+    "bellman-ford",
+    "min-cost-flow"
+  ]
+}

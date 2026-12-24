@@ -1,0 +1,223 @@
+{
+  "id": "circular-buffer",
+  "title": "Circular buffer",
+  "path": [
+    "dsa",
+    "structures",
+    "circular-buffer"
+  ],
+  "summary": "A queue in a fixed array: two indexes run around in a circle, and nothing is ever shifted.",
+  "core_problem": {
+    "what_it_solves": "You need a first-in, first-out queue with a fixed maximum size: the last 100 log lines, or sound samples between two devices. Removing the first item of an array shifts all others. Instead of moving the items, move the index of the front. Places that were freed at the start are used again, because the index jumps from the last place to the first.",
+    "signals": [
+      "a queue with a fixed capacity",
+      "keep only the last k items",
+      "a producer and a consumer that work at different speeds",
+      "no memory may be allocated while it runs"
+    ],
+    "brute_force": "A list whose first item is removed each time shifts all remaining items: O(n) per removal."
+  },
+  "general_solution": {
+    "idea": "Keep the index of the front and the number of items. The next free place is (front + size) % capacity. Removing an item moves front one place, also with % capacity, and leaves the array as it is. The remainder turns the array into a ring: after the last place comes place 0.",
+    "state": [
+      {
+        "name": "buf",
+        "meaning": "the array with a fixed number of places"
+      },
+      {
+        "name": "front",
+        "meaning": "index of the oldest item"
+      },
+      {
+        "name": "size",
+        "meaning": "how many items are in the queue"
+      }
+    ],
+    "steps": [
+      "Start with front = 0 and size = 0.",
+      "To add, check that size is less than the capacity and write to (front + size) % capacity.",
+      "To remove, check that size is not zero, read buf[front] and move front forward by one, in a circle.",
+      "Change size each time."
+    ],
+    "template": {
+      "language": "python",
+      "code": "class RingQueue:\n    def __init__(self, buf):\n        self.buf, self.front, self.size = buf[:], 0, 0\n\n    def push(self, x):\n        if self.size == len(self.buf):\n            return False                                  # full\n        self.buf[(self.front + self.size) % len(self.buf)] = x\n        self.size += 1\n        return True\n\n    def pop(self):\n        if self.size == 0:\n            return None                                   # empty\n        x = self.buf[self.front]\n        self.front = (self.front + 1) % len(self.buf)\n        self.size -= 1\n        return x\n\ndef run(buf, ops):\n    q = RingQueue(buf)\n    return [q.pop() if op == \"pop\" else q.push(op) for op in ops]\n",
+      "sample_call": "run([None, None, None, None], [1, 2, 3, \"pop\", \"pop\", 4, 5, \"pop\"])",
+      "expected": [
+        true,
+        true,
+        true,
+        1,
+        2,
+        true,
+        true,
+        3
+      ]
+    },
+    "complexity": {
+      "time": "O(1)",
+      "space": "O(k)",
+      "why": "Every operation changes one place and one or two numbers. The array has k places and never grows."
+    },
+    "pitfalls": [
+      "Storing front and back without a size: front == back can then mean empty or full.",
+      "Forgetting the remainder on one of the indexes: it runs past the end of the array.",
+      "Overwriting by accident: when it is full, decide whether to refuse the new item or to drop the oldest."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "steps": [
+        {
+          "note": "Four places, all empty. The front is at zero.",
+          "pointers": {
+            "front": 0
+          },
+          "vars": {
+            "size": 0
+          }
+        },
+        {
+          "note": "One, two and three come in. Each one goes right behind the last.",
+          "array": [
+            1,
+            2,
+            3,
+            null
+          ],
+          "highlight": [
+            0,
+            1,
+            2
+          ],
+          "vars": {
+            "size": 3
+          }
+        },
+        {
+          "note": "Take one out. We read the one, and only the front moves on.",
+          "array": [
+            null,
+            2,
+            3,
+            null
+          ],
+          "pointers": {
+            "front": 1
+          },
+          "highlight": [
+            1
+          ],
+          "vars": {
+            "size": 2
+          },
+          "output": 1
+        },
+        {
+          "note": "Take another one. Two goes out. The three is the oldest now.",
+          "array": [
+            null,
+            null,
+            3,
+            null
+          ],
+          "pointers": {
+            "front": 2
+          },
+          "highlight": [
+            2
+          ],
+          "vars": {
+            "size": 1
+          },
+          "output": 2
+        },
+        {
+          "note": "Four comes in. It goes into the last place.",
+          "array": [
+            null,
+            null,
+            3,
+            4
+          ],
+          "highlight": [
+            3
+          ],
+          "vars": {
+            "size": 2
+          }
+        },
+        {
+          "note": "Five comes in. The place after the last one is the first one. So we go around.",
+          "array": [
+            5,
+            null,
+            3,
+            4
+          ],
+          "highlight": [
+            0
+          ],
+          "vars": {
+            "size": 3
+          }
+        },
+        {
+          "note": "The order is still right. Three goes out next, then four, then five.",
+          "array": [
+            5,
+            null,
+            null,
+            4
+          ],
+          "pointers": {
+            "front": 3
+          },
+          "highlight": [
+            3
+          ],
+          "vars": {
+            "size": 2
+          },
+          "output": 3
+        }
+      ],
+      "names": {
+        "output": "Taken out"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Design Circular Queue",
+      "source": "LeetCode 622",
+      "how": "The structure itself."
+    },
+    {
+      "name": "Design Circular Deque",
+      "source": "LeetCode 641",
+      "how": "The front can also move backward: (front - 1) % k."
+    },
+    {
+      "name": "Moving Average from Data Stream",
+      "source": "LeetCode 346",
+      "how": "Overwrite the oldest of the last k values and correct the sum."
+    },
+    {
+      "name": "Design Hit Counter",
+      "source": "LeetCode 362",
+      "how": "A ring with one place for each of the last 300 seconds."
+    }
+  ],
+  "related": [
+    "doubly-linked-list",
+    "plain-stack",
+    "monotonic-deque",
+    "sliding-window-fixed"
+  ]
+}

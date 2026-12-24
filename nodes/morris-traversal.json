@@ -1,0 +1,216 @@
+{
+  "id": "morris-traversal",
+  "title": "Morris traversal",
+  "path": [
+    "dsa",
+    "trees",
+    "morris-traversal"
+  ],
+  "summary": "Visit a binary tree in order with constant memory by borrowing empty right pointers as a way back.",
+  "core_problem": {
+    "what_it_solves": "An in-order walk of a binary tree must come back to a node after its left side is done. Recursion or a stack remembers the way back, which needs memory as large as the tree is deep. But a tree has many empty pointers. Before going left, Morris traversal hangs a temporary link on the last node of the left side, pointing back to the current node.",
+    "signals": [
+      "walk a tree in order with O(1) extra memory",
+      "no recursion and no stack allowed",
+      "the tree is very deep",
+      "find two swapped nodes in a search tree with constant space"
+    ],
+    "brute_force": "Recursion or an explicit stack: O(n) time, but O(height) memory, which is O(n) for a chain."
+  },
+  "general_solution": {
+    "idea": "At a node with a left child, find its predecessor: the rightmost node of the left side. If its right pointer is empty, point it to the current node and go left. Later the walk follows that link and arrives at the same node again. The predecessor now already points here, which says that the left side is done. Remove the link, visit the node and go right.",
+    "state": [
+      {
+        "name": "cur",
+        "meaning": "the node we are at"
+      },
+      {
+        "name": "pre",
+        "meaning": "the rightmost node of its left side, the place for the link"
+      }
+    ],
+    "steps": [
+      "If cur has no left child, visit it and go right.",
+      "Otherwise find the rightmost node of the left side.",
+      "If its right pointer is empty, link it to cur and go left.",
+      "If it already points to cur, remove the link, visit cur and go right.",
+      "Stop when cur is empty."
+    ],
+    "template": {
+      "language": "python",
+      "code": "class Node:\n    def __init__(self, key):\n        self.key, self.left, self.right = key, None, None\n\ndef build(values):                       # from a level-order list\n    nodes = [Node(v) if v is not None else None for v in values]\n    rest = iter(nodes[1:])\n    for node in nodes:\n        if node:\n            node.left, node.right = next(rest, None), next(rest, None)\n    return nodes[0]\n\ndef inorder(values):\n    cur, out = build(values), []\n    while cur:\n        if not cur.left:\n            out.append(cur.key)\n            cur = cur.right                  # a child or a borrowed link\n            continue\n        pre = cur.left\n        while pre.right and pre.right is not cur:\n            pre = pre.right\n        if not pre.right:\n            pre.right = cur                  # leave a way back\n            cur = cur.left\n        else:\n            pre.right = None                 # the left side is done\n            out.append(cur.key)\n            cur = cur.right\n    return out\n",
+      "sample_call": "inorder([4, 2, 6, 1, 3])",
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ]
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "Every edge is walked a fixed number of times: once down, and at most twice while looking for a predecessor. Only two pointers are stored, besides the output."
+    },
+    "pitfalls": [
+      "Leaving links in the tree: each one must be removed on the second visit, or the tree has a cycle.",
+      "Stopping in the middle: an early return leaves the tree changed.",
+      "Searching the predecessor without the test pre.right is not cur: the loop would run in a circle."
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        4,
+        2,
+        6,
+        1,
+        3
+      ],
+      "steps": [
+        {
+          "note": "We are at four, and we want to go left first. How will we get back here?",
+          "pointers": {
+            "cur": 0
+          },
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "The last node on the left side is three. Its right pointer is empty. So we let it point back to four.",
+          "pointers": {
+            "cur": 0,
+            "pre": 4
+          },
+          "highlight": [
+            0,
+            4
+          ],
+          "labels": {
+            "4": "→ 4"
+          }
+        },
+        {
+          "note": "Now go left, to two. The same again. One gets a signpost back to two.",
+          "pointers": {
+            "cur": 1,
+            "pre": 3
+          },
+          "highlight": [
+            1,
+            3
+          ],
+          "labels": {
+            "3": "→ 2",
+            "4": "→ 4"
+          }
+        },
+        {
+          "note": "One has nothing on its left. So we visit it. Then we follow the signpost, back to two.",
+          "pointers": {
+            "cur": 3,
+            "pre": null
+          },
+          "highlight": [
+            3
+          ],
+          "visited": [
+            3
+          ],
+          "output": [
+            1
+          ]
+        },
+        {
+          "note": "The signpost was there already, so the left side is finished. Remove it, visit two, and go right.",
+          "pointers": {
+            "cur": 1
+          },
+          "highlight": [
+            1
+          ],
+          "visited": [
+            3,
+            1
+          ],
+          "labels": {
+            "4": "→ 4"
+          },
+          "output": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Visit three, and follow its signpost to four. Remove it, and visit four.",
+          "pointers": {
+            "cur": 0
+          },
+          "highlight": [
+            4,
+            0
+          ],
+          "visited": [
+            3,
+            1,
+            4,
+            0
+          ],
+          "labels": {},
+          "output": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "note": "Last, the right side. Six. Everything is in order, and the tree is exactly as before.",
+          "pointers": {
+            "cur": 2
+          },
+          "highlight": [
+            2
+          ],
+          "visited": [
+            3,
+            1,
+            4,
+            0,
+            2
+          ],
+          "output": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Binary Tree Inorder Traversal",
+      "source": "LeetCode 94",
+      "how": "The follow-up asks for a way without recursion."
+    },
+    {
+      "name": "Recover Binary Search Tree",
+      "source": "LeetCode 99",
+      "how": "Compare neighbours during the walk, with constant memory."
+    },
+    {
+      "name": "Kth Smallest Element in a BST",
+      "source": "LeetCode 230",
+      "how": "Count the visits, but finish the walk so that all links are removed."
+    }
+  ],
+  "related": [
+    "tree-dfs",
+    "bst",
+    "plain-stack"
+  ]
+}

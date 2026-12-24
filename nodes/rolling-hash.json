@@ -1,0 +1,171 @@
+{
+  "id": "rolling-hash",
+  "title": "Rolling hash",
+  "path": [
+    "dsa",
+    "strings",
+    "rolling-hash"
+  ],
+  "summary": "Turn a window of text into one number and update it in constant time when the window slides (Rabin-Karp).",
+  "core_problem": {
+    "what_it_solves": "You want to compare many substrings of the same length, for example to find a word in a text or to find repeated parts. Comparing letter by letter costs the full length each time. Turn each window into a number, its hash. Two windows with different numbers are different. When the window slides by one letter, the new number follows from the old one.",
+    "signals": [
+      "find repeated substrings of a given length",
+      "compare many substrings for equality",
+      "search for one or more words of the same length",
+      "combine with binary search for the longest repeated part"
+    ],
+    "brute_force": "Compare the word with every window letter by letter: O(n * m)."
+  },
+  "general_solution": {
+    "idea": "Read the window as a number in some base, like digits: in base 10 the window 3, 1, 4 is 314. To slide, take away the first digit times its place value, multiply by the base, and add the new digit. With letters the numbers get huge, so keep only the remainder after dividing by a large prime. Different windows can then share a number, so check the letters when the numbers agree.",
+    "state": [
+      {
+        "name": "h",
+        "meaning": "the hash of the current window"
+      },
+      {
+        "name": "target",
+        "meaning": "the hash of the word"
+      },
+      {
+        "name": "high",
+        "meaning": "the place value of the first letter, base^(m-1)"
+      }
+    ],
+    "steps": [
+      "Compute the hash of the word and of the first window.",
+      "Compare the two numbers.",
+      "If they are equal, compare the letters to be sure.",
+      "Slide: remove the first letter, shift, add the next letter.",
+      "Repeat to the end of the text."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def find(text, word, base=256, mod=1_000_000_007):\n    n, m = len(text), len(word)\n    if m > n:\n        return -1\n    high = pow(base, m - 1, mod)\n    h = target = 0\n    for i in range(m):\n        h = (h * base + ord(text[i])) % mod\n        target = (target * base + ord(word[i])) % mod\n    for i in range(n - m + 1):\n        if h == target and text[i:i + m] == word:    # equal hash: check the letters\n            return i\n        if i + m < n:                                # slide by one letter\n            h = ((h - ord(text[i]) * high) * base + ord(text[i + m])) % mod\n    return -1\n",
+      "sample_call": "find(\"31415926\", \"159\")",
+      "expected": 3
+    },
+    "complexity": {
+      "time": "O(n + m)",
+      "space": "O(1)",
+      "why": "This is the expected time: each slide is a few arithmetic steps, and false matches are rare with a large prime. If every window had the same hash, the letter check would make it O(n * m)."
+    },
+    "pitfalls": [
+      "Trusting equal hashes: two different windows can share one. Compare the letters, or use two different primes.",
+      "A negative remainder: in some languages (h - x) % mod can be negative. Add mod first.",
+      "A fixed base in a contest: others can build a text that breaks it. Choose the base at random."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": "31415926",
+      "steps": [
+        {
+          "note": "To keep it simple, our letters are digits. We look for one five nine. The first window reads as three hundred fourteen.",
+          "window": [
+            0,
+            2
+          ],
+          "vars": {
+            "target": 159,
+            "h": 314
+          },
+          "highlight": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Not equal, so slide. Take away the three hundred. Fourteen is left.",
+          "highlight": [
+            0
+          ],
+          "vars": {
+            "target": 159,
+            "h": 14
+          }
+        },
+        {
+          "note": "Shift it one place, and add the new digit, one. One hundred forty one. Still not equal.",
+          "window": [
+            1,
+            3
+          ],
+          "highlight": [
+            3
+          ],
+          "vars": {
+            "target": 159,
+            "h": 141
+          }
+        },
+        {
+          "note": "Slide again. The one goes out, the five comes in. Four hundred fifteen.",
+          "window": [
+            2,
+            4
+          ],
+          "highlight": [
+            4
+          ],
+          "vars": {
+            "target": 159,
+            "h": 415
+          }
+        },
+        {
+          "note": "Once more. The four goes out, the nine comes in. One hundred fifty nine. The numbers are equal.",
+          "window": [
+            3,
+            5
+          ],
+          "highlight": [
+            5
+          ],
+          "vars": {
+            "target": 159,
+            "h": 159
+          }
+        },
+        {
+          "note": "With real letters, we keep only a remainder, so two words can share a number. That is why we check the letters once. They match, at index three.",
+          "done": [
+            3,
+            4,
+            5
+          ],
+          "output": 3
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Repeated DNA Sequences",
+      "source": "LeetCode 187",
+      "how": "Store the hash of every window of length 10 in a set."
+    },
+    {
+      "name": "Longest Duplicate Substring",
+      "source": "LeetCode 1044",
+      "how": "Binary search the length and look for a repeated hash."
+    },
+    {
+      "name": "Find the Index of the First Occurrence in a String",
+      "source": "LeetCode 28",
+      "how": "The Rabin-Karp search itself."
+    },
+    {
+      "name": "Distinct Echo Substrings",
+      "source": "LeetCode 1316",
+      "how": "Compare the hashes of two neighbouring halves."
+    }
+  ],
+  "related": [
+    "kmp",
+    "sliding-window-fixed",
+    "hashing",
+    "suffix-array"
+  ]
+}

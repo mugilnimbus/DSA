@@ -1,0 +1,249 @@
+{
+  "id": "hash-table",
+  "title": "Hash table",
+  "path": [
+    "dsa",
+    "structures",
+    "hash-table"
+  ],
+  "summary": "Compute the place of a key from the key itself; keys that share a place go into a small list there.",
+  "core_problem": {
+    "what_it_solves": "You store values under keys, such as a price for each product number, and want to find one by its key. In an unsorted list you must search, and in a sorted list inserting is slow. A hash function turns the key into the number of a bucket. So the table knows where to look before it looks.",
+    "signals": [
+      "look up, insert and delete by key in constant time",
+      "test whether a value was seen before",
+      "the order of the keys does not matter",
+      "design a hash map or hash set"
+    ],
+    "brute_force": "Search a list of pairs for the key: O(n) per lookup."
+  },
+  "general_solution": {
+    "idea": "Take the hash of the key and its remainder by the number of buckets. That is the bucket. Two keys can land in the same bucket (a collision), so each bucket holds a short list, and a lookup compares only the keys in that list. When the table gets full, the lists would grow. So double the number of buckets and put every key in its new place. This is rare enough that an insert is still constant on average.",
+    "state": [
+      {
+        "name": "buckets",
+        "meaning": "a list of short lists of [key, value] pairs"
+      },
+      {
+        "name": "count",
+        "meaning": "the number of stored keys"
+      },
+      {
+        "name": "load",
+        "meaning": "count divided by the number of buckets; kept below a limit"
+      }
+    ],
+    "steps": [
+      "Compute hash(key) % number of buckets.",
+      "Search only that bucket for the key.",
+      "Change the pair if it exists, otherwise append a new one.",
+      "When the load passes the limit, double the buckets and insert every pair again."
+    ],
+    "template": {
+      "language": "python",
+      "code": "class HashMap:\n    def __init__(self, size=5):\n        self.buckets, self.count = [[] for _ in range(size)], 0\n\n    def _bucket(self, key):\n        return self.buckets[hash(key) % len(self.buckets)]\n\n    def put(self, key, value):\n        bucket = self._bucket(key)\n        for pair in bucket:\n            if pair[0] == key:\n                pair[1] = value\n                return\n        bucket.append([key, value])\n        self.count += 1\n        if self.count > 0.75 * len(self.buckets):          # too full: grow\n            old = [pair for b in self.buckets for pair in b]\n            self.buckets, self.count = [[] for _ in range(2 * len(self.buckets))], 0\n            for k, v in old:\n                self.put(k, v)\n\n    def get(self, key):\n        for k, v in self._bucket(key):\n            if k == key:\n                return v\n        return None\n\ndef layout(keys):\n    m = HashMap()\n    for k in keys:\n        m.put(k, True)\n    return [[k for k, _ in b] for b in m.buckets]\n",
+      "sample_call": "layout([12, 7, 4, 22, 9])",
+      "expected": [
+        [],
+        [],
+        [
+          12,
+          22
+        ],
+        [],
+        [
+          4
+        ],
+        [],
+        [],
+        [
+          7
+        ],
+        [],
+        [
+          9
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(1)",
+      "space": "O(n)",
+      "why": "This is the average cost of one operation: with a load below 0.75 a bucket holds less than one key on average. If all keys share one bucket, it is O(n). Growing costs O(n), but only after n inserts."
+    },
+    "pitfalls": [
+      "Never growing: the lists get longer and every lookup becomes O(n).",
+      "Changing a key after it was stored: its hash changes and it can not be found again. Use keys that do not change.",
+      "Comparing only the hash: two different keys can share it, so always compare the keys too."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "name": "bucket",
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "steps": [
+        {
+          "note": "Our table has five buckets. The first key is twelve. Divide by five, and the remainder is two. So it goes into bucket two.",
+          "dp": [
+            null,
+            null,
+            "12",
+            null,
+            null
+          ],
+          "cell": [
+            2
+          ],
+          "vars": {
+            "key": 12,
+            "place": "12 % 5 = 2"
+          }
+        },
+        {
+          "note": "Next is seven. The remainder is two again. That is a collision. No problem, the bucket just holds both.",
+          "dp": [
+            null,
+            null,
+            "12 7",
+            null,
+            null
+          ],
+          "cell": [
+            2
+          ],
+          "vars": {
+            "key": 7,
+            "place": "7 % 5 = 2"
+          }
+        },
+        {
+          "note": "Four goes into bucket four.",
+          "dp": [
+            null,
+            null,
+            "12 7",
+            null,
+            "4"
+          ],
+          "cell": [
+            4
+          ],
+          "vars": {
+            "key": 4,
+            "place": "4 % 5 = 4"
+          }
+        },
+        {
+          "note": "Twenty two lands in bucket two as well. Now the table is getting too full.",
+          "dp": [
+            null,
+            null,
+            "12 7 22",
+            null,
+            "4"
+          ],
+          "cell": [
+            2
+          ],
+          "vars": {
+            "key": 22,
+            "place": "22 % 5 = 2"
+          }
+        },
+        {
+          "note": "So we double the buckets, and put every key in its new place. The crowd in bucket two splits up.",
+          "dp": [
+            null,
+            null,
+            "12 22",
+            null,
+            "4",
+            null,
+            null,
+            "7",
+            null,
+            null
+          ],
+          "cell": [
+            7
+          ],
+          "deps": [
+            [
+              2
+            ]
+          ],
+          "vars": {
+            "buckets": 10
+          }
+        },
+        {
+          "note": "Nine gets a bucket of its own.",
+          "dp": [
+            null,
+            null,
+            "12 22",
+            null,
+            "4",
+            null,
+            null,
+            "7",
+            null,
+            "9"
+          ],
+          "cell": [
+            9
+          ],
+          "vars": {
+            "key": 9,
+            "place": "9 % 10 = 9"
+          }
+        },
+        {
+          "note": "Now look for twenty two. We go straight to bucket two, and compare just two keys. Found.",
+          "cell": [
+            2
+          ],
+          "vars": {
+            "find": 22,
+            "place": "22 % 10 = 2"
+          },
+          "output": true
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Design HashMap",
+      "source": "LeetCode 706",
+      "how": "The structure itself."
+    },
+    {
+      "name": "Design HashSet",
+      "source": "LeetCode 705",
+      "how": "The same without values."
+    },
+    {
+      "name": "Two Sum",
+      "source": "LeetCode 1",
+      "how": "Ask the table for the missing partner of each number."
+    },
+    {
+      "name": "Insert Delete GetRandom O(1)",
+      "source": "LeetCode 380",
+      "how": "A table from value to index plus a list."
+    }
+  ],
+  "related": [
+    "hashing",
+    "lru-cache",
+    "bloom-filter",
+    "rolling-hash"
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "id": "quick-sort",
+  "title": "Quicksort",
+  "path": [
+    "dsa",
+    "sorting",
+    "quick-sort"
+  ],
+  "summary": "Pick a pivot, move smaller items to its left and larger to its right, then sort both sides the same way.",
+  "core_problem": {
+    "what_it_solves": "You want to sort a list in memory, fast, without a second list. Merge sort is fast but copies every item to new memory on every level. Quicksort does its work before the split: it moves smaller items to one side of a chosen item, the pivot, and larger items to the other. After that the pivot is in its final place, and the two sides never need to be merged.",
+    "signals": [
+      "sort an array in place",
+      "split the items into smaller and larger than a value",
+      "sort zeroes, ones and twos in one pass",
+      "find the k-th item without sorting everything"
+    ],
+    "brute_force": "Selection sort finds one final place per scan of the whole list, O(n^2) in total."
+  },
+  "general_solution": {
+    "idea": "Take the last item as the pivot. Walk through the others and keep a border: everything before the border is smaller than the pivot. When a smaller item appears, swap it to the border and move the border right. At the end swap the pivot to the border. It is final. Then do the same with the left side and the right side.",
+    "state": [
+      {
+        "name": "lo, hi",
+        "meaning": "the part of the list that is being sorted"
+      },
+      {
+        "name": "pivot",
+        "meaning": "the value that splits this part"
+      },
+      {
+        "name": "border",
+        "meaning": "first place that holds an item not smaller than the pivot"
+      }
+    ],
+    "steps": [
+      "Stop when the part has zero or one item.",
+      "Choose a pivot and put it at the end of the part.",
+      "Move each smaller item to the border, and move the border right.",
+      "Swap the pivot to the border; it is now final.",
+      "Repeat on the left side and on the right side."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def quick_sort(a):\n    a = a[:]\n\n    def sort(lo, hi):\n        if lo >= hi:\n            return\n        pivot, border = a[hi], lo\n        for i in range(lo, hi):\n            if a[i] < pivot:\n                a[i], a[border] = a[border], a[i]\n                border += 1\n        a[border], a[hi] = a[hi], a[border]   # the pivot is final\n        sort(lo, border - 1)\n        sort(border + 1, hi)\n\n    sort(0, len(a) - 1)\n    return a\n",
+      "sample_call": "quick_sort([5, 2, 7, 1, 6, 4])",
+      "expected": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(log n)",
+      "why": "This is the average: a typical pivot splits the part into two fair pieces, so there are about log n levels of O(n) work. The worst case is O(n^2), when every pivot is the smallest or largest item. The space is the recursion depth."
+    },
+    "pitfalls": [
+      "A fixed pivot on a sorted list: every split is as uneven as possible and the time becomes O(n^2). Swap a random item to the end first.",
+      "Many equal items: use three groups (smaller, equal, larger), or the splits are uneven again.",
+      "Including the pivot in a recursive call: sort lo..border-1 and border+1..hi, or it may never end."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        5,
+        2,
+        7,
+        1,
+        6,
+        4
+      ],
+      "steps": [
+        {
+          "note": "Our pivot is the last number, four. The border starts at the front. Nothing smaller has been found yet.",
+          "pointers": {
+            "border": 0,
+            "pivot": 5
+          },
+          "highlight": [
+            5
+          ]
+        },
+        {
+          "note": "Five is not smaller, so it stays. Two is smaller. It swaps to the border, and the border moves on.",
+          "array": [
+            2,
+            5,
+            7,
+            1,
+            6,
+            4
+          ],
+          "pointers": {
+            "border": 1,
+            "i": 1,
+            "pivot": 5
+          },
+          "highlight": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "Seven stays. One is smaller than four, so it swaps to the border as well.",
+          "array": [
+            2,
+            1,
+            7,
+            5,
+            6,
+            4
+          ],
+          "pointers": {
+            "border": 2,
+            "i": 3,
+            "pivot": 5
+          },
+          "highlight": [
+            1,
+            3
+          ]
+        },
+        {
+          "note": "Six stays. The scan is over. Everything before the border is smaller than four.",
+          "pointers": {
+            "border": 2,
+            "i": 4,
+            "pivot": 5
+          },
+          "window": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "Swap the pivot to the border. Smaller on the left, bigger on the right. Four is final.",
+          "array": [
+            2,
+            1,
+            4,
+            5,
+            6,
+            7
+          ],
+          "pointers": {
+            "border": null,
+            "i": null,
+            "pivot": 2
+          },
+          "window": null,
+          "done": [
+            2
+          ]
+        },
+        {
+          "note": "Now the left side alone. The pivot is one, and two moves behind it.",
+          "array": [
+            1,
+            2,
+            4,
+            5,
+            6,
+            7
+          ],
+          "pointers": {
+            "pivot": 0
+          },
+          "highlight": [
+            0,
+            1
+          ],
+          "done": [
+            2
+          ]
+        },
+        {
+          "note": "Then the right side. Seven is the pivot, and everything there is already smaller. No swaps needed.",
+          "pointers": {
+            "pivot": 5
+          },
+          "window": [
+            3,
+            5
+          ],
+          "highlight": [
+            5
+          ],
+          "done": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Each side was solved alone, so there is nothing to join. The list is sorted.",
+          "pointers": {
+            "pivot": null
+          },
+          "window": null,
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Sort an Array",
+      "source": "LeetCode 912",
+      "how": "Quicksort with a random pivot; three groups help when many values are equal."
+    },
+    {
+      "name": "Sort Colors",
+      "source": "LeetCode 75",
+      "how": "One partition into three groups sorts the whole list."
+    },
+    {
+      "name": "Kth Largest Element in an Array",
+      "source": "LeetCode 215",
+      "how": "Partition, then continue only on the side that holds place k."
+    },
+    {
+      "name": "Partition Array According to Given Pivot",
+      "source": "LeetCode 2161",
+      "how": "The partition step alone, but it must keep the order."
+    }
+  ],
+  "related": [
+    "quickselect",
+    "merge-sort",
+    "two-pointers"
+  ]
+}

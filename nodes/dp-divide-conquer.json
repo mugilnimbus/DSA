@@ -1,0 +1,356 @@
+{
+  "id": "dp-divide-conquer",
+  "title": "Divide and conquer DP",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-speedups",
+    "dp-divide-conquer"
+  ],
+  "summary": "If the best cut only moves to the right, solve the middle first and let it limit both halves.",
+  "core_problem": {
+    "what_it_solves": "You cut a list into k groups in a row and want the lowest total cost, for example the sum of the squared group sums. For each end position you try every place for the last cut: O(k * n^2). For many costs the best cut never moves to the left when the end moves to the right. So a known best cut limits the search for all others.",
+    "signals": [
+      "split a list into exactly k groups in a row",
+      "best[k][j] = min over i of best[k-1][i] + cost(i, j)",
+      "the cost grows faster for longer groups, for example squared sums",
+      "n up to 10^4 or 10^5 with a small k"
+    ],
+    "brute_force": "Try every cut for every end: O(k * n^2)."
+  },
+  "general_solution": {
+    "idea": "Compute one layer (one more group) for all ends lo..hi. Take the middle end first and find its best cut by trying all allowed ones. For ends to the left the best cut is not further right, and for ends to the right it is not further left. So the range of cuts is divided between the two halves. On every level of this recursion, all searches together look at about n cuts, and there are log2(n) levels.",
+    "state": [
+      {
+        "name": "prev, cur",
+        "meaning": "the best costs with one group less, and with the current number of groups"
+      },
+      {
+        "name": "lo, hi",
+        "meaning": "the ends that are still to be solved"
+      },
+      {
+        "name": "a, b",
+        "meaning": "the range in which their best cuts must lie"
+      }
+    ],
+    "steps": [
+      "Compute the costs for a single group.",
+      "For each further group, solve all ends with divide and conquer.",
+      "Solve the middle end by trying the cuts from a to b.",
+      "Solve the left half with cuts up to the best one.",
+      "Solve the right half with cuts from the best one on."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def min_cost(a, k):                          # cost of a group = its sum squared\n    n, prefix = len(a), [0]\n    for x in a:\n        prefix.append(prefix[-1] + x)\n\n    def cost(i, j):\n        return (prefix[j] - prefix[i]) ** 2\n\n    prev = [float(\"inf\")] * (n + 1)\n    prev[0] = 0\n    for groups in range(1, k + 1):\n        cur = [float(\"inf\")] * (n + 1)\n\n        def solve(lo, hi, first, last):      # best cuts lie between first and last\n            if lo > hi:\n                return\n            mid = (lo + hi) // 2\n            best, cut = min((prev[i] + cost(i, mid), i) for i in range(first, min(mid - 1, last) + 1))\n            cur[mid] = best\n            solve(lo, mid - 1, first, cut)\n            solve(mid + 1, hi, cut, last)\n\n        solve(groups, n, groups - 1, n - 1)\n        prev = cur\n    return prev[n]\n",
+      "sample_call": "min_cost([1, 3, 2, 4, 1, 2], 2)",
+      "expected": 85
+    },
+    "complexity": {
+      "time": "O(k * n log n)",
+      "space": "O(n)",
+      "why": "Each layer has log2(n) levels of recursion, and all searches of one level together try about n cuts. Two layers are kept at a time."
+    },
+    "pitfalls": [
+      "Using it without the property: test on small random inputs that the best cut never moves to the left.",
+      "Filling the ends from left to right: the middle must come first, or nothing is limited.",
+      "A cost that is slow to compute: it must come from prefix sums, or be updated step by step as in Mo's algorithm."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "1 group",
+          "2 groups",
+          "cut after"
+        ],
+        "cols": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "steps": [
+        {
+          "note": "The list is one, three, two, four, one, two. A group costs its sum, squared. The first row is everything in one group.",
+          "dp": [
+            [
+              1,
+              16,
+              36,
+              100,
+              121,
+              169
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "note": "Now two groups. We start in the middle, with the first four numbers. The cut can be after one, two or three.",
+          "cell": [
+            1,
+            3
+          ],
+          "deps": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "After two is the best. Sixteen plus six squared is fifty two.",
+          "dp": [
+            [
+              1,
+              16,
+              36,
+              100,
+              121,
+              169
+            ],
+            [
+              null,
+              null,
+              null,
+              52,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              2,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            1,
+            3
+          ],
+          "deps": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "So everything to the left only needs cuts up to two. For the first three numbers, that leaves two tries.",
+          "dp": [
+            [
+              1,
+              16,
+              36,
+              100,
+              121,
+              169
+            ],
+            [
+              null,
+              10,
+              20,
+              52,
+              null,
+              null
+            ],
+            [
+              null,
+              1,
+              2,
+              2,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            1,
+            2
+          ],
+          "deps": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "And everything to the right only needs cuts from two on. With five numbers, the best cut is after three. Sixty one.",
+          "dp": [
+            [
+              1,
+              16,
+              36,
+              100,
+              121,
+              169
+            ],
+            [
+              null,
+              10,
+              20,
+              52,
+              61,
+              null
+            ],
+            [
+              null,
+              1,
+              2,
+              2,
+              3,
+              null
+            ]
+          ],
+          "cell": [
+            1,
+            4
+          ],
+          "deps": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "For the last one, we start at three. Thirty six plus seven squared is eighty five.",
+          "dp": [
+            [
+              1,
+              16,
+              36,
+              100,
+              121,
+              169
+            ],
+            [
+              null,
+              10,
+              20,
+              52,
+              61,
+              85
+            ],
+            [
+              null,
+              1,
+              2,
+              2,
+              3,
+              3
+            ]
+          ],
+          "cell": [
+            1,
+            5
+          ],
+          "deps": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "note": "Look at the last row. One, two, two, three, three. The cut only moves to the right.",
+          "cell": [
+            2,
+            5
+          ],
+          "deps": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          "output": 85
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Ciel and Gondolas",
+      "source": "Codeforces 321E",
+      "how": "The cost is the sum of all pairs inside a group."
+    },
+    {
+      "name": "Split Array Largest Sum",
+      "source": "LeetCode 410",
+      "how": "Has the same form, but binary search on the answer is simpler."
+    },
+    {
+      "name": "Guardians of the Lunatics",
+      "source": "Classic",
+      "how": "Place k guards in a row of cells at the lowest total risk."
+    }
+  ],
+  "related": [
+    "convex-hull-trick",
+    "dp-knuth",
+    "divide-and-conquer",
+    "prefix-sums"
+  ]
+}

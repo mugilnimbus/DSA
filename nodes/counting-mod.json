@@ -1,0 +1,277 @@
+{
+  "id": "counting-mod",
+  "title": "Combinations modulo p",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "counting-maths",
+    "counting-mod"
+  ],
+  "summary": "Prepare factorials and their inverses once; every 'n choose k' is then two multiplications.",
+  "core_problem": {
+    "what_it_solves": "How many ways are there to choose k of n things? The formula is n! / (k! · (n-k)!). For large n the number has thousands of digits, so the answer is asked modulo a prime p, and often for many pairs of n and k. Pascal's triangle needs O(n^2) entries. With factorials it goes faster, but the division needs modular inverses.",
+    "signals": [
+      "count selections, paths in a grid or arrangements",
+      "the answer modulo 10^9 + 7",
+      "many questions of the form \"n choose k\"",
+      "permutations with repeated items"
+    ],
+    "brute_force": "Build Pascal's triangle: O(n^2) time and memory."
+  },
+  "general_solution": {
+    "idea": "Compute 0!, 1!, ..., N! modulo p in one pass. Compute the inverse of N! with one fast power. Then go backward: the inverse of (i-1)! is the inverse of i! times i. After that, C(n, k) = n! · inv(k!) · inv((n-k)!) modulo p, in constant time. This needs p to be a prime larger than N.",
+    "state": [
+      {
+        "name": "fact",
+        "meaning": "fact[i] is i! modulo p"
+      },
+      {
+        "name": "inv",
+        "meaning": "inv[i] is the inverse of i! modulo p"
+      }
+    ],
+    "steps": [
+      "Compute all factorials up to the largest n.",
+      "Compute the inverse of the largest one with fast power.",
+      "Fill the other inverses from the end to the start.",
+      "Answer each question with two multiplications.",
+      "Return 0 if k is negative or larger than n."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def choose(questions, p):                    # p is a prime larger than every n\n    top = max(n for n, _ in questions)\n    fact = [1] * (top + 1)\n    for i in range(1, top + 1):\n        fact[i] = fact[i - 1] * i % p\n    inv = [1] * (top + 1)\n    inv[top] = pow(fact[top], p - 2, p)      # one inverse with fast power\n    for i in range(top, 0, -1):\n        inv[i - 1] = inv[i] * i % p          # the others from it\n    return [fact[n] * inv[k] * inv[n - k] % p if 0 <= k <= n else 0\n            for n, k in questions]\n",
+      "sample_call": "choose([[5, 2], [4, 1]], 7)",
+      "expected": [
+        3,
+        4
+      ]
+    },
+    "complexity": {
+      "time": "O(N + log p + q)",
+      "space": "O(N)",
+      "why": "Two passes up to the largest n, one fast power, and constant time for each of the q questions."
+    },
+    "pitfalls": [
+      "Dividing the remainders directly: that is wrong. Multiply by the inverse.",
+      "p smaller than n: n! is then 0 modulo p. Use Lucas' theorem.",
+      "k outside 0 to n: the answer is 0; a negative index would silently read from the end of the list."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "n!",
+          "1 / n!"
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "steps": [
+        {
+          "note": "We calculate modulo seven. The factorials are one, one, two, six. Four factorial is twenty four, that leaves three. And five factorial leaves one.",
+          "dp": [
+            [
+              1,
+              1,
+              2,
+              6,
+              3,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            5
+          ],
+          "deps": [
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "note": "Now the second row. It holds the number that turns each factorial back into one. For the last one, that is one.",
+          "dp": [
+            [
+              1,
+              1,
+              2,
+              6,
+              3,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              1
+            ]
+          ],
+          "cell": [
+            1,
+            5
+          ],
+          "deps": [
+            [
+              0,
+              5
+            ]
+          ]
+        },
+        {
+          "note": "Then we go backwards. One times five is five. Check it. Three times five is fifteen, and that leaves one.",
+          "dp": [
+            [
+              1,
+              1,
+              2,
+              6,
+              3,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              5,
+              1
+            ]
+          ],
+          "cell": [
+            1,
+            4
+          ],
+          "deps": [
+            [
+              1,
+              5
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "note": "Five times four is twenty. That leaves six. And so on, down to zero.",
+          "dp": [
+            [
+              1,
+              1,
+              2,
+              6,
+              3,
+              1
+            ],
+            [
+              1,
+              1,
+              4,
+              6,
+              5,
+              1
+            ]
+          ],
+          "cell": [
+            1,
+            3
+          ],
+          "deps": [
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "note": "Now two out of five. Five factorial, times the inverse of two factorial, times the inverse of three factorial.",
+          "cell": [
+            0,
+            5
+          ],
+          "deps": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {
+            "5 choose 2": "1 · 4 · 6"
+          }
+        },
+        {
+          "note": "One times four times six is twenty four. That leaves three. The real answer is ten, and ten leaves three as well.",
+          "cell": [
+            0,
+            5
+          ],
+          "deps": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {
+            "5 choose 2": "24 = 3",
+            "check": "10 = 3"
+          },
+          "output": 3
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Unique Paths",
+      "source": "LeetCode 62",
+      "how": "Choose which of the steps go down."
+    },
+    {
+      "name": "Number of Ways to Reach a Position After Exactly k Steps",
+      "source": "LeetCode 2400",
+      "how": "Choose which steps go right."
+    },
+    {
+      "name": "Count Ways to Build Rooms in an Ant Colony",
+      "source": "LeetCode 1916",
+      "how": "Combinations in a tree DP."
+    },
+    {
+      "name": "Number of Ways to Reorder Array to Get Same BST",
+      "source": "LeetCode 1569",
+      "how": "Choose the places of the left subtree."
+    }
+  ],
+  "related": [
+    "modular-inverse",
+    "fast-power",
+    "catalan",
+    "inclusion-exclusion"
+  ]
+}

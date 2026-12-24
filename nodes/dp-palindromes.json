@@ -1,0 +1,354 @@
+{
+  "id": "dp-palindromes",
+  "title": "Palindrome DP",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-palindromes"
+  ],
+  "summary": "Solve every part of the text from short to long; equal ends add two to the answer of the inside.",
+  "core_problem": {
+    "what_it_solves": "You look for the longest subsequence of a text that reads the same forward and backward, or the fewest letters to insert to make it a palindrome. There are 2^n subsequences. A palindrome has equal ends and a palindrome inside. So the answer for a part of the text depends only on slightly shorter parts.",
+    "signals": [
+      "longest palindromic subsequence",
+      "fewest insertions or deletions to get a palindrome",
+      "cut a text into as few palindromes as possible",
+      "count the palindromic parts of a text"
+    ],
+    "brute_force": "Test all 2^n subsequences and keep the longest palindrome."
+  },
+  "general_solution": {
+    "idea": "Let d[i][j] be the best length for the part from i to j. If the letters at both ends are equal, they can be the outer pair: d[i][j] = 2 + d[i+1][j-1]. If not, at least one of them is not used: d[i][j] = max(d[i+1][j], d[i][j-1]). Every value needs the row below, so walk i from the end to the start. The fewest insertions are then n minus the best length.",
+    "state": [
+      {
+        "name": "d",
+        "meaning": "d[i][j] is the length of the longest palindromic subsequence between i and j"
+      },
+      {
+        "name": "i, j",
+        "meaning": "the two ends of the part"
+      }
+    ],
+    "steps": [
+      "Every single letter is a palindrome of length 1.",
+      "Go through i from the end to the start and through j from i + 1 to the end.",
+      "If the letters at i and j are equal, take 2 plus the inside.",
+      "Otherwise take the better of the two shorter parts.",
+      "The answer is the value for the whole text."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def longest_palindrome(s):\n    n = len(s)\n    d = [[0] * n for _ in range(n)]\n    for i in range(n - 1, -1, -1):           # the row below must be ready\n        d[i][i] = 1\n        for j in range(i + 1, n):\n            if s[i] == s[j]:\n                d[i][j] = 2 + d[i + 1][j - 1]\n            else:\n                d[i][j] = max(d[i + 1][j], d[i][j - 1])\n    return d[0][n - 1]\n",
+      "sample_call": "longest_palindrome(\"abbca\")",
+      "expected": 4
+    },
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "why": "There are about n^2 / 2 parts, and each one looks at three others at most. Two rows are enough if only the length is needed."
+    },
+    "pitfalls": [
+      "Walking i upward: the row below is then still empty.",
+      "Mixing up subsequence and substring: for a connected part, unequal ends give no palindrome at all.",
+      "Two equal neighbours: the inside is empty and must count as 0."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "a",
+          "b",
+          "b",
+          "c",
+          "a"
+        ],
+        "cols": [
+          "a",
+          "b",
+          "b",
+          "c",
+          "a"
+        ]
+      },
+      "steps": [
+        {
+          "note": "The word is a b b c a. The row is the first letter of a part, the column is the last one. A single letter is always fine. Length one.",
+          "dp": [
+            [
+              1,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              1,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              1,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              1,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Now parts with two letters. Here both are b. They are equal, so that is two.",
+          "dp": [
+            [
+              1,
+              1,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              1,
+              2,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              1,
+              1,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              1
+            ]
+          ],
+          "cell": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "With three letters, a b b. The ends are different. One of them has to go. The best that is left is two.",
+          "dp": [
+            [
+              1,
+              1,
+              2,
+              null,
+              null
+            ],
+            [
+              null,
+              1,
+              2,
+              2,
+              null
+            ],
+            [
+              null,
+              null,
+              1,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              1
+            ]
+          ],
+          "cell": [
+            0,
+            2
+          ],
+          "deps": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "The same with four letters. We only take over the better one.",
+          "dp": [
+            [
+              1,
+              1,
+              2,
+              2,
+              null
+            ],
+            [
+              null,
+              1,
+              2,
+              2,
+              2
+            ],
+            [
+              null,
+              null,
+              1,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              1
+            ]
+          ],
+          "cell": [
+            0,
+            3
+          ],
+          "deps": [
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "And now the whole word. Both ends are a. So we keep them, and add what is inside. Two plus two is four.",
+          "dp": [
+            [
+              1,
+              1,
+              2,
+              2,
+              4
+            ],
+            [
+              null,
+              1,
+              2,
+              2,
+              2
+            ],
+            [
+              null,
+              null,
+              1,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              1
+            ]
+          ],
+          "cell": [
+            0,
+            4
+          ],
+          "deps": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Four letters can stay. a, b, b, a. Only the c has to go.",
+          "output": 4,
+          "cell": [
+            0,
+            4
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Longest Palindromic Subsequence",
+      "source": "LeetCode 516",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Minimum Insertion Steps to Make a String Palindrome",
+      "source": "LeetCode 1312",
+      "how": "The length minus the longest palindromic subsequence."
+    },
+    {
+      "name": "Palindrome Partitioning II",
+      "source": "LeetCode 132",
+      "how": "First a table of all palindromic parts, then the fewest cuts."
+    },
+    {
+      "name": "Palindromic Substrings",
+      "source": "LeetCode 647",
+      "how": "Count the parts whose ends are equal and whose inside is a palindrome."
+    }
+  ],
+  "related": [
+    "dp-intervals",
+    "dp-two-strings",
+    "manacher"
+  ]
+}

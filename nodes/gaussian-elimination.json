@@ -1,0 +1,269 @@
+{
+  "id": "gaussian-elimination",
+  "title": "Gaussian elimination",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "gaussian-elimination"
+  ],
+  "summary": "Solve linear equations by clearing one column after the other until each row names one unknown.",
+  "core_problem": {
+    "what_it_solves": "Several unknowns and as many equations, for example x + y = 4 and 2x - y = 2. Solving by hand means expressing one unknown and putting it into the others. For 100 unknowns you need a fixed method. Three operations never change the solution: swapping two equations, multiplying one by a number, and subtracting a multiple of one from another.",
+    "signals": [
+      "a system of linear equations",
+      "expected values that depend on each other in a circle",
+      "switches that flip several lamps, modulo 2",
+      "are these vectors independent?"
+    ],
+    "brute_force": "Cramer's rule with one determinant per unknown, computed directly: O(n · n!)."
+  },
+  "general_solution": {
+    "idea": "Write only the numbers into a table, one row per equation. For each column choose a row with a non-zero value, the pivot, and divide the row by it, so that a 1 stands there. Subtract multiples of this row from all others, so that the column has only zeros elsewhere. At the end each row says \"one unknown = one number\". Choose the largest value in the column as the pivot: this keeps rounding errors small.",
+    "state": [
+      {
+        "name": "rows",
+        "meaning": "the table of all numbers; the last column is the right side"
+      },
+      {
+        "name": "col",
+        "meaning": "the unknown that is being cleared"
+      }
+    ],
+    "steps": [
+      "For each column, find the row with the largest value in it.",
+      "Swap that row to its place.",
+      "Divide the row by its pivot.",
+      "Subtract multiples of it from all other rows.",
+      "Read the solution from the last column."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def solve(rows):                             # each row: factors, then the right side\n    n = len(rows)\n    a = [[float(x) for x in row] for row in rows]\n    for col in range(n):\n        pivot = max(range(col, n), key=lambda r: abs(a[r][col]))\n        if abs(a[pivot][col]) < 1e-9:\n            return None                      # no solution, or more than one\n        a[col], a[pivot] = a[pivot], a[col]\n        a[col] = [x / a[col][col] for x in a[col]]\n        for r in range(n):\n            if r != col:\n                factor = a[r][col]\n                a[r] = [x - factor * y for x, y in zip(a[r], a[col])]\n    return [round(row[-1], 6) for row in a]\n",
+      "sample_call": "solve([[1, 1, 4], [2, -1, 2]])",
+      "expected": [
+        2.0,
+        2.0
+      ]
+    },
+    "complexity": {
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "why": "For each of the n columns, all n rows with n + 1 numbers are changed."
+    },
+    "pitfalls": [
+      "A pivot of 0 or almost 0: choose the largest value in the column. If all are 0, there is no single solution.",
+      "Comparing real numbers with 0: use a small tolerance, or calculate with fractions or modulo a prime.",
+      "Modulo 2: subtraction becomes XOR, and a row fits into one integer."
+    ],
+    "animation": {
+      "kind": "grid",
+      "input": [
+        [
+          1,
+          1,
+          4
+        ],
+        [
+          2,
+          -1,
+          2
+        ]
+      ],
+      "steps": [
+        {
+          "note": "Each row is an equation. The first number belongs to x, the second to y, and the last one is the result.",
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "note": "In the first column, two is the largest number. So we move that row to the top.",
+          "grid": [
+            [
+              2,
+              -1,
+              2
+            ],
+            [
+              1,
+              1,
+              4
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "note": "Divide the row by two. Now there is a one in front.",
+          "grid": [
+            [
+              1,
+              -0.5,
+              1
+            ],
+            [
+              1,
+              1,
+              4
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Subtract it from the second row. The x is gone there. One and a half y is three.",
+          "grid": [
+            [
+              1,
+              -0.5,
+              1
+            ],
+            [
+              0,
+              1.5,
+              3
+            ]
+          ],
+          "cells": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Now the second column. Divide by one and a half. y is two.",
+          "grid": [
+            [
+              1,
+              -0.5,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ],
+          "cells": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "vars": {
+            "y": 2
+          }
+        },
+        {
+          "note": "Add half of that row to the first one. The y is gone there as well. x is two.",
+          "grid": [
+            [
+              1,
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "vars": {
+            "x": 2,
+            "y": 2
+          }
+        },
+        {
+          "note": "Two plus two is four. And four minus two is two. Both equations hold.",
+          "cells": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "output": [
+            2,
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Expected steps of a random walk with cycles",
+      "source": "Classic",
+      "how": "One equation per state."
+    },
+    {
+      "name": "Lights Out",
+      "source": "Classic",
+      "how": "Equations modulo 2: which switches must be pressed?"
+    },
+    {
+      "name": "Maximum XOR of a subset",
+      "source": "Classic",
+      "how": "Elimination on the bits of the numbers."
+    },
+    {
+      "name": "Evaluate Division",
+      "source": "LeetCode 399",
+      "how": "Can be written as equations, but a graph search is simpler."
+    }
+  ],
+  "related": [
+    "matrix-power",
+    "dp-probability",
+    "xor-tricks"
+  ]
+}

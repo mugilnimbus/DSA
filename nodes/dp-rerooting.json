@@ -1,0 +1,303 @@
+{
+  "id": "dp-rerooting",
+  "title": "Rerooting",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-rerooting"
+  ],
+  "summary": "Solve the tree for one root, then move the root along each edge and repair the answer in constant time.",
+  "core_problem": {
+    "what_it_solves": "You need an answer for every node as if it were the root, for example the sum of the distances from each node to all others. One tree DP solves a single root in O(n). Doing it for every root costs O(n^2). But when the root moves to a neighbour, almost everything stays the same. Only the two sides of that one edge change their roles.",
+    "signals": [
+      "an answer for every node of a tree",
+      "sum of distances from each node to all others",
+      "the best root of a tree",
+      "the largest distance from every node"
+    ],
+    "brute_force": "Run the tree DP again from each node: O(n^2)."
+  },
+  "general_solution": {
+    "idea": "First pass, from the leaves up: compute the size of each subtree and the answer for one root. Second pass, from the root down: move the root from a node p to its child c. All size[c] nodes below c come one step nearer, and all other n - size[c] nodes go one step further away. So answer[c] = answer[p] - size[c] + (n - size[c]).",
+    "state": [
+      {
+        "name": "size",
+        "meaning": "the number of nodes in each subtree"
+      },
+      {
+        "name": "answer",
+        "meaning": "the sum of distances for each node as the root"
+      }
+    ],
+    "steps": [
+      "Choose any root and list the nodes with parents before children.",
+      "Go through the list backward and add up the subtree sizes.",
+      "Add up the distances for the first root.",
+      "Go through the list forward and compute each child from its parent."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def distance_sums(n, edges):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b); adj[b].append(a)\n    parent, depth, order = [-1] * n, [0] * n, [0]\n    for v in order:                          # parents before children\n        for c in adj[v]:\n            if c != parent[v]:\n                parent[c], depth[c] = v, depth[v] + 1\n                order.append(c)\n    size = [1] * n\n    for v in reversed(order[1:]):            # first pass: up\n        size[parent[v]] += size[v]\n    answer = [0] * n\n    answer[0] = sum(depth)\n    for v in order[1:]:                      # second pass: down\n        answer[v] = answer[parent[v]] - size[v] + (n - size[v])\n    return answer\n",
+      "sample_call": "distance_sums(6, [[0, 1], [0, 2], [2, 3], [2, 4], [2, 5]])",
+      "expected": [
+        8,
+        12,
+        6,
+        10,
+        10,
+        10
+      ]
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)",
+      "why": "Two passes over the tree, each with constant work per node."
+    },
+    "pitfalls": [
+      "Maximum instead of sum: the best child may be the one you move to. Keep the best two values at each node.",
+      "Using a parent's answer before it is final: go strictly from the root downward.",
+      "Weighted edges: multiply the counts by the length of the edge."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "directed": false,
+        "pos": {
+          "0": [
+            0.35,
+            0
+          ],
+          "1": [
+            0.1,
+            0.45
+          ],
+          "2": [
+            0.6,
+            0.45
+          ],
+          "3": [
+            0.3,
+            0.95
+          ],
+          "4": [
+            0.6,
+            0.95
+          ],
+          "5": [
+            0.9,
+            0.95
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "We start at node zero. Two nodes are one step away, and three nodes are two steps away. That adds up to eight.",
+          "highlight": [
+            0
+          ],
+          "labels": {
+            "0": "8"
+          }
+        },
+        {
+          "note": "We also count how many nodes hang below each one. Below two, there are four, if we count two itself.",
+          "highlight": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "labels": {
+            "0": "8",
+            "1": "size 1",
+            "2": "size 4",
+            "3": "size 1",
+            "4": "size 1",
+            "5": "size 1"
+          }
+        },
+        {
+          "note": "Now we step from zero to two. These four nodes are one step closer. Eight minus four.",
+          "highlight": [
+            2
+          ],
+          "done": [
+            3,
+            4,
+            5
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ]
+          ],
+          "vars": {
+            "node 2": "8 - 4"
+          }
+        },
+        {
+          "note": "The other two are one step further away. Plus two. So node two gets six.",
+          "highlight": [
+            2
+          ],
+          "visited": [
+            0,
+            1
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ]
+          ],
+          "vars": {
+            "node 2": "8 - 4 + 2 = 6"
+          },
+          "labels": {
+            "0": "8",
+            "1": "size 1",
+            "2": "6",
+            "3": "size 1",
+            "4": "size 1",
+            "5": "size 1"
+          }
+        },
+        {
+          "note": "The step from zero to one. Only one node is closer, five are further. Eight minus one plus five is twelve.",
+          "highlight": [
+            1
+          ],
+          "visited": [],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "vars": {
+            "node 1": "8 - 1 + 5 = 12"
+          },
+          "labels": {
+            "0": "8",
+            "1": "12",
+            "2": "6",
+            "3": "size 1",
+            "4": "size 1",
+            "5": "size 1"
+          }
+        },
+        {
+          "note": "From two to its children, it is the same. Six minus one plus five is ten.",
+          "highlight": [
+            3,
+            4,
+            5
+          ],
+          "edges": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          "vars": {
+            "nodes 3, 4, 5": "6 - 1 + 5 = 10"
+          },
+          "labels": {
+            "0": "8",
+            "1": "12",
+            "2": "6",
+            "3": "10",
+            "4": "10",
+            "5": "10"
+          }
+        },
+        {
+          "note": "Every node has its answer. Node two is the most central one, with six.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "vars": {},
+          "output": [
+            8,
+            12,
+            6,
+            10,
+            10,
+            10
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Sum of Distances in Tree",
+      "source": "LeetCode 834",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Count Number of Possible Root Nodes",
+      "source": "LeetCode 2581",
+      "how": "Moving the root changes only the guesses about one edge."
+    },
+    {
+      "name": "Minimum Edge Reversals So Every Node Is Reachable",
+      "source": "LeetCode 2858",
+      "how": "Moving the root flips the direction of one edge."
+    },
+    {
+      "name": "Minimum Height Trees",
+      "source": "LeetCode 310",
+      "how": "Can be solved with the best two heights at each node."
+    }
+  ],
+  "related": [
+    "dp-tree",
+    "tree-dfs",
+    "euler-tour"
+  ]
+}

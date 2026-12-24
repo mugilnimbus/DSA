@@ -1,0 +1,191 @@
+{
+  "id": "closest-pair",
+  "title": "Closest pair of points",
+  "path": [
+    "dsa",
+    "geometry",
+    "closest-pair"
+  ],
+  "summary": "Solve the left and right half, then check only a narrow strip around the middle.",
+  "core_problem": {
+    "what_it_solves": "Which two of n points are nearest to each other? Comparing all pairs takes n^2 / 2 distances: for a million points that is 500 billion. Splitting the points into a left and a right half solves most pairs. What is left are pairs across the middle, and only those that are very near to it matter.",
+    "signals": [
+      "the two nearest points",
+      "are any two objects too near to each other?",
+      "n up to 10^5 or 10^6",
+      "a distance problem that can be split by x"
+    ],
+    "brute_force": "Compute the distance of every pair: O(n^2)."
+  },
+  "general_solution": {
+    "idea": "Sort the points by x and split them in the middle. Let d be the better result of both halves. A pair across the middle can only be better if both points are less than d away from the middle line. Sort the points of this strip by y. For each one, only the next few are less than d higher: in a box of width 2d and height d there is room for at most eight points with distance d on each side. So the strip takes linear time.",
+    "state": [
+      {
+        "name": "d",
+        "meaning": "the smallest distance found so far"
+      },
+      {
+        "name": "strip",
+        "meaning": "the points less than d away from the middle line, sorted by y"
+      }
+    ],
+    "steps": [
+      "Sort the points by x.",
+      "Solve the left half and the right half.",
+      "Take the smaller distance d.",
+      "Collect the points that are less than d away from the middle, sorted by y.",
+      "Compare each one with the next ones until the height differs by d or more."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from math import dist\n\ndef closest_pair(points):\n    points = sorted(map(tuple, points))\n\n    def solve(part):                         # part is sorted by x\n        if len(part) <= 3:\n            return min((dist(p, q) for i, p in enumerate(part) for q in part[i + 1:]), default=float(\"inf\"))\n        half = len(part) // 2\n        middle = part[half][0]\n        d = min(solve(part[:half]), solve(part[half:]))\n        strip = sorted((p for p in part if abs(p[0] - middle) < d), key=lambda p: p[1])\n        for i, p in enumerate(strip):\n            for q in strip[i + 1:]:\n                if q[1] - p[1] >= d:         # too high: so are all the others\n                    break\n                d = min(d, dist(p, q))\n        return d\n\n    return round(solve(points), 4)\n",
+      "sample_call": "closest_pair([[0, 0], [1, 3], [3, 2], [4, 3], [7, 0], [7, 4]])",
+      "expected": 1.4142
+    },
+    "complexity": {
+      "time": "O(n log^2 n)",
+      "space": "O(n)",
+      "why": "There are log2(n) levels, and each sorts its strips. If the points are kept sorted by y during the recursion, as in merge sort, it is O(n log n)."
+    },
+    "pitfalls": [
+      "Comparing all points of the strip with each other: that can be n^2 again. Stop at the height d.",
+      "Forgetting to sort the strip by y.",
+      "Comparing roots: use squared distances if exact whole numbers matter."
+    ],
+    "animation": {
+      "kind": "points",
+      "input": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          7,
+          4
+        ]
+      ],
+      "steps": [
+        {
+          "note": "Six points, sorted from left to right. We cut them in the middle, three on each side.",
+          "sweep": 3.5,
+          "highlight": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "note": "On the left, the closest two are here. The distance is about two point two.",
+          "edges": [
+            [
+              1,
+              2
+            ]
+          ],
+          "highlight": [
+            1,
+            2
+          ],
+          "vars": {
+            "best": 2.24
+          }
+        },
+        {
+          "note": "On the right, the shortest distance is about three point two. That is not better.",
+          "edges": [
+            [
+              3,
+              5
+            ]
+          ],
+          "highlight": [
+            3,
+            5
+          ]
+        },
+        {
+          "note": "But we have not compared left with right yet. A better pair must be close to the line, on both sides. Everyone else is too far away.",
+          "highlight": [
+            2,
+            3
+          ],
+          "visited": [
+            0,
+            1,
+            4,
+            5
+          ]
+        },
+        {
+          "note": "Only two points are left. Their distance is about one point four. That is the best.",
+          "edges": [
+            [
+              2,
+              3
+            ]
+          ],
+          "highlight": [
+            2,
+            3
+          ],
+          "vars": {
+            "best": 1.41
+          },
+          "output": 1.4142
+        },
+        {
+          "note": "If there are many points in the strip, sort them by height. Then each one only has to look at a few neighbours.",
+          "edges": [
+            [
+              2,
+              3
+            ]
+          ],
+          "done": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Closest pair of points",
+      "source": "Classic",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Smallest flight distance on a map",
+      "source": "Classic",
+      "how": "The same with coordinates on a sphere."
+    },
+    {
+      "name": "K Closest Points to Origin",
+      "source": "LeetCode 973",
+      "how": "The distance to one fixed point only: a heap is enough."
+    }
+  ],
+  "related": [
+    "divide-and-conquer",
+    "sweep-line",
+    "merge-sort",
+    "convex-hull"
+  ]
+}

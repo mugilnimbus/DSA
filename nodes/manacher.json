@@ -1,0 +1,271 @@
+{
+  "id": "manacher",
+  "title": "Manacher's algorithm",
+  "path": [
+    "dsa",
+    "strings",
+    "manacher"
+  ],
+  "summary": "Find the longest palindrome around every centre in linear time by mirroring the answers inside a large palindrome.",
+  "core_problem": {
+    "what_it_solves": "You want the longest palindrome in a long text, or the number of all palindromes. Growing outward from each centre is simple, but on a text like aaaa it costs O(n^2). A palindrome is a mirror. If you are inside a large one, the left half has already told you what the right half looks like.",
+    "signals": [
+      "longest palindromic substring of a very long text",
+      "count all palindromic substrings in linear time",
+      "is text[l..r] a palindrome? asked many times",
+      "growing from each centre is too slow"
+    ],
+    "brute_force": "Grow from each of the 2n - 1 centres: O(n^2) in the worst case."
+  },
+  "general_solution": {
+    "idea": "Remember the palindrome that reaches furthest right, with centre c and right end r. A position i inside it has a mirror position 2c - i on the other side, with the same surroundings. So its radius is at least min(radius[mirror], r - i). Only past r do letters have to be compared, and every success moves r. To treat even lengths the same way, put a separator between all letters.",
+    "state": [
+      {
+        "name": "radius",
+        "meaning": "how far the palindrome around each centre reaches"
+      },
+      {
+        "name": "c, r",
+        "meaning": "centre and right end of the palindrome that reaches furthest right"
+      },
+      {
+        "name": "mirror",
+        "meaning": "the position of i reflected at c"
+      }
+    ],
+    "steps": [
+      "Put a separator between all letters and at both ends.",
+      "For each centre inside the current palindrome, start with the mirrored radius, cut at r.",
+      "Grow while the letters on both sides are equal.",
+      "If this palindrome reaches past r, make it the current one.",
+      "Turn the largest radius back into a piece of the text."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def longest_palindrome(s):\n    t = \"#\" + \"#\".join(s) + \"#\"              # odd and even lengths look the same\n    radius = [0] * len(t)\n    c = r = 0\n    for i in range(len(t)):\n        if i < r:\n            radius[i] = min(r - i, radius[2 * c - i])     # copy from the mirror\n        while (i - radius[i] - 1 >= 0 and i + radius[i] + 1 < len(t)\n               and t[i - radius[i] - 1] == t[i + radius[i] + 1]):\n            radius[i] += 1\n        if i + radius[i] > r:\n            c, r = i, i + radius[i]\n    best = max(range(len(t)), key=lambda i: radius[i])\n    start = (best - radius[best]) // 2\n    return s[start:start + radius[best]]\n",
+      "sample_call": "longest_palindrome(\"xabacabay\")",
+      "expected": "abacaba"
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)",
+      "why": "The right end r only moves forward. Each comparison either moves it or ends the work for one centre, so there are about 2n comparisons in total. The radius list has 2n + 1 entries."
+    },
+    "pitfalls": [
+      "Copying the mirrored radius without the cut at r: past r nothing is known.",
+      "Forgetting even lengths: \"abba\" has its centre between two letters. The separators solve that.",
+      "Turning the result back: with separators the radius equals the length of the palindrome in the original text."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": "xabacabay",
+      "steps": [
+        {
+          "note": "For each letter, we note how far its palindrome reaches. The first ones are short.",
+          "pointers": {
+            "i": 1
+          },
+          "highlight": [
+            0,
+            1
+          ],
+          "aux": {
+            "name": "reach",
+            "values": [
+              0,
+              0,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "aux_highlight": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "Around the first b, one step works. The letters x and c stop it.",
+          "pointers": {
+            "i": 2
+          },
+          "highlight": [
+            1,
+            2,
+            3
+          ],
+          "aux": {
+            "name": "reach",
+            "values": [
+              0,
+              0,
+              1,
+              0,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "aux_highlight": [
+            2
+          ]
+        },
+        {
+          "note": "Now the c in the middle. It grows three steps to each side. A big palindrome.",
+          "pointers": {
+            "i": 4
+          },
+          "window": [
+            1,
+            7
+          ],
+          "highlight": [
+            4
+          ],
+          "aux": {
+            "name": "reach",
+            "values": [
+              0,
+              0,
+              1,
+              0,
+              3,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "aux_highlight": [
+            4
+          ]
+        },
+        {
+          "note": "The next letter is inside that palindrome. Its mirror on the left has reach zero. So we copy zero.",
+          "pointers": {
+            "i": 5,
+            "mirror": 3
+          },
+          "highlight": [
+            3,
+            5
+          ],
+          "aux": {
+            "name": "reach",
+            "values": [
+              0,
+              0,
+              1,
+              0,
+              3,
+              0,
+              null,
+              null,
+              null
+            ]
+          },
+          "aux_highlight": [
+            3,
+            5
+          ]
+        },
+        {
+          "note": "The second b mirrors the first one. So we copy its reach, one. That ends right at the border, so we try one step more. But c and y differ.",
+          "pointers": {
+            "i": 6,
+            "mirror": 2
+          },
+          "highlight": [
+            2,
+            6
+          ],
+          "aux": {
+            "name": "reach",
+            "values": [
+              0,
+              0,
+              1,
+              0,
+              3,
+              0,
+              1,
+              null,
+              null
+            ]
+          },
+          "aux_highlight": [
+            2,
+            6
+          ]
+        },
+        {
+          "note": "The last two get zero. The winner is the c, with three letters on each side.",
+          "pointers": {
+            "i": null,
+            "mirror": null
+          },
+          "done": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "aux": {
+            "name": "reach",
+            "values": [
+              0,
+              0,
+              1,
+              0,
+              3,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "aux_highlight": [
+            4
+          ],
+          "output": "abacaba"
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Longest Palindromic Substring",
+      "source": "LeetCode 5",
+      "how": "The pattern itself; growing from the centres is enough for short texts."
+    },
+    {
+      "name": "Palindromic Substrings",
+      "source": "LeetCode 647",
+      "how": "Add up (radius + 1) // 2 over all centres."
+    },
+    {
+      "name": "Shortest Palindrome",
+      "source": "LeetCode 214",
+      "how": "Find the longest palindrome that starts at index 0."
+    },
+    {
+      "name": "Maximum Product of the Length of Two Palindromic Substrings",
+      "source": "LeetCode 1960",
+      "how": "Best palindrome that ends before, and starts after, each position."
+    }
+  ],
+  "related": [
+    "string-patterns",
+    "z-function",
+    "dp-palindromes"
+  ]
+}

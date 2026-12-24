@@ -1,0 +1,198 @@
+{
+  "id": "coordinate-compression",
+  "title": "Coordinate compression",
+  "path": [
+    "dsa",
+    "linear-data",
+    "coordinate-compression"
+  ],
+  "summary": "Replace each value by its rank among the sorted values, so huge numbers become small indexes.",
+  "core_problem": {
+    "what_it_solves": "The values are huge, up to a billion, but there are only a few of them. You would like to use a value as an index into an array, a Fenwick tree or a grid, and that array would not fit in memory. Often only the order of the values matters, not their size. Then the smallest value can become 0, the next one 1, and so on.",
+    "signals": [
+      "values up to 10^9 but only 10^5 items",
+      "only the order of the values matters",
+      "use a value as an index into a segment tree or Fenwick tree",
+      "rectangles or intervals with very large coordinates"
+    ],
+    "brute_force": "An array with one place for every possible value needs a billion places. Comparing each item with all others to find its rank takes O(n^2)."
+  },
+  "general_solution": {
+    "idea": "Sort the different values. The position of a value in this sorted list is its rank. Replace every item by its rank. Smaller stays smaller and equal stays equal, so every question about order has the same answer. The sorted list turns a rank back into the real value.",
+    "state": [
+      {
+        "name": "order",
+        "meaning": "the different values, sorted; order[rank] is the real value"
+      },
+      {
+        "name": "rank",
+        "meaning": "a map from each value to its position in order"
+      }
+    ],
+    "steps": [
+      "Collect all values that will be used, including those in the queries.",
+      "Sort them and remove duplicates.",
+      "Map each value to its position.",
+      "Replace every value by its position.",
+      "Use order[position] when the real value is needed."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def compress(a):\n    order = sorted(set(a))\n    rank = {value: i for i, value in enumerate(order)}\n    return [rank[x] for x in a]          # order[r] gives the real value back\n",
+      "sample_call": "compress([900, 15, 900, 40000, 3, 15])",
+      "expected": [
+        2,
+        1,
+        2,
+        3,
+        0,
+        1
+      ]
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "Sorting the values costs O(n log n). Building the map and replacing the items are single passes. The map and the sorted list hold up to n values."
+    },
+    "pitfalls": [
+      "Forgetting the values in the queries: collect them before you sort.",
+      "Using ranks when distances matter: the gap between two ranks says nothing about the gap between the values. Use order to look them up.",
+      "Leaving duplicates in the list: equal values must get the same rank."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        900,
+        15,
+        900,
+        40000,
+        3,
+        15
+      ],
+      "steps": [
+        {
+          "note": "Six numbers, some of them large. But only four of them are different.",
+          "highlight": [
+            0,
+            1,
+            3,
+            4
+          ]
+        },
+        {
+          "note": "Sort the different ones. Three, fifteen, nine hundred, forty thousand.",
+          "aux": {
+            "name": "order",
+            "values": [
+              3,
+              15,
+              900,
+              40000
+            ]
+          },
+          "aux_highlight": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "note": "The position in that list is the new name of the value. Three becomes zero. Forty thousand becomes three.",
+          "map": {
+            "3": 0,
+            "15": 1,
+            "900": 2,
+            "40000": 3
+          },
+          "aux_highlight": [
+            0,
+            3
+          ]
+        },
+        {
+          "note": "Now replace. Nine hundred becomes two, in both places.",
+          "array": [
+            2,
+            15,
+            2,
+            40000,
+            3,
+            15
+          ],
+          "highlight": [
+            0,
+            2
+          ],
+          "aux_highlight": [
+            2
+          ]
+        },
+        {
+          "note": "Fifteen becomes one. Three becomes zero, and forty thousand becomes three.",
+          "array": [
+            2,
+            1,
+            2,
+            3,
+            0,
+            1
+          ],
+          "highlight": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "note": "Whatever was smaller is still smaller. And the sorted list gives us the real value back at any time.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "aux_highlight": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "names": {
+        "map": "Rank"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Rank Transform of an Array",
+      "source": "LeetCode 1331",
+      "how": "The pattern itself, with ranks that start at 1."
+    },
+    {
+      "name": "Count of Smaller Numbers After Self",
+      "source": "LeetCode 315",
+      "how": "Compress, then count ranks in a Fenwick tree."
+    },
+    {
+      "name": "My Calendar III",
+      "source": "LeetCode 732",
+      "how": "Compress the times and add +1 and -1 at the borders."
+    },
+    {
+      "name": "Rectangle Area II",
+      "source": "LeetCode 850",
+      "how": "Compress both axes and mark the small grid."
+    }
+  ],
+  "related": [
+    "segment-fenwick",
+    "difference-array",
+    "sweep-line"
+  ]
+}

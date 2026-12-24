@@ -1,0 +1,203 @@
+{
+  "id": "quickselect",
+  "title": "Quickselect",
+  "path": [
+    "dsa",
+    "ordered-search",
+    "quickselect"
+  ],
+  "summary": "Partition around a pivot like quicksort, but continue only on the side that holds the k-th item.",
+  "core_problem": {
+    "what_it_solves": "You need the k-th smallest item, or the median, and nothing else. Sorting the whole list answers it, but also orders all the items you never asked about. One partition step puts the pivot in its final place. Its index tells you on which side the k-th item is, so the other side can be ignored.",
+    "signals": [
+      "k-th largest or smallest item",
+      "median of an unsorted list",
+      "the k closest or k smallest, in any order",
+      "average linear time, without sorting"
+    ],
+    "brute_force": "Sort the list and read index k: O(n log n). A heap of size k takes O(n log k)."
+  },
+  "general_solution": {
+    "idea": "Partition the part lo..hi around a pivot, as in quicksort. The pivot ends at index p, with smaller items on its left. If p equals k, the pivot is the answer. If p is smaller than k, continue on the right side only; otherwise on the left. The index k never changes, because items keep their real places in the list.",
+    "state": [
+      {
+        "name": "lo, hi",
+        "meaning": "the part that still can hold the answer"
+      },
+      {
+        "name": "k",
+        "meaning": "the index the answer has in the sorted list"
+      },
+      {
+        "name": "border",
+        "meaning": "where the pivot will go"
+      }
+    ],
+    "steps": [
+      "Partition the current part around a pivot.",
+      "Compare the pivot's final index with k.",
+      "If they are equal, return the pivot.",
+      "Otherwise keep only the side that contains index k, and repeat."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def kth_smallest(a, k):                # k = 1 is the smallest\n    a, k = a[:], k - 1\n    lo, hi = 0, len(a) - 1\n    while lo < hi:\n        pivot, border = a[hi], lo\n        for i in range(lo, hi):\n            if a[i] < pivot:\n                a[i], a[border] = a[border], a[i]\n                border += 1\n        a[border], a[hi] = a[hi], a[border]\n        if border == k:\n            break\n        if border < k:\n            lo = border + 1            # the answer is on the right\n        else:\n            hi = border - 1            # the answer is on the left\n    return a[k]\n",
+      "sample_call": "kth_smallest([7, 2, 9, 4, 6, 3], 3)",
+      "expected": 4
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "This is the average: each round drops about half of the items, so the work is n + n/2 + n/4 + ..., less than 2n. The worst case is O(n^2) when every pivot is the smallest or largest item."
+    },
+    "pitfalls": [
+      "A fixed pivot on a sorted list: O(n^2). Swap a random item to the end before the partition.",
+      "Mixing up k and the index: the k-th smallest is at index k - 1, the k-th largest at index n - k.",
+      "Changing k when you go right: here the indexes are absolute, so k stays the same."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        7,
+        2,
+        9,
+        4,
+        6,
+        3
+      ],
+      "steps": [
+        {
+          "note": "The third smallest belongs at index two. Our first pivot is the last number, three.",
+          "pointers": {
+            "pivot": 5
+          },
+          "highlight": [
+            5
+          ],
+          "vars": {
+            "k": 2
+          },
+          "window": [
+            0,
+            5
+          ]
+        },
+        {
+          "note": "Only two is smaller than three. After the split, the three stands at index one.",
+          "array": [
+            2,
+            3,
+            9,
+            4,
+            6,
+            7
+          ],
+          "pointers": {
+            "pivot": 1
+          },
+          "highlight": [
+            1
+          ]
+        },
+        {
+          "note": "One is before two. So the answer is on the right, and we can forget the left side.",
+          "pointers": {
+            "pivot": null
+          },
+          "window": [
+            2,
+            5
+          ],
+          "done": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "New pivot, seven. Four and six are smaller. Nine is not.",
+          "pointers": {
+            "pivot": 5
+          },
+          "highlight": [
+            5
+          ]
+        },
+        {
+          "note": "Now seven stands at index four. That is too far. So we keep only what is left of it.",
+          "array": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            9
+          ],
+          "pointers": {
+            "pivot": 4
+          },
+          "window": [
+            2,
+            3
+          ],
+          "highlight": [
+            4
+          ]
+        },
+        {
+          "note": "Two numbers remain. The pivot six stays at index three, still one too far.",
+          "pointers": {
+            "pivot": 3
+          },
+          "highlight": [
+            3
+          ],
+          "window": [
+            2,
+            3
+          ]
+        },
+        {
+          "note": "Only index two is left. The answer is four.",
+          "pointers": {
+            "pivot": null
+          },
+          "window": [
+            2,
+            2
+          ],
+          "done": [
+            2
+          ],
+          "output": 4
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Kth Largest Element in an Array",
+      "source": "LeetCode 215",
+      "how": "Look for index n - k in sorted order."
+    },
+    {
+      "name": "K Closest Points to Origin",
+      "source": "LeetCode 973",
+      "how": "Partition by distance; the first k places are the answer."
+    },
+    {
+      "name": "Top K Frequent Elements",
+      "source": "LeetCode 347",
+      "how": "Partition the different values by their count."
+    },
+    {
+      "name": "Wiggle Sort II",
+      "source": "LeetCode 324",
+      "how": "Find the median first, then place smaller and larger values in turn."
+    }
+  ],
+  "related": [
+    "quick-sort",
+    "top-k",
+    "binary-search-index"
+  ]
+}

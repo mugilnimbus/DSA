@@ -1,6 +1,6 @@
 /* Draws the pictures of the reels. A node's JSON holds only data:
-     animation = { kind, caption?, input, steps: [step, ...] }
-   kinds: array, bits, grid, tree, graph, linked-list, dp, intervals.
+     animation = { kind, caption?, names?, input, steps: [step, ...] }; names renames side panels, e.g. { map: 'Buckets' }
+   kinds: array, bits, grid, tree, graph, linked-list, dp, intervals, points.
    Step fields named in CARRY keep their value until a later step changes them;
    the other fields (highlight, done, cells, cell, deps, edges, aux_highlight) show for one step only.
    update() changes a drawing in place, so boxes stay, pointers slide and changed values pop.
@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   const CARRY = ['array', 'grid', 'next', 'intervals', 'dp', 'pointers', 'window', 'visited', 'labels', 'aux',
-    'vars', 'stack', 'queue', 'heap', 'map', 'output'];
+    'vars', 'stack', 'queue', 'heap', 'map', 'output', 'tree', 'graph', 'weights', 'lines', 'sweep'];
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = v => {
@@ -31,6 +31,8 @@
       s.next = (inp && inp.next) ? inp.next.slice() : vals.map((_, i) => (i + 1 < vals.length ? i + 1 : null));
     }
     if (k === 'grid') s.grid = (inp || []).map(r => (typeof r === 'string' ? r.split('') : r.slice()));
+    if (k === 'tree') s.tree = inp;
+    if (k === 'graph') s.graph = inp;
     if (k === 'intervals') s.intervals = (inp || []).map(x => x.slice());
     return s;
   }
@@ -41,6 +43,7 @@
       const f = {};
       CARRY.forEach(key => { f[key] = key in step ? step[key] : cur[key]; });
       ['highlight', 'done', 'cells', 'cell', 'deps', 'edges', 'aux_highlight', 'note'].forEach(key => { f[key] = step[key]; });
+      f.names = anim.names || {};
       cur = f;
       return f;
     });
@@ -142,7 +145,7 @@
     const colLabels = inp.cols || [];
     if (!twoD) {
       const head = `<tr><th></th>${dp.map((_, i) => `<th>${esc(colLabels[i] ?? i)}</th>`).join('')}</tr>`;
-      return `<table class="dp"><thead>${head}</thead><tbody><tr><th>dp</th>${dp.map((v, i) => cellHtml(v, [i])).join('')}</tr></tbody></table>${auxRow(f)}`;
+      return `<table class="dp"><thead>${head}</thead><tbody><tr><th>${esc(inp.name ?? 'dp')}</th>${dp.map((v, i) => cellHtml(v, [i])).join('')}</tr></tbody></table>${auxRow(f)}`;
     }
     const rowLabels = inp.rows || [];
     const width = Math.max(...dp.map(r => r.length));
@@ -180,8 +183,15 @@
       <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="l-head"/></marker></defs>${svg}</svg>`;
   }
 
-  function renderTree(f, anim) {
-    const { nodes, root } = parseTree(anim.input);
+  /* A node is a circle; a long name gets a pill. */
+  const wide = v => fmt(v).length > 3;
+  function nodeShape(cls, x, y, r, v) {
+    const w = Math.max(r * 2, fmt(v).length * 8.6 + 14);
+    return `<rect class="t-node ${cls}" x="${x - w / 2}" y="${y - r}" width="${w}" height="${r * 2}" rx="${r}"/><text class="t-val" x="${x}" y="${y + 5}">${esc(fmt(v))}</text>`;
+  }
+
+  function renderTree(f) {
+    const { nodes, root } = parseTree(f.tree);
     if (root === null) return '<p class="muted">Empty tree</p>';
     const pos = {}; let order = 0, maxDepth = 0;
     (function walk(id, d) {
@@ -191,7 +201,7 @@
       pos[id] = { x: order++, y: d }; maxDepth = Math.max(maxDepth, d);
       walk(nd.right, d + 1);
     })(root, 0);
-    const DX = 43, DY = 66, R = 19, PAD = 26;
+    const DX = nodes.some(n => n && wide(n.value)) ? 58 : 43, DY = 66, R = 19, PAD = 26;
     const px = id => PAD + pos[id].x * DX, py = id => PAD + 8 + pos[id].y * DY;
     const ptr = pointerMap(f.pointers);
     let edges = '', circles = '';
@@ -207,8 +217,8 @@
       if (!nd) return;
       const id = nd.id;
       const cls = has(f.highlight, id) ? 'hl' : has(f.done, id) ? 'done' : has(f.visited, id) ? 'visited' : '';
-      circles += `<circle class="t-node ${cls}" cx="${px(id)}" cy="${py(id)}" r="${R}"/>
-        <text class="t-val" x="${px(id)}" y="${py(id) + 5}">${esc(fmt(nd.value))}</text>`;
+      const col = f.labels && f.labels[id]; // red-black trees
+      circles += nodeShape(cls + (col === 'red' || col === 'black' ? ` is-${col}` : ''), px(id), py(id), R, nd.value);
       const names = ptr.get(JSON.stringify(id)) || [];
       if (names.length) circles += `<text class="t-ptr" data-p="${esc(names[0])}" x="${px(id) + R + 4}" y="${py(id) - R + 4}">${esc(names.join(', '))}</text>`;
       const lab = f.labels && (f.labels[id] ?? f.labels[String(id)]);
@@ -218,10 +228,11 @@
     return `<svg class="t-svg" viewBox="0 0 ${w} ${h}" style="max-width:${w}px">${edges}${circles}</svg>`;
   }
 
-  function renderGraph(f, anim) {
-    const g = anim.input || {};
+  function renderGraph(f) {
+    const g = f.graph || {};
     const ids = g.nodes || [];
     const n = ids.length, W = 360, H = 260, R = 18;
+    const twin = new Set((g.edges || []).map(([a, b]) => JSON.stringify([a, b])));
     const P = {};
     ids.forEach((id, i) => {
       const given = g.pos && g.pos[id];
@@ -230,24 +241,50 @@
     });
     const ptr = pointerMap(f.pointers);
     let out = '';
-    (g.edges || []).forEach(e => {
-      const [u, v, w] = e; if (!P[u] || !P[v]) return;
+    (g.edges || []).forEach((e, i) => {
+      const [u, v] = e, w = f.weights ? f.weights[i] : e[2]; if (!P[u] || !P[v]) return;
+      if (same(u, v)) { // a loop back to the same node
+        const { x, y } = P[u];
+        out += `<path class="gr-edge${has(f.edges, [u, v]) ? ' hot' : ''}" fill="none" d="M${x - 8} ${y - R} C${x - 26} ${y - R - 34} ${x + 26} ${y - R - 34} ${x + 8} ${y - R - 3}"${g.directed ? ' marker-end="url(#gah)"' : ''}/>`;
+        if (w !== undefined && w !== null) out += `<text class="gr-w" x="${x}" y="${y - R - 28}">${esc(fmt(w))}</text>`;
+        return;
+      }
       const hot = has(f.edges, [u, v]) || (!g.directed && has(f.edges, [v, u]));
       const dx = P[v].x - P[u].x, dy = P[v].y - P[u].y, len = Math.hypot(dx, dy) || 1;
       const x2 = P[v].x - (dx / len) * (R + 3), y2 = P[v].y - (dy / len) * (R + 3);
-      out += `<line class="gr-edge${hot ? ' hot' : ''}" x1="${P[u].x}" y1="${P[u].y}" x2="${g.directed ? x2 : P[v].x}" y2="${g.directed ? y2 : P[v].y}"${g.directed ? ' marker-end="url(#gah)"' : ''}/>`;
-      if (w !== undefined) out += `<text class="gr-w" x="${(P[u].x + P[v].x) / 2 + (dy / len) * 9}" y="${(P[u].y + P[v].y) / 2 - (dx / len) * 9 + 4}">${esc(fmt(w))}</text>`;
+      const off = g.directed && twin.has(JSON.stringify([v, u])) ? 6 : 0, ox = (dy / len) * off, oy = (-dx / len) * off; // both directions: two lines side by side
+      out += `<line class="gr-edge${hot ? ' hot' : ''}" x1="${P[u].x + ox}" y1="${P[u].y + oy}" x2="${(g.directed ? x2 : P[v].x) + ox}" y2="${(g.directed ? y2 : P[v].y) + oy}"${g.directed ? ' marker-end="url(#gah)"' : ''}/>`;
+      if (w !== undefined && w !== null) out += `<text class="gr-w" x="${P[u].x + dx * 0.45 + (dy / len) * (9 + off + fmt(w).length)}" y="${P[u].y + dy * 0.45 - (dx / len) * (9 + off) + 4}">${esc(fmt(w))}</text>`;
     });
     ids.forEach(id => {
       const cls = has(f.highlight, id) ? 'hl' : has(f.done, id) ? 'done' : has(f.visited, id) ? 'visited' : '';
-      out += `<circle class="t-node ${cls}" cx="${P[id].x}" cy="${P[id].y}" r="${R}"/><text class="t-val" x="${P[id].x}" y="${P[id].y + 5}">${esc(fmt(id))}</text>`;
+      out += nodeShape(cls, P[id].x, P[id].y, R, id);
       const lab = f.labels && (f.labels[id] ?? f.labels[String(id)]);
       if (lab !== undefined && lab !== null) out += `<text class="t-lab" x="${P[id].x}" y="${P[id].y + R + 14}">${esc(fmt(lab))}</text>`;
       const names = ptr.get(JSON.stringify(id)) || [];
       if (names.length) out += `<text class="t-ptr" data-p="${esc(names[0])}" x="${P[id].x + R + 3}" y="${P[id].y - R + 2}">${esc(names.join(', '))}</text>`;
     });
     return `<svg class="t-svg" viewBox="0 0 ${W} ${H}" style="max-width:${W}px">
-      <defs><marker id="gah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="l-head"/></marker></defs>${out}</svg>`;
+      <defs><marker id="gah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="l-head"/></marker></defs>${out}</svg>`;
+  }
+
+  /* Points on a plane, y up. lines join points by index; sweep is the x of a vertical line. */
+  function renderPoints(f, anim) {
+    const pts = anim.input || [], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys), sx = Math.max(...xs) - x0 || 1, sy = Math.max(...ys) - y0 || 1;
+    const K = Math.min(330 / sx, 240 / sy), PAD = 30, W = sx * K + PAD * 2, H = sy * K + PAD * 2;
+    const X = v => PAD + (v - x0) * K, Y = v => H - PAD - (v - y0) * K, ptr = pointerMap(f.pointers);
+    const seg = (l, c) => `<line class="gr-edge${c}" x1="${X(pts[l[0]][0])}" y1="${Y(pts[l[0]][1])}" x2="${X(pts[l[1]][0])}" y2="${Y(pts[l[1]][1])}"/>`;
+    let out = `<rect class="pt-plane" x="2" y="2" width="${W - 4}" height="${H - 4}" rx="10"/>`;
+    if (typeof f.sweep === 'number') out += `<line class="pt-sweep" x1="${X(f.sweep)}" y1="6" x2="${X(f.sweep)}" y2="${H - 6}"/>`;
+    out += (f.lines || []).map(l => seg(l, '')).join('') + (f.edges || []).map(l => seg(l, ' hot')).join('');
+    pts.forEach((p, i) => {
+      const cls = has(f.highlight, i) ? 'hl' : has(f.done, i) ? 'done' : has(f.visited, i) ? 'visited' : '';
+      const x = X(p[0]), y = Y(p[1]), names = ptr.get(JSON.stringify(i)) || [], lab = f.labels && f.labels[String(i)];
+      out += `<circle class="t-node pt ${cls}" cx="${x}" cy="${y}" r="8"/><text class="t-lab" x="${x}" y="${y + 21}">${esc(lab !== undefined && lab !== null ? fmt(lab) : `${p[0]},${p[1]}`)}</text>`;
+      if (names.length) out += `<text class="t-ptr" data-p="${esc(names[0])}" x="${x + 11}" y="${y - 7}">${esc(names.join(', '))}</text>`;
+    });
+    return `<svg class="t-svg" viewBox="0 0 ${W} ${H}" style="max-width:${W}px">${out}</svg>`;
   }
 
   function renderIntervals(f) {
@@ -266,22 +303,22 @@
     return `<svg class="t-svg" viewBox="0 0 ${W + L + 16} ${h}" style="max-width:${W + L + 16}px">${out}</svg>`;
   }
 
-  const RENDER = { array: renderArray, bits: renderBits, grid: renderGrid, dp: renderDp, 'linked-list': renderList, tree: renderTree, graph: renderGraph, intervals: renderIntervals };
+  const RENDER = { array: renderArray, bits: renderBits, grid: renderGrid, dp: renderDp, 'linked-list': renderList, tree: renderTree, graph: renderGraph, intervals: renderIntervals, points: renderPoints };
 
   /* ---------- side panels ---------- */
   function sidePanels(f) {
-    const parts = [];
+    const parts = [], name = (key, usual) => (f.names && f.names[key] ? esc(f.names[key]) : usual);
     if (f.vars && Object.keys(f.vars).length) parts.push(`<div class="s-box"><h5>Variables</h5><div class="s-vars">${Object.entries(f.vars).map(([k, v]) => `<span class="s-var"><b>${esc(k)}</b> = ${esc(fmt(v))}</span>`).join('')}</div></div>`);
-    if (Array.isArray(f.stack)) parts.push(`<div class="s-box"><h5>Stack <span class="muted">(top first)</span></h5><div class="s-stack">${f.stack.length ? f.stack.slice().reverse().map(v => `<span class="s-item">${esc(fmt(v))}</span>`).join('') : '<span class="muted small">empty</span>'}</div></div>`);
-    if (Array.isArray(f.queue)) parts.push(`<div class="s-box"><h5>Queue <span class="muted">(front first)</span></h5><div class="s-queue">${f.queue.length ? f.queue.map(v => `<span class="s-item">${esc(fmt(v))}</span>`).join('') : '<span class="muted small">empty</span>'}</div></div>`);
+    if (Array.isArray(f.stack)) parts.push(`<div class="s-box"><h5>${name('stack', 'Stack <span class="muted">(top first)</span>')}</h5><div class="s-stack">${f.stack.length ? f.stack.slice().reverse().map(v => `<span class="s-item">${esc(fmt(v))}</span>`).join('') : '<span class="muted small">empty</span>'}</div></div>`);
+    if (Array.isArray(f.queue)) parts.push(`<div class="s-box"><h5>${name('queue', 'Queue <span class="muted">(front first)</span>')}</h5><div class="s-queue">${f.queue.length ? f.queue.map(v => `<span class="s-item">${esc(fmt(v))}</span>`).join('') : '<span class="muted small">empty</span>'}</div></div>`);
     if (Array.isArray(f.heap)) {
       const sorted = f.heap.slice().sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
       const numeric = f.heap.every(v => typeof v === 'number');
       const items = numeric ? f.heap.slice().sort((a, b) => a - b) : sorted;
-      parts.push(`<div class="s-box"><h5>Heap <span class="muted">(smallest first)</span></h5><div class="s-queue">${items.length ? items.map(v => `<span class="s-item">${esc(fmt(v))}</span>`).join('') : '<span class="muted small">empty</span>'}</div></div>`);
+      parts.push(`<div class="s-box"><h5>${name('heap', 'Heap <span class="muted">(smallest first)</span>')}</h5><div class="s-queue">${items.length ? items.map(v => `<span class="s-item">${esc(fmt(v))}</span>`).join('') : '<span class="muted small">empty</span>'}</div></div>`);
     }
-    if (f.map && typeof f.map === 'object') parts.push(`<div class="s-box"><h5>Map</h5><div class="s-map">${Object.keys(f.map).length ? Object.entries(f.map).map(([k, v]) => `<span class="s-kv"><b>${esc(k)}</b>${v === true ? '' : ` → ${esc(fmt(v))}`}</span>`).join('') : '<span class="muted small">empty</span>'}</div></div>`);
-    if (f.output !== undefined && f.output !== null) parts.push(`<div class="s-box"><h5>Answer so far</h5><code class="s-out">${esc(fmt(f.output))}</code></div>`);
+    if (f.map && typeof f.map === 'object') parts.push(`<div class="s-box"><h5>${name('map', 'Map')}</h5><div class="s-map">${Object.keys(f.map).length ? Object.entries(f.map).map(([k, v]) => `<span class="s-kv"><b>${esc(k)}</b>${v === true ? '' : ` → ${esc(fmt(v))}`}</span>`).join('') : '<span class="muted small">empty</span>'}</div></div>`);
+    if (f.output !== undefined && f.output !== null) parts.push(`<div class="s-box"><h5>${name('output', 'Answer so far')}</h5><code class="s-out">${esc(fmt(f.output))}</code></div>`);
     return parts.join('');
   }
 

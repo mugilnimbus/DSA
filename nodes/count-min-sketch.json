@@ -1,0 +1,305 @@
+{
+  "id": "count-min-sketch",
+  "title": "Count-min sketch",
+  "path": [
+    "dsa",
+    "structures",
+    "count-min-sketch"
+  ],
+  "summary": "Count events of a huge stream in a small table; the smallest of a key's counters is the best estimate.",
+  "core_problem": {
+    "what_it_solves": "A stream delivers billions of events and you want to know how often each address, word or product appears. One counter per key would need too much memory. A count-min sketch uses one small table for all keys. Keys may share a counter, so a counter can be too high, but never too low. With several rows and different hash functions, one of the counters is probably close.",
+    "signals": [
+      "how often does this key appear in a huge stream?",
+      "find the most frequent items with little memory",
+      "an estimate that is slightly too high is acceptable",
+      "combine the counts of several machines"
+    ],
+    "brute_force": "Keep a hash map with one counter per key: exact, but its size grows with the number of different keys."
+  },
+  "general_solution": {
+    "idea": "The table has d rows with w counters each, and every row has its own hash function. An event adds one to one counter in each row. To estimate a key, read its counter in every row and take the smallest. Other keys can only have added to a counter, so every counter is at least the true count, and the smallest one has the fewest foreign events.",
+    "state": [
+      {
+        "name": "table",
+        "meaning": "d rows of w counters"
+      },
+      {
+        "name": "h1, h2, ...",
+        "meaning": "one hash function per row"
+      }
+    ],
+    "steps": [
+      "Choose the width for the error and the number of rows for the certainty.",
+      "For each event, add one to its counter in every row.",
+      "To estimate, read the key's counters in all rows.",
+      "Return the smallest one."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def places(key, width):\n    # One simple hash function per row. Real sketches use stronger ones.\n    return [key % width, key // width % width]\n\ndef estimate(stream, asked, width=5):\n    table = [[0] * width for _ in range(2)]\n    for key in stream:\n        for row, p in enumerate(places(key, width)):\n            table[row][p] += 1\n    return [min(table[row][p] for row, p in enumerate(places(key, width))) for key in asked]\n",
+      "sample_call": "estimate([7, 3, 7, 12, 7], [7, 12])",
+      "expected": [
+        3,
+        1
+      ]
+    },
+    "complexity": {
+      "time": "O(d)",
+      "space": "O(d * w)",
+      "why": "This is the cost of one event or one question: d hash values and d counters. The table has a fixed size, whatever the number of keys."
+    },
+    "pitfalls": [
+      "Taking the average of the counters: every counter is too high or exact, so the smallest is the best.",
+      "Rare keys: the error depends on the total number of events, so small counts can be far off.",
+      "The same hash function in every row: the same keys would then collide everywhere."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "hash 1",
+          "hash 2"
+        ],
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "steps": [
+        {
+          "note": "Two rows with five counters. Each row has its own hash function.",
+          "dp": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "cell": [
+            0,
+            0
+          ],
+          "deps": [
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "note": "The number seven comes in. It adds one in the first row, and one in the second row.",
+          "dp": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "cell": [
+            0,
+            2
+          ],
+          "deps": [
+            [
+              1,
+              1
+            ]
+          ],
+          "vars": {
+            "event": 7
+          }
+        },
+        {
+          "note": "Then a three. It uses two other counters.",
+          "dp": [
+            [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "cell": [
+            0,
+            3
+          ],
+          "deps": [
+            [
+              1,
+              0
+            ]
+          ],
+          "vars": {
+            "event": 3
+          }
+        },
+        {
+          "note": "Seven again. Its two counters go up to two.",
+          "dp": [
+            [
+              0,
+              0,
+              2,
+              1,
+              0
+            ],
+            [
+              1,
+              2,
+              0,
+              0,
+              0
+            ]
+          ],
+          "cell": [
+            0,
+            2
+          ],
+          "deps": [
+            [
+              1,
+              1
+            ]
+          ],
+          "vars": {
+            "event": 7
+          }
+        },
+        {
+          "note": "Now twelve. In the first row, it shares a counter with seven. In the second row, it does not.",
+          "dp": [
+            [
+              0,
+              0,
+              3,
+              1,
+              0
+            ],
+            [
+              1,
+              2,
+              1,
+              0,
+              0
+            ]
+          ],
+          "cell": [
+            0,
+            2
+          ],
+          "deps": [
+            [
+              1,
+              2
+            ]
+          ],
+          "vars": {
+            "event": 12
+          }
+        },
+        {
+          "note": "And one more seven.",
+          "dp": [
+            [
+              0,
+              0,
+              4,
+              1,
+              0
+            ],
+            [
+              1,
+              3,
+              1,
+              0,
+              0
+            ]
+          ],
+          "cell": [
+            0,
+            2
+          ],
+          "deps": [
+            [
+              1,
+              1
+            ]
+          ],
+          "vars": {
+            "event": 7
+          }
+        },
+        {
+          "note": "How often did we see seven? The rows say four and three. The smaller one is right. Sharing can only make a counter too high.",
+          "cell": [
+            1,
+            1
+          ],
+          "deps": [
+            [
+              0,
+              2
+            ]
+          ],
+          "vars": {
+            "ask": 7
+          },
+          "output": 3
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Top k words in a stream",
+      "source": "Classic",
+      "how": "A sketch for the counts plus a heap of size k."
+    },
+    {
+      "name": "Detect addresses that send too many requests",
+      "source": "Classic",
+      "how": "Block a key when its estimate passes a limit."
+    },
+    {
+      "name": "Top K Frequent Elements",
+      "source": "LeetCode 347",
+      "how": "With little data an exact hash map is better."
+    }
+  ],
+  "related": [
+    "bloom-filter",
+    "hash-table",
+    "majority-vote",
+    "top-k"
+  ]
+}

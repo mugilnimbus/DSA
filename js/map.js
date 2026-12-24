@@ -1,7 +1,7 @@
 /* The home page: DSA drawn as a metro map. Each branch of the tree is a numbered line, each pattern a stop.
    A wide screen folds a line back and forth like a snake, so nothing needs dragging or zooming. A phone
    shows each line as a list that opens. Choosing a stop fills the card and draws its transfers: dashed
-   links to the related patterns on other lines.
+   links to the related patterns nearby.
    Exposes window.DsaMap = { mount(el, ctx) } where ctx is
      { tree, written, seconds(id), load(id) -> Promise<page>, watch(id), href(id), seen:Set, store }. */
 (function () {
@@ -103,13 +103,14 @@
       drawTransfers();
     }
 
+    // Only to stops nearby: a long link would cross the names of other lines. The card lists all of them.
     function drawTransfers() {
       over.innerHTML = '';
       if (!chosen || el.firstElementChild.classList.contains('phone')) return;
       const base = board.getBoundingClientRect();
       const spot = id => { const d = el.querySelector(`.stop[data-id="${id}"]:not([hidden]) .dot`); if (!d) return null; const r = d.getBoundingClientRect(); return [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top]; };
       const from = spot(chosen); if (!from) return;
-      over.innerHTML = links.map(spot).filter(Boolean).map(([x, y]) => {
+      over.innerHTML = links.map(spot).filter(p => p && Math.abs(p[1] - from[1]) < 360).map(([x, y]) => {
         const [a, b] = from, bend = Math.abs(y - b) < 30 ? -56 : 0, my = (b + y) / 2 + bend;
         return `<path d="M${a} ${b} C${a} ${my} ${x} ${my} ${x} ${y}"/>`;
       }).join('');

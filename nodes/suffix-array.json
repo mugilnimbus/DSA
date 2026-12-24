@@ -1,0 +1,232 @@
+{
+  "id": "suffix-array",
+  "title": "Suffix array",
+  "path": [
+    "dsa",
+    "strings",
+    "suffix-array"
+  ],
+  "summary": "Sort all endings of a text; every substring then sits at the front of some neighbours in that order.",
+  "core_problem": {
+    "what_it_solves": "You want to answer many questions about one text: does this word occur, how often, what is the longest repeated part? Each search from scratch reads the whole text. Every substring is the beginning of some ending (suffix) of the text. If all endings are sorted, those that start with your word stand next to each other, and binary search finds them.",
+    "signals": [
+      "many searches in one fixed text",
+      "longest repeated substring",
+      "number of different substrings",
+      "longest common substring of two long texts",
+      "the smallest or k-th smallest ending"
+    ],
+    "brute_force": "Sort the endings by comparing them letter by letter: O(n^2 log n) for repetitive texts."
+  },
+  "general_solution": {
+    "idea": "First rank every position by its first letter. Then double the length: the first 2k letters from i are described by the pair rank[i], rank[i + k]. Sort by these pairs and give new ranks. After each round the order is right for twice as many letters, so about log2(n) rounds are enough. The array stores only the start positions, not the endings.",
+    "state": [
+      {
+        "name": "sa",
+        "meaning": "start positions of the endings, in sorted order"
+      },
+      {
+        "name": "rank",
+        "meaning": "the place of each ending, judged by its first k letters"
+      },
+      {
+        "name": "k",
+        "meaning": "how many letters the ranks cover now"
+      }
+    ],
+    "steps": [
+      "Rank all positions by their letter.",
+      "Sort the positions by the pair rank[i], rank[i + k].",
+      "Give new ranks; equal pairs get the same rank.",
+      "Double k and repeat until all ranks differ.",
+      "Use binary search on the sorted endings to find a word."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def suffix_array(s):\n    n = len(s)\n    rank, k = [ord(ch) for ch in s], 1\n    while True:\n        pair = [(rank[i], rank[i + k] if i + k < n else -1) for i in range(n)]\n        sa = sorted(range(n), key=lambda i: pair[i])\n        rank = [0] * n\n        for a, b in zip(sa, sa[1:]):             # equal pairs share a rank\n            rank[b] = rank[a] + (pair[a] != pair[b])\n        if n == 0 or rank[sa[-1]] == n - 1:      # all ranks differ\n            return sa\n        k *= 2\n",
+      "sample_call": "suffix_array(\"banana\")",
+      "expected": [
+        5,
+        3,
+        1,
+        0,
+        4,
+        2
+      ]
+    },
+    "complexity": {
+      "time": "O(n log^2 n)",
+      "space": "O(n)",
+      "why": "The covered length doubles, so there are about log2(n) rounds, and each sorts n pairs in O(n log n). With radix sort for the pairs the total is O(n log n). Only positions, ranks and pairs are stored."
+    },
+    "pitfalls": [
+      "Storing the endings themselves: that needs O(n^2) memory. Store start positions.",
+      "No value past the end: a shorter ending comes first, so use -1 there.",
+      "Joining two texts without a separator: use a character that occurs in neither."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": "banana",
+      "steps": [
+        {
+          "note": "The word banana has six endings, one from each position. We begin by ranking the single letters. a is zero, b is one, n is two.",
+          "aux": {
+            "name": "rank",
+            "values": [
+              1,
+              0,
+              2,
+              0,
+              2,
+              0
+            ]
+          },
+          "aux_highlight": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "note": "Now two letters. Position five is just an a, with nothing after it. That comes before a n. So it gets rank zero.",
+          "highlight": [
+            5
+          ],
+          "aux": {
+            "name": "rank",
+            "values": [
+              2,
+              1,
+              3,
+              1,
+              3,
+              0
+            ]
+          },
+          "aux_highlight": [
+            5
+          ]
+        },
+        {
+          "note": "Positions one and three both start with a n. They still share a rank.",
+          "highlight": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "aux_highlight": [
+            1,
+            3
+          ]
+        },
+        {
+          "note": "For four letters, we only combine two old ranks. The one here, and the one two places further. No letters needed.",
+          "highlight": [
+            1,
+            3
+          ],
+          "aux_highlight": [
+            1,
+            3
+          ],
+          "vars": {
+            "position 1": "1, 1",
+            "position 3": "1, 0"
+          }
+        },
+        {
+          "note": "Position three wins against position one. Now all ranks are different, so the endings are sorted.",
+          "aux": {
+            "name": "rank",
+            "values": [
+              3,
+              2,
+              5,
+              1,
+              4,
+              0
+            ]
+          },
+          "aux_highlight": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "vars": {}
+        },
+        {
+          "note": "In sorted order, the endings start at five, three, one, zero, four and two. That is the suffix array.",
+          "aux": {
+            "name": "sa",
+            "values": [
+              5,
+              3,
+              1,
+              0,
+              4,
+              2
+            ]
+          },
+          "aux_highlight": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "note": "Where is ana? All endings that start with it stand side by side. Binary search finds them. Positions three and one.",
+          "aux_highlight": [
+            1,
+            2
+          ],
+          "done": [
+            1,
+            3
+          ],
+          "output": [
+            3,
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Longest Duplicate Substring",
+      "source": "LeetCode 1044",
+      "how": "The longest common beginning of two neighbours in the array."
+    },
+    {
+      "name": "Number of distinct substrings",
+      "source": "Classic",
+      "how": "All substrings minus the sum of common beginnings of neighbours."
+    },
+    {
+      "name": "Last Substring in Lexicographical Order",
+      "source": "LeetCode 1163",
+      "how": "The last entry of the suffix array."
+    },
+    {
+      "name": "Longest common substring of two texts",
+      "source": "Classic",
+      "how": "Join them and compare neighbours from different texts."
+    }
+  ],
+  "related": [
+    "suffix-automaton",
+    "radix-sort",
+    "sparse-table",
+    "binary-search-index"
+  ]
+}

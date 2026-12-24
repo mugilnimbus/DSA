@@ -1,0 +1,281 @@
+{
+  "id": "min-cut",
+  "title": "Minimum cut",
+  "path": [
+    "dsa",
+    "graphs",
+    "flow-matching",
+    "min-cut"
+  ],
+  "summary": "The cheapest edges that separate source and sink cost exactly as much as the maximum flow.",
+  "core_problem": {
+    "what_it_solves": "You want to separate two points of a network as cheaply as possible: block roads, cut cables, or split a picture into front and back. Every edge has a price, and there are very many sets of edges. The maximum flow gives the answer. All flow must pass every cut, so no cut can be cheaper than the flow, and one cut is exactly as cheap.",
+    "signals": [
+      "separate two points at the lowest cost",
+      "the weakest place of a network",
+      "choose a side for every item; splitting certain pairs costs something",
+      "projects with profits and required tools"
+    ],
+    "brute_force": "Try every way to put the nodes on the two sides: 2^(V-2) splits."
+  },
+  "general_solution": {
+    "idea": "Compute the maximum flow. Then start at the source and follow only edges with room left. The nodes you reach form one side and all others the other side. Every edge from the first side to the second is full, otherwise its end would have been reached. So the capacities of these edges add up to the flow, and they are a cheapest cut.",
+    "state": [
+      {
+        "name": "room",
+        "meaning": "what is left on each edge after the maximum flow"
+      },
+      {
+        "name": "side",
+        "meaning": "the nodes that the source can still reach"
+      }
+    ],
+    "steps": [
+      "Compute the maximum flow.",
+      "Search from the source over edges with room left.",
+      "Mark all nodes that are reached.",
+      "The cut consists of the edges from marked to unmarked nodes."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import deque\n\ndef min_cut(n, edges, source, sink):\n    room = [[0] * n for _ in range(n)]\n    for u, v, cap in edges:\n        room[u][v] += cap\n\n    def search():                            # shortest path over edges with room\n        came, queue = {source: None}, deque([source])\n        while queue:\n            u = queue.popleft()\n            for v in range(n):\n                if room[u][v] > 0 and v not in came:\n                    came[v] = u\n                    queue.append(v)\n        return came\n\n    flow = 0\n    while True:\n        came = search()\n        if sink not in came:\n            break\n        path, v = [], sink\n        while came[v] is not None:\n            path.append((came[v], v))\n            v = came[v]\n        sent = min(room[u][v] for u, v in path)\n        for u, v in path:\n            room[u][v] -= sent\n            room[v][u] += sent\n        flow += sent\n    cut = [[u, v] for u, v, _ in edges if u in came and v not in came]\n    return [flow, cut]\n",
+      "sample_call": "min_cut(4, [[0, 1, 5], [0, 2, 3], [1, 3, 2], [2, 3, 4], [1, 2, 1]], 0, 3)",
+      "expected": [
+        6,
+        [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(V^3 * E)",
+      "space": "O(V^2)",
+      "why": "Taking the shortest path each time needs at most O(V * E) rounds, and with a matrix each search costs O(V^2). With adjacency lists a search costs O(E), so the total is O(V * E^2). The final search is one more round."
+    },
+    "pitfalls": [
+      "Taking all full edges: an edge can be full without being in the cut. Only edges from the reached side to the other side count.",
+      "Counting edges in the opposite direction: they are free.",
+      "Something that must never be cut: give it an infinite capacity."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "directed": true,
+        "pos": {
+          "0": [
+            0,
+            0.5
+          ],
+          "1": [
+            0.5,
+            0
+          ],
+          "2": [
+            0.5,
+            1
+          ],
+          "3": [
+            1,
+            0.5
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "The numbers say how much each pipe can carry, and also what it costs to cut it.",
+          "highlight": [
+            0,
+            3
+          ]
+        },
+        {
+          "note": "First, fill the network. Two units along the top, and three along the bottom.",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "weights": [
+            "2/5",
+            "3/3",
+            "2/2",
+            "3/4",
+            "0/1"
+          ],
+          "vars": {
+            "flow": 5
+          }
+        },
+        {
+          "note": "One more unit fits through the middle. The maximum is six.",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "weights": [
+            "3/5",
+            "3/3",
+            "2/2",
+            "4/4",
+            "1/1"
+          ],
+          "vars": {
+            "flow": 6
+          }
+        },
+        {
+          "note": "Now start at the source again, and use only pipes that still have room. We get to one.",
+          "highlight": [
+            0,
+            1
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "From there, every pipe is full. So zero and one are the left side. Two and three are the right side.",
+          "highlight": [
+            0,
+            1
+          ],
+          "done": [
+            2,
+            3
+          ]
+        },
+        {
+          "note": "The pipes from left to right are the cut. Three plus two plus one. That is six, exactly the flow.",
+          "highlight": [
+            0,
+            1
+          ],
+          "done": [
+            2,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "output": 6
+        },
+        {
+          "note": "The last pipe on the right is full as well. But it is not in the cut, because both of its ends are on the same side.",
+          "done": [
+            2,
+            3
+          ],
+          "edges": [
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Minimum cut between two nodes",
+      "source": "Classic",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Splitting a picture into front and back",
+      "source": "Classic",
+      "how": "Neighbouring pixels are joined; cutting between similar ones is expensive."
+    },
+    {
+      "name": "Project selection",
+      "source": "Classic",
+      "how": "Profits hang on the source, costs on the sink; the cut is what you give up."
+    }
+  ],
+  "related": [
+    "max-flow",
+    "bipartite-matching",
+    "bridges"
+  ]
+}

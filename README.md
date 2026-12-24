@@ -2,13 +2,13 @@
 
 **Which pattern solves this problem, and why does it work?**
 
-DSA Explorer is a map of 52 data structure and algorithm patterns. Each one has a short video with voice, a plain explanation and Python code.
+DSA Explorer is a map of 158 data structure and algorithm patterns. Each one has a short video with voice, a plain explanation and Python code.
 
 ### [Open DSA Explorer](https://mugilnimbus.github.io/DSA/)
 
 It runs in the browser, on a phone or a computer. There is nothing to install and no account.
 
-![The home page: a metro map. Each topic is a coloured line, each pattern is a stop, and dashed links join related patterns](docs/images/home.jpg)
+![The home page: a metro map. Each topic is a coloured line, each pattern is a stop, and a card explains the chosen one](docs/images/home.jpg)
 
 ## What you get for each pattern
 
@@ -28,21 +28,26 @@ Each video follows the same order: the question, the slow way, the trick, how it
 | Branch | Examples |
 |---|---|
 | Linear data | Two pointers, sliding window, prefix sums, hashing |
-| Ordered search | Binary search on an index, binary search on the answer |
+| Strings | KMP, rolling hash, suffix array |
+| Sorting | Merge sort, quicksort, heapsort, radix sort |
+| Ordered search | Binary search on an index, binary search on the answer, quickselect |
 | Stacks and queues | Monotonic stack, monotonic deque, two heaps |
 | Linked lists | Fast and slow pointers, list reversal |
-| Trees | Depth-first and breadth-first search, lowest common ancestor |
-| Graphs | Graph traversal, shortest path, topological sort, union-find |
-| Recursion and search | Backtracking, divide and conquer |
-| Dynamic programming | 1-D, grids, two strings, knapsack, intervals |
-| Greedy | Greedy choices |
-| Bits and maths | XOR tricks, bitmasks, number theory |
+| Core structures | Hash table, binary heap, LRU cache, skip list |
+| Trees | Traversal, balanced trees, segment trees, queries on trees |
+| Graphs | Shortest paths, topological sort, cycles, flow, matching |
+| Recursion and search | Backtracking, divide and conquer, branch and bound |
+| Dynamic programming | 1-D, grids, knapsack, trees, bitmasks, faster transitions |
+| Greedy | Huffman coding, jobs with deadlines |
+| Bits and maths | XOR tricks, remainders, primes, counting, fast Fourier transform |
+| Geometry | Convex hull, segment intersection, sweep line |
+| Randomised | Reservoir sampling, fair shuffle |
 
 ## How to use it
 
 The home page is a metro map. Each topic is a line, and each pattern is a stop.
 
-1. Choose a stop. A card says what the pattern does, and dashed links show the related patterns.
+1. Choose a stop. A card says what the pattern does and lists the related patterns.
 2. Click **Watch** for the video, or **Read the page** for the explanation and the code.
 
 | To find a pattern | Do this |
@@ -95,7 +100,7 @@ Found a mistake? Open an issue with the name of the pattern.
 
 | Item | Use |
 |---|---|
-| Qwen (`qwen/qwen4-35b-a3b`) in LM Studio | Writes the generated pages |
+| Qwen (`qwen/qwen4-35b-a3b`) in LM Studio | Wrote part of the pages |
 | Kokoro (`hexgrad/Kokoro-82M`, voice `af_heart`) | Speaks the videos |
 | jsonschema | Checks the page files |
 | Source Sans 3, Source Serif 4, JetBrains Mono (Google Fonts) | Text and code fonts |

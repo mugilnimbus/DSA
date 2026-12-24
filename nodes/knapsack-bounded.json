@@ -1,0 +1,216 @@
+{
+  "id": "knapsack-bounded",
+  "title": "Bounded knapsack",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "knapsack",
+    "knapsack-bounded"
+  ],
+  "summary": "Each item exists a limited number of times: pack the copies into bundles of 1, 2, 4, ... and solve a 0/1 knapsack.",
+  "core_problem": {
+    "what_it_solves": "You fill a bag of limited capacity, and of each item there are only a few copies: three of this, one of that. You want the highest total value. Treating each copy as its own item works, but a count of a million makes a million items. Bundles of 1, 2, 4, 8 copies can express every number with only a few items.",
+    "signals": [
+      "a limited number of copies of each item",
+      "coins or notes with a limited supply",
+      "0/1 knapsack, but with large counts",
+      "pay an exact amount with what you have"
+    ],
+    "brute_force": "Turn every copy into its own item: O(total copies * capacity)."
+  },
+  "general_solution": {
+    "idea": "A count of 13 becomes the bundles 1, 2, 4 and the rest 6. With these you can take any number of copies from 0 to 13, and never more. Each bundle is one item with a multiple of the weight and the value. It is used once or not at all, so the 0/1 knapsack solves the problem. The capacity runs from high to low, so that a bundle is not used twice.",
+    "state": [
+      {
+        "name": "best",
+        "meaning": "best[c] is the highest value with total weight at most c"
+      },
+      {
+        "name": "size",
+        "meaning": "how many copies the current bundle holds"
+      }
+    ],
+    "steps": [
+      "Take the next item and start with bundle size 1.",
+      "Make a bundle of min(size, copies left).",
+      "Run one round of 0/1 knapsack with the bundle, from the full capacity down.",
+      "Double the size and repeat until no copies are left."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def bounded_knapsack(items, capacity):\n    best = [0] * (capacity + 1)\n    for weight, value, count in items:\n        size = 1\n        while count > 0:\n            take = min(size, count)              # bundles of 1, 2, 4, ... and a rest\n            w, v = take * weight, take * value\n            for c in range(capacity, w - 1, -1):  # downward: each bundle once\n                best[c] = max(best[c], best[c - w] + v)\n            count -= take\n            size *= 2\n    return best[capacity]\n",
+      "sample_call": "bounded_knapsack([[2, 3, 3], [3, 5, 1]], 7)",
+      "expected": 11
+    },
+    "complexity": {
+      "time": "O(W * sum(log c))",
+      "space": "O(W)",
+      "why": "W is the capacity and c the number of copies of an item. Each item gives about log2(c) bundles, and each bundle walks once over the table. A monotonic deque removes the log factor."
+    },
+    "pitfalls": [
+      "Taking only powers of two: for 5 copies the bundles 1, 2, 4 allow 7. The last bundle must be the rest.",
+      "Walking the capacity upward: a bundle would be used several times.",
+      "Unlimited copies: that is the unbounded knapsack, which walks upward and needs no bundles."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "name": "best",
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "steps": [
+        {
+          "note": "The bag holds seven kilos. The first item weighs two, is worth three, and we have three of them.",
+          "dp": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "vars": {
+            "copies": 3
+          }
+        },
+        {
+          "note": "The first bundle is one copy. Two kilos, worth three. Wherever it fits, the value is three.",
+          "dp": [
+            0,
+            0,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "cell": [
+            7
+          ],
+          "deps": [
+            [
+              5
+            ]
+          ],
+          "vars": {
+            "bundle": "1 copy: 2 kg, 3"
+          }
+        },
+        {
+          "note": "The second bundle holds two copies. Four kilos, worth six. At seven kilos, we add it to the best of three kilos. That is nine.",
+          "dp": [
+            0,
+            0,
+            3,
+            3,
+            6,
+            6,
+            9,
+            9
+          ],
+          "cell": [
+            7
+          ],
+          "deps": [
+            [
+              3
+            ]
+          ],
+          "vars": {
+            "bundle": "2 copies: 4 kg, 6"
+          }
+        },
+        {
+          "note": "One and two copies make zero, one, two or three. So two bundles cover all three copies.",
+          "dp": [
+            0,
+            0,
+            3,
+            3,
+            6,
+            6,
+            9,
+            9
+          ],
+          "cell": [
+            6
+          ],
+          "deps": [
+            [
+              2
+            ]
+          ],
+          "vars": {
+            "copies": "0, 1, 2 or 3"
+          }
+        },
+        {
+          "note": "The other item weighs three, is worth five, and there is only one. At seven kilos, we look at the best for four. Six plus five is eleven.",
+          "dp": [
+            0,
+            0,
+            3,
+            5,
+            6,
+            8,
+            9,
+            11
+          ],
+          "cell": [
+            7
+          ],
+          "deps": [
+            [
+              4
+            ]
+          ],
+          "vars": {
+            "bundle": "1 copy: 3 kg, 5"
+          }
+        },
+        {
+          "note": "Eleven is the best. Two copies of the first item, and one of the second.",
+          "cell": [
+            7
+          ],
+          "deps": [],
+          "output": 11
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Number of Ways to Earn Points",
+      "source": "LeetCode 2585",
+      "how": "Question types with limited counts; count the ways instead of the value."
+    },
+    {
+      "name": "Count of Sub-Multisets With Bounded Sum",
+      "source": "LeetCode 2902",
+      "how": "Limited copies of each number; count with a sliding sum."
+    },
+    {
+      "name": "Notes in a cash machine",
+      "source": "Classic",
+      "how": "Reach an amount with the notes that are left."
+    }
+  ],
+  "related": [
+    "knapsack-01",
+    "knapsack-unbounded",
+    "monotonic-deque"
+  ]
+}

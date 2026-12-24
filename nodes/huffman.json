@@ -1,0 +1,405 @@
+{
+  "id": "huffman",
+  "title": "Huffman coding",
+  "path": [
+    "dsa",
+    "greedy-methods",
+    "huffman"
+  ],
+  "summary": "Join the two rarest symbols again and again; frequent letters end up with short codes.",
+  "core_problem": {
+    "what_it_solves": "You want to store a text in as few bits as possible. With four letters, a fixed code needs 2 bits per letter. But if one letter is very frequent, it should get a shorter code and rare ones a longer code. No code may be the beginning of another one, or the bits could not be read back. Huffman's algorithm finds the best such code.",
+    "signals": [
+      "compress text with codes of different length",
+      "join two parts at a time, and each join costs their sum",
+      "connect ropes or merge files at the lowest total cost",
+      "a binary tree with the lowest weighted depth"
+    ],
+    "brute_force": "Try all binary trees with the letters as leaves: exponential."
+  },
+  "general_solution": {
+    "idea": "The two rarest letters can always be the deepest pair in a best tree: exchanging them with others would not make it cheaper. So join them into one new symbol whose count is their sum, and solve the smaller problem in the same way. A min-heap gives the two smallest each time. At the end there is one tree. Going left is a 0 and going right a 1, and the path to a letter is its code.",
+    "state": [
+      {
+        "name": "heap",
+        "meaning": "the parts that are not joined yet, smallest count first"
+      },
+      {
+        "name": "code",
+        "meaning": "the bits on the way from the root to each letter"
+      }
+    ],
+    "steps": [
+      "Count the letters and put them into a min-heap.",
+      "Take the two smallest parts out.",
+      "Join them under a new node with the sum of both counts and put it back.",
+      "Repeat until one part is left.",
+      "Read the codes from the root: left is 0, right is 1."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import Counter\nfrom heapq import heapify, heappush, heappop\n\ndef huffman(text):\n    heap = [(count, i, letter) for i, (letter, count) in enumerate(sorted(Counter(text).items()))]\n    heapify(heap)\n    order = len(heap)                        # decides between equal counts\n    while len(heap) > 1:\n        a, b = heappop(heap), heappop(heap)\n        heappush(heap, (a[0] + b[0], order, [a[2], b[2]]))\n        order += 1\n    codes = {}\n\n    def walk(node, code):\n        if isinstance(node, str):\n            codes[node] = code or \"0\"        # a text with only one letter\n        else:\n            walk(node[0], code + \"0\")\n            walk(node[1], code + \"1\")\n\n    walk(heap[0][2], \"\")\n    return codes\n",
+      "sample_call": "huffman(\"aaaabbcd\")",
+      "expected": {
+        "a": "0",
+        "b": "10",
+        "c": "110",
+        "d": "111"
+      }
+    },
+    "complexity": {
+      "time": "O(n + k log k)",
+      "space": "O(k)",
+      "why": "n is the length of the text and k the number of different letters. Counting takes O(n). There are k - 1 joins, each with a few heap operations."
+    },
+    "pitfalls": [
+      "Only one letter: its code would be empty. Give it one bit.",
+      "Comparing nodes in the heap: with equal counts the tuples compare the next part. Add a running number.",
+      "Expecting one fixed result: with equal counts several trees are possible, all with the same total length."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "edges": [],
+        "directed": false,
+        "pos": {
+          "a": [
+            0.08,
+            0.9
+          ],
+          "b": [
+            0.36,
+            0.9
+          ],
+          "c": [
+            0.64,
+            0.9
+          ],
+          "d": [
+            0.92,
+            0.9
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Our text has four times a, two times b, and c and d once each.",
+          "labels": {
+            "a": "4",
+            "b": "2",
+            "c": "1",
+            "d": "1"
+          }
+        },
+        {
+          "note": "The two rarest are c and d. We join them. Together they count two.",
+          "graph": {
+            "nodes": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "cd"
+            ],
+            "edges": [
+              [
+                "cd",
+                "c"
+              ],
+              [
+                "cd",
+                "d"
+              ]
+            ],
+            "directed": false,
+            "pos": {
+              "a": [
+                0.08,
+                0.9
+              ],
+              "b": [
+                0.36,
+                0.9
+              ],
+              "c": [
+                0.64,
+                0.9
+              ],
+              "d": [
+                0.92,
+                0.9
+              ],
+              "cd": [
+                0.78,
+                0.6
+              ]
+            }
+          },
+          "highlight": [
+            "c",
+            "d",
+            "cd"
+          ],
+          "labels": {
+            "a": "4",
+            "b": "2",
+            "c": "1",
+            "d": "1",
+            "cd": "2"
+          }
+        },
+        {
+          "note": "Now b and the new pair are the smallest. Join them. That makes four.",
+          "graph": {
+            "nodes": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "cd",
+              "bcd"
+            ],
+            "edges": [
+              [
+                "cd",
+                "c"
+              ],
+              [
+                "cd",
+                "d"
+              ],
+              [
+                "bcd",
+                "b"
+              ],
+              [
+                "bcd",
+                "cd"
+              ]
+            ],
+            "directed": false,
+            "pos": {
+              "a": [
+                0.08,
+                0.9
+              ],
+              "b": [
+                0.36,
+                0.9
+              ],
+              "c": [
+                0.64,
+                0.9
+              ],
+              "d": [
+                0.92,
+                0.9
+              ],
+              "cd": [
+                0.78,
+                0.6
+              ],
+              "bcd": [
+                0.57,
+                0.3
+              ]
+            }
+          },
+          "highlight": [
+            "b",
+            "cd",
+            "bcd"
+          ],
+          "labels": {
+            "a": "4",
+            "b": "2",
+            "c": "1",
+            "d": "1",
+            "cd": "2",
+            "bcd": "4"
+          }
+        },
+        {
+          "note": "Last, a and all the others. One tree is left.",
+          "graph": {
+            "nodes": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "cd",
+              "bcd",
+              "all"
+            ],
+            "edges": [
+              [
+                "cd",
+                "c"
+              ],
+              [
+                "cd",
+                "d"
+              ],
+              [
+                "bcd",
+                "b"
+              ],
+              [
+                "bcd",
+                "cd"
+              ],
+              [
+                "all",
+                "a"
+              ],
+              [
+                "all",
+                "bcd"
+              ]
+            ],
+            "directed": false,
+            "pos": {
+              "a": [
+                0.08,
+                0.9
+              ],
+              "b": [
+                0.36,
+                0.9
+              ],
+              "c": [
+                0.64,
+                0.9
+              ],
+              "d": [
+                0.92,
+                0.9
+              ],
+              "cd": [
+                0.78,
+                0.6
+              ],
+              "bcd": [
+                0.57,
+                0.3
+              ],
+              "all": [
+                0.33,
+                0
+              ]
+            }
+          },
+          "highlight": [
+            "a",
+            "bcd",
+            "all"
+          ],
+          "labels": {
+            "a": "4",
+            "b": "2",
+            "c": "1",
+            "d": "1",
+            "cd": "2",
+            "bcd": "4",
+            "all": "8"
+          }
+        },
+        {
+          "note": "Left is a zero, right is a one. So a is just zero, and b is one zero.",
+          "weights": [
+            "0",
+            "1",
+            "0",
+            "1",
+            "0",
+            "1"
+          ],
+          "edges": [
+            [
+              "all",
+              "a"
+            ],
+            [
+              "all",
+              "bcd"
+            ],
+            [
+              "bcd",
+              "b"
+            ]
+          ],
+          "labels": {
+            "a": "0",
+            "b": "10"
+          }
+        },
+        {
+          "note": "c and d are rare, so they get three bits.",
+          "edges": [
+            [
+              "all",
+              "bcd"
+            ],
+            [
+              "bcd",
+              "cd"
+            ],
+            [
+              "cd",
+              "c"
+            ],
+            [
+              "cd",
+              "d"
+            ]
+          ],
+          "labels": {
+            "a": "0",
+            "b": "10",
+            "c": "110",
+            "d": "111"
+          }
+        },
+        {
+          "note": "Four times one, two times two, and two times three. Fourteen bits instead of sixteen. In real texts, you save much more.",
+          "done": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          "output": "14 bits"
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Minimum Cost to Connect Sticks",
+      "source": "LeetCode 1167",
+      "how": "Always join the two shortest sticks."
+    },
+    {
+      "name": "ZIP, PNG and JPEG",
+      "source": "Classic",
+      "how": "Huffman codes are the last step of these formats."
+    },
+    {
+      "name": "Optimal merge of sorted files",
+      "source": "Classic",
+      "how": "Always merge the two smallest files."
+    }
+  ],
+  "related": [
+    "binary-heap",
+    "greedy",
+    "dp-knuth",
+    "trie"
+  ]
+}

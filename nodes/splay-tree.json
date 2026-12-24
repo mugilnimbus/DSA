@@ -1,0 +1,171 @@
+{
+  "id": "splay-tree",
+  "title": "Splay tree",
+  "path": [
+    "dsa",
+    "trees",
+    "balanced-trees",
+    "splay-tree"
+  ],
+  "summary": "Every key you touch is rotated to the root, so keys that are used often stay near the top.",
+  "core_problem": {
+    "what_it_solves": "In many programs a few keys are used far more often than the others. A balanced tree treats all keys alike, and a popular key may sit at the bottom for ever. A splay tree has no balance rules at all. After every access it moves the key to the root with a special kind of double rotation, which also shortens the path that was walked.",
+    "signals": [
+      "the same keys are used again and again",
+      "recently used keys should be fast to reach",
+      "no extra field per node for height or colour",
+      "split and join search trees"
+    ],
+    "brute_force": "A plain search tree keeps its shape, so a deep popular key costs O(n) every time."
+  },
+  "general_solution": {
+    "idea": "The node rises two levels at a time. If it and its parent are on the same side (both left children, for example), rotate the grandparent first and then the parent. If they are on different sides, rotate the parent first and then the grandparent. For the last single level, one rotation is enough. The order of the two rotations matters: it roughly halves the depth of all nodes on the path. So an expensive access makes the next ones cheap.",
+    "state": [
+      {
+        "name": "root",
+        "meaning": "the key that was used last"
+      },
+      {
+        "name": "path",
+        "meaning": "the nodes between the root and the key"
+      }
+    ],
+    "steps": [
+      "Search the key as in a plain search tree.",
+      "While it has a grandparent, do a double rotation.",
+      "If only a parent is left, do a single rotation.",
+      "The key is now the root."
+    ],
+    "template": {
+      "language": "python",
+      "code": "class Node:\n    def __init__(self, key):\n        self.key, self.left, self.right = key, None, None\n\ndef build(values):                       # from a level-order list\n    nodes = [Node(v) if v is not None else None for v in values]\n    rest = iter(nodes[1:])\n    for node in nodes:\n        if node:\n            node.left, node.right = next(rest, None), next(rest, None)\n    return nodes[0]\n\ndef rotate_right(a):\n    b = a.left\n    a.left, b.right = b.right, a\n    return b\n\ndef rotate_left(a):\n    b = a.right\n    a.right, b.left = b.left, a\n    return b\n\ndef splay(root, key):\n    if not root or root.key == key:\n        return root\n    if key < root.key:\n        if not root.left:\n            return root\n        if key < root.left.key:                              # same side twice\n            root.left.left = splay(root.left.left, key)\n            root = rotate_right(root)\n        elif key > root.left.key:                            # different sides\n            root.left.right = splay(root.left.right, key)\n            if root.left.right:\n                root.left = rotate_left(root.left)\n        return rotate_right(root) if root.left else root\n    if not root.right:\n        return root\n    if key > root.right.key:\n        root.right.right = splay(root.right.right, key)\n        root = rotate_left(root)\n    elif key < root.right.key:\n        root.right.left = splay(root.right.left, key)\n        if root.right.left:\n            root.right = rotate_right(root.right)\n    return rotate_left(root) if root.right else root\n\ndef to_list(root):                       # level by level, None for a gap\n    out, queue = [], [root]\n    while any(queue):\n        node = queue.pop(0)\n        out.append(node.key if node else None)\n        if node:\n            queue += [node.left, node.right]\n    while out and out[-1] is None:\n        out.pop()\n    return out\n\ndef access(values, key):\n    return to_list(splay(build(values), key))\n",
+      "sample_call": "access([5, 4, None, 3, None, 2, None, 1], 1)",
+      "expected": [
+        1,
+        null,
+        4,
+        2,
+        5,
+        null,
+        3
+      ]
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(n)",
+      "why": "This is the average over a long sequence of operations (amortised): a single access can cost O(n), but it shortens the path so much that this can not happen often. The nodes store no extra fields. The recursion needs memory for the path."
+    },
+    "pitfalls": [
+      "Rotating only the node itself, one level at a time: the average then becomes O(n). Use the double rotations.",
+      "Not moving the last node after a failed search: the next deep search would be expensive again.",
+      "Many threads: even reading changes the tree."
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        5,
+        4,
+        null,
+        3,
+        null,
+        2,
+        null,
+        1
+      ],
+      "steps": [
+        {
+          "note": "We look for one. It is all the way down.",
+          "highlight": [
+            7
+          ],
+          "pointers": {
+            "x": 7
+          }
+        },
+        {
+          "note": "One, two and three are in a straight line. So we rotate twice. One rises two levels, and the line below it turns around.",
+          "tree": [
+            5,
+            4,
+            null,
+            1,
+            null,
+            null,
+            2,
+            null,
+            3
+          ],
+          "highlight": [
+            3
+          ],
+          "pointers": {
+            "x": 3
+          }
+        },
+        {
+          "note": "Now one, four and five are in a line. Again two rotations, first at five, then at four.",
+          "tree": [
+            1,
+            null,
+            4,
+            2,
+            5,
+            null,
+            3
+          ],
+          "highlight": [
+            0
+          ],
+          "pointers": {
+            "x": 0
+          }
+        },
+        {
+          "note": "One is the root now. And look at the others. The chain was five levels deep. Now it is only four.",
+          "highlight": [
+            0,
+            2,
+            3,
+            4,
+            6
+          ]
+        },
+        {
+          "note": "If we ask for one again, it is right there. Its neighbours came closer as well.",
+          "done": [
+            0
+          ],
+          "visited": [
+            2,
+            3
+          ],
+          "pointers": {
+            "x": null
+          }
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Cache of recently used keys",
+      "source": "Classic",
+      "how": "The last used keys are always near the root."
+    },
+    {
+      "name": "Reverse and move ranges of a sequence",
+      "source": "Classic",
+      "how": "Splay both borders; the range is then one subtree."
+    },
+    {
+      "name": "Contains Duplicate III",
+      "source": "LeetCode 220",
+      "how": "Any sorted set works; a splay tree finds near keys after moving one to the root."
+    }
+  ],
+  "related": [
+    "treap",
+    "avl-tree",
+    "lru-cache"
+  ]
+}

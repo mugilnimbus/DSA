@@ -1,0 +1,231 @@
+{
+  "id": "kmp",
+  "title": "KMP",
+  "path": [
+    "dsa",
+    "strings",
+    "kmp"
+  ],
+  "summary": "When a match breaks, fall back to the longest beginning that is also an ending of what matched; never re-read the text.",
+  "core_problem": {
+    "what_it_solves": "You search for a word in a text. The simple way starts again one letter further after every failed match, and reads the same letters many times. But a partial match already told you what those letters are. KMP (Knuth, Morris and Pratt) uses the word's own structure to decide how much of the match can be kept.",
+    "signals": [
+      "find a word in a long text in guaranteed linear time",
+      "the longest beginning of a word that is also its ending",
+      "does a text consist of a repeated part?",
+      "a text that arrives as a stream and can not be read twice"
+    ],
+    "brute_force": "Try each start position and compare letter by letter: O(n * m) for repetitive texts such as aaaa...ab."
+  },
+  "general_solution": {
+    "idea": "For each beginning of the word, compute lps: the length of its longest proper beginning that is also its ending. For \"abab\" that is 2, because \"ab\" is on both sides. While reading the text, k says how many letters match now. If the next letter does not fit, the last lps[k-1] letters still match the start of the word, so k drops to that value and the text index stays where it is.",
+    "state": [
+      {
+        "name": "lps",
+        "meaning": "for each position, the longest beginning that is also an ending there"
+      },
+      {
+        "name": "k",
+        "meaning": "how many letters of the word match at this point"
+      },
+      {
+        "name": "i",
+        "meaning": "the letter of the text that is read"
+      }
+    ],
+    "steps": [
+      "Compute lps for the word by matching the word against itself.",
+      "Read the text once, letter by letter.",
+      "While the letter does not fit and k > 0, set k to lps[k - 1].",
+      "If it fits, add one to k.",
+      "When k is the length of the word, report a match."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def kmp(text, word):\n    lps, k = [0] * len(word), 0\n    for i in range(1, len(word)):              # the word against itself\n        while k and word[i] != word[k]:\n            k = lps[k - 1]\n        if word[i] == word[k]:\n            k += 1\n        lps[i] = k\n    out, k = [], 0\n    for i, ch in enumerate(text):              # i never moves back\n        while k and ch != word[k]:\n            k = lps[k - 1]\n        if ch == word[k]:\n            k += 1\n        if k == len(word):\n            out.append(i - k + 1)\n            k = lps[k - 1]\n    return out\n",
+      "sample_call": "kmp(\"abababd\", \"ababd\")",
+      "expected": [
+        2
+      ]
+    },
+    "complexity": {
+      "time": "O(n + m)",
+      "space": "O(m)",
+      "why": "k grows at most once for each letter that is read, and every fallback makes it smaller, so there are at most as many fallbacks as steps forward. lps has one entry for each of the m letters of the word."
+    },
+    "pitfalls": [
+      "Setting k to 0 after a mismatch: overlapping matches are lost. Fall back to lps[k - 1].",
+      "Reading word[k] when k equals its length: fall back right after a full match.",
+      "An empty word: decide first what it should return."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": "abababd",
+      "steps": [
+        {
+          "note": "We look for this word. For every position we prepared one number. How much of the beginning is repeated at the end?",
+          "aux": {
+            "name": "word",
+            "values": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "d"
+            ]
+          },
+          "vars": {
+            "lps": "0 0 1 2 0",
+            "k": 0
+          },
+          "aux_highlight": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "note": "Read the text. The first four letters fit.",
+          "window": [
+            0,
+            3
+          ],
+          "pointers": {
+            "i": 3
+          },
+          "vars": {
+            "lps": "0 0 1 2 0",
+            "k": 4
+          },
+          "aux_highlight": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "note": "The word wants a d now, but the text has an a. The match breaks.",
+          "pointers": {
+            "i": 4
+          },
+          "highlight": [
+            4
+          ],
+          "aux_highlight": [
+            4
+          ]
+        },
+        {
+          "note": "But look at what matched. It starts with a b, and it also ends with a b. So two letters still count.",
+          "window": [
+            2,
+            3
+          ],
+          "vars": {
+            "lps": "0 0 1 2 0",
+            "k": 2
+          },
+          "aux_highlight": [
+            0,
+            1
+          ],
+          "highlight": [
+            2,
+            3
+          ]
+        },
+        {
+          "note": "The word slides forward, and we stay at the same letter. Now the a fits. That makes three.",
+          "window": [
+            2,
+            4
+          ],
+          "vars": {
+            "lps": "0 0 1 2 0",
+            "k": 3
+          },
+          "highlight": [
+            4
+          ],
+          "aux_highlight": [
+            2
+          ]
+        },
+        {
+          "note": "Next letter, b. That makes four.",
+          "window": [
+            2,
+            5
+          ],
+          "pointers": {
+            "i": 5
+          },
+          "vars": {
+            "lps": "0 0 1 2 0",
+            "k": 4
+          },
+          "highlight": [
+            5
+          ],
+          "aux_highlight": [
+            3
+          ]
+        },
+        {
+          "note": "And here is the d. All five letters match. The word starts at index two.",
+          "window": [
+            2,
+            6
+          ],
+          "pointers": {
+            "i": 6
+          },
+          "vars": {
+            "lps": "0 0 1 2 0",
+            "k": 5
+          },
+          "done": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "output": [
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Find the Index of the First Occurrence in a String",
+      "source": "LeetCode 28",
+      "how": "Return the first match."
+    },
+    {
+      "name": "Repeated Substring Pattern",
+      "source": "LeetCode 459",
+      "how": "The text repeats when n is divisible by n - lps[n - 1], and lps[n - 1] is not 0."
+    },
+    {
+      "name": "Shortest Palindrome",
+      "source": "LeetCode 214",
+      "how": "Compute lps of text + \"#\" + reversed text."
+    },
+    {
+      "name": "Longest Happy Prefix",
+      "source": "LeetCode 1392",
+      "how": "The answer is the last entry of lps."
+    }
+  ],
+  "related": [
+    "z-function",
+    "rolling-hash",
+    "aho-corasick",
+    "string-patterns"
+  ]
+}

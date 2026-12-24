@@ -1,0 +1,165 @@
+{
+  "id": "minimal-rotation",
+  "title": "Minimal rotation",
+  "path": [
+    "dsa",
+    "strings",
+    "minimal-rotation"
+  ],
+  "summary": "Race two start positions against each other; when one loses, a whole block of starts is ruled out.",
+  "core_problem": {
+    "what_it_solves": "A text is written on a circle and you want the start that gives the alphabetically smallest reading. Two circular texts are equal exactly when their smallest rotations are equal. Comparing all n rotations costs O(n^2). But when one start loses after k equal letters, the k starts after it lose as well.",
+    "signals": [
+      "alphabetically smallest rotation of a string",
+      "are two circular strings the same?",
+      "a standard form for necklaces or closed shapes"
+    ],
+    "brute_force": "Build all n rotations and take the smallest: O(n^2) time."
+  },
+  "general_solution": {
+    "idea": "Let i and j be two candidate starts whose first k letters agree. Compare the next letters. If the letter after i is larger, i loses. But i + 1, ..., i + k lose too: each of them has a partner j + 1, ..., j + k that reads the same letters and then the smaller one. So i can jump by k + 1. Every comparison adds to k or to a jump, which gives linear time.",
+    "state": [
+      {
+        "name": "i, j",
+        "meaning": "the two starts that are still in the race"
+      },
+      {
+        "name": "k",
+        "meaning": "how many letters they have in common so far"
+      }
+    ],
+    "steps": [
+      "Start with i = 0, j = 1 and k = 0.",
+      "Compare the letters at i + k and j + k, going round the end.",
+      "If they are equal, add one to k.",
+      "Otherwise move the losing start by k + 1 and set k to 0.",
+      "If both starts meet, move one of them on. Stop when a start leaves the text."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def smallest_rotation(s):\n    n = len(s)\n    i, j, k = 0, 1, 0\n    while i < n and j < n and k < n:\n        a, b = s[(i + k) % n], s[(j + k) % n]\n        if a == b:\n            k += 1\n            continue\n        if a > b:\n            i += k + 1          # i and the k starts after it lose\n        else:\n            j += k + 1\n        if i == j:\n            j += 1\n        k = 0\n    start = min(i, j)\n    return s[start:] + s[:start]\n",
+      "sample_call": "smallest_rotation(\"cabac\")",
+      "expected": "abacc"
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "Every comparison either adds one to k or moves a start by k + 1. Together they can grow to at most about 3n. Apart from the result only three numbers are stored."
+    },
+    "pitfalls": [
+      "Moving the loser by only one: correct, but O(n^2) on repetitive texts.",
+      "Letting i and j be equal: then they agree for ever. Move one of them on.",
+      "A repeated text such as \"abab\": k reaches n and the loop must stop there."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": "cabac",
+      "steps": [
+        {
+          "note": "Two starts, position zero and position one. c against a.",
+          "pointers": {
+            "i": 0,
+            "j": 1
+          },
+          "highlight": [
+            0,
+            1
+          ],
+          "vars": {
+            "k": 0
+          }
+        },
+        {
+          "note": "c is larger, so position zero is out. The race goes on with positions one and two.",
+          "pointers": {
+            "i": 1,
+            "j": 2
+          },
+          "highlight": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "a against b. Position two loses at once. Next comes position three.",
+          "pointers": {
+            "i": 1,
+            "j": 3
+          },
+          "highlight": [
+            1,
+            3
+          ]
+        },
+        {
+          "note": "a against a. A tie. So we look one letter further.",
+          "vars": {
+            "k": 1
+          },
+          "highlight": [
+            2,
+            4
+          ]
+        },
+        {
+          "note": "b against c. Position three loses. And position four, which we just read, can not win either.",
+          "pointers": {
+            "i": 1,
+            "j": null
+          },
+          "highlight": [
+            2,
+            4
+          ],
+          "done": [
+            1
+          ]
+        },
+        {
+          "note": "There is no other start left. So we begin at position one, and go around the circle.",
+          "array": [
+            "a",
+            "b",
+            "a",
+            "c",
+            "c"
+          ],
+          "pointers": {
+            "i": 0
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "vars": {},
+          "output": "abacc"
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Orderly Queue",
+      "source": "LeetCode 899",
+      "how": "For k = 1 the answer is the smallest rotation."
+    },
+    {
+      "name": "Lexicographically Smallest String After Applying Operations",
+      "source": "LeetCode 1625",
+      "how": "Rotations are one of the two operations."
+    },
+    {
+      "name": "Compare two necklaces",
+      "source": "Classic",
+      "how": "Bring both to their smallest rotation and compare."
+    }
+  ],
+  "related": [
+    "two-pointers",
+    "suffix-array",
+    "z-function"
+  ]
+}

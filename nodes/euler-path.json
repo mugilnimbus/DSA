@@ -1,0 +1,344 @@
+{
+  "id": "euler-path",
+  "title": "Euler path",
+  "path": [
+    "dsa",
+    "graphs",
+    "graph-structure",
+    "euler-path"
+  ],
+  "summary": "Use every edge exactly once: walk until you are stuck, then insert the missing loops on the way back.",
+  "core_problem": {
+    "what_it_solves": "You want to draw a figure without lifting the pen, or use every flight ticket exactly once. So every edge must be used once; nodes may be passed several times. Trying all orders of the edges takes exponential time. Euler showed when a solution exists, and Hierholzer's algorithm finds it in linear time.",
+    "signals": [
+      "use every edge, ticket or street exactly once",
+      "draw a figure without lifting the pen",
+      "put pairs together like dominoes",
+      "a shortest string that contains all codes"
+    ],
+    "brute_force": "Try the edges in every order with backtracking: up to E! orders."
+  },
+  "general_solution": {
+    "idea": "For an undirected connected graph, a round trip exists when every node has an even number of edges. With exactly two odd nodes there is a path from one to the other. Walk along unused edges until you are stuck. That happens only at the end node. Then go back along the walk and write the nodes down. If a node on the way still has unused edges, first walk that loop until you are stuck again. The list, read backward, is the answer.",
+    "state": [
+      {
+        "name": "stack",
+        "meaning": "the current walk"
+      },
+      {
+        "name": "used",
+        "meaning": "which edges were already taken"
+      },
+      {
+        "name": "out",
+        "meaning": "finished nodes, in reverse order"
+      }
+    ],
+    "steps": [
+      "Count the edges at each node: zero or two nodes may be odd. Start at an odd node, if there is one.",
+      "From the top of the stack, take any unused edge and push the next node.",
+      "If there is none, move the node from the stack to the output.",
+      "Repeat until the stack is empty.",
+      "Reverse the output."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def euler_path(n, edges, start):\n    adj = [[] for _ in range(n)]\n    for i, (a, b) in enumerate(edges):\n        adj[a].append((b, i)); adj[b].append((a, i))\n    for row in adj:\n        row.reverse()                        # so that pop() takes them in order\n    used, stack, out = [False] * len(edges), [start], []\n    while stack:\n        u = stack[-1]\n        while adj[u] and used[adj[u][-1][1]]:\n            adj[u].pop()                     # taken from the other end already\n        if adj[u]:\n            v, i = adj[u].pop()\n            used[i] = True\n            stack.append(v)\n        else:\n            out.append(stack.pop())          # stuck here: this node is finished\n    return out[::-1] if len(out) == len(edges) + 1 else None\n",
+      "sample_call": "euler_path(5, [[0, 1], [1, 2], [2, 0], [0, 3], [3, 4], [4, 0]], 1)",
+      "expected": [
+        1,
+        0,
+        3,
+        4,
+        0,
+        2,
+        1
+      ]
+    },
+    "complexity": {
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "why": "Each edge is pushed onto the stack once and removed once. The adjacency lists, the stack and the output hold up to E + 1 entries."
+    },
+    "pitfalls": [
+      "Writing nodes down on the way forward: a walk can miss loops. Write them down when you are stuck.",
+      "The wrong start: with two odd nodes the walk must start at one of them.",
+      "Not checking the number of nodes in the result: if edges are missing, the graph was not connected or has too many odd nodes."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "directed": false,
+        "pos": {
+          "0": [
+            0.5,
+            0.5
+          ],
+          "1": [
+            0.05,
+            0.1
+          ],
+          "2": [
+            0.05,
+            0.9
+          ],
+          "3": [
+            0.95,
+            0.1
+          ],
+          "4": [
+            0.95,
+            0.9
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Every corner has an even number of lines, so a round trip exists. We start at one.",
+          "highlight": [
+            1
+          ],
+          "stack": [
+            1
+          ]
+        },
+        {
+          "note": "One to zero, to two, and back to one. Now we are stuck. All lines at one are used.",
+          "highlight": [
+            1
+          ],
+          "visited": [
+            0,
+            2
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "stack": [
+            1,
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "note": "So one is finished. We write it down, and go back. Two has no line left either.",
+          "highlight": [
+            2
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "stack": [
+            1,
+            0,
+            2
+          ],
+          "queue": [
+            1
+          ]
+        },
+        {
+          "note": "Then we are at zero. Here are two lines that we have not used.",
+          "highlight": [
+            0
+          ],
+          "edges": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "stack": [
+            1,
+            0
+          ],
+          "queue": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Walk that loop. Three, four, and back to zero. Stuck again.",
+          "highlight": [
+            0,
+            3,
+            4
+          ],
+          "edges": [
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              0
+            ]
+          ],
+          "stack": [
+            1,
+            0,
+            3,
+            4,
+            0
+          ]
+        },
+        {
+          "note": "Now everything is used. Go back to the start, and write down every node on the way.",
+          "highlight": [
+            1
+          ],
+          "stack": [],
+          "queue": [
+            1,
+            2,
+            0,
+            4,
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "note": "Read the list backwards. One, zero, three, four, zero, two, one. The missing loop is right in the middle.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              0
+            ]
+          ],
+          "output": [
+            1,
+            0,
+            3,
+            4,
+            0,
+            2,
+            1
+          ]
+        }
+      ],
+      "names": {
+        "stack": "Walk (newest first)",
+        "queue": "Written down"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Reconstruct Itinerary",
+      "source": "LeetCode 332",
+      "how": "Directed tickets; take the smallest name first."
+    },
+    {
+      "name": "Valid Arrangement of Pairs",
+      "source": "LeetCode 2097",
+      "how": "The pairs are directed edges."
+    },
+    {
+      "name": "Cracking the Safe",
+      "source": "LeetCode 753",
+      "how": "An Euler round trip over all codes of length n - 1."
+    },
+    {
+      "name": "Seven Bridges of Königsberg",
+      "source": "Classic",
+      "how": "Four odd nodes, so there is no such walk."
+    }
+  ],
+  "related": [
+    "graph-traversal",
+    "backtracking-permutations",
+    "tree-dfs"
+  ]
+}

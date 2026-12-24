@@ -1,0 +1,194 @@
+{
+  "id": "dp-tree",
+  "title": "Tree DP",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-tree"
+  ],
+  "summary": "Every node reports a few numbers to its parent, one for each choice, and the root combines them.",
+  "core_problem": {
+    "what_it_solves": "A decision at one node of a tree limits its neighbours: if you take a node, you may not take its children. You want the best total. There are 2^n selections. But the subtrees below a node do not influence each other. So each subtree can be solved alone, once for \"node taken\" and once for \"node not taken\".",
+    "signals": [
+      "best selection in a tree with rules between parent and child",
+      "longest or best path in a tree",
+      "the answer of a node depends only on its children",
+      "place guards or cameras on a tree"
+    ],
+    "brute_force": "Try each node with and without: O(2^n)."
+  },
+  "general_solution": {
+    "idea": "A depth-first search returns a small tuple for every node, one value for each state the parent has to know. For \"no two neighbours\", these are take and skip. take is the value of the node plus the skip values of its children. skip is the sum of the better value of each child. The children are finished before the parent, so nothing is computed twice.",
+    "state": [
+      {
+        "name": "take",
+        "meaning": "the best total of the subtree if the node is taken"
+      },
+      {
+        "name": "skip",
+        "meaning": "the best total of the subtree if the node is left out"
+      }
+    ],
+    "steps": [
+      "Decide which states the parent needs.",
+      "Solve the children first.",
+      "Combine their results for each state of the node.",
+      "Return all states to the parent.",
+      "At the root, take the best state."
+    ],
+    "template": {
+      "language": "python",
+      "code": "class Node:\n    def __init__(self, val):\n        self.val, self.left, self.right = val, None, None\n\ndef build(values):                           # from a level-order list\n    nodes = [Node(v) if v is not None else None for v in values]\n    rest = iter(nodes[1:])\n    for node in nodes:\n        if node:\n            node.left, node.right = next(rest, None), next(rest, None)\n    return nodes[0]\n\ndef best_total(values):                      # no two neighbours may be taken\n    def solve(node):\n        if not node:\n            return 0, 0\n        take_l, skip_l = solve(node.left)\n        take_r, skip_r = solve(node.right)\n        take = node.val + skip_l + skip_r\n        skip = max(take_l, skip_l) + max(take_r, skip_r)\n        return take, skip\n\n    return max(solve(build(values)))\n",
+      "sample_call": "best_total([3, 2, 3, None, 3, None, 1])",
+      "expected": 7
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(h)",
+      "why": "Each node is solved once in constant time. The recursion is as deep as the height h of the tree, which is n for a chain."
+    },
+    "pitfalls": [
+      "Returning only one number: the parent then can not know whether the node was taken.",
+      "Longest path: the value returned to the parent (one branch) differs from the value at the node (two branches). Keep the best in an extra variable.",
+      "Very deep trees: use an order from a stack instead of recursion."
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        3,
+        2,
+        3,
+        null,
+        3,
+        null,
+        1
+      ],
+      "steps": [
+        {
+          "note": "Start at the bottom. The left leaf is three. With it, the sum is three. Without it, zero.",
+          "highlight": [
+            4
+          ],
+          "labels": {
+            "4": "3 / 0"
+          },
+          "vars": {
+            "label": "with / without"
+          }
+        },
+        {
+          "note": "The other leaf is one. In is one, out is zero.",
+          "highlight": [
+            6
+          ],
+          "visited": [
+            4
+          ],
+          "labels": {
+            "4": "3 / 0",
+            "6": "1 / 0"
+          }
+        },
+        {
+          "note": "Now the two. If we take it, its child must stay out. That is two. If we don't, the child may count. Three.",
+          "highlight": [
+            1,
+            4
+          ],
+          "visited": [
+            4,
+            6
+          ],
+          "labels": {
+            "4": "3 / 0",
+            "6": "1 / 0",
+            "1": "2 / 3"
+          }
+        },
+        {
+          "note": "The three on the right. In is three, because its child stays out. Out is one.",
+          "highlight": [
+            2,
+            6
+          ],
+          "visited": [
+            4,
+            6,
+            1
+          ],
+          "labels": {
+            "4": "3 / 0",
+            "6": "1 / 0",
+            "1": "2 / 3",
+            "2": "3 / 1"
+          }
+        },
+        {
+          "note": "The root is three. With it, both children are out. Three plus three plus one is seven.",
+          "highlight": [
+            0
+          ],
+          "visited": [
+            4,
+            6,
+            1,
+            2
+          ],
+          "labels": {
+            "1": "2 / 3",
+            "2": "3 / 1",
+            "0": "7 / ?"
+          }
+        },
+        {
+          "note": "Without the root, each child takes its better number. Three plus three is six.",
+          "highlight": [
+            0
+          ],
+          "labels": {
+            "1": "2 / 3",
+            "2": "3 / 1",
+            "0": "7 / 6"
+          }
+        },
+        {
+          "note": "Seven is better. We take the root, and the two leaves.",
+          "done": [
+            0,
+            4,
+            6
+          ],
+          "output": 7
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "House Robber III",
+      "source": "LeetCode 337",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Binary Tree Maximum Path Sum",
+      "source": "LeetCode 124",
+      "how": "Return the best branch; update the answer with both branches."
+    },
+    {
+      "name": "Binary Tree Cameras",
+      "source": "LeetCode 968",
+      "how": "Three states: has a camera, is covered, is not covered."
+    },
+    {
+      "name": "Diameter of Binary Tree",
+      "source": "LeetCode 543",
+      "how": "Return the height; the answer is the sum of both heights."
+    }
+  ],
+  "related": [
+    "tree-dfs",
+    "dp-rerooting",
+    "dp-1d",
+    "centroid-decomposition"
+  ]
+}

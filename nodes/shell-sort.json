@@ -1,0 +1,208 @@
+{
+  "id": "shell-sort",
+  "title": "Shell sort",
+  "path": [
+    "dsa",
+    "sorting",
+    "shell-sort"
+  ],
+  "summary": "Insertion sort over long gaps first, then shorter ones; items travel far in one jump.",
+  "core_problem": {
+    "what_it_solves": "Insertion sort is short and needs no extra memory, but an item far from home moves only one place per step. Shell sort first compares items that are far apart, so that small items jump to the front quickly. Then the gap shrinks. The last round is an ordinary insertion sort, on a list that is almost sorted.",
+    "signals": [
+      "sort in place with very short code and no recursion",
+      "a medium-sized list on a small device",
+      "insertion sort is too slow because items are far from home"
+    ],
+    "brute_force": "Insertion sort moves an item one place at a time: O(n^2) shifts on a list in random order."
+  },
+  "general_solution": {
+    "idea": "For a gap g, the items at i, i + g, i + 2g, ... form their own list. Run insertion sort on all these lists. Then make the gap smaller and repeat, down to gap 1. A list that was sorted for a large gap stays sorted for it while smaller gaps are used, so no work is lost. At gap 1 most items are near their place, where insertion sort is fast.",
+    "state": [
+      {
+        "name": "gap",
+        "meaning": "distance between the items that are compared"
+      },
+      {
+        "name": "x",
+        "meaning": "the item that is being inserted"
+      },
+      {
+        "name": "j",
+        "meaning": "the place x is being tested for"
+      }
+    ],
+    "steps": [
+      "Start with a gap of half the length.",
+      "Run insertion sort, but step by gap instead of by one.",
+      "Halve the gap and repeat.",
+      "Finish with gap 1."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def shell_sort(a):\n    a = a[:]\n    gap = len(a) // 2\n    while gap > 0:\n        for i in range(gap, len(a)):\n            x, j = a[i], i\n            while j >= gap and a[j - gap] > x:   # insertion sort with a long step\n                a[j] = a[j - gap]\n                j -= gap\n            a[j] = x\n        gap //= 2\n    return a\n",
+      "sample_call": "shell_sort([8, 5, 3, 7, 6, 2, 1, 4])",
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "why": "This is the worst case for the halving gaps used here. In practice it is much faster than insertion sort, and better gap sequences lower the bound, for example to O(n^1.5). Nothing is copied to a second list."
+    },
+    "pitfalls": [
+      "Stopping before gap 1: only the last round guarantees a sorted list.",
+      "Reading outside the list: test j >= gap before you read a[j - gap].",
+      "Expecting a stable sort: long jumps can pass equal items."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        8,
+        5,
+        3,
+        7,
+        6,
+        2,
+        1,
+        4
+      ],
+      "steps": [
+        {
+          "note": "Eight items, so the first gap is four. Compare eight and six, which are four places apart.",
+          "vars": {
+            "gap": 4
+          },
+          "highlight": [
+            0,
+            4
+          ]
+        },
+        {
+          "note": "They swap. So do five and two, three and one, seven and four. Small numbers jumped to the front half.",
+          "array": [
+            6,
+            2,
+            1,
+            4,
+            8,
+            5,
+            3,
+            7
+          ],
+          "highlight": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "note": "Now the gap is two. Look at every second number. Six, one, eight, three.",
+          "vars": {
+            "gap": 2
+          },
+          "highlight": [
+            0,
+            2,
+            4,
+            6
+          ]
+        },
+        {
+          "note": "Sort just those four. One, three, six, eight.",
+          "array": [
+            1,
+            2,
+            3,
+            4,
+            6,
+            5,
+            8,
+            7
+          ],
+          "highlight": [
+            0,
+            2,
+            4,
+            6
+          ]
+        },
+        {
+          "note": "The other four are two, four, five, seven. They are in order already.",
+          "highlight": [
+            1,
+            3,
+            5,
+            7
+          ]
+        },
+        {
+          "note": "Now the gap is one, a normal insertion sort. But look how little is left. Only five and seven are one step away.",
+          "vars": {
+            "gap": 1
+          },
+          "highlight": [
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "note": "Two short moves, and the list is sorted.",
+          "array": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Sort an Array",
+      "source": "LeetCode 912",
+      "how": "A short in-place answer without recursion."
+    },
+    {
+      "name": "Sorting on small devices",
+      "source": "Classic",
+      "how": "Needs little code and almost no extra memory."
+    },
+    {
+      "name": "Comb sort",
+      "source": "Classic",
+      "how": "The same shrinking gap, used to speed up bubble sort."
+    }
+  ],
+  "related": [
+    "insertion-sort",
+    "heap-sort",
+    "bubble-sort"
+  ]
+}

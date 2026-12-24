@@ -1,0 +1,230 @@
+{
+  "id": "catalan",
+  "title": "Catalan numbers",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "counting-maths",
+    "catalan"
+  ],
+  "summary": "Cut a nested structure at its first part: the ways inside times the ways after it, added over all sizes.",
+  "core_problem": {
+    "what_it_solves": "How many ways are there to write n pairs of brackets correctly? How many different binary trees have n nodes? How many paths stay below the diagonal of a grid? All these questions have the same answer, the Catalan numbers 1, 1, 2, 5, 14, 42. Listing the arrangements grows like 4^n.",
+    "signals": [
+      "correct bracket sequences",
+      "the number of binary search trees with n keys",
+      "ways to cut a polygon into triangles",
+      "paths that never cross a diagonal"
+    ],
+    "brute_force": "List all arrangements with backtracking: about 4^n of them."
+  },
+  "general_solution": {
+    "idea": "Look at the first opening bracket and its partner. Between them stand i complete pairs, and behind them the other n - 1 - i pairs. Both parts are independent and are again correct sequences: C[n] is the sum of C[i] · C[n-1-i] for all i. For trees it is the same: the root has i nodes on the left and n - 1 - i on the right. There is also a closed formula: C(2n, n) / (n + 1).",
+    "state": [
+      {
+        "name": "ways",
+        "meaning": "ways[k] is the number of structures of size k"
+      },
+      {
+        "name": "i",
+        "meaning": "the size of the part inside the first pair"
+      }
+    ],
+    "steps": [
+      "Start with 1 way for size 0.",
+      "For each size, go through all sizes of the inner part.",
+      "Multiply the ways inside by the ways behind it.",
+      "Add up the products."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def catalan(n):\n    ways = [1] + [0] * n                     # one way to write nothing\n    for size in range(1, n + 1):\n        for i in range(size):                # i pairs inside the first pair\n            ways[size] += ways[i] * ways[size - 1 - i]\n    return ways[n]\n",
+      "sample_call": "catalan(4)",
+      "expected": 14
+    },
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "why": "For each size all splits are added up. With the formula and prepared factorials, one number takes O(1)."
+    },
+    "pitfalls": [
+      "Forgetting the empty structure: C[0] is 1, not 0.",
+      "Counting the first pair again: only n - 1 pairs are left for the two parts.",
+      "Dividing by n + 1 under a modulus: use the modular inverse."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "name": "ways",
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "steps": [
+        {
+          "note": "With no pairs, there is exactly one way. Write nothing. With one pair, there is one way as well.",
+          "dp": [
+            1,
+            1,
+            null,
+            null,
+            null
+          ],
+          "cell": [
+            1
+          ],
+          "deps": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "note": "Two pairs. Either the second pair is inside the first, or it stands behind it. Two ways.",
+          "dp": [
+            1,
+            1,
+            2,
+            null,
+            null
+          ],
+          "cell": [
+            2
+          ],
+          "deps": [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ],
+          "vars": {
+            "(())": 1,
+            "()()": 1
+          }
+        },
+        {
+          "note": "Three pairs. Two others can be inside or behind. Two inside is two ways, one and one is one way, two behind is two ways. Five.",
+          "dp": [
+            1,
+            1,
+            2,
+            5,
+            null
+          ],
+          "cell": [
+            3
+          ],
+          "deps": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "vars": {
+            "2 + 1 + 2": 5
+          }
+        },
+        {
+          "note": "Now four. Three are left for inside and behind. None inside, and three behind. One times five.",
+          "cell": [
+            4
+          ],
+          "deps": [
+            [
+              0
+            ],
+            [
+              3
+            ]
+          ],
+          "vars": {
+            "1 · 5": 5
+          }
+        },
+        {
+          "note": "One inside, two behind. One times two. And the other way round, two times one.",
+          "cell": [
+            4
+          ],
+          "deps": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "vars": {
+            "1 · 5": 5,
+            "1 · 2": 2,
+            "2 · 1": 2
+          }
+        },
+        {
+          "note": "Three inside is five again. Together, fourteen.",
+          "dp": [
+            1,
+            1,
+            2,
+            5,
+            14
+          ],
+          "cell": [
+            4
+          ],
+          "deps": [
+            [
+              3
+            ],
+            [
+              0
+            ]
+          ],
+          "vars": {
+            "5 + 2 + 2 + 5": 14
+          },
+          "output": 14
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Unique Binary Search Trees",
+      "source": "LeetCode 96",
+      "how": "The pattern itself, with the root as the cut."
+    },
+    {
+      "name": "Handshakes That Don't Cross",
+      "source": "LeetCode 1259",
+      "how": "The first person's partner splits the circle."
+    },
+    {
+      "name": "Generate Parentheses",
+      "source": "LeetCode 22",
+      "how": "Lists all sequences; their number is a Catalan number."
+    },
+    {
+      "name": "Minimum Score Triangulation of Polygon",
+      "source": "LeetCode 1039",
+      "how": "The same cuts, but the best one instead of the number."
+    }
+  ],
+  "related": [
+    "counting-mod",
+    "dp-intervals",
+    "tree-construction",
+    "backtracking-subsets"
+  ]
+}

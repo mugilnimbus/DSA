@@ -1,0 +1,453 @@
+{
+  "id": "persistent-segment-tree",
+  "title": "Persistent segment tree",
+  "path": [
+    "dsa",
+    "trees",
+    "special-trees",
+    "persistent-segment-tree"
+  ],
+  "summary": "Keep every old version of an array: an update copies one path and shares the rest of the tree.",
+  "core_problem": {
+    "what_it_solves": "An array changes many times and you want to ask questions about any earlier version: \"what was the sum of this range after update 3?\". Copying the whole array for each version costs O(n) time and memory. In a segment tree, one update changes only the nodes on the path from the root to one leaf. Copy only those nodes, and let the copies point to all the unchanged parts.",
+    "signals": [
+      "ask about an earlier version of the data",
+      "undo, or a history of states",
+      "k-th smallest number in a range",
+      "updates may not destroy old data"
+    ],
+    "brute_force": "Save a full copy of the array after each update: O(n) time and memory per version."
+  },
+  "general_solution": {
+    "idea": "Nodes are never changed. An update returns a new node: it makes a new child on the side of the changed leaf and reuses the old child on the other side. This gives a new root with about log2(n) new nodes. Every root is one complete version. A question starts at the root of the version it asks about and works as in a normal segment tree.",
+    "state": [
+      {
+        "name": "roots",
+        "meaning": "one root for each version"
+      },
+      {
+        "name": "node",
+        "meaning": "(sum, left, right); never changed after it was made"
+      }
+    ],
+    "steps": [
+      "Build the first version of the tree.",
+      "For an update, copy the nodes from the root to the leaf.",
+      "Let each copy keep the unchanged child of the old node.",
+      "Store the new root as a new version.",
+      "Answer a question from the root of its version."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def build(a, lo, hi):                    # a node is (sum, left, right)\n    if lo == hi:\n        return (a[lo], None, None)\n    mid = (lo + hi) // 2\n    left, right = build(a, lo, mid), build(a, mid + 1, hi)\n    return (left[0] + right[0], left, right)\n\ndef update(node, lo, hi, i, value):      # returns a new node, the old one stays\n    if lo == hi:\n        return (value, None, None)\n    mid, (_, left, right) = (lo + hi) // 2, node\n    if i <= mid:\n        left = update(left, lo, mid, i, value)\n    else:\n        right = update(right, mid + 1, hi, i, value)\n    return (left[0] + right[0], left, right)\n\ndef ask(node, lo, hi, l, r):\n    if r < lo or hi < l:\n        return 0\n    if l <= lo and hi <= r:\n        return node[0]\n    mid = (lo + hi) // 2\n    return ask(node[1], lo, mid, l, r) + ask(node[2], mid + 1, hi, l, r)\n\ndef run(a, updates, questions):\n    n = len(a)\n    roots = [build(a, 0, n - 1)]\n    for i, value in updates:\n        roots.append(update(roots[-1], 0, n - 1, i, value))\n    return [ask(roots[v], 0, n - 1, l, r) for v, l, r in questions]\n",
+      "sample_call": "run([1, 2, 4, 8], [[3, 6]], [[0, 2, 3], [1, 2, 3]])",
+      "expected": [
+        12,
+        10
+      ]
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(n + q log n)",
+      "why": "This is the time of one update or question, one walk down the tree. The first version has about 2n nodes, and each of the q updates adds about log2(n) + 1 new ones."
+    },
+    "pitfalls": [
+      "Changing a node in place: every version that shares it would change as well.",
+      "Always starting from the latest root: an update can also branch off an older version.",
+      "Memory: count on about log2(n) nodes for each update."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          "15",
+          "3",
+          "12",
+          "1",
+          "2",
+          "4",
+          "8"
+        ],
+        "edges": [
+          [
+            "15",
+            "3"
+          ],
+          [
+            "15",
+            "12"
+          ],
+          [
+            "3",
+            "1"
+          ],
+          [
+            "3",
+            "2"
+          ],
+          [
+            "12",
+            "4"
+          ],
+          [
+            "12",
+            "8"
+          ]
+        ],
+        "directed": true,
+        "pos": {
+          "15": [
+            0.4,
+            0
+          ],
+          "3": [
+            0.15,
+            0.42
+          ],
+          "12": [
+            0.55,
+            0.42
+          ],
+          "1": [
+            0,
+            0.9
+          ],
+          "2": [
+            0.25,
+            0.9
+          ],
+          "4": [
+            0.45,
+            0.9
+          ],
+          "8": [
+            0.68,
+            0.9
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Here is a tree of sums over four numbers. One, two, four and eight. The root is fifteen.",
+          "highlight": [
+            "1",
+            "2",
+            "4",
+            "8"
+          ],
+          "vars": {
+            "version": 0
+          }
+        },
+        {
+          "note": "We want to change the eight to a six. But the old tree must stay as it is.",
+          "highlight": [
+            "8"
+          ],
+          "edges": [
+            [
+              "15",
+              "12"
+            ],
+            [
+              "12",
+              "8"
+            ]
+          ]
+        },
+        {
+          "note": "So we make a new leaf, six. And a new parent with the sum ten. Its other child is the old four.",
+          "graph": {
+            "nodes": [
+              "15",
+              "3",
+              "12",
+              "1",
+              "2",
+              "4",
+              "8",
+              "10",
+              "6"
+            ],
+            "edges": [
+              [
+                "15",
+                "3"
+              ],
+              [
+                "15",
+                "12"
+              ],
+              [
+                "3",
+                "1"
+              ],
+              [
+                "3",
+                "2"
+              ],
+              [
+                "12",
+                "4"
+              ],
+              [
+                "12",
+                "8"
+              ],
+              [
+                "10",
+                "4"
+              ],
+              [
+                "10",
+                "6"
+              ]
+            ],
+            "directed": true,
+            "pos": {
+              "15": [
+                0.4,
+                0
+              ],
+              "3": [
+                0.15,
+                0.42
+              ],
+              "12": [
+                0.55,
+                0.42
+              ],
+              "1": [
+                0,
+                0.9
+              ],
+              "2": [
+                0.25,
+                0.9
+              ],
+              "4": [
+                0.45,
+                0.9
+              ],
+              "8": [
+                0.68,
+                0.9
+              ],
+              "10": [
+                0.85,
+                0.42
+              ],
+              "6": [
+                0.95,
+                0.9
+              ]
+            }
+          },
+          "highlight": [
+            "10",
+            "6"
+          ],
+          "edges": [
+            [
+              "10",
+              "4"
+            ],
+            [
+              "10",
+              "6"
+            ]
+          ]
+        },
+        {
+          "note": "And a new root, thirteen. On the left, it simply points to the old three.",
+          "graph": {
+            "nodes": [
+              "15",
+              "3",
+              "12",
+              "1",
+              "2",
+              "4",
+              "8",
+              "10",
+              "6",
+              "13"
+            ],
+            "edges": [
+              [
+                "15",
+                "3"
+              ],
+              [
+                "15",
+                "12"
+              ],
+              [
+                "3",
+                "1"
+              ],
+              [
+                "3",
+                "2"
+              ],
+              [
+                "12",
+                "4"
+              ],
+              [
+                "12",
+                "8"
+              ],
+              [
+                "10",
+                "4"
+              ],
+              [
+                "10",
+                "6"
+              ],
+              [
+                "13",
+                "10"
+              ],
+              [
+                "13",
+                "3"
+              ]
+            ],
+            "directed": true,
+            "pos": {
+              "15": [
+                0.4,
+                0
+              ],
+              "3": [
+                0.15,
+                0.42
+              ],
+              "12": [
+                0.55,
+                0.42
+              ],
+              "1": [
+                0,
+                0.9
+              ],
+              "2": [
+                0.25,
+                0.9
+              ],
+              "4": [
+                0.45,
+                0.9
+              ],
+              "8": [
+                0.68,
+                0.9
+              ],
+              "10": [
+                0.85,
+                0.42
+              ],
+              "6": [
+                0.95,
+                0.9
+              ],
+              "13": [
+                0.72,
+                0
+              ]
+            }
+          },
+          "highlight": [
+            "13"
+          ],
+          "edges": [
+            [
+              "13",
+              "10"
+            ],
+            [
+              "13",
+              "3"
+            ]
+          ],
+          "vars": {
+            "version": 1
+          }
+        },
+        {
+          "note": "Three new nodes, and four old ones are used by both versions.",
+          "visited": [
+            "3",
+            "1",
+            "2",
+            "4"
+          ],
+          "highlight": [
+            "13",
+            "10",
+            "6"
+          ]
+        },
+        {
+          "note": "What is the sum of the last two numbers in the old version? Start at the old root. Twelve.",
+          "visited": [],
+          "highlight": [
+            "15",
+            "12"
+          ],
+          "edges": [
+            [
+              "15",
+              "12"
+            ]
+          ],
+          "vars": {
+            "version": 0
+          },
+          "output": 12
+        },
+        {
+          "note": "And in the new version? Start at the new root. Ten.",
+          "highlight": [
+            "13",
+            "10"
+          ],
+          "edges": [
+            [
+              "13",
+              "10"
+            ]
+          ],
+          "vars": {
+            "version": 1
+          },
+          "output": 10
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "K-th smallest number in a range",
+      "source": "SPOJ MKTHNUM",
+      "how": "One version per prefix of the array; subtract two versions."
+    },
+    {
+      "name": "Snapshot Array",
+      "source": "LeetCode 1146",
+      "how": "The same idea; a list of changes per index is enough there."
+    },
+    {
+      "name": "Undo in an editor",
+      "source": "Classic",
+      "how": "Going back means using an older root."
+    }
+  ],
+  "related": [
+    "segment-fenwick",
+    "lazy-segment-tree",
+    "binary-search-index"
+  ]
+}

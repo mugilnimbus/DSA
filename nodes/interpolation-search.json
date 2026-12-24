@@ -1,0 +1,164 @@
+{
+  "id": "interpolation-search",
+  "title": "Interpolation search",
+  "path": [
+    "dsa",
+    "ordered-search",
+    "interpolation-search"
+  ],
+  "summary": "Guess the position from the value, like opening a dictionary near the back for a word with W.",
+  "core_problem": {
+    "what_it_solves": "The list is sorted and its numbers are spread fairly evenly. Binary search always tests the middle, even when the target is clearly close to one end. Interpolation search uses the values: if the target is a third of the way from the smallest to the largest value, it is probably about a third of the way through the list.",
+    "signals": [
+      "sorted numbers that are spread evenly",
+      "a very large sorted table where each read is expensive",
+      "looking up timestamps, record numbers or page numbers"
+    ],
+    "brute_force": "Binary search takes about log2(n) reads, 30 for a billion items, whatever the values are."
+  },
+  "general_solution": {
+    "idea": "Draw a straight line from the first value of the range to the last one and read off where the target would be. Test that position. If the value there is too small, the range starts after it; if it is too large, the range ends before it. On even data each guess lands close to the target, so very few guesses are needed.",
+    "state": [
+      {
+        "name": "lo, hi",
+        "meaning": "the range that can hold the target"
+      },
+      {
+        "name": "pos",
+        "meaning": "the guessed position"
+      }
+    ],
+    "steps": [
+      "Stop if the target is outside the values at lo and hi.",
+      "Guess pos from the target's share of the value range.",
+      "Return pos if the value matches.",
+      "Otherwise continue after pos or before pos."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def interpolation_search(a, target):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi and a[lo] <= target <= a[hi]:\n        if a[lo] == a[hi]:\n            return lo                       # all values equal, and equal to target\n        pos = lo + (target - a[lo]) * (hi - lo) // (a[hi] - a[lo])\n        if a[pos] == target:\n            return pos\n        if a[pos] < target:\n            lo = pos + 1\n        else:\n            hi = pos - 1\n    return -1\n",
+      "sample_call": "interpolation_search([2, 4, 7, 10, 15, 18, 21, 25, 30, 40], 18)",
+      "expected": 5
+    },
+    "complexity": {
+      "time": "O(log log n)",
+      "space": "O(1)",
+      "why": "This is the average for evenly spread values. When the values grow very unevenly, for example 1, 2, 4, 8, ..., a guess may remove only one item and the worst case is O(n)."
+    },
+    "pitfalls": [
+      "Dividing by zero: when a[lo] equals a[hi], return directly.",
+      "Leaving out the range test: a target outside a[lo]..a[hi] gives a position outside the list.",
+      "Using it on uneven data: binary search has the safer worst case."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        2,
+        4,
+        7,
+        10,
+        15,
+        18,
+        21,
+        25,
+        30,
+        40
+      ],
+      "steps": [
+        {
+          "note": "We want eighteen. The list goes from two to forty.",
+          "pointers": {
+            "lo": 0,
+            "hi": 9
+          },
+          "highlight": [
+            0,
+            9
+          ],
+          "vars": {
+            "target": 18
+          }
+        },
+        {
+          "note": "Eighteen is less than half way from two to forty. So our guess is index three.",
+          "pointers": {
+            "lo": 0,
+            "hi": 9,
+            "pos": 3
+          },
+          "highlight": [
+            3
+          ]
+        },
+        {
+          "note": "We find ten there. Too small. So everything up to index three is out.",
+          "pointers": {
+            "lo": 4,
+            "hi": 9,
+            "pos": null
+          },
+          "window": [
+            4,
+            9
+          ]
+        },
+        {
+          "note": "Now the range starts at fifteen. Eighteen is very close to that, so we guess right at the start.",
+          "pointers": {
+            "lo": 4,
+            "hi": 9,
+            "pos": 4
+          },
+          "highlight": [
+            4
+          ]
+        },
+        {
+          "note": "Fifteen is still too small. One step further.",
+          "pointers": {
+            "lo": 5,
+            "hi": 9,
+            "pos": null
+          },
+          "window": [
+            5,
+            9
+          ]
+        },
+        {
+          "note": "Now the first value is eighteen, so the guess is exact. Found, at index five.",
+          "pointers": {
+            "lo": 5,
+            "hi": 9,
+            "pos": 5
+          },
+          "done": [
+            5
+          ],
+          "output": 5
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Binary Search",
+      "source": "LeetCode 704",
+      "how": "The same task; interpolation needs fewer reads when the values are even."
+    },
+    {
+      "name": "Search in a phone book",
+      "source": "Classic",
+      "how": "People open the book near the expected letter, not in the middle."
+    },
+    {
+      "name": "Looking up a timestamp in a sorted log",
+      "source": "Classic",
+      "how": "Events that arrive at a steady rate make the guess very accurate."
+    }
+  ],
+  "related": [
+    "binary-search-index",
+    "exponential-search"
+  ]
+}

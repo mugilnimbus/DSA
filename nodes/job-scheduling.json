@@ -1,0 +1,213 @@
+{
+  "id": "job-scheduling",
+  "title": "Jobs with deadlines",
+  "path": [
+    "dsa",
+    "greedy-methods",
+    "job-scheduling"
+  ],
+  "summary": "Go through the jobs by deadline, take each one, and drop the least valuable when there are too many.",
+  "core_problem": {
+    "what_it_solves": "Every job takes one day, has a deadline and pays something if it is done in time. One job per day. Which jobs give the most money? Taking jobs strictly by deadline wastes days on badly paid jobs. Taking the best paid ones first needs care about which day to use.",
+    "signals": [
+      "jobs or events with deadlines and rewards",
+      "as many or as valuable tasks as possible before their deadline",
+      "a choice that you may regret later",
+      "each job takes one unit of time"
+    ],
+    "brute_force": "Try all subsets of the jobs: O(2^n * n)."
+  },
+  "general_solution": {
+    "idea": "Sort by deadline. Take every job and put its pay into a min-heap. If the heap then holds more jobs than there are days until this deadline, one must go: remove the one that pays least. At every moment the heap holds the best selection among the jobs seen so far. This trick, take it now and undo the worst choice later, is called greedy with regret.",
+    "state": [
+      {
+        "name": "heap",
+        "meaning": "the pay of the chosen jobs, smallest first"
+      },
+      {
+        "name": "deadline",
+        "meaning": "the number of days up to the current job's deadline"
+      }
+    ],
+    "steps": [
+      "Sort the jobs by deadline.",
+      "Put the pay of the next job into the heap.",
+      "If the heap has more jobs than days, remove the smallest pay.",
+      "At the end, add up the heap."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from heapq import heappush, heappop\n\ndef best_pay(jobs):                          # jobs: [deadline, pay], one day each\n    heap = []\n    for deadline, pay in sorted(jobs):\n        heappush(heap, pay)\n        if len(heap) > deadline:             # more jobs than days\n            heappop(heap)                    # drop the worst paid one\n    return sum(heap)\n",
+      "sample_call": "best_pay([[1, 19], [1, 25], [2, 100], [2, 27], [3, 15]])",
+      "expected": 142
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "Sorting takes O(n log n), and each job is pushed once and removed at most once, O(log n) each."
+    },
+    "pitfalls": [
+      "Comparing with the number of all days instead of the deadline: the jobs so far must fit before this deadline.",
+      "Jobs of different length: compare the total time, and remove the longest job if only the number counts.",
+      "Jobs with a start and an end time: that is another problem, solved with a DP and binary search."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "deadline",
+          "pay"
+        ],
+        "cols": [
+          "job 1",
+          "job 2",
+          "job 3",
+          "job 4",
+          "job 5"
+        ]
+      },
+      "steps": [
+        {
+          "note": "The jobs are sorted by deadline. The first one is due on day one, and pays nineteen. We take it.",
+          "dp": [
+            [
+              1,
+              1,
+              2,
+              2,
+              3
+            ],
+            [
+              19,
+              25,
+              100,
+              27,
+              15
+            ]
+          ],
+          "cell": [
+            1,
+            0
+          ],
+          "heap": [
+            19
+          ],
+          "vars": {
+            "days": 1
+          }
+        },
+        {
+          "note": "The next one is also due on day one. Two jobs for one day. Cancel the nineteen.",
+          "cell": [
+            1,
+            1
+          ],
+          "deps": [
+            [
+              1,
+              0
+            ]
+          ],
+          "heap": [
+            25
+          ]
+        },
+        {
+          "note": "Now the deadline is day two. One hundred. Two jobs, two days. That fits.",
+          "cell": [
+            1,
+            2
+          ],
+          "heap": [
+            25,
+            100
+          ],
+          "vars": {
+            "days": 2
+          }
+        },
+        {
+          "note": "Job four pays twenty seven. Three jobs for two days. The twenty five has to go.",
+          "cell": [
+            1,
+            3
+          ],
+          "deps": [
+            [
+              1,
+              1
+            ]
+          ],
+          "heap": [
+            27,
+            100
+          ]
+        },
+        {
+          "note": "The last one has time until day three. It only pays fifteen, but there is a free day.",
+          "cell": [
+            1,
+            4
+          ],
+          "heap": [
+            15,
+            27,
+            100
+          ],
+          "vars": {
+            "days": 3
+          }
+        },
+        {
+          "note": "Three jobs, one hundred and forty two in total.",
+          "cell": [
+            1,
+            4
+          ],
+          "deps": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "output": 142
+        }
+      ],
+      "names": {
+        "heap": "Chosen (lowest pay first)"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Course Schedule III",
+      "source": "LeetCode 630",
+      "how": "Courses of different length; remove the longest one when time runs out."
+    },
+    {
+      "name": "Job Sequencing Problem",
+      "source": "GeeksforGeeks",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Furthest Building You Can Reach",
+      "source": "LeetCode 1642",
+      "how": "Use ladders first and swap the smallest climb for bricks."
+    },
+    {
+      "name": "Minimum Number of Refueling Stops",
+      "source": "LeetCode 871",
+      "how": "Pass the stations and take the largest one later, when it is needed."
+    }
+  ],
+  "related": [
+    "greedy",
+    "intervals",
+    "top-k",
+    "binary-heap"
+  ]
+}

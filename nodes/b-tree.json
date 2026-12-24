@@ -1,0 +1,407 @@
+{
+  "id": "b-tree",
+  "title": "B-tree",
+  "path": [
+    "dsa",
+    "trees",
+    "balanced-trees",
+    "b-tree"
+  ],
+  "summary": "Wide nodes with many keys keep the tree very low; a node that is too full splits and sends its middle key up.",
+  "core_problem": {
+    "what_it_solves": "The data is too large for memory and lives on a disk. Reading one block from a disk is slow, but a block holds hundreds of keys. A binary tree with a billion keys has about 30 levels, so a search needs about 30 reads. A B-tree fills each block with many sorted keys. With a few hundred children per node, the same billion keys need only four or five levels.",
+    "signals": [
+      "an index of a database or a file system",
+      "data on a disk that is read in blocks",
+      "sorted keys with range reading",
+      "as few reads as possible"
+    ],
+    "brute_force": "A balanced binary tree on a disk: about log2(n) block reads per search, one for each level."
+  },
+  "general_solution": {
+    "idea": "A node holds several sorted keys, and between them hang the children. A search picks the gap where the key belongs and goes down there. A new key goes into a leaf. If the leaf has too many keys, it splits into two halves, and the middle key moves up into the parent. The parent can overflow too. When the root splits, a new root is created. So the tree grows at the top and all leaves are always on the same level.",
+    "state": [
+      {
+        "name": "keys",
+        "meaning": "the sorted keys of a node"
+      },
+      {
+        "name": "children",
+        "meaning": "one more child than keys, or none in a leaf"
+      },
+      {
+        "name": "limit",
+        "meaning": "the largest number of keys per node; 2 in this small example"
+      }
+    ],
+    "steps": [
+      "Go down to the leaf where the key belongs.",
+      "Insert the key in sorted order.",
+      "If the node has too many keys, split it and send the middle key to the parent.",
+      "Repeat the test for the parent.",
+      "If the root splits, make a new root with that one key."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from bisect import bisect\n\nLIMIT = 2                                         # real nodes hold hundreds of keys\n\ndef insert(node, key):\n    \"\"\"node = [keys, children]. Returns None, or (middle key, new right node) after a split.\"\"\"\n    keys, children = node\n    i = bisect(keys, key)\n    if not children:\n        keys.insert(i, key)\n    else:\n        split = insert(children[i], key)\n        if split:\n            keys.insert(i, split[0])\n            children.insert(i + 1, split[1])\n    if len(keys) <= LIMIT:\n        return None\n    m = len(keys) // 2                            # too full: the middle key goes up\n    right = [keys[m + 1:], children[m + 1:]]\n    middle = keys[m]\n    node[0], node[1] = keys[:m], children[:m + 1]\n    return middle, right\n\ndef b_tree(items):\n    root = [[], []]\n    for key in items:\n        split = insert(root, key)\n        if split:\n            root = [[split[0]], [root, split[1]]]  # grow at the top\n    out, level = [], [root]\n    while level:\n        out.append([n[0] for n in level])\n        level = [c for n in level for c in n[1]]\n    return out\n",
+      "sample_call": "b_tree([10, 20, 30, 40, 50, 60, 70])",
+      "expected": [
+        [
+          [
+            40
+          ]
+        ],
+        [
+          [
+            20
+          ],
+          [
+            60
+          ]
+        ],
+        [
+          [
+            10
+          ],
+          [
+            30
+          ],
+          [
+            50
+          ],
+          [
+            70
+          ]
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(n)",
+      "why": "This is the cost of one search or insert. With up to m children per node there are about log_m(n) levels, so very few blocks are read. Inside a node, binary search finds the gap. Nodes are at least about half full, so little space is wasted."
+    },
+    "pitfalls": [
+      "Losing the middle key: after a split it belongs only to the parent, not to a half.",
+      "Splitting the children wrongly: a node with k keys has k + 1 children, so both halves must keep that rule.",
+      "Confusing it with a B+ tree: there all data is in the leaves, and the inner nodes hold only copies of keys."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          "10 20"
+        ],
+        "edges": [],
+        "directed": false,
+        "pos": {
+          "10 20": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "In our small tree, a node can hold two keys. Ten and twenty fit into the first one.",
+          "highlight": [
+            "10 20"
+          ]
+        },
+        {
+          "note": "Thirty is one too many.",
+          "graph": {
+            "nodes": [
+              "10 20 30"
+            ],
+            "edges": [],
+            "directed": false,
+            "pos": {
+              "10 20 30": [
+                0.5,
+                0.5
+              ]
+            }
+          },
+          "highlight": [
+            "10 20 30"
+          ]
+        },
+        {
+          "note": "So the node splits. The middle key, twenty, moves up. Ten and thirty hang below it.",
+          "graph": {
+            "nodes": [
+              "20",
+              "10",
+              "30"
+            ],
+            "edges": [
+              [
+                "20",
+                "10"
+              ],
+              [
+                "20",
+                "30"
+              ]
+            ],
+            "directed": false,
+            "pos": {
+              "20": [
+                0.5,
+                0.2
+              ],
+              "10": [
+                0.25,
+                0.75
+              ],
+              "30": [
+                0.75,
+                0.75
+              ]
+            }
+          },
+          "highlight": [
+            "20"
+          ]
+        },
+        {
+          "note": "Forty joins thirty in the same leaf. Fifty would be too much there.",
+          "graph": {
+            "nodes": [
+              "20",
+              "10",
+              "30 40 50"
+            ],
+            "edges": [
+              [
+                "20",
+                "10"
+              ],
+              [
+                "20",
+                "30 40 50"
+              ]
+            ],
+            "directed": false,
+            "pos": {
+              "20": [
+                0.5,
+                0.2
+              ],
+              "10": [
+                0.2,
+                0.75
+              ],
+              "30 40 50": [
+                0.75,
+                0.75
+              ]
+            }
+          },
+          "highlight": [
+            "30 40 50"
+          ]
+        },
+        {
+          "note": "Split again. Forty goes up, and joins twenty. Now the root has two keys and three children.",
+          "graph": {
+            "nodes": [
+              "20 40",
+              "10",
+              "30",
+              "50"
+            ],
+            "edges": [
+              [
+                "20 40",
+                "10"
+              ],
+              [
+                "20 40",
+                "30"
+              ],
+              [
+                "20 40",
+                "50"
+              ]
+            ],
+            "directed": false,
+            "pos": {
+              "20 40": [
+                0.5,
+                0.2
+              ],
+              "10": [
+                0.1,
+                0.75
+              ],
+              "30": [
+                0.5,
+                0.75
+              ],
+              "50": [
+                0.9,
+                0.75
+              ]
+            }
+          },
+          "highlight": [
+            "20 40"
+          ]
+        },
+        {
+          "note": "Sixty fits next to fifty. Seventy does not. So sixty goes up, and now the root is too full.",
+          "graph": {
+            "nodes": [
+              "20 40 60",
+              "10",
+              "30",
+              "50",
+              "70"
+            ],
+            "edges": [
+              [
+                "20 40 60",
+                "10"
+              ],
+              [
+                "20 40 60",
+                "30"
+              ],
+              [
+                "20 40 60",
+                "50"
+              ],
+              [
+                "20 40 60",
+                "70"
+              ]
+            ],
+            "directed": false,
+            "pos": {
+              "20 40 60": [
+                0.5,
+                0.2
+              ],
+              "10": [
+                0.05,
+                0.75
+              ],
+              "30": [
+                0.35,
+                0.75
+              ],
+              "50": [
+                0.65,
+                0.75
+              ],
+              "70": [
+                0.95,
+                0.75
+              ]
+            }
+          },
+          "highlight": [
+            "20 40 60"
+          ]
+        },
+        {
+          "note": "The root splits too, and forty becomes the new root. The tree grows at the top, so all leaves stay on the same level.",
+          "graph": {
+            "nodes": [
+              "40",
+              "20",
+              "60",
+              "10",
+              "30",
+              "50",
+              "70"
+            ],
+            "edges": [
+              [
+                "40",
+                "20"
+              ],
+              [
+                "40",
+                "60"
+              ],
+              [
+                "20",
+                "10"
+              ],
+              [
+                "20",
+                "30"
+              ],
+              [
+                "60",
+                "50"
+              ],
+              [
+                "60",
+                "70"
+              ]
+            ],
+            "directed": false,
+            "pos": {
+              "40": [
+                0.5,
+                0.05
+              ],
+              "20": [
+                0.23,
+                0.45
+              ],
+              "60": [
+                0.77,
+                0.45
+              ],
+              "10": [
+                0.05,
+                0.9
+              ],
+              "30": [
+                0.38,
+                0.9
+              ],
+              "50": [
+                0.62,
+                0.9
+              ],
+              "70": [
+                0.95,
+                0.9
+              ]
+            }
+          },
+          "highlight": [
+            "40"
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Database index",
+      "source": "Classic",
+      "how": "An index lookup reads one block per level."
+    },
+    {
+      "name": "File system directory",
+      "source": "Classic",
+      "how": "Names are found through a tree of blocks."
+    },
+    {
+      "name": "2-3 tree",
+      "source": "Classic",
+      "how": "A B-tree with at most two keys per node, as in this example."
+    }
+  ],
+  "related": [
+    "red-black-tree",
+    "bst",
+    "binary-search-index"
+  ]
+}

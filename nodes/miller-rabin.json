@@ -1,0 +1,197 @@
+{
+  "id": "miller-rabin",
+  "title": "Miller-Rabin test",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "number-tools",
+    "miller-rabin"
+  ],
+  "summary": "Test whether a large number is prime by squaring: a prime only reaches 1 through 1 or -1.",
+  "core_problem": {
+    "what_it_solves": "Is a number with 18 digits prime? Testing all divisors up to its square root takes a billion steps. Primes have a property that is quick to check: for every a, a^(n-1) leaves the remainder 1. Some composite numbers pass this test as well, for example 561. Miller-Rabin looks more closely at the squarings and catches them too.",
+    "signals": [
+      "is one very large number prime?",
+      "only a few numbers, so a sieve does not pay",
+      "n up to 10^18",
+      "the first step before factoring"
+    ],
+    "brute_force": "Divide by every number up to the square root of n: O(sqrt(n))."
+  },
+  "general_solution": {
+    "idea": "Write n - 1 = d · 2^s with an odd d. Compute a^d and square it s times. The last value is a^(n-1). Modulo a prime, only 1 and -1 have the square 1. So for a prime, the row either starts with 1 or contains -1 (that is, n - 1) before it reaches 1. If a 1 comes from any other number, or never comes, then n is certainly not prime. With the first twelve primes as a, the answer is proven right for every n up to about 3 · 10^23.",
+    "state": [
+      {
+        "name": "d, s",
+        "meaning": "n - 1 = d · 2^s with an odd d"
+      },
+      {
+        "name": "x",
+        "meaning": "the current value in the row of squares"
+      }
+    ],
+    "steps": [
+      "Handle numbers below 2 and even numbers directly.",
+      "Take the factors 2 out of n - 1.",
+      "For each base a, compute x = a^d.",
+      "If x is 1 or n - 1, this base is content.",
+      "Otherwise square up to s - 1 times and look for n - 1; if it never appears, n is composite."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def is_prime(n):\n    bases = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)\n    if n < 2:\n        return False\n    if n % 2 == 0:\n        return n == 2\n    d, s = n - 1, 0\n    while d % 2 == 0:\n        d //= 2\n        s += 1\n    for a in bases:\n        if a % n == 0:\n            continue                         # n is this base itself\n        x = pow(a, d, n)\n        if x in (1, n - 1):\n            continue\n        for _ in range(s - 1):\n            x = x * x % n\n            if x == n - 1:\n                break\n        else:\n            return False                     # never passed -1: not prime\n    return True\n",
+      "sample_call": "is_prime(561)",
+      "expected": false
+    },
+    "complexity": {
+      "time": "O(k log n)",
+      "space": "O(1)",
+      "why": "Each of the k = 12 bases needs O(log n) multiplications modulo n."
+    },
+    "pitfalls": [
+      "Using only the test a^(n-1) = 1: numbers such as 561 pass it for almost every a.",
+      "Too few bases: a single one lets some composite numbers through.",
+      "Overflow in other languages: the product of two 64-bit numbers needs 128 bits."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "name": "% 561",
+        "cols": [
+          "2^35",
+          "2^70",
+          "2^140",
+          "2^280",
+          "2^560"
+        ]
+      },
+      "steps": [
+        {
+          "note": "Let's test five hundred and sixty one. For a prime, two to the power of five hundred and sixty must leave a one.",
+          "dp": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "cell": [
+            4
+          ]
+        },
+        {
+          "note": "And it does. So is it prime? No. This number is a famous liar.",
+          "dp": [
+            null,
+            null,
+            null,
+            null,
+            1
+          ],
+          "cell": [
+            4
+          ]
+        },
+        {
+          "note": "So we look at the way there. Five hundred and sixty is thirty five, doubled four times. Two to the thirty five leaves two hundred and sixty three.",
+          "dp": [
+            263,
+            null,
+            null,
+            null,
+            1
+          ],
+          "cell": [
+            0
+          ]
+        },
+        {
+          "note": "Square it. One hundred and sixty six. Again. Sixty seven.",
+          "dp": [
+            263,
+            166,
+            67,
+            null,
+            1
+          ],
+          "cell": [
+            2
+          ],
+          "deps": [
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "note": "And sixty seven squared leaves one.",
+          "dp": [
+            263,
+            166,
+            67,
+            1,
+            1
+          ],
+          "cell": [
+            3
+          ],
+          "deps": [
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "note": "For a prime, only one and minus one have the square one. Minus one would be five hundred and sixty here. But we came from sixty seven.",
+          "cell": [
+            2
+          ],
+          "deps": [
+            [
+              3
+            ]
+          ],
+          "vars": {
+            "allowed": "1 or 560",
+            "found": 67
+          }
+        },
+        {
+          "note": "So it can't be a prime. It is three times eleven times seventeen.",
+          "cell": [
+            2
+          ],
+          "vars": {
+            "561": "3 · 11 · 17"
+          },
+          "output": false
+        }
+      ],
+      "names": {
+        "output": "Prime?"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Prime test for large numbers",
+      "source": "Classic",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Factor a number with 18 digits",
+      "source": "Classic",
+      "how": "Test with Miller-Rabin and split with Pollard's rho."
+    },
+    {
+      "name": "Prime Palindrome",
+      "source": "LeetCode 866",
+      "how": "Few candidates, so a quick test for each one is enough."
+    }
+  ],
+  "related": [
+    "fast-power",
+    "pollard-rho",
+    "number-theory"
+  ]
+}

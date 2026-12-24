@@ -1,0 +1,331 @@
+{
+  "id": "aho-corasick",
+  "title": "Aho-Corasick",
+  "path": [
+    "dsa",
+    "strings",
+    "aho-corasick"
+  ],
+  "summary": "Put all words into a trie and link each node to its longest ending that is also in the trie; one pass finds every word.",
+  "core_problem": {
+    "what_it_solves": "You search for many words in one text, such as a list of forbidden words or virus signatures. Running KMP once per word reads the text again for each word. Put all words into one trie and walk through it with the text. When the next letter does not fit, jump to the longest ending of the current part that is also the beginning of some word. That is the KMP idea, on a trie.",
+    "signals": [
+      "find all occurrences of many words in one text",
+      "filter forbidden words",
+      "a stream of letters: does any word end here?",
+      "count texts that avoid a set of words"
+    ],
+    "brute_force": "Search the text once for each word: O(n * number of words), even with a linear search for each."
+  },
+  "general_solution": {
+    "idea": "Every node of the trie stands for the beginning of some word. Its fail link points to the node for its longest proper ending that also exists in the trie: from \"she\" to \"he\". The links are computed level by level, because the link of a child follows from the link of its parent. While reading the text, a missing letter means following fail links until it fits. At each node, the words that end there and along its links have been found.",
+    "state": [
+      {
+        "name": "go",
+        "meaning": "the children of each node, by letter"
+      },
+      {
+        "name": "fail",
+        "meaning": "the link from each node to its longest ending in the trie"
+      },
+      {
+        "name": "out",
+        "meaning": "the words that end at each node, including those along its links"
+      },
+      {
+        "name": "node",
+        "meaning": "where we are after the letters read so far"
+      }
+    ],
+    "steps": [
+      "Insert all words into a trie.",
+      "Go through the trie level by level and set each fail link from the parent's link.",
+      "Add the words of the linked node to each node's own words.",
+      "Read the text: follow fail links until the letter fits, then step.",
+      "Report all words stored at the node."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import deque\n\ndef find_words(words, text):\n    go, fail, out = [{}], [0], [[]]\n    for w in words:                              # 1. the trie\n        node = 0\n        for ch in w:\n            if ch not in go[node]:\n                go[node][ch] = len(go)\n                go.append({}); fail.append(0); out.append([])\n            node = go[node][ch]\n        out[node].append(w)\n    queue = deque(go[0].values())                # 2. the links, level by level\n    while queue:\n        node = queue.popleft()\n        for ch, child in go[node].items():\n            f = fail[node]\n            while f and ch not in go[f]:\n                f = fail[f]\n            fail[child] = go[f].get(ch, 0)\n            out[child] = out[child] + out[fail[child]]\n            queue.append(child)\n    found, node = [], 0                          # 3. one pass over the text\n    for i, ch in enumerate(text):\n        while node and ch not in go[node]:\n            node = fail[node]\n        node = go[node].get(ch, 0)\n        found += [[i - len(w) + 1, w] for w in out[node]]\n    return found\n",
+      "sample_call": "find_words([\"he\", \"she\", \"his\", \"hers\"], \"ushers\")",
+      "expected": [
+        [
+          1,
+          "she"
+        ],
+        [
+          2,
+          "he"
+        ],
+        [
+          2,
+          "hers"
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(n + m + z)",
+      "space": "O(m)",
+      "why": "m is the total length of all words, n the length of the text and z the number of matches. Each letter goes at most one level down, and fail links only go up, so the walk is linear in n. The trie has at most m + 1 nodes."
+    },
+    "pitfalls": [
+      "Missing the shorter words: \"he\" ends inside \"she\". Collect the words along the fail links too.",
+      "Computing the links depth first: the link of a node needs the links of all higher levels. Go level by level.",
+      "Very many matches: copying word lists can get large. Store a link to the next node that has a word."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          "·",
+          "h",
+          "s",
+          "he",
+          "hi",
+          "sh",
+          "her",
+          "his",
+          "she",
+          "hers"
+        ],
+        "edges": [
+          [
+            "·",
+            "h",
+            "h"
+          ],
+          [
+            "·",
+            "s",
+            "s"
+          ],
+          [
+            "h",
+            "he",
+            "e"
+          ],
+          [
+            "h",
+            "hi",
+            "i"
+          ],
+          [
+            "s",
+            "sh",
+            "h"
+          ],
+          [
+            "he",
+            "her",
+            "r"
+          ],
+          [
+            "hi",
+            "his",
+            "s"
+          ],
+          [
+            "sh",
+            "she",
+            "e"
+          ],
+          [
+            "her",
+            "hers",
+            "s"
+          ]
+        ],
+        "directed": true,
+        "pos": {
+          "·": [
+            0.5,
+            0
+          ],
+          "h": [
+            0.28,
+            0.23
+          ],
+          "s": [
+            0.82,
+            0.23
+          ],
+          "he": [
+            0.1,
+            0.48
+          ],
+          "hi": [
+            0.46,
+            0.48
+          ],
+          "sh": [
+            0.82,
+            0.48
+          ],
+          "her": [
+            0.1,
+            0.73
+          ],
+          "his": [
+            0.46,
+            0.73
+          ],
+          "she": [
+            0.82,
+            0.73
+          ],
+          "hers": [
+            0.1,
+            1
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Our words are he, she, his and hers. Words with the same beginning share a path.",
+          "done": [
+            "he",
+            "she",
+            "his",
+            "hers"
+          ],
+          "vars": {
+            "text": "ushers"
+          }
+        },
+        {
+          "note": "Now the links. The end of she is he, and he is in the tree as well. So she points to he.",
+          "labels": {
+            "she": "→ he",
+            "sh": "→ h",
+            "his": "→ s",
+            "hers": "→ s"
+          },
+          "highlight": [
+            "she",
+            "he"
+          ]
+        },
+        {
+          "note": "Read the text. No word starts with u, so we stay at the top. Then s, and h. We are at s h.",
+          "pointers": {
+            "node": "sh"
+          },
+          "highlight": [
+            "sh"
+          ],
+          "edges": [
+            [
+              "·",
+              "s"
+            ],
+            [
+              "s",
+              "sh"
+            ]
+          ],
+          "vars": {
+            "read": "ush"
+          }
+        },
+        {
+          "note": "Next is e. We found she. And because of the link, we found he at the same moment.",
+          "pointers": {
+            "node": "she"
+          },
+          "highlight": [
+            "she",
+            "he"
+          ],
+          "edges": [
+            [
+              "sh",
+              "she"
+            ]
+          ],
+          "vars": {
+            "read": "ushe"
+          },
+          "output": [
+            "she",
+            "he"
+          ]
+        },
+        {
+          "note": "Now an r. There is no r below she. So we follow the link to he, without going back in the text.",
+          "pointers": {
+            "node": "he"
+          },
+          "highlight": [
+            "he"
+          ],
+          "vars": {
+            "read": "ushe"
+          }
+        },
+        {
+          "note": "From he, the r fits.",
+          "pointers": {
+            "node": "her"
+          },
+          "highlight": [
+            "her"
+          ],
+          "edges": [
+            [
+              "he",
+              "her"
+            ]
+          ],
+          "vars": {
+            "read": "usher"
+          }
+        },
+        {
+          "note": "And the last s completes hers. Three words found, in one pass.",
+          "pointers": {
+            "node": "hers"
+          },
+          "highlight": [
+            "hers"
+          ],
+          "edges": [
+            [
+              "her",
+              "hers"
+            ]
+          ],
+          "vars": {
+            "read": "ushers"
+          },
+          "output": [
+            "she",
+            "he",
+            "hers"
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Stream of Characters",
+      "source": "LeetCode 1032",
+      "how": "After each letter, ask whether the node has a word; a trie of reversed words also works."
+    },
+    {
+      "name": "Multi-Search from a list of words",
+      "source": "Classic",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Count texts without forbidden words",
+      "source": "Classic",
+      "how": "Run a DP over the nodes and skip those where a word ends."
+    }
+  ],
+  "related": [
+    "trie",
+    "kmp",
+    "tree-bfs"
+  ]
+}

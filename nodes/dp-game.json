@@ -1,0 +1,316 @@
+{
+  "id": "dp-game",
+  "title": "Game DP",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-game"
+  ],
+  "summary": "Both players play perfectly: the value of a position is your best move minus what the opponent gets after it.",
+  "core_problem": {
+    "what_it_solves": "Two players take turns, for example each takes a number from the left or the right end of a row. Both want to win and make no mistakes. Who wins, and by how much? Taking the larger number at once can be a mistake, because it opens a better one for the opponent. Trying all games costs 2^n.",
+    "signals": [
+      "two players take turns and both play optimally",
+      "can the first player win?",
+      "take from the ends of a row",
+      "the largest difference between the scores"
+    ],
+    "brute_force": "Follow every possible game: O(2^n)."
+  },
+  "general_solution": {
+    "idea": "Use one number per position: how many points the player whose turn it is will finish ahead. After my move it is the opponent's turn, and the opponent will be ahead by the value of the new position. So my result is what I take minus that value. I choose the best move. For a row, d[i][j] = max(a[i] - d[i+1][j], a[j] - d[i][j-1]). The first player wins if the value of the whole row is positive.",
+    "state": [
+      {
+        "name": "d",
+        "meaning": "d[i][j] is the lead of the player to move, when the numbers i to j are left"
+      }
+    ],
+    "steps": [
+      "With one number left, the lead is that number.",
+      "Go from short rows to long ones.",
+      "For each end, compute the number minus the lead of the rest.",
+      "Keep the larger result.",
+      "The value of the whole row tells who wins."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def best_lead(a):                            # points ahead for the first player\n    n = len(a)\n    d = [row[:] for row in [[0] * n] * n]\n    for i in range(n - 1, -1, -1):\n        d[i][i] = a[i]\n        for j in range(i + 1, n):\n            left = a[i] - d[i + 1][j]        # the opponent leads in what is left\n            right = a[j] - d[i][j - 1]\n            d[i][j] = max(left, right)\n    return d[0][n - 1]\n",
+      "sample_call": "best_lead([3, 9, 1, 2])",
+      "expected": 7
+    },
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "why": "There are about n^2 / 2 rows that can be left, and each compares two moves."
+    },
+    "pitfalls": [
+      "Always taking the larger number: that is a greedy choice and can lose.",
+      "Adding instead of subtracting: after the move, the value belongs to the opponent.",
+      "Games where only winning counts: use true and false. A position is won if some move leads to a lost one."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "3",
+          "9",
+          "1",
+          "2"
+        ],
+        "cols": [
+          "3",
+          "9",
+          "1",
+          "2"
+        ]
+      },
+      "steps": [
+        {
+          "note": "The row is three, nine, one, two. If only one number is left, you get it. That is your lead.",
+          "dp": [
+            [
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              9,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              1,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "With three and nine left, take the nine. I get the three. You are six ahead.",
+          "dp": [
+            [
+              3,
+              6,
+              null,
+              null
+            ],
+            [
+              null,
+              9,
+              8,
+              null
+            ],
+            [
+              null,
+              null,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              2
+            ]
+          ],
+          "cell": [
+            0,
+            1
+          ],
+          "deps": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Three, nine and one. Take the three, and I am eight ahead in the rest. Take the one, and I am six ahead. Both are bad. Minus five.",
+          "dp": [
+            [
+              3,
+              6,
+              -5,
+              null
+            ],
+            [
+              null,
+              9,
+              8,
+              null
+            ],
+            [
+              null,
+              null,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              2
+            ]
+          ],
+          "cell": [
+            0,
+            2
+          ],
+          "deps": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Nine, one and two. Take the nine, and I am only one ahead in the rest. That gives eight.",
+          "dp": [
+            [
+              3,
+              6,
+              -5,
+              null
+            ],
+            [
+              null,
+              9,
+              8,
+              8
+            ],
+            [
+              null,
+              null,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              2
+            ]
+          ],
+          "cell": [
+            1,
+            3
+          ],
+          "deps": [
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Now the whole row. If you take the three, I am eight ahead. Three minus eight is minus five.",
+          "cell": [
+            0,
+            3
+          ],
+          "deps": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "But if you take the two, I get the row that is bad for whoever is on turn. Two minus minus five is seven.",
+          "dp": [
+            [
+              3,
+              6,
+              -5,
+              7
+            ],
+            [
+              null,
+              9,
+              8,
+              8
+            ],
+            [
+              null,
+              null,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              2
+            ]
+          ],
+          "cell": [
+            0,
+            3
+          ],
+          "deps": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "So you win by seven points. By taking the small number first.",
+          "cell": [
+            0,
+            3
+          ],
+          "output": 7
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Predict the Winner",
+      "source": "LeetCode 486",
+      "how": "The pattern itself; test whether the lead is at least 0."
+    },
+    {
+      "name": "Stone Game III",
+      "source": "LeetCode 1406",
+      "how": "Take one, two or three stones from the front."
+    },
+    {
+      "name": "Stone Game II",
+      "source": "LeetCode 1140",
+      "how": "The state also holds how many piles may be taken."
+    },
+    {
+      "name": "Can I Win",
+      "source": "LeetCode 464",
+      "how": "The state is the set of used numbers."
+    }
+  ],
+  "related": [
+    "dp-intervals",
+    "sprague-grundy",
+    "dp-bitmask"
+  ]
+}

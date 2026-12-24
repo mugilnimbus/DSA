@@ -1,0 +1,297 @@
+{
+  "id": "bridges",
+  "title": "Bridges and articulation points",
+  "path": [
+    "dsa",
+    "graphs",
+    "graph-structure",
+    "bridges"
+  ],
+  "summary": "Find the edges and nodes whose loss splits the network, with one depth-first search.",
+  "core_problem": {
+    "what_it_solves": "In a network some cables are critical: if one of them fails, the network falls into two parts. Such an edge is a bridge. A node with the same effect is an articulation point. Removing each edge and testing the rest costs a full search per edge. One depth-first search finds them all.",
+    "signals": [
+      "critical connections in a network",
+      "which single failure splits the graph?",
+      "edges that are on no cycle",
+      "make a network safe against one failure"
+    ],
+    "brute_force": "Remove each edge and check whether the graph is still connected: O(E * (V + E))."
+  },
+  "general_solution": {
+    "idea": "Depth-first search builds a tree. For every node store its visit number and low: the smallest number that its subtree can reach with one edge outside the tree. Look at the tree edge from u to its child v. If low[v] is larger than num[u], nothing below v can get to u or above it in another way. So this edge is a bridge. An edge on a cycle is never a bridge, because the cycle offers a second way.",
+    "state": [
+      {
+        "name": "num",
+        "meaning": "the order in which the nodes were first visited"
+      },
+      {
+        "name": "low",
+        "meaning": "the oldest node that the subtree can reach without the edge to its parent"
+      }
+    ],
+    "steps": [
+      "Visit the nodes with depth-first search and number them.",
+      "Skip the edge you came from.",
+      "For a visited neighbour, compare low with its number.",
+      "For a new neighbour, visit it and take over its low value.",
+      "If low of the child is larger than the own number, the edge is a bridge."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def find_bridges(n, edges):\n    adj = [[] for _ in range(n)]\n    for i, (a, b) in enumerate(edges):\n        adj[a].append((b, i)); adj[b].append((a, i))\n    num, low, count, out = [None] * n, [0] * n, [0], []\n\n    def visit(u, came_by):\n        num[u] = low[u] = count[0]\n        count[0] += 1\n        for v, i in adj[u]:\n            if i == came_by:                 # not back over the same edge\n                continue\n            if num[v] is not None:\n                low[u] = min(low[u], num[v])\n            else:\n                visit(v, i)\n                low[u] = min(low[u], low[v])\n                if low[v] > num[u]:          # no other way around\n                    out.append([u, v])\n\n    for u in range(n):\n        if num[u] is None:\n            visit(u, -1)\n    return out\n",
+      "sample_call": "find_bridges(6, [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4], [4, 5], [5, 3]])",
+      "expected": [
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "why": "One depth-first search visits each node once and each edge from both ends. The adjacency lists hold all edges."
+    },
+    "pitfalls": [
+      "Skipping the parent node instead of the edge: two parallel edges to the same node are then wrongly called a bridge.",
+      "Articulation points need a different test: low[v] >= num[u], and the root counts only when it has two or more children in the tree.",
+      "Deep graphs: the recursion can hit Python's limit."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        "directed": false,
+        "pos": {
+          "0": [
+            0,
+            0.1
+          ],
+          "1": [
+            0.33,
+            0.5
+          ],
+          "2": [
+            0,
+            0.9
+          ],
+          "3": [
+            0.67,
+            0.5
+          ],
+          "4": [
+            1,
+            0.1
+          ],
+          "5": [
+            1,
+            0.9
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Visit the nodes and number them. Zero, one, two.",
+          "highlight": [
+            0,
+            1,
+            2
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "labels": {
+            "0": "0 / 0",
+            "1": "1 / 1",
+            "2": "2 / 2"
+          }
+        },
+        {
+          "note": "Two has a line back to zero. So two can get to zero without going through one. And one can use that way too.",
+          "highlight": [
+            2,
+            0
+          ],
+          "edges": [
+            [
+              2,
+              0
+            ]
+          ],
+          "labels": {
+            "0": "0 / 0",
+            "1": "1 / 0",
+            "2": "2 / 0"
+          }
+        },
+        {
+          "note": "From one, we go to three, four and five.",
+          "highlight": [
+            3,
+            4,
+            5
+          ],
+          "visited": [
+            0,
+            1,
+            2
+          ],
+          "edges": [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "labels": {
+            "0": "0 / 0",
+            "1": "1 / 0",
+            "2": "2 / 0",
+            "3": "3 / 3",
+            "4": "4 / 4",
+            "5": "5 / 5"
+          }
+        },
+        {
+          "note": "Five has a line back to three. So four and five can get back to three, but no further.",
+          "highlight": [
+            5,
+            3
+          ],
+          "visited": [
+            0,
+            1,
+            2
+          ],
+          "edges": [
+            [
+              5,
+              3
+            ]
+          ],
+          "labels": {
+            "0": "0 / 0",
+            "1": "1 / 0",
+            "2": "2 / 0",
+            "3": "3 / 3",
+            "4": "4 / 3",
+            "5": "5 / 3"
+          }
+        },
+        {
+          "note": "Now look at the line between one and three. The best that three can reach is three itself. That comes after one.",
+          "highlight": [
+            1,
+            3
+          ],
+          "edges": [
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {
+            "3 > 1": "no way around"
+          }
+        },
+        {
+          "note": "So this line is a bridge. All the others lie on a circle, so there is always a second way.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "edges": [
+            [
+              1,
+              3
+            ]
+          ],
+          "output": [
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Critical Connections in a Network",
+      "source": "LeetCode 1192",
+      "how": "Return all bridges."
+    },
+    {
+      "name": "Minimum Number of Days to Disconnect Island",
+      "source": "LeetCode 1568",
+      "how": "One day is enough when a cell is an articulation point."
+    },
+    {
+      "name": "Strong orientation",
+      "source": "Classic",
+      "how": "The edges can be directed so that all can reach all exactly when there is no bridge."
+    }
+  ],
+  "related": [
+    "strongly-connected",
+    "graph-traversal",
+    "cycle-detection"
+  ]
+}

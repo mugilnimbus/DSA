@@ -1,0 +1,323 @@
+{
+  "id": "convex-hull",
+  "title": "Convex hull",
+  "path": [
+    "dsa",
+    "geometry",
+    "convex-hull"
+  ],
+  "summary": "Sort the points and walk along them; whenever the path turns right, the middle point is not on the outline.",
+  "core_problem": {
+    "what_it_solves": "You look for the outline around a set of points, like a rubber band around nails. It answers questions such as: which points lie outside, how long is the shortest fence, which two points are farthest apart? Testing for every pair whether all other points lie on one side takes O(n^3).",
+    "signals": [
+      "the shortest fence around all points",
+      "the outer points of a cloud",
+      "the two points that are farthest apart",
+      "simplify a shape before further tests"
+    ],
+    "brute_force": "For every pair of points, check whether all others lie on one side: O(n^3)."
+  },
+  "general_solution": {
+    "idea": "Sort the points by x, then by y. The lower edge goes from the leftmost to the rightmost point and only turns left. Add the points one after the other. If the last three do not turn left, the middle one lies above the edge: remove it, and test again. Do the same from right to left for the upper edge. Together both edges form the hull. This method is called Andrew's monotone chain.",
+    "state": [
+      {
+        "name": "chain",
+        "meaning": "the points of the current edge; only left turns"
+      }
+    ],
+    "steps": [
+      "Sort the points.",
+      "Go from left to right. While the last two points and the new one do not turn left, remove the last one.",
+      "Add the new point.",
+      "Do the same from right to left.",
+      "Join both chains without repeating the end points."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def cross(a, b, p):\n    return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])\n\ndef convex_hull(points):                     # returned against the clock\n    points = sorted(set(map(tuple, points)))\n    if len(points) <= 2:\n        return points\n\n    def half(seq):\n        chain = []\n        for p in seq:\n            while len(chain) >= 2 and cross(chain[-2], chain[-1], p) <= 0:\n                chain.pop()                  # no left turn: not on the outline\n            chain.append(p)\n        return chain[:-1]                    # the other half starts with this point\n\n    return half(points) + half(points[::-1])\n",
+      "sample_call": "convex_hull([[0, 1], [1, 4], [2, 2], [3, 0], [4, 3], [5, 5], [6, 1]])",
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "Sorting takes O(n log n). In each pass every point is added once and removed at most once."
+    },
+    "pitfalls": [
+      "Points on an edge of the hull: <= 0 removes them, < 0 keeps them. If they must stay, take care of duplicates.",
+      "All points on one line: test it separately.",
+      "Duplicate points: remove them first, or a cross product of 0 appears in the wrong place."
+    ],
+    "animation": {
+      "kind": "points",
+      "input": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          1
+        ]
+      ],
+      "steps": [
+        {
+          "note": "We start at the left, and look for the lower edge. The first two points.",
+          "highlight": [
+            0,
+            1
+          ],
+          "lines": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "The third one makes us turn right. So the point in the middle does not belong to the lower edge. Remove it.",
+          "highlight": [
+            2
+          ],
+          "visited": [
+            1
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ]
+          ],
+          "lines": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "The next one is even lower. Another right turn. This one goes too.",
+          "highlight": [
+            3
+          ],
+          "visited": [
+            1,
+            2
+          ],
+          "edges": [
+            [
+              0,
+              3
+            ]
+          ],
+          "lines": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "The two after that only stay for a moment. On the way to the last point, both of them would mean a right turn. So they are out again.",
+          "highlight": [
+            6
+          ],
+          "visited": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "edges": [
+            [
+              3,
+              6
+            ]
+          ],
+          "lines": [
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              6
+            ]
+          ]
+        },
+        {
+          "note": "That was the lower edge. Now back from right to left, with the same rule. First to the top.",
+          "highlight": [
+            5
+          ],
+          "visited": [
+            1,
+            2,
+            4
+          ],
+          "edges": [
+            [
+              6,
+              5
+            ]
+          ],
+          "lines": [
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              6,
+              5
+            ]
+          ]
+        },
+        {
+          "note": "The points in between fall out again. Then we get to the point at the top left.",
+          "highlight": [
+            1
+          ],
+          "visited": [
+            2,
+            4
+          ],
+          "edges": [
+            [
+              5,
+              1
+            ]
+          ],
+          "lines": [
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "And back to the start. Five points are on the outline, two are inside.",
+          "done": [
+            0,
+            3,
+            6,
+            5,
+            1
+          ],
+          "visited": [
+            2,
+            4
+          ],
+          "lines": [
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "edges": [
+            [
+              1,
+              0
+            ]
+          ],
+          "output": "5 points"
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Erect the Fence",
+      "source": "LeetCode 587",
+      "how": "Points on the edge must be kept."
+    },
+    {
+      "name": "Two points that are farthest apart",
+      "source": "Classic",
+      "how": "Both lie on the hull; turn two parallel lines around it."
+    },
+    {
+      "name": "Maximum Number of Darts Inside of a Circular Dartboard",
+      "source": "LeetCode 1453",
+      "how": "Another geometry problem, solved with circles through two points."
+    }
+  ],
+  "related": [
+    "orientation-test",
+    "monotonic-stack",
+    "convex-hull-trick",
+    "closest-pair"
+  ]
+}

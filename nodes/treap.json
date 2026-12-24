@@ -1,0 +1,216 @@
+{
+  "id": "treap",
+  "title": "Treap",
+  "path": [
+    "dsa",
+    "trees",
+    "balanced-trees",
+    "treap"
+  ],
+  "summary": "A search tree by key and a heap by random priority; chance alone keeps it balanced.",
+  "core_problem": {
+    "what_it_solves": "AVL and red-black trees need many cases in the code. You want a balanced search tree that you can write in a few lines, and that can also be cut in two and joined again. If keys are inserted in random order, a plain search tree is low on average. A treap gives every key a random priority and always looks as if the keys had arrived in the order of their priorities.",
+    "signals": [
+      "a balanced search tree with short code",
+      "split a sequence at a position and join the parts",
+      "insert or reverse a range in the middle of a list",
+      "the k-th item of a set that changes"
+    ],
+    "brute_force": "A plain search tree depends on the order of the inserts: O(n) per operation for sorted keys."
+  },
+  "general_solution": {
+    "idea": "Every node has a key and a random priority. By key it is a search tree: smaller left, larger right. By priority it is a heap: a parent has a higher priority than its children. Insert at the bottom as usual. While the new node has a higher priority than its parent, rotate it up. For given priorities there is only one possible shape, so the order of the inserts no longer matters.",
+    "state": [
+      {
+        "name": "key",
+        "meaning": "orders the nodes from left to right"
+      },
+      {
+        "name": "priority",
+        "meaning": "orders the nodes from top to bottom, chosen at random"
+      }
+    ],
+    "steps": [
+      "Give the new key a random priority.",
+      "Insert it at the bottom, as in a plain search tree.",
+      "While its priority is higher than its parent's, rotate it up.",
+      "Search exactly as in a plain search tree."
+    ],
+    "template": {
+      "language": "python",
+      "code": "class Node:\n    def __init__(self, key, priority):\n        self.key, self.priority, self.left, self.right = key, priority, None, None\n\ndef insert(node, new):\n    if not node:\n        return new\n    if new.key < node.key:\n        node.left = insert(node.left, new)\n        if node.left.priority > node.priority:       # rotate right\n            top = node.left\n            node.left, top.right = top.right, node\n            return top\n    else:\n        node.right = insert(node.right, new)\n        if node.right.priority > node.priority:      # rotate left\n            top = node.right\n            node.right, top.left = top.left, node\n            return top\n    return node\n\ndef to_list(root):                       # level by level, None for a gap\n    out, queue = [], [root]\n    while any(queue):\n        node = queue.pop(0)\n        out.append(node.key if node else None)\n        if node:\n            queue += [node.left, node.right]\n    while out and out[-1] is None:\n        out.pop()\n    return out\n\ndef treap(items):                        # in real use: priority = random number\n    root = None\n    for key, priority in items:\n        root = insert(root, Node(key, priority))\n    return to_list(root)\n",
+      "sample_call": "treap([[1, 40], [2, 70], [3, 20], [4, 90]])",
+      "expected": [
+        4,
+        2,
+        null,
+        1,
+        3
+      ]
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(n)",
+      "why": "This is the expected cost of one operation. With random priorities the tree has the shape of a search tree built in random order, whose depth is O(log n) on average. A chain is possible but extremely unlikely."
+    },
+    "pitfalls": [
+      "Priorities that are not random: sorted ones give a chain again.",
+      "Too few different priorities: many ties lose the balance. Use large random numbers.",
+      "Expecting a guarantee: the bound holds on average. For a strict limit use an AVL or red-black tree."
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        1
+      ],
+      "steps": [
+        {
+          "note": "Key one gets the priority forty. It is alone, so it is the root.",
+          "tree": [
+            1
+          ],
+          "labels": {
+            "0": "p 40"
+          }
+        },
+        {
+          "note": "Key two goes to the right. But its priority is seventy, which is higher than forty.",
+          "tree": [
+            1,
+            null,
+            2
+          ],
+          "highlight": [
+            2
+          ],
+          "labels": {
+            "0": "p 40",
+            "2": "p 70"
+          }
+        },
+        {
+          "note": "So it rotates up. Two is the root now, and one is its left child.",
+          "tree": [
+            2,
+            1
+          ],
+          "highlight": [
+            0
+          ],
+          "labels": {
+            "0": "p 70",
+            "1": "p 40"
+          }
+        },
+        {
+          "note": "Key three has priority twenty. It goes to the right, and stays at the bottom.",
+          "tree": [
+            2,
+            1,
+            3
+          ],
+          "highlight": [
+            2
+          ],
+          "labels": {
+            "0": "p 70",
+            "1": "p 40",
+            "2": "p 20"
+          }
+        },
+        {
+          "note": "Key four lands below three. Its priority is ninety, the highest of all.",
+          "tree": [
+            2,
+            1,
+            3,
+            null,
+            null,
+            null,
+            4
+          ],
+          "highlight": [
+            6
+          ],
+          "labels": {
+            "0": "p 70",
+            "1": "p 40",
+            "2": "p 20",
+            "6": "p 90"
+          }
+        },
+        {
+          "note": "It rotates past three.",
+          "tree": [
+            2,
+            1,
+            4,
+            null,
+            null,
+            3
+          ],
+          "highlight": [
+            2
+          ],
+          "labels": {
+            "0": "p 70",
+            "1": "p 40",
+            "2": "p 90",
+            "5": "p 20"
+          }
+        },
+        {
+          "note": "And then past two. Now it is the root.",
+          "tree": [
+            4,
+            2,
+            null,
+            1,
+            3
+          ],
+          "highlight": [
+            0
+          ],
+          "labels": {
+            "0": "p 90",
+            "1": "p 70",
+            "3": "p 40",
+            "4": "p 20"
+          }
+        },
+        {
+          "note": "From left to right, the keys are sorted. From top to bottom, the priorities fall. Both orders at once.",
+          "done": [
+            0,
+            1,
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Count of Smaller Numbers After Self",
+      "source": "LeetCode 315",
+      "how": "Store subtree sizes to get the number of smaller keys."
+    },
+    {
+      "name": "Text editor with cut and paste",
+      "source": "Classic",
+      "how": "Split the sequence at two positions and join the parts in a new order."
+    },
+    {
+      "name": "K-th smallest of a changing set",
+      "source": "Classic",
+      "how": "Walk down with the help of subtree sizes."
+    }
+  ],
+  "related": [
+    "avl-tree",
+    "splay-tree",
+    "skip-list",
+    "cartesian-tree"
+  ]
+}

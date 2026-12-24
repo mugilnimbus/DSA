@@ -3,7 +3,7 @@
   "title": "String patterns",
   "path": [
     "dsa",
-    "linear-data",
+    "strings",
     "string-patterns"
   ],
   "summary": "Expand from each centre for palindromes; reuse matched prefixes (KMP) to search a pattern in O(n + m).",

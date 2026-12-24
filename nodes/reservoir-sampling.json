@@ -1,0 +1,169 @@
+{
+  "id": "reservoir-sampling",
+  "title": "Reservoir sampling",
+  "path": [
+    "dsa",
+    "randomised",
+    "reservoir-sampling"
+  ],
+  "summary": "Keep k random items from a stream of unknown length: the i-th item gets in with the chance k / i.",
+  "core_problem": {
+    "what_it_solves": "Items arrive one after the other, and you do not know how many will come. At any moment you want a fair random sample of k items, for example 100 lines of a huge log file. Storing everything and choosing at the end may need too much memory. The sample must be fair at every moment, with one pass and only k places.",
+    "signals": [
+      "a random item from a stream or a linked list of unknown length",
+      "the data does not fit into memory",
+      "read the data only once",
+      "every item must have the same chance"
+    ],
+    "brute_force": "Store all items and pick k at the end: O(n) memory."
+  },
+  "general_solution": {
+    "idea": "The first k items fill the places. For the i-th item after that, draw a random number from 0 to i - 1. If it is one of the k places, the new item replaces the one there; otherwise it is dropped. So it gets in with the chance k / i. Why it is fair: before item i, each earlier item is in with the chance k / (i-1). It is pushed out with the chance 1 / i. So it stays with k / (i-1) · (i-1) / i = k / i, the same as for the new one.",
+    "state": [
+      {
+        "name": "sample",
+        "meaning": "the k items that are kept"
+      },
+      {
+        "name": "i",
+        "meaning": "the index of the current item, starting at 0"
+      }
+    ],
+    "steps": [
+      "Put the first k items into the sample.",
+      "For each further item with index i, draw j from 0 to i.",
+      "If j is smaller than k, replace the item at place j.",
+      "Otherwise drop the new item."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def reservoir(stream, k, draw):              # draw(i): a random whole number from 0 to i\n    sample = []\n    for i, item in enumerate(stream):\n        if i < k:\n            sample.append(item)\n        else:\n            j = draw(i)\n            if j < k:                        # chance k / (i + 1)\n                sample[j] = item\n    return sample\n\ndef demo(stream, k, draws):                  # fixed numbers, so that the run can be repeated\n    numbers = iter(draws)                    # in real use: draw = lambda i: random.randint(0, i)\n    return reservoir(stream, k, lambda i: next(numbers))\n",
+      "sample_call": "demo([\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"], 2, [1, 3, 0, 4])",
+      "expected": [
+        "E",
+        "C"
+      ]
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(k)",
+      "why": "One pass over the stream with one random number per item. Only the sample is stored."
+    },
+    "pitfalls": [
+      "The wrong range: for index i the number must come from 0 to i, including i.",
+      "Always using the chance 1/2: late items are then far too likely.",
+      "Items with weights: draw a key random^(1/weight) for each and keep the k largest keys."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "steps": [
+        {
+          "note": "A and B come first. They get the two places.",
+          "highlight": [
+            0,
+            1
+          ],
+          "queue": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "note": "Then C. We draw a number from zero to two. It is a one. So C takes place one, and B is out.",
+          "highlight": [
+            2
+          ],
+          "queue": [
+            "A",
+            "C"
+          ],
+          "vars": {
+            "range": "0 to 2",
+            "drawn": 1
+          }
+        },
+        {
+          "note": "D comes. The range is now zero to three, and we draw a three. There is no such place. D goes home.",
+          "highlight": [
+            3
+          ],
+          "vars": {
+            "range": "0 to 3",
+            "drawn": 3
+          }
+        },
+        {
+          "note": "E draws a zero, and pushes A out.",
+          "highlight": [
+            4
+          ],
+          "queue": [
+            "E",
+            "C"
+          ],
+          "vars": {
+            "range": "0 to 4",
+            "drawn": 0
+          }
+        },
+        {
+          "note": "F draws a four. Nothing changes.",
+          "highlight": [
+            5
+          ],
+          "vars": {
+            "range": "0 to 5",
+            "drawn": 4
+          },
+          "output": [
+            "E",
+            "C"
+          ]
+        },
+        {
+          "note": "Is it fair? F had two chances out of six to get in. And everyone else is still in with two out of six as well, because every new name could push them out.",
+          "done": [
+            4,
+            2
+          ],
+          "vars": {
+            "chance": "2 / 6"
+          }
+        }
+      ],
+      "names": {
+        "queue": "Places 0 and 1"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Linked List Random Node",
+      "source": "LeetCode 382",
+      "how": "One random item, the length is unknown."
+    },
+    {
+      "name": "Random Pick Index",
+      "source": "LeetCode 398",
+      "how": "Count only the matching values and keep one of them."
+    },
+    {
+      "name": "Random lines of a huge file",
+      "source": "Classic",
+      "how": "One pass, k lines in memory."
+    }
+  ],
+  "related": [
+    "shuffle",
+    "count-min-sketch",
+    "top-k"
+  ]
+}

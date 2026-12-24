@@ -1,0 +1,191 @@
+{
+  "id": "dp-digit",
+  "title": "Digit DP",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-digit"
+  ],
+  "summary": "Count the numbers up to N that obey a rule by choosing digits from left to right and noting whether you still follow N.",
+  "core_problem": {
+    "what_it_solves": "How many numbers from 0 to N have no digit 4? Or no repeated digit? N can have 18 digits, so you can not test every number. Build the number digit by digit. As soon as one digit is smaller than the digit of N, all later digits are free. So only two cases are left at every position: still equal to N so far, or already smaller.",
+    "signals": [
+      "count numbers in a range with a rule about their digits",
+      "N is huge, up to 10^18",
+      "sum of digits, repeated digits, forbidden digits",
+      "the answer for L to R is count(R) - count(L - 1)"
+    ],
+    "brute_force": "Check every number from 0 to N: O(N * number of digits)."
+  },
+  "general_solution": {
+    "idea": "The function go(position, tight, state) counts the ways to finish the number. tight says that all digits so far equal those of N, so the next digit may not be larger than N's digit. If a smaller digit is chosen, tight becomes false and stays false. state holds what the rule needs, for example the last digit or the sum so far. Numbers that are not tight and have the same state share one result, so a cache keeps the work small.",
+    "state": [
+      {
+        "name": "i",
+        "meaning": "the position of the next digit"
+      },
+      {
+        "name": "tight",
+        "meaning": "true while all chosen digits equal those of N"
+      }
+    ],
+    "steps": [
+      "Write N as a list of digits.",
+      "At each position, try all digits up to the limit: N's digit if tight, otherwise 9.",
+      "Skip digits that break the rule.",
+      "Stay tight only if the digit equals N's digit.",
+      "Count 1 when all positions are filled."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from functools import lru_cache\n\ndef count_without(n, bad):                   # numbers 0..n that do not contain the digit bad\n    digits = [int(c) for c in str(n)]\n\n    @lru_cache(None)\n    def go(i, tight):\n        if i == len(digits):\n            return 1\n        limit = digits[i] if tight else 9\n        return sum(go(i + 1, tight and d == limit)\n                   for d in range(limit + 1) if d != bad)\n\n    return go(0, True)\n",
+      "sample_call": "count_without(325, 4)",
+      "expected": 266
+    },
+    "complexity": {
+      "time": "O(D * S * 10)",
+      "space": "O(D * S)",
+      "why": "D is the number of digits and S the number of different states of the rule (1 here). Each combination is solved once and tries 10 digits."
+    },
+    "pitfalls": [
+      "Leading zeros: for rules such as \"no repeated digit\", 007 is the number 7. Add a flag that says whether the number has started.",
+      "Counting from L to R: subtract count(L - 1), not count(L).",
+      "Caching between different values of N: the digits differ, so the cache must be new."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "name": "N",
+        "cols": [
+          "100s",
+          "10s",
+          "1s"
+        ]
+      },
+      "steps": [
+        {
+          "note": "The limit is three, two, five. We choose the first digit.",
+          "dp": [
+            3,
+            2,
+            5
+          ],
+          "cell": [
+            0
+          ],
+          "vars": {
+            "count": 0
+          }
+        },
+        {
+          "note": "It can be zero, one or two. Then we are below the limit, and the other two digits are free.",
+          "cell": [
+            0
+          ],
+          "deps": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "vars": {
+            "first digit": "0, 1, 2",
+            "count": 0
+          }
+        },
+        {
+          "note": "Free means nine choices each, because four is not allowed. Three times nine times nine is two hundred and forty three.",
+          "cell": [
+            0
+          ],
+          "deps": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "vars": {
+            "first digit": "0, 1, 2",
+            "count": "3 · 9 · 9 = 243"
+          }
+        },
+        {
+          "note": "Or the first digit is three. Then the second may be zero or one, and the last is free. Two times nine is eighteen more.",
+          "cell": [
+            1
+          ],
+          "deps": [
+            [
+              2
+            ]
+          ],
+          "vars": {
+            "number": "3 _ _",
+            "count": "243 + 18 = 261"
+          }
+        },
+        {
+          "note": "Or it starts with three, two. Then the last digit can be zero, one, two or three. Four more.",
+          "cell": [
+            2
+          ],
+          "vars": {
+            "number": "3 2 _",
+            "count": "261 + 4 = 265"
+          }
+        },
+        {
+          "note": "And the limit itself has no four either. That makes two hundred and sixty six.",
+          "cell": [
+            2
+          ],
+          "deps": [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ],
+          "vars": {
+            "number": "3 2 5",
+            "count": "265 + 1 = 266"
+          },
+          "output": 266
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Numbers At Most N Given Digit Set",
+      "source": "LeetCode 902",
+      "how": "Only some digits are allowed."
+    },
+    {
+      "name": "Count Special Integers",
+      "source": "LeetCode 2376",
+      "how": "The state is the set of used digits."
+    },
+    {
+      "name": "Number of Digit One",
+      "source": "LeetCode 233",
+      "how": "The state is the number of ones so far."
+    },
+    {
+      "name": "Count of Integers",
+      "source": "LeetCode 2719",
+      "how": "The state is the digit sum; subtract two counts."
+    }
+  ],
+  "related": [
+    "dp-1d",
+    "counting-mod",
+    "inclusion-exclusion",
+    "bitmasks"
+  ]
+}

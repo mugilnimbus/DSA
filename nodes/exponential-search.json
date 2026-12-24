@@ -1,0 +1,165 @@
+{
+  "id": "exponential-search",
+  "title": "Exponential search",
+  "path": [
+    "dsa",
+    "ordered-search",
+    "exponential-search"
+  ],
+  "summary": "Double a bound until it passes the target, then binary search inside the last step.",
+  "core_problem": {
+    "what_it_solves": "The list is sorted but its end is unknown, or it is very long and the target is probably near the front. Binary search needs the right end before it can start. So find a right end first: look at index 1, 2, 4, 8 and so on until the value is large enough. The target must be between the last two bounds.",
+    "signals": [
+      "a sorted list or stream of unknown length",
+      "the target is likely near the beginning",
+      "merge a short list with a very long one",
+      "find the first bad version when no upper limit is known"
+    ],
+    "brute_force": "Walking from the front takes O(p) reads for a target at position p. Binary search over everything takes O(log n), even when the target is among the first items."
+  },
+  "general_solution": {
+    "idea": "Doubling the bound reaches position p after about log2(p) steps. The value at the previous bound was too small and the value at the new bound is large enough, so the target lies between them. That range has about p items, and binary search inside it takes another log2(p) steps.",
+    "state": [
+      {
+        "name": "bound",
+        "meaning": "the index that is tested, doubled each time"
+      },
+      {
+        "name": "lo, hi",
+        "meaning": "the range for the binary search"
+      }
+    ],
+    "steps": [
+      "Test the first item.",
+      "Double the bound while the value there is smaller than the target.",
+      "Set lo to half the bound and hi to the bound, or to the last index.",
+      "Run a binary search in that range."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def exponential_search(a, target):\n    if not a:\n        return -1\n    bound = 1\n    while bound < len(a) and a[bound] < target:\n        bound *= 2\n    lo, hi = bound // 2, min(bound, len(a) - 1)\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if a[mid] == target:\n            return mid\n        if a[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n",
+      "sample_call": "exponential_search([1, 3, 4, 7, 9, 12, 15, 20, 26, 31], 20)",
+      "expected": 7
+    },
+    "complexity": {
+      "time": "O(log p)",
+      "space": "O(1)",
+      "why": "p is the position of the target. The bound doubles about log2(p) times, and the range it leaves has at most p items for the binary search."
+    },
+    "pitfalls": [
+      "Reading past the end: test bound < len(a) before you read, and cap hi at the last index.",
+      "Starting the bound at 0: doubling zero stays zero. Start at 1.",
+      "Starting lo at the bound: the target can be anywhere after the previous bound, so lo is bound // 2."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        1,
+        3,
+        4,
+        7,
+        9,
+        12,
+        15,
+        20,
+        26,
+        31
+      ],
+      "steps": [
+        {
+          "note": "We are looking for twenty. Test index one. Three is too small.",
+          "pointers": {
+            "bound": 1
+          },
+          "highlight": [
+            1
+          ],
+          "vars": {
+            "target": 20
+          }
+        },
+        {
+          "note": "Double it. Index two holds four. Still too small.",
+          "pointers": {
+            "bound": 2
+          },
+          "highlight": [
+            2
+          ]
+        },
+        {
+          "note": "Double again. Index four holds nine.",
+          "pointers": {
+            "bound": 4
+          },
+          "highlight": [
+            4
+          ]
+        },
+        {
+          "note": "Index eight holds twenty six. Too big. So twenty is somewhere between index four and index eight.",
+          "pointers": {
+            "bound": 8
+          },
+          "highlight": [
+            8
+          ],
+          "window": [
+            4,
+            8
+          ]
+        },
+        {
+          "note": "Now a normal binary search. The middle is fifteen, too small. Go right.",
+          "pointers": {
+            "bound": null,
+            "lo": 4,
+            "hi": 8,
+            "mid": 6
+          },
+          "highlight": [
+            6
+          ]
+        },
+        {
+          "note": "The next middle is twenty. Found it, at index seven.",
+          "pointers": {
+            "lo": 7,
+            "hi": 8,
+            "mid": 7
+          },
+          "window": [
+            7,
+            8
+          ],
+          "done": [
+            7
+          ],
+          "output": 7
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Search in a Sorted Array of Unknown Size",
+      "source": "LeetCode 702",
+      "how": "Double the bound until the reader returns a large value, then binary search."
+    },
+    {
+      "name": "First Bad Version",
+      "source": "LeetCode 278",
+      "how": "The same idea works when no upper limit is given."
+    },
+    {
+      "name": "Intersection of a short and a long sorted list",
+      "source": "Classic",
+      "how": "For each item of the short list, jump ahead in the long one from the last position."
+    }
+  ],
+  "related": [
+    "binary-search-index",
+    "interpolation-search",
+    "binary-lifting"
+  ]
+}

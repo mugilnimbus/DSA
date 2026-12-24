@@ -1,0 +1,294 @@
+{
+  "id": "zero-one-bfs",
+  "title": "0-1 BFS",
+  "path": [
+    "dsa",
+    "graphs",
+    "shortest-path",
+    "zero-one-bfs"
+  ],
+  "summary": "When edges cost 0 or 1, a double-ended queue replaces the heap: free steps go to the front, others to the back.",
+  "core_problem": {
+    "what_it_solves": "Every edge costs either nothing or one, for example \"walk freely, but breaking a wall costs 1\". Plain breadth-first search is wrong here, because it treats all steps alike. Dijkstra is right, but its heap does more than needed. With only two costs, the queue never holds more than two different distances. So a double-ended queue is enough to keep it sorted.",
+    "signals": [
+      "edges cost only 0 or 1",
+      "the minimum number of walls to break or arrows to change",
+      "some moves are free and others cost one",
+      "a grid too large for a heap"
+    ],
+    "brute_force": "Dijkstra with a heap: O(E log V). Correct, but with an unnecessary log factor."
+  },
+  "general_solution": {
+    "idea": "Take the node at the front of the deque. A neighbour over a free edge has the same distance, so it goes to the front. A neighbour over an edge of cost 1 is one further away, so it goes to the back. The deque stays sorted: first all nodes of distance d, then those of d + 1. So the front is always a nearest node, exactly as in Dijkstra.",
+    "state": [
+      {
+        "name": "dist",
+        "meaning": "the best cost found so far for each cell"
+      },
+      {
+        "name": "dq",
+        "meaning": "the double-ended queue, nearest first"
+      }
+    ],
+    "steps": [
+      "Put the start into the deque with cost 0.",
+      "Take the first node.",
+      "For each neighbour, check whether the new cost is smaller.",
+      "Put it in front if the step was free, at the back if it cost 1.",
+      "Stop when the target is taken out."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import deque\n\ndef min_walls(grid):                         # 1 = a wall that must be broken\n    rows, cols = len(grid), len(grid[0])\n    dist = {(0, 0): grid[0][0]}\n    dq = deque([(0, 0)])\n    while dq:\n        r, c = dq.popleft()\n        if (r, c) == (rows - 1, cols - 1):\n            return dist[r, c]\n        for nr, nc in ((r, c + 1), (r + 1, c), (r, c - 1), (r - 1, c)):\n            if 0 <= nr < rows and 0 <= nc < cols:\n                d = dist[r, c] + grid[nr][nc]\n                if d < dist.get((nr, nc), float(\"inf\")):\n                    dist[nr, nc] = d\n                    if grid[nr][nc]:\n                        dq.append((nr, nc))        # cost 1: to the back\n                    else:\n                        dq.appendleft((nr, nc))    # free: to the front\n",
+      "sample_call": "min_walls([[0, 1, 0], [1, 0, 0], [1, 1, 0]])",
+      "expected": 1
+    },
+    "complexity": {
+      "time": "O(V + E)",
+      "space": "O(V)",
+      "why": "A node can enter the deque more than once, but only when its distance improves, and each edge is looked at a constant number of times. No heap is needed."
+    },
+    "pitfalls": [
+      "Marking a node as visited when it is added: a cheaper way may still come. Compare distances instead.",
+      "Putting free steps at the back: the deque is then no longer sorted.",
+      "Other costs than 0 and 1: use Dijkstra."
+    ],
+    "animation": {
+      "kind": "grid",
+      "input": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "steps": [
+        {
+          "note": "We start at the top left, and want to go to the bottom right. A one is a wall.",
+          "pointers": {
+            "at": [
+              0,
+              0
+            ]
+          },
+          "visited": [
+            [
+              0,
+              0
+            ]
+          ],
+          "queue": [
+            "0,0"
+          ],
+          "vars": {
+            "cost": 0
+          }
+        },
+        {
+          "note": "Both neighbours are walls. They cost one, so they go to the back of the queue.",
+          "cells": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "queue": [
+            "0,1",
+            "1,0"
+          ]
+        },
+        {
+          "note": "Take the first one. We broke one wall. From here, two free cells. Those go to the front.",
+          "pointers": {
+            "at": [
+              0,
+              1
+            ]
+          },
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "queue": [
+            "1,1",
+            "0,2",
+            "1,0"
+          ],
+          "vars": {
+            "cost": 1
+          }
+        },
+        {
+          "note": "The front is always the cheapest. We go to the cell in the middle. To the right it is free again. Below is another wall, so that goes to the back.",
+          "pointers": {
+            "at": [
+              1,
+              1
+            ]
+          },
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "cells": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "queue": [
+            "1,2",
+            "0,2",
+            "1,0",
+            "2,1"
+          ]
+        },
+        {
+          "note": "One more free step to the right. And below it is the target.",
+          "pointers": {
+            "at": [
+              1,
+              2
+            ]
+          },
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "cells": [
+            [
+              2,
+              2
+            ]
+          ],
+          "queue": [
+            "2,2",
+            "0,2",
+            "1,0",
+            "2,1"
+          ]
+        },
+        {
+          "note": "The target comes out of the queue. One broken wall is the best we can do.",
+          "pointers": {
+            "at": [
+              2,
+              2
+            ]
+          },
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "queue": [
+            "0,2",
+            "1,0",
+            "2,1"
+          ],
+          "output": 1
+        }
+      ],
+      "names": {
+        "queue": "Deque"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Minimum Obstacle Removal to Reach Corner",
+      "source": "LeetCode 2290",
+      "how": "Exactly this: a wall costs 1, an empty cell 0."
+    },
+    {
+      "name": "Minimum Cost to Make at Least One Valid Path in a Grid",
+      "source": "LeetCode 1368",
+      "how": "Following the arrow is free, changing it costs 1."
+    },
+    {
+      "name": "Shortest path with few edge flips",
+      "source": "Classic",
+      "how": "Going against a one-way road costs 1."
+    }
+  ],
+  "related": [
+    "bfs-shortest-path",
+    "dijkstra",
+    "monotonic-deque"
+  ]
+}

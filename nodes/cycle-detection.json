@@ -1,0 +1,304 @@
+{
+  "id": "cycle-detection",
+  "title": "Cycle detection",
+  "path": [
+    "dsa",
+    "graphs",
+    "graph-structure",
+    "cycle-detection"
+  ],
+  "summary": "Colour nodes white, grey and black during a depth-first search; an edge to a grey node closes a cycle.",
+  "core_problem": {
+    "what_it_solves": "Tasks depend on each other. If a waits for b, b for c and c for a, nothing can ever start. You must find out whether a directed graph has such a cycle. Marking nodes as visited is not enough: two different ways to the same node are fine. What counts is whether you return to a node that is still on the current path.",
+    "signals": [
+      "can all tasks or courses be finished?",
+      "circular dependencies or imports",
+      "is this graph a valid order?",
+      "does this undirected graph form a tree?"
+    ],
+    "brute_force": "Follow every path from every node and check for repeats: exponential in the worst case."
+  },
+  "general_solution": {
+    "idea": "A node is white before its visit, grey while the search is below it, and black when everything reachable from it is finished. The grey nodes are exactly the current path. An edge to a white node continues the search. An edge to a black node is harmless, because no cycle was found below it. An edge to a grey node leads back into the current path: that is a cycle. In an undirected graph, any visited neighbour other than the parent closes a cycle.",
+    "state": [
+      {
+        "name": "color",
+        "meaning": "white, grey or black for each node"
+      },
+      {
+        "name": "path",
+        "meaning": "the grey nodes, from the start to the current node"
+      }
+    ],
+    "steps": [
+      "Start a depth-first search at every white node.",
+      "Colour the node grey and add it to the path.",
+      "For each edge: go on if the target is white, report a cycle if it is grey.",
+      "When all edges are done, colour the node black and remove it from the path."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def find_cycle(n, edges):\n    adj = [[] for _ in range(n)]\n    for u, v in edges:\n        adj[u].append(v)\n    WHITE, GREY, BLACK = 0, 1, 2\n    color, path = [WHITE] * n, []\n\n    def dfs(u):\n        color[u] = GREY                      # on the current path\n        path.append(u)\n        for v in adj[u]:\n            if color[v] == GREY:\n                return path[path.index(v):]  # back into the path: a cycle\n            if color[v] == WHITE:\n                cycle = dfs(v)\n                if cycle:\n                    return cycle\n        color[u] = BLACK                     # finished, no cycle below\n        path.pop()\n        return []\n\n    for u in range(n):\n        if color[u] == WHITE:\n            cycle = dfs(u)\n            if cycle:\n                return cycle\n    return []\n",
+      "sample_call": "find_cycle(6, [[0, 5], [0, 1], [1, 5], [1, 2], [2, 3], [3, 4], [4, 2]])",
+      "expected": [
+        2,
+        3,
+        4
+      ]
+    },
+    "complexity": {
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "why": "Each node turns grey once and each edge is looked at once. The adjacency lists hold all edges, the path and the recursion at most V nodes."
+    },
+    "pitfalls": [
+      "Using only \"visited\": two ways to one node would be reported as a cycle. You need the third colour.",
+      "Undirected graphs: the edge back to the parent is not a cycle.",
+      "Starting from one node only: a cycle can be in another part of the graph."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "edges": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "directed": true,
+        "pos": {
+          "0": [
+            0,
+            0.35
+          ],
+          "5": [
+            0.3,
+            1
+          ],
+          "1": [
+            0.33,
+            0.2
+          ],
+          "2": [
+            0.62,
+            0.2
+          ],
+          "3": [
+            1,
+            0.35
+          ],
+          "4": [
+            0.75,
+            0.95
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Start at zero. It is open now, so it is on our path.",
+          "highlight": [
+            0
+          ],
+          "labels": {
+            "0": "open"
+          },
+          "stack": [
+            0
+          ]
+        },
+        {
+          "note": "Go to five. It has no arrows out, so it is finished right away.",
+          "highlight": [
+            0
+          ],
+          "done": [
+            5
+          ],
+          "edges": [
+            [
+              0,
+              5
+            ]
+          ],
+          "labels": {
+            "0": "open",
+            "5": "finished"
+          }
+        },
+        {
+          "note": "Then to one. It also points to five. But five is finished, so that is harmless. Just a second way to get there.",
+          "highlight": [
+            0,
+            1
+          ],
+          "done": [
+            5
+          ],
+          "edges": [
+            [
+              1,
+              5
+            ]
+          ],
+          "labels": {
+            "0": "open",
+            "1": "open",
+            "5": "finished"
+          },
+          "stack": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "On to two, three and four. All of them are open.",
+          "highlight": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "done": [
+            5
+          ],
+          "edges": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "labels": {
+            "0": "open",
+            "1": "open",
+            "2": "open",
+            "3": "open",
+            "4": "open",
+            "5": "finished"
+          },
+          "stack": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "note": "Four points to two. And two is still open. We have come back to our own path.",
+          "highlight": [
+            4,
+            2
+          ],
+          "done": [
+            5
+          ],
+          "edges": [
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "That is the circle. Two, three, four, and back to two. The part of the path before it does not belong to it.",
+          "highlight": [
+            2,
+            3,
+            4
+          ],
+          "edges": [
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "output": [
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "names": {
+        "stack": "Path (newest first)"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Course Schedule",
+      "source": "LeetCode 207",
+      "how": "The courses can be finished exactly when there is no cycle."
+    },
+    {
+      "name": "Find Eventual Safe States",
+      "source": "LeetCode 802",
+      "how": "The safe nodes are the ones that turn black without reaching a cycle."
+    },
+    {
+      "name": "Graph Valid Tree",
+      "source": "LeetCode 261",
+      "how": "Connected and no cycle in an undirected graph."
+    },
+    {
+      "name": "Redundant Connection",
+      "source": "LeetCode 684",
+      "how": "Union-find names the edge that closes the cycle."
+    }
+  ],
+  "related": [
+    "topological-sort",
+    "graph-traversal",
+    "union-find",
+    "strongly-connected"
+  ]
+}

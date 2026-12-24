@@ -1,0 +1,274 @@
+{
+  "id": "convex-hull-trick",
+  "title": "Convex hull trick",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-speedups",
+    "convex-hull-trick"
+  ],
+  "summary": "When each choice is a line, keep only the lines that are lowest somewhere and walk along them.",
+  "core_problem": {
+    "what_it_solves": "Many recurrences have the form best[i] = min over j of (m[j] * x[i] + b[j]). Trying every j costs O(n^2). Every j is a straight line, and you ask for the lowest line at the place x. Most lines are never the lowest anywhere. The others form a chain, and it is easy to find the right one.",
+    "signals": [
+      "a DP with a product of something from i and something from j",
+      "the cost is a squared sum",
+      "the minimum or maximum of many lines at a point",
+      "n up to 10^5 or more"
+    ],
+    "brute_force": "Compare all lines at every x: O(n * q)."
+  },
+  "general_solution": {
+    "idea": "Add the lines with falling slope. The lowest parts of all lines form a chain that bends only one way. When a new line comes, the last line of the chain may become useless: that is the case when the new line crosses the one before it at the same place or earlier than the last line does. Remove it and test again. If the questions come with rising x, the best line only moves forward in the chain. For questions in any order, use binary search.",
+    "state": [
+      {
+        "name": "hull",
+        "meaning": "the lines (slope, height) that are lowest somewhere, in order"
+      },
+      {
+        "name": "k",
+        "meaning": "the position of the best line for the current x"
+      }
+    ],
+    "steps": [
+      "Go through the lines by falling slope.",
+      "While the last line in the hull is never the lowest any more, remove it.",
+      "Add the new line.",
+      "For each x in rising order, move forward while the next line is lower.",
+      "Read the value of the line at x."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def lowest(lines, xs):                       # slopes fall, xs rise\n    hull = []\n    for m, b in lines:\n        while len(hull) >= 2:\n            (m1, b1), (m2, b2) = hull[-2], hull[-1]\n            # the new line beats hull[-2] no later than hull[-1] does\n            if (b - b1) * (m1 - m2) <= (b2 - b1) * (m1 - m):\n                hull.pop()\n            else:\n                break\n        hull.append((m, b))\n    out, k = [], 0\n    for x in xs:\n        while k + 1 < len(hull) and hull[k + 1][0] * x + hull[k + 1][1] <= hull[k][0] * x + hull[k][1]:\n            k += 1\n        out.append(hull[k][0] * x + hull[k][1])\n    return out\n",
+      "sample_call": "lowest([[0, 14], [-1, 24], [-2, 30], [-4, 54]], [4, 10, 13])",
+      "expected": [
+        14,
+        10,
+        2
+      ]
+    },
+    "complexity": {
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "why": "Each line is added once and removed at most once, and the position k only moves forward. With questions in any order, binary search makes it O(log n) per question."
+    },
+    "pitfalls": [
+      "Two lines with the same slope: keep only the lower one before you compare crossings.",
+      "Maximum instead of minimum: turn the signs around, or add the lines by rising slope.",
+      "Slopes in no order: use a Li Chao tree.",
+      "Very large numbers in other languages: the product in the test can overflow."
+    ],
+    "animation": {
+      "kind": "points",
+      "input": [
+        [
+          0,
+          14
+        ],
+        [
+          16,
+          14
+        ],
+        [
+          2,
+          22
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          5,
+          20
+        ],
+        [
+          15,
+          0
+        ],
+        [
+          9,
+          18
+        ],
+        [
+          13,
+          2
+        ]
+      ],
+      "steps": [
+        {
+          "note": "Line A is flat. Line B falls. It crosses A at ten, and it is lower from there on.",
+          "lines": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "labels": {
+            "0": "A",
+            "1": "",
+            "2": "B",
+            "3": "",
+            "4": "C",
+            "5": "",
+            "6": "D",
+            "7": ""
+          }
+        },
+        {
+          "note": "Then line C arrives. It falls faster, and crosses A already at eight.",
+          "lines": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "edges": [
+            [
+              4,
+              5
+            ]
+          ],
+          "highlight": [
+            4,
+            5
+          ]
+        },
+        {
+          "note": "So B is never the lowest any more. Before eight it is A, after eight it is C. We remove B.",
+          "lines": [
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "highlight": [
+            2,
+            3
+          ],
+          "sweep": 8
+        },
+        {
+          "note": "Line D falls even faster. It passes C at twelve. Everyone else still has a place where they are the lowest.",
+          "lines": [
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "edges": [
+            [
+              6,
+              7
+            ]
+          ],
+          "highlight": [
+            6,
+            7
+          ],
+          "sweep": 12
+        },
+        {
+          "note": "Now the questions. At four, A is the lowest. Fourteen.",
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "highlight": [
+            0,
+            1
+          ],
+          "sweep": 4,
+          "output": [
+            14
+          ]
+        },
+        {
+          "note": "At ten, we move on to C. Its value is ten.",
+          "edges": [
+            [
+              4,
+              5
+            ]
+          ],
+          "highlight": [
+            4,
+            5
+          ],
+          "sweep": 10,
+          "output": [
+            14,
+            10
+          ]
+        },
+        {
+          "note": "At thirteen, on to D. The value is two. We only ever move forward through the lines.",
+          "edges": [
+            [
+              6,
+              7
+            ]
+          ],
+          "highlight": [
+            6,
+            7
+          ],
+          "sweep": 13,
+          "output": [
+            14,
+            10,
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Minimum Cost to Divide Array Into Subarrays",
+      "source": "LeetCode 3500",
+      "how": "The cost contains a product of prefix sums, so each cut is a line."
+    },
+    {
+      "name": "Commando",
+      "source": "SPOJ APIO10A",
+      "how": "A squared sum turns into lines after multiplying out."
+    },
+    {
+      "name": "Frog 3",
+      "source": "AtCoder DP Contest Z",
+      "how": "Squared height differences give lines with sorted slopes."
+    }
+  ],
+  "related": [
+    "dp-divide-conquer",
+    "monotonic-stack",
+    "convex-hull",
+    "ternary-search"
+  ]
+}

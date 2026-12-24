@@ -1,0 +1,308 @@
+{
+  "id": "binary-lifting",
+  "title": "Binary lifting",
+  "path": [
+    "dsa",
+    "trees",
+    "tree-queries",
+    "binary-lifting"
+  ],
+  "summary": "Store the ancestor 1, 2, 4, 8, ... steps up for every node; any distance is a sum of such jumps.",
+  "core_problem": {
+    "what_it_solves": "You are asked many times for the ancestor that is k steps above a node, in a tree that does not change. Walking up one step at a time costs O(k), which is slow in a deep tree. Any number k is a sum of powers of two. If every node knows its ancestors at the distances 1, 2, 4, 8 and so on, a few jumps are enough.",
+    "signals": [
+      "the k-th ancestor of a node, many times",
+      "the lowest common ancestor, many times",
+      "follow \"next\" links k times, with a huge k",
+      "the tree or the links never change"
+    ],
+    "brute_force": "Follow the parent pointer k times: O(n) per question in a deep tree."
+  },
+  "general_solution": {
+    "idea": "up[0][v] is the parent of v. Two jumps of length 2^(j-1) make one of length 2^j, so up[j][v] = up[j-1][ up[j-1][v] ]. The table has about log2(n) rows. To go up k steps, look at the bits of k: for each 1 bit j, jump with row j. For a lowest common ancestor, bring both nodes to the same depth, then jump both, from long to short, whenever they would still land on different nodes.",
+    "state": [
+      {
+        "name": "up",
+        "meaning": "up[j][v] is the ancestor 2^j steps above v, or -1"
+      },
+      {
+        "name": "k",
+        "meaning": "how many steps are still to go"
+      }
+    ],
+    "steps": [
+      "Row 0 of the table is the parent list.",
+      "Build each row from the row before it: jump twice.",
+      "For a question, go through the bits of k.",
+      "For each bit that is set, jump with that row.",
+      "Stop at -1, above the root."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def kth_ancestors(parent, queries):\n    n = len(parent)\n    up = [parent[:]]\n    while 2 ** len(up) < n:\n        prev = up[-1]\n        up.append([prev[prev[v]] if prev[v] != -1 else -1 for v in range(n)])\n    out = []\n    for v, k in queries:\n        j = 0\n        while k and v != -1:\n            if k & 1:                        # this power of two is part of k\n                v = up[j][v] if j < len(up) else -1\n            k >>= 1\n            j += 1\n        out.append(v)\n    return out\n",
+      "sample_call": "kth_ancestors([-1, 0, 1, 2, 3, 4, 5, 1, 3], [[6, 5], [8, 9]])",
+      "expected": [
+        1,
+        -1
+      ]
+    },
+    "complexity": {
+      "time": "O(n log n + q log n)",
+      "space": "O(n log n)",
+      "why": "The table has about log2(n) rows with n entries, each filled in constant time. Each of the q questions makes at most log2(n) jumps."
+    },
+    "pitfalls": [
+      "Jumping above the root: use -1 as \"no ancestor\" and test it before each jump.",
+      "Too few rows: 2^rows must reach the depth of the tree.",
+      "A tree that changes: a new leaf is easy to add, but moving a subtree changes many entries."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        "directed": false,
+        "pos": {
+          "0": [
+            0.02,
+            0
+          ],
+          "1": [
+            0.18,
+            0.15
+          ],
+          "2": [
+            0.34,
+            0.32
+          ],
+          "3": [
+            0.5,
+            0.48
+          ],
+          "4": [
+            0.66,
+            0.64
+          ],
+          "5": [
+            0.82,
+            0.8
+          ],
+          "6": [
+            0.98,
+            0.97
+          ],
+          "7": [
+            0.02,
+            0.5
+          ],
+          "8": [
+            0.34,
+            0.85
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Node six is at the bottom of this tree. Zero is the root.",
+          "highlight": [
+            6
+          ]
+        },
+        {
+          "note": "Every node knows its parent. That is a jump of one.",
+          "highlight": [
+            6,
+            5
+          ],
+          "edges": [
+            [
+              5,
+              6
+            ]
+          ],
+          "labels": {
+            "6": "1↑ 5"
+          }
+        },
+        {
+          "note": "Two jumps of one make a jump of two. So six knows that it reaches four.",
+          "highlight": [
+            6,
+            4
+          ],
+          "edges": [
+            [
+              5,
+              6
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "labels": {
+            "6": "2↑ 4"
+          }
+        },
+        {
+          "note": "And two jumps of two make a jump of four. Six reaches two. We store this for every node.",
+          "highlight": [
+            6,
+            2
+          ],
+          "edges": [
+            [
+              5,
+              6
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "labels": {
+            "6": "4↑ 2"
+          }
+        },
+        {
+          "note": "Now the question. Five steps above six. Five is four plus one.",
+          "highlight": [
+            6
+          ],
+          "vars": {
+            "k": "5 = 1 + 4"
+          },
+          "labels": {}
+        },
+        {
+          "note": "First the jump of one. We are at five.",
+          "highlight": [
+            5
+          ],
+          "visited": [
+            6
+          ],
+          "edges": [
+            [
+              5,
+              6
+            ]
+          ],
+          "vars": {
+            "k": "4 left"
+          }
+        },
+        {
+          "note": "Then the jump of four. We land on node one. That is the answer, after only two jumps.",
+          "highlight": [
+            1
+          ],
+          "visited": [
+            6,
+            5
+          ],
+          "edges": [
+            [
+              4,
+              5
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "vars": {
+            "k": "0 left"
+          },
+          "output": 1
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Kth Ancestor of a Tree Node",
+      "source": "LeetCode 1483",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Lowest common ancestor, many queries",
+      "source": "Classic",
+      "how": "Bring both nodes to the same depth and lift them together."
+    },
+    {
+      "name": "Maximize Value of Function in a Ball Passing Game",
+      "source": "LeetCode 2836",
+      "how": "Store the sum of each jump next to its target."
+    },
+    {
+      "name": "Minimum Edge Weight Equilibrium Queries in a Tree",
+      "source": "LeetCode 2846",
+      "how": "Paths from binary lifting plus counts from the root."
+    }
+  ],
+  "related": [
+    "lowest-common-ancestor",
+    "sparse-table",
+    "euler-tour"
+  ]
+}

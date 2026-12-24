@@ -25,7 +25,7 @@ MAX_LINE = 220
 
 # Text the voice would misread. Kokoro takes an exact pronunciation as [word](/phonemes/).
 SAYINGS = [
-    (r"\[a\]", "[a](/ˈA/)"),  # [a] in the script is the letter, not the article
+    (r"\[[aA]\]", "[a](/ˈA/)"),  # [a] or [A] in the script is the letter, not the article
     (r"\bO\(([^)]*)\)", r"O of \1"),
     (r"\bX or\b", "[Xor](/ˈɛksˌɔɹ/)"),
     (r"\bn cubed\b", "N cubed"), (r"\bn squared\b", "N squared"),
@@ -42,7 +42,7 @@ def spoken(text: str) -> str:
 
 def shown(text: str) -> str:
     """The text shown on screen."""
-    return text.replace("[a]", "a").replace("X or", "XOR")
+    return text.replace("[a]", "a").replace("[A]", "A").replace("X or", "XOR")
 
 
 def script_hash(block: dict[str, list[str]]) -> str:

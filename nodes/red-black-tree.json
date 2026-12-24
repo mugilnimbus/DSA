@@ -1,0 +1,240 @@
+{
+  "id": "red-black-tree",
+  "title": "Red-black tree",
+  "path": [
+    "dsa",
+    "trees",
+    "balanced-trees",
+    "red-black-tree"
+  ],
+  "summary": "Colour rules keep the longest path at most twice as long as the shortest; used in most standard libraries.",
+  "core_problem": {
+    "what_it_solves": "An AVL tree keeps very strict balance and may rotate often when keys change. Many programs insert and delete as often as they search. A red-black tree accepts a little less balance for less repair work. Each node is red or black, and two simple rules about the colours keep the tree low.",
+    "signals": [
+      "a sorted map with many inserts and deletes",
+      "how TreeMap in Java or std::map in C++ works inside",
+      "guaranteed O(log n) for every operation"
+    ],
+    "brute_force": "A plain search tree can become a chain: O(n) per operation."
+  },
+  "general_solution": {
+    "idea": "Rule one: a red node never has a red child. Rule two: every path from the root down to an empty place passes the same number of black nodes. So the longest path, red and black in turn, is at most twice as long as the shortest, all black. A new key is red, which keeps rule two. If its parent is red as well, rule one is broken: take the three nodes, the red pair and the black node above, and make the middle key the top. Here it becomes red with two black children, and the problem may move up. The root is always painted black.",
+    "state": [
+      {
+        "name": "color",
+        "meaning": "red or black, for every node"
+      },
+      {
+        "name": "root",
+        "meaning": "always black"
+      }
+    ],
+    "steps": [
+      "Insert the key as a red node, as in a plain search tree.",
+      "On the way back, look for a black node with a red child and a red grandchild below it.",
+      "Make the middle of the three keys the top, red, with two black children.",
+      "Paint the root black at the end."
+    ],
+    "template": {
+      "language": "python",
+      "code": "R, B = \"red\", \"black\"                    # a node is (color, left, key, right)\n\ndef balance(color, left, key, right):\n    if color == B:\n        cases = []\n        if left and left[0] == R:\n            _, a, x, b = left\n            if a and a[0] == R:\n                cases.append((a, x, b, key, right))\n            if b and b[0] == R:\n                cases.append(((R, a, x, b[1]), b[2], b[3], key, right))\n        if right and right[0] == R:\n            _, c, y, d = right\n            if c and c[0] == R:\n                cases.append(((R, left, key, c[1]), c[2], c[3], y, d))\n            if d and d[0] == R:\n                cases.append(((R, left, key, c), y, d[1], d[2], d[3]))\n        if cases:                        # red parent, red child: the middle key goes up\n            low, middle, inner, big, outer = cases[0]\n            return (R, (B, *low[1:]), middle, (B, inner, big, outer))\n    return (color, left, key, right)\n\ndef insert(node, key):\n    if not node:\n        return (R, None, key, None)\n    color, left, k, right = node\n    if key < k:\n        return balance(color, insert(left, key), k, right)\n    return balance(color, left, k, insert(right, key))\n\ndef red_black(keys):\n    root = None\n    for key in keys:\n        root = (B, *insert(root, key)[1:])          # the root is always black\n    out, level = [], [root]\n    while level:\n        out.append([[n[2], n[0]] for n in level])\n        level = [c for n in level for c in (n[1], n[3]) if c]\n    return out\n",
+      "sample_call": "red_black([1, 2, 3, 4, 5])",
+      "expected": [
+        [
+          [
+            2,
+            "black"
+          ]
+        ],
+        [
+          [
+            1,
+            "black"
+          ],
+          [
+            4,
+            "red"
+          ]
+        ],
+        [
+          [
+            3,
+            "black"
+          ],
+          [
+            5,
+            "black"
+          ]
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(n)",
+      "why": "This is the cost of one search or insert. The colour rules keep the height at most 2 * log2(n + 1). One colour is stored per node."
+    },
+    "pitfalls": [
+      "Repairing only once: the middle key becomes red and can clash with its own parent. Check on every level up.",
+      "Forgetting to paint the root black at the end.",
+      "Deleting: it needs more cases than inserting. In practice, use the sorted map of your language."
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        1
+      ],
+      "steps": [
+        {
+          "note": "The first key is one. The root is always black.",
+          "tree": [
+            1
+          ],
+          "labels": {
+            "0": "black"
+          }
+        },
+        {
+          "note": "New keys are red. Two goes to the right of one. A red node below a black one is allowed.",
+          "tree": [
+            1,
+            null,
+            2
+          ],
+          "highlight": [
+            2
+          ],
+          "labels": {
+            "0": "black",
+            "2": "red"
+          }
+        },
+        {
+          "note": "Three goes below two, and it is red as well. Red below red breaks the rule.",
+          "tree": [
+            1,
+            null,
+            2,
+            null,
+            3
+          ],
+          "highlight": [
+            2,
+            4
+          ],
+          "labels": {
+            "0": "black",
+            "2": "red",
+            "4": "red"
+          }
+        },
+        {
+          "note": "Take the three keys, and let the middle one be the top. One and three become its black children.",
+          "tree": [
+            2,
+            1,
+            3
+          ],
+          "highlight": [
+            0
+          ],
+          "labels": {
+            "0": "red",
+            "1": "black",
+            "2": "black"
+          }
+        },
+        {
+          "note": "Two is the root now, so we paint it black. Both rules hold again.",
+          "done": [
+            0,
+            1,
+            2
+          ],
+          "labels": {
+            "0": "black",
+            "1": "black",
+            "2": "black"
+          }
+        },
+        {
+          "note": "Four arrives, red, below the black three. Fine. Then five arrives below four. Red below red again.",
+          "tree": [
+            2,
+            1,
+            3,
+            null,
+            null,
+            null,
+            4,
+            null,
+            5
+          ],
+          "highlight": [
+            6,
+            8
+          ],
+          "labels": {
+            "0": "black",
+            "1": "black",
+            "2": "black",
+            "6": "red",
+            "8": "red"
+          }
+        },
+        {
+          "note": "The same repair, one level lower. Four goes up and is red. Three and five are black.",
+          "tree": [
+            2,
+            1,
+            4,
+            null,
+            null,
+            3,
+            5
+          ],
+          "highlight": [
+            2
+          ],
+          "labels": {
+            "0": "black",
+            "1": "black",
+            "2": "red",
+            "5": "black",
+            "6": "black"
+          }
+        },
+        {
+          "note": "Every path from the top passes two black nodes. That is why no path can be more than twice as long as another.",
+          "done": [
+            0,
+            1,
+            5,
+            6
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "My Calendar I",
+      "source": "LeetCode 729",
+      "how": "A sorted map finds the booking before and after the new one."
+    },
+    {
+      "name": "Contains Duplicate III",
+      "source": "LeetCode 220",
+      "how": "A sorted set of the last k values finds the nearest one."
+    },
+    {
+      "name": "Implement a sorted map",
+      "source": "Classic",
+      "how": "The usual structure behind TreeMap and std::map."
+    }
+  ],
+  "related": [
+    "avl-tree",
+    "b-tree",
+    "bst"
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "id": "shuffle",
+  "title": "Fair shuffle",
+  "path": [
+    "dsa",
+    "randomised",
+    "shuffle"
+  ],
+  "summary": "Go from the end to the start and swap each place with a random one at or before it.",
+  "core_problem": {
+    "what_it_solves": "You want to put cards or songs in a random order, so that each of the n! orders is equally likely. The obvious way, swapping every place with any random place, is not fair: it has n^n equally likely runs, and these can not be shared evenly among n! orders. The Fisher-Yates shuffle is fair, and just as short.",
+    "signals": [
+      "a random order of all items",
+      "every order must be equally likely",
+      "take random items without repeating one",
+      "protect quicksort against bad inputs"
+    ],
+    "brute_force": "Pick a random item, remove it from the list and append it to a new one: O(n^2), because removing is slow."
+  },
+  "general_solution": {
+    "idea": "Think of drawing lots. For the last place, draw any of the n items. For the place before it, draw one of the n - 1 items that are left, and so on. The swap keeps the items that are left together at the front, so nothing has to be moved. There are n · (n-1) · ... · 1 = n! equally likely runs, and each one leads to a different order. So all orders have the same chance.",
+    "state": [
+      {
+        "name": "i",
+        "meaning": "the place that gets its final item now"
+      },
+      {
+        "name": "j",
+        "meaning": "a random place from 0 to i"
+      }
+    ],
+    "steps": [
+      "Start with the last place i.",
+      "Draw j from 0 to i, including i.",
+      "Swap the items at i and j.",
+      "Go one place to the left and repeat down to place 1."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def shuffle(a, draw):                        # draw(i): a random whole number from 0 to i\n    a = a[:]\n    for i in range(len(a) - 1, 0, -1):\n        j = draw(i)                          # i itself is allowed\n        a[i], a[j] = a[j], a[i]\n    return a\n\ndef demo(a, draws):                          # fixed numbers, so that the run can be repeated\n    numbers = iter(draws)                    # in real use: draw = lambda i: random.randint(0, i)\n    return shuffle(a, lambda i: next(numbers))\n",
+      "sample_call": "demo([1, 2, 3, 4, 5], [1, 3, 0, 0])",
+      "expected": [
+        5,
+        3,
+        1,
+        4,
+        2
+      ]
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "One random number and one swap per place. The shuffle works in place; the copy here only protects the input."
+    },
+    "pitfalls": [
+      "Drawing from the whole list every time: some orders become more likely than others.",
+      "Drawing from 0 to i - 1: no item can stay in its place, so many orders never appear.",
+      "Sorting with a random comparison: that is not fair and can even crash some sorting functions."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "steps": [
+        {
+          "note": "Five cards. We begin with the last place.",
+          "pointers": {
+            "i": 4
+          },
+          "highlight": [
+            4
+          ]
+        },
+        {
+          "note": "We draw a number from zero to four. It is a one. So the card at place one goes to the end.",
+          "array": [
+            1,
+            5,
+            3,
+            4,
+            2
+          ],
+          "pointers": {
+            "i": 4,
+            "j": 1
+          },
+          "highlight": [
+            1,
+            4
+          ],
+          "vars": {
+            "drawn": 1
+          }
+        },
+        {
+          "note": "That card is final now. For the next place, we draw from zero to three. A three. So the card stays where it is. That has to be possible too.",
+          "pointers": {
+            "i": 3,
+            "j": 3
+          },
+          "highlight": [
+            3
+          ],
+          "done": [
+            4
+          ],
+          "vars": {
+            "drawn": 3
+          }
+        },
+        {
+          "note": "Next, a number from zero to two. A zero. Swap one and three.",
+          "array": [
+            3,
+            5,
+            1,
+            4,
+            2
+          ],
+          "pointers": {
+            "i": 2,
+            "j": 0
+          },
+          "highlight": [
+            0,
+            2
+          ],
+          "done": [
+            3,
+            4
+          ],
+          "vars": {
+            "drawn": 0
+          }
+        },
+        {
+          "note": "The last draw is zero or one. A zero again. Swap the first two.",
+          "array": [
+            5,
+            3,
+            1,
+            4,
+            2
+          ],
+          "pointers": {
+            "i": 1,
+            "j": 0
+          },
+          "highlight": [
+            0,
+            1
+          ],
+          "done": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "note": "Five times four times three times two is one hundred and twenty runs. And there are one hundred and twenty orders. One for each. That is fair.",
+          "pointers": {
+            "i": null,
+            "j": null
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "output": [
+            5,
+            3,
+            1,
+            4,
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Shuffle an Array",
+      "source": "LeetCode 384",
+      "how": "The pattern itself, with a reset."
+    },
+    {
+      "name": "Random Flip Matrix",
+      "source": "LeetCode 519",
+      "how": "Shuffle only as far as needed; a hash map stores the swaps."
+    },
+    {
+      "name": "Random Pick with Blacklist",
+      "source": "LeetCode 710",
+      "how": "Move the allowed items to the front and draw there."
+    }
+  ],
+  "related": [
+    "reservoir-sampling",
+    "quick-sort",
+    "backtracking-permutations"
+  ]
+}

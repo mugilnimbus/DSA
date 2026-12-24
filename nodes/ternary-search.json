@@ -1,0 +1,168 @@
+{
+  "id": "ternary-search",
+  "title": "Ternary search",
+  "path": [
+    "dsa",
+    "ordered-search",
+    "ternary-search"
+  ],
+  "summary": "Compare two inner points to find the peak of values that rise and then fall; a third is dropped each round.",
+  "core_problem": {
+    "what_it_solves": "The values rise to one highest point and then fall, or fall and then rise. You want that peak. Binary search for a target does not apply, because the list is not sorted. But two points inside the range are enough: if the left one is lower than the right one, the peak cannot be at the left point or before it.",
+    "signals": [
+      "values rise and then fall, with one peak",
+      "find the maximum of a function with one top, or the minimum of one with one bottom",
+      "the best position, price or time, where too little and too much are both worse",
+      "a mountain array"
+    ],
+    "brute_force": "Look at every value: O(n). For a function over real numbers there is no finite list to walk through."
+  },
+  "general_solution": {
+    "idea": "Take two points m1 < m2 that cut the range into thirds. If a[m1] < a[m2], the values are still rising at m1, so the peak is to the right of m1. Otherwise the values already fell before m2, so the peak is to the left of m2. Either way about a third of the range is gone. Repeat until one place is left.",
+    "state": [
+      {
+        "name": "lo, hi",
+        "meaning": "the range that contains the peak"
+      },
+      {
+        "name": "m1, m2",
+        "meaning": "the two inner points that are compared"
+      }
+    ],
+    "steps": [
+      "Cut the range into thirds with m1 and m2.",
+      "If a[m1] < a[m2], move lo to m1 + 1.",
+      "Otherwise move hi to m2 - 1.",
+      "Stop when lo and hi meet."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def find_peak(a):\n    lo, hi = 0, len(a) - 1\n    while lo < hi:\n        third = (hi - lo) // 3\n        m1, m2 = lo + third, hi - third\n        if a[m1] < a[m2]:\n            lo = m1 + 1          # still rising at m1\n        else:\n            hi = max(lo, m2 - 1) # already falling before m2\n    return lo\n",
+      "sample_call": "find_peak([1, 3, 8, 12, 9, 5, 2])",
+      "expected": 3
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(1)",
+      "why": "Every round removes about a third of the range with two reads, so the number of rounds grows with the logarithm of n."
+    },
+    "pitfalls": [
+      "Flat parts: equal neighbours can hide the direction. The values must strictly rise and then strictly fall.",
+      "Real numbers: do not wait for lo == hi. Run a fixed number of rounds, for example 100.",
+      "Using it on several peaks: it finds one place, not always the highest."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        1,
+        3,
+        8,
+        12,
+        9,
+        5,
+        2
+      ],
+      "steps": [
+        {
+          "note": "The peak can be anywhere, from the first number to the last.",
+          "window": [
+            0,
+            6
+          ],
+          "pointers": {
+            "lo": 0,
+            "hi": 6
+          }
+        },
+        {
+          "note": "Take two points inside. Eight on the left, nine on the right.",
+          "pointers": {
+            "lo": 0,
+            "hi": 6,
+            "m1": 2,
+            "m2": 4
+          },
+          "highlight": [
+            2,
+            4
+          ]
+        },
+        {
+          "note": "Eight is lower, so we are still climbing there. The peak must come after it.",
+          "window": [
+            3,
+            6
+          ],
+          "pointers": {
+            "lo": 3,
+            "hi": 6,
+            "m1": null,
+            "m2": null
+          }
+        },
+        {
+          "note": "Two new points. Nine and five. Now the right one is lower. We are already going down.",
+          "pointers": {
+            "lo": 3,
+            "hi": 6,
+            "m1": 4,
+            "m2": 5
+          },
+          "highlight": [
+            4,
+            5
+          ]
+        },
+        {
+          "note": "So five and everything after it can go.",
+          "window": [
+            3,
+            4
+          ],
+          "pointers": {
+            "lo": 3,
+            "hi": 4,
+            "m1": null,
+            "m2": null
+          }
+        },
+        {
+          "note": "Two numbers left. Twelve beats nine. The peak is twelve, at index three.",
+          "window": [
+            3,
+            3
+          ],
+          "pointers": {
+            "lo": 3,
+            "hi": 3
+          },
+          "done": [
+            3
+          ],
+          "output": 3
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Peak Index in a Mountain Array",
+      "source": "LeetCode 852",
+      "how": "One peak; compare two inner points, or a point and its neighbour."
+    },
+    {
+      "name": "Find in Mountain Array",
+      "source": "LeetCode 1095",
+      "how": "Find the peak first, then binary search on both sides."
+    },
+    {
+      "name": "Minimise the largest distance to moving points",
+      "source": "Classic",
+      "how": "The distance falls and then rises over time, so search the time for the lowest value."
+    }
+  ],
+  "related": [
+    "binary-search-index",
+    "binary-search-answer"
+  ]
+}

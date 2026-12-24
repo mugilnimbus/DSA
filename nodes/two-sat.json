@@ -1,0 +1,260 @@
+{
+  "id": "two-sat",
+  "title": "2-SAT",
+  "path": [
+    "dsa",
+    "graphs",
+    "graph-structure",
+    "two-sat"
+  ],
+  "summary": "Rules that each join two yes-or-no choices become arrows; strong groups decide whether all can hold.",
+  "core_problem": {
+    "what_it_solves": "There are n switches, each on or off, and rules such as \"switch 1 is on or switch 2 is off\". Is there a setting that meets all rules? In general such problems are very hard, with 2^n settings. If every rule joins only two choices, the problem becomes easy: when one side of a rule is false, the other side must be true. That is an arrow in a graph.",
+    "signals": [
+      "every item has exactly two options",
+      "rules between two items: at least one, not both, the same, different",
+      "place labels left or right without overlaps",
+      "is there a valid setting at all?"
+    ],
+    "brute_force": "Try all 2^n settings of the n variables."
+  },
+  "general_solution": {
+    "idea": "Make two nodes for each variable: x and not x. The rule \"a or b\" gives two arrows: not a leads to b, and not b leads to a. An arrow means \"if this is true, that must be true\". All nodes of a strongly connected component have the same truth value. If x and not x are in one component, there is no solution. Otherwise choose for each variable the side whose component comes later in topological order. Nothing then leads from a true node to a false one.",
+    "state": [
+      {
+        "name": "x, not x",
+        "meaning": "two nodes for each variable"
+      },
+      {
+        "name": "group",
+        "meaning": "the number of each node's strongly connected component"
+      }
+    ],
+    "steps": [
+      "Make two nodes per variable.",
+      "Turn each rule \"a or b\" into the arrows not a → b and not b → a.",
+      "Find the strongly connected components.",
+      "If a variable and its opposite share a component, there is no solution.",
+      "Otherwise take the side that comes later in topological order."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def two_sat(n, rules):\n    \"\"\"Rules are pairs of numbers: 1 means x1 is true, -1 means x1 is false.\"\"\"\n    def node(x):\n        return 2 * (abs(x) - 1) + (x < 0)        # x ^ 1 is the opposite\n    adj = [[] for _ in range(2 * n)]\n    for a, b in rules:\n        adj[node(-a)].append(node(b))            # a false: b must be true\n        adj[node(-b)].append(node(a))\n\n    num, low, group = [None] * (2 * n), [0] * (2 * n), [None] * (2 * n)\n    stack, count = [], [0, 0]\n\n    def visit(u):                                # strongly connected components\n        num[u] = low[u] = count[0]\n        count[0] += 1\n        stack.append(u)\n        for v in adj[u]:\n            if num[v] is None:\n                visit(v)\n                low[u] = min(low[u], low[v])\n            elif group[v] is None:\n                low[u] = min(low[u], num[v])\n        if low[u] == num[u]:\n            while group[u] is None:\n                group[stack.pop()] = count[1]\n            count[1] += 1\n\n    for u in range(2 * n):\n        if num[u] is None:\n            visit(u)\n    if any(group[2 * i] == group[2 * i + 1] for i in range(n)):\n        return None\n    return [group[2 * i] < group[2 * i + 1] for i in range(n)]   # smaller number = later\n",
+      "sample_call": "two_sat(2, [[1, 2], [-1, 2], [-1, -2]])",
+      "expected": [
+        false,
+        true
+      ]
+    },
+    "complexity": {
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "why": "The graph has 2n nodes and two arrows for each of the m rules. One search finds all components."
+    },
+    "pitfalls": [
+      "Adding only one arrow per rule: both directions of the argument are needed.",
+      "Rules with three choices: that is 3-SAT, for which no fast algorithm is known.",
+      "Choosing the wrong side: Tarjan numbers the components from the end, so the smaller number comes later in topological order."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          "x",
+          "¬x",
+          "y",
+          "¬y"
+        ],
+        "edges": [
+          [
+            "¬x",
+            "y"
+          ],
+          [
+            "¬y",
+            "x"
+          ],
+          [
+            "x",
+            "y"
+          ],
+          [
+            "¬y",
+            "¬x"
+          ],
+          [
+            "x",
+            "¬y"
+          ],
+          [
+            "y",
+            "¬x"
+          ]
+        ],
+        "directed": true,
+        "pos": {
+          "x": [
+            0.05,
+            0.05
+          ],
+          "¬y": [
+            0.05,
+            0.95
+          ],
+          "y": [
+            0.95,
+            0.05
+          ],
+          "¬x": [
+            0.95,
+            0.95
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Rule one. x or y must be true. So if x is false, y must be true. And if y is false, x must be true. Two arrows.",
+          "highlight": [
+            "x",
+            "y"
+          ],
+          "edges": [
+            [
+              "¬x",
+              "y"
+            ],
+            [
+              "¬y",
+              "x"
+            ]
+          ]
+        },
+        {
+          "note": "Rule two. Not x, or y. If x is true, y must be true. If y is false, x must be false.",
+          "highlight": [
+            "¬x",
+            "y"
+          ],
+          "edges": [
+            [
+              "x",
+              "y"
+            ],
+            [
+              "¬y",
+              "¬x"
+            ]
+          ]
+        },
+        {
+          "note": "Rule three. Not both of them. If x is true, y is false. If y is true, x is false.",
+          "highlight": [
+            "¬x",
+            "¬y"
+          ],
+          "edges": [
+            [
+              "x",
+              "¬y"
+            ],
+            [
+              "y",
+              "¬x"
+            ]
+          ]
+        },
+        {
+          "note": "Now look for circles. x leads to not y, and back to x. So those two always go together.",
+          "highlight": [
+            "x",
+            "¬y"
+          ],
+          "edges": [
+            [
+              "x",
+              "¬y"
+            ],
+            [
+              "¬y",
+              "x"
+            ]
+          ],
+          "labels": {
+            "x": "group 1",
+            "¬y": "group 1"
+          }
+        },
+        {
+          "note": "On the other side, y and not x go together as well.",
+          "highlight": [
+            "y",
+            "¬x"
+          ],
+          "edges": [
+            [
+              "y",
+              "¬x"
+            ],
+            [
+              "¬x",
+              "y"
+            ]
+          ],
+          "labels": {
+            "x": "group 1",
+            "¬y": "group 1",
+            "y": "group 2",
+            "¬x": "group 2"
+          }
+        },
+        {
+          "note": "x and not x are in different groups. So there is a solution. If they were together, x would have to be true and false.",
+          "highlight": [
+            "x",
+            "¬x"
+          ]
+        },
+        {
+          "note": "The arrows go from group one to group two. Choose the group at the end. y is true, and x is false. All three rules hold.",
+          "done": [
+            "y",
+            "¬x"
+          ],
+          "edges": [
+            [
+              "x",
+              "y"
+            ],
+            [
+              "¬y",
+              "¬x"
+            ]
+          ],
+          "output": "x = false, y = true"
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "2-SAT",
+      "source": "Classic",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Giant Pizza",
+      "source": "CSES 1684",
+      "how": "Each person has two wishes and one must come true."
+    },
+    {
+      "name": "Placing labels on a map",
+      "source": "Classic",
+      "how": "Each label has two possible positions; overlaps give the rules."
+    }
+  ],
+  "related": [
+    "strongly-connected",
+    "topological-sort",
+    "backtracking-constraints"
+  ]
+}

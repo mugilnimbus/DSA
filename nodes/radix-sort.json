@@ -1,0 +1,259 @@
+{
+  "id": "radix-sort",
+  "title": "Radix sort",
+  "path": [
+    "dsa",
+    "sorting",
+    "radix-sort"
+  ],
+  "summary": "Sort by the last digit, then the next, and so on; a stable pass for each digit leaves the list sorted.",
+  "core_problem": {
+    "what_it_solves": "The items are numbers or keys with several digits. Counting sort would need one counter for every possible value, far too many. But a single digit has only ten possible values. Radix sort sorts by one digit at a time, starting with the least important one, and each pass keeps the order that the earlier passes made.",
+    "signals": [
+      "sort large whole numbers in linear time",
+      "keys of a fixed length, such as phone numbers, dates or codes",
+      "the range is too large for counting sort",
+      "find the maximum gap in linear time"
+    ],
+    "brute_force": "A comparison sort takes O(n log n) comparisons. Counting sort on the whole value needs memory for the full range."
+  },
+  "general_solution": {
+    "idea": "Put every number into one of ten piles by its last digit, and collect the piles in order. Then do the same with the tens digit, and with the hundreds. It works because each pass is stable: numbers with the same digit keep their order. So after the tens pass, numbers with equal tens digits are still ordered by their ones digit.",
+    "state": [
+      {
+        "name": "place",
+        "meaning": "the digit in use now: 1, 10, 100, ..."
+      },
+      {
+        "name": "piles",
+        "meaning": "ten lists, one for each digit 0 to 9"
+      }
+    ],
+    "steps": [
+      "Start with the ones digit.",
+      "Put each number into the pile of that digit, in order.",
+      "Collect the piles from 0 to 9.",
+      "Move to the next digit and repeat until the largest number has no digits left."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def radix_sort(a):\n    a = a[:]\n    place = 1\n    while a and max(a) // place > 0:\n        piles = [[] for _ in range(10)]\n        for x in a:\n            piles[x // place % 10].append(x)   # keeps the old order inside a pile\n        a = [x for pile in piles for x in pile]\n        place *= 10\n    return a\n",
+      "sample_call": "radix_sort([170, 45, 75, 90, 802, 24, 2, 66])",
+      "expected": [
+        2,
+        24,
+        45,
+        66,
+        75,
+        90,
+        170,
+        802
+      ]
+    },
+    "complexity": {
+      "time": "O(d * (n + b))",
+      "space": "O(n + b)",
+      "why": "There is one pass for each of the d digits. A pass handles n numbers and b piles, here b = 10. For numbers of a fixed length this is linear in n."
+    },
+    "pitfalls": [
+      "Starting with the most important digit: later passes would destroy the order. Start with the last digit.",
+      "Using a sort that is not stable for the passes: the earlier digits are lost.",
+      "Negative numbers: sort them by absolute value separately, or add an offset first."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        170,
+        45,
+        75,
+        90,
+        802,
+        24,
+        2,
+        66
+      ],
+      "steps": [
+        {
+          "note": "Look only at the last digit of each number. Zero, five, five, zero, two, four, two, six.",
+          "vars": {
+            "digit": "ones"
+          },
+          "highlight": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "note": "Put them into piles by that digit, and collect the piles in order.",
+          "map": {
+            "0": [
+              170,
+              90
+            ],
+            "2": [
+              802,
+              2
+            ],
+            "4": [
+              24
+            ],
+            "5": [
+              45,
+              75
+            ],
+            "6": [
+              66
+            ]
+          }
+        },
+        {
+          "note": "This is the list after the first pass. The last digits go up from left to right.",
+          "array": [
+            170,
+            90,
+            802,
+            2,
+            24,
+            45,
+            75,
+            66
+          ],
+          "map": {},
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "note": "Now the tens digit. A missing digit counts as zero.",
+          "vars": {
+            "digit": "tens"
+          },
+          "map": {
+            "0": [
+              802,
+              2
+            ],
+            "2": [
+              24
+            ],
+            "4": [
+              45
+            ],
+            "6": [
+              66
+            ],
+            "7": [
+              170,
+              75
+            ],
+            "9": [
+              90
+            ]
+          }
+        },
+        {
+          "note": "Collect again. Inside a pile, the old order stays. That is why the first pass was not wasted.",
+          "array": [
+            802,
+            2,
+            24,
+            45,
+            66,
+            170,
+            75,
+            90
+          ],
+          "map": {},
+          "highlight": [
+            5,
+            6
+          ]
+        },
+        {
+          "note": "Last, the hundreds digit. Almost all numbers have none, so they land in pile zero, still in order.",
+          "vars": {
+            "digit": "hundreds"
+          },
+          "map": {
+            "0": [
+              2,
+              24,
+              45,
+              66,
+              75,
+              90
+            ],
+            "1": [
+              170
+            ],
+            "8": [
+              802
+            ]
+          }
+        },
+        {
+          "note": "Collect one last time, and everything is sorted. Three digits, three passes.",
+          "array": [
+            2,
+            24,
+            45,
+            66,
+            75,
+            90,
+            170,
+            802
+          ],
+          "map": {},
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      ],
+      "names": {
+        "map": "Piles"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Maximum Gap",
+      "source": "LeetCode 164",
+      "how": "Radix sort gives the sorted order in linear time; then compare neighbours."
+    },
+    {
+      "name": "Sort an Array",
+      "source": "LeetCode 912",
+      "how": "Works after the values are shifted so that none is negative."
+    },
+    {
+      "name": "Suffix array construction",
+      "source": "Classic",
+      "how": "Each doubling round is a radix sort of pairs of ranks."
+    }
+  ],
+  "related": [
+    "counting-sort",
+    "bucket-sort",
+    "suffix-array"
+  ]
+}

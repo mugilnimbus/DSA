@@ -1,0 +1,287 @@
+{
+  "id": "fractional-knapsack",
+  "title": "Fractional knapsack",
+  "path": [
+    "dsa",
+    "greedy-methods",
+    "fractional-knapsack"
+  ],
+  "summary": "If items may be cut, take them by value per weight and cut the last one to fit.",
+  "core_problem": {
+    "what_it_solves": "You fill a bag of limited capacity with goods that can be divided, such as flour, oil or gold dust. You want the highest total value. Because every kilo can be used, there is no empty space at the end. So it is always right to use each kilo for the good that is worth the most per kilo.",
+    "signals": [
+      "items may be split",
+      "the best value for a limited budget, time or weight",
+      "sort by value per unit",
+      "an upper limit for a 0/1 knapsack"
+    ],
+    "brute_force": "Try all subsets and which item to cut: O(2^n * n)."
+  },
+  "general_solution": {
+    "idea": "Sort the items by value per weight, best first. Take each one completely while it fits. Cut the first one that does not fit and take the part that fills the bag. Why it is right: if some other solution uses less of the best good than possible, exchange one kilo of another good for it. The value never goes down. After enough exchanges it is the greedy solution.",
+    "state": [
+      {
+        "name": "room",
+        "meaning": "the capacity that is left"
+      },
+      {
+        "name": "total",
+        "meaning": "the value in the bag so far"
+      }
+    ],
+    "steps": [
+      "Sort the items by value per weight, best first.",
+      "Take the next item completely if it fits.",
+      "Otherwise take the part that fits and stop.",
+      "Add up the value."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def fill_bag(items, capacity):               # items: [value, weight]\n    total, room = 0, capacity\n    for value, weight in sorted(items, key=lambda it: it[0] / it[1], reverse=True):\n        take = min(weight, room)             # all of it, or what still fits\n        total += value * take / weight\n        room -= take\n    return total\n",
+      "sample_call": "fill_bag([[60, 10], [100, 20], [120, 30]], 50)",
+      "expected": 240.0
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "Sorting takes O(n log n), and the pass after it O(n). The sorted copy needs O(n)."
+    },
+    "pitfalls": [
+      "Items that can not be cut: the greedy choice is wrong there. Use the 0/1 knapsack.",
+      "Sorting by value alone, or by weight alone: only the value per weight is right.",
+      "Rounding: compare fractions with a * d > b * c if exact results matter."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "value",
+          "kilos",
+          "per kilo",
+          "taken"
+        ],
+        "cols": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "steps": [
+        {
+          "note": "Three kinds of powder, and room for fifty kilos.",
+          "dp": [
+            [
+              60,
+              100,
+              120
+            ],
+            [
+              10,
+              20,
+              30
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ],
+          "vars": {
+            "room": 50,
+            "total": 0
+          }
+        },
+        {
+          "note": "Divide the value by the weight. A is worth six per kilo, B five, and C four.",
+          "dp": [
+            [
+              60,
+              100,
+              120
+            ],
+            [
+              10,
+              20,
+              30
+            ],
+            [
+              6,
+              5,
+              4
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            2,
+            0
+          ],
+          "deps": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "note": "A has the best price per kilo. We take all of it.",
+          "dp": [
+            [
+              60,
+              100,
+              120
+            ],
+            [
+              10,
+              20,
+              30
+            ],
+            [
+              6,
+              5,
+              4
+            ],
+            [
+              10,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            3,
+            0
+          ],
+          "vars": {
+            "room": 40,
+            "total": 60
+          }
+        },
+        {
+          "note": "Then all of B. One hundred and sixty, and room for twenty kilos.",
+          "dp": [
+            [
+              60,
+              100,
+              120
+            ],
+            [
+              10,
+              20,
+              30
+            ],
+            [
+              6,
+              5,
+              4
+            ],
+            [
+              10,
+              20,
+              null
+            ]
+          ],
+          "cell": [
+            3,
+            1
+          ],
+          "vars": {
+            "room": 20,
+            "total": 160
+          }
+        },
+        {
+          "note": "C does not fit completely. So we take twenty kilos of it, for four each. Eighty more.",
+          "dp": [
+            [
+              60,
+              100,
+              120
+            ],
+            [
+              10,
+              20,
+              30
+            ],
+            [
+              6,
+              5,
+              4
+            ],
+            [
+              10,
+              20,
+              20
+            ]
+          ],
+          "cell": [
+            3,
+            2
+          ],
+          "deps": [
+            [
+              2,
+              2
+            ]
+          ],
+          "vars": {
+            "room": 0,
+            "total": 240
+          }
+        },
+        {
+          "note": "Two hundred and forty. Any other mix would swap a good kilo for a worse one.",
+          "output": 240,
+          "cell": [
+            3,
+            2
+          ],
+          "deps": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Maximum Units on a Truck",
+      "source": "LeetCode 1710",
+      "how": "Boxes of the same size: take the ones with the most units first."
+    },
+    {
+      "name": "Maximum Bags With Full Capacity of Rocks",
+      "source": "LeetCode 2279",
+      "how": "A related greedy choice: fill the bags that need the least first."
+    },
+    {
+      "name": "Upper bound for branch and bound",
+      "source": "Classic",
+      "how": "The fractional solution is never less than the best 0/1 solution."
+    }
+  ],
+  "related": [
+    "greedy",
+    "knapsack-01",
+    "custom-sort",
+    "branch-and-bound"
+  ]
+}

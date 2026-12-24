@@ -1,0 +1,284 @@
+{
+  "id": "max-flow",
+  "title": "Maximum flow",
+  "path": [
+    "dsa",
+    "graphs",
+    "flow-matching",
+    "max-flow"
+  ],
+  "summary": "Send flow along any path with room left; an edge that carries flow may also give it back.",
+  "core_problem": {
+    "what_it_solves": "A network of pipes leads from a source to a sink, and every pipe has a capacity. How much can flow through in total? Filling one path after another looks right, but an early choice can block a better one. The way out is to let later paths take back flow that was sent before.",
+    "signals": [
+      "the largest amount that can get from A to B",
+      "edges have capacities",
+      "how many paths without a common edge are there?",
+      "match or assign things with limits"
+    ],
+    "brute_force": "Fill paths and never change them: the result depends on the order and can be too small."
+  },
+  "general_solution": {
+    "idea": "For every edge keep the room that is left. For every unit sent from u to v, add one unit of room from v to u. Using that reverse room means taking the unit back and sending it another way. Search for any path from the source to the sink with room on every edge, send as much as fits, and repeat. When no path is left, the flow is as large as possible: the edges that are full separate the source from the sink.",
+    "state": [
+      {
+        "name": "room",
+        "meaning": "how much each edge can still carry; for reverse edges, how much can be taken back"
+      },
+      {
+        "name": "flow",
+        "meaning": "the total that reaches the sink"
+      }
+    ],
+    "steps": [
+      "Give each edge its capacity as room, and each reverse edge 0.",
+      "Search a path from the source to the sink over edges with room.",
+      "Send the smallest room on that path.",
+      "Subtract it on the path and add it to the reverse edges.",
+      "Repeat until there is no path."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def max_flow(n, edges, source, sink):\n    adj, to, room = [[] for _ in range(n)], [], []\n    for u, v, cap in edges:                  # edge i and its reverse i ^ 1\n        adj[u].append(len(to)); to.append(v); room.append(cap)\n        adj[v].append(len(to)); to.append(u); room.append(0)\n\n    def send(u, amount, seen):\n        if u == sink:\n            return amount\n        seen.add(u)\n        for i in adj[u]:\n            if room[i] > 0 and to[i] not in seen:\n                sent = send(to[i], min(amount, room[i]), seen)\n                if sent:\n                    room[i] -= sent\n                    room[i ^ 1] += sent      # may be taken back later\n                    return sent\n        return 0\n\n    flow = 0\n    while True:\n        sent = send(source, float(\"inf\"), set())\n        if not sent:\n            return flow\n        flow += sent\n",
+      "sample_call": "max_flow(4, [[0, 1, 1], [1, 2, 1], [2, 3, 1], [0, 2, 1], [1, 3, 1]], 0, 3)",
+      "expected": 2
+    },
+    "complexity": {
+      "time": "O(E * F)",
+      "space": "O(V + E)",
+      "why": "F is the value of the maximum flow. Each search takes O(E) and adds at least one unit. With large capacities, take the shortest path each time (Edmonds-Karp, O(V * E^2)) or use Dinic's algorithm, O(V^2 * E)."
+    },
+    "pitfalls": [
+      "Leaving out the reverse edges: the result can be too small.",
+      "Large capacities with simple depth-first search: up to F rounds. Use Edmonds-Karp or Dinic.",
+      "Undirected pipes: give the reverse edge the same capacity instead of 0."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            1,
+            3,
+            1
+          ]
+        ],
+        "directed": true,
+        "pos": {
+          "0": [
+            0,
+            0.5
+          ],
+          "1": [
+            0.5,
+            0
+          ],
+          "2": [
+            0.5,
+            1
+          ],
+          "3": [
+            1,
+            0.5
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Zero is the source, three is the sink. Every pipe can carry one unit.",
+          "highlight": [
+            0,
+            3
+          ],
+          "weights": [
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1",
+            "0/1"
+          ],
+          "vars": {
+            "flow": 0
+          }
+        },
+        {
+          "note": "Our first path goes zero, one, two, three. One unit gets through. Three pipes are full.",
+          "highlight": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "weights": [
+            "1/1",
+            "1/1",
+            "1/1",
+            "0/1",
+            "0/1"
+          ],
+          "vars": {
+            "flow": 1
+          }
+        },
+        {
+          "note": "Now a second unit goes from zero to two. But the pipe from two to three is full. It looks like the end.",
+          "highlight": [
+            0,
+            2
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "But two is getting a unit from one. We can refuse that unit, and send it back to one.",
+          "highlight": [
+            2,
+            1
+          ],
+          "edges": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "From one, it takes the free pipe to three. The second unit gets through.",
+          "highlight": [
+            1,
+            3
+          ],
+          "edges": [
+            [
+              1,
+              3
+            ]
+          ],
+          "weights": [
+            "1/1",
+            "0/1",
+            "1/1",
+            "1/1",
+            "1/1"
+          ],
+          "vars": {
+            "flow": 2
+          }
+        },
+        {
+          "note": "The pipe in the middle is empty again. That first choice was simply corrected.",
+          "edges": [
+            [
+              1,
+              2
+            ]
+          ],
+          "highlight": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Both pipes at the source are full now, so there is no other path. Two units is the maximum.",
+          "done": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "output": 2
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Maximum flow",
+      "source": "Classic",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Maximum Students Taking Exam",
+      "source": "LeetCode 1349",
+      "how": "A flow or matching solution exists next to the bitmask DP."
+    },
+    {
+      "name": "Number of paths without a common edge",
+      "source": "Classic",
+      "how": "Give every edge the capacity 1."
+    },
+    {
+      "name": "Maximum matching",
+      "source": "Classic",
+      "how": "Source to one side, other side to sink, all capacities 1."
+    }
+  ],
+  "related": [
+    "min-cut",
+    "bipartite-matching",
+    "min-cost-flow",
+    "graph-traversal"
+  ]
+}

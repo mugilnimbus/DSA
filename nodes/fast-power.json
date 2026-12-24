@@ -1,0 +1,306 @@
+{
+  "id": "fast-power",
+  "title": "Fast power",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "number-tools",
+    "fast-power"
+  ],
+  "summary": "Square again and again and multiply the squares that the exponent's bits ask for.",
+  "core_problem": {
+    "what_it_solves": "You need a^n modulo m with a huge n, for example 10^18. Multiplying n times is impossible. Squaring doubles the exponent: from a^1 to a^2, a^4, a^8. After 60 squarings you have passed 10^18. Every exponent is a sum of such powers of two.",
+    "signals": [
+      "a^n mod m with a very large n",
+      "repeat an operation n times, and doing it twice can be combined",
+      "an answer modulo 10^9 + 7",
+      "the n-th step of a linear process"
+    ],
+    "brute_force": "Multiply a into the result n times: O(n)."
+  },
+  "general_solution": {
+    "idea": "Look at the bits of n from the lowest one. Keep a square that is a^1, a^2, a^4 and so on. If the current bit is 1, multiply the result by the square. Then square again and go to the next bit. Taking the remainder after each multiplication keeps the numbers small and does not change the answer. The same method works for everything that can be multiplied in groups: matrices, permutations, jumps in a tree.",
+    "state": [
+      {
+        "name": "result",
+        "meaning": "the product of the squares used so far"
+      },
+      {
+        "name": "a",
+        "meaning": "the current square: a^1, a^2, a^4, ..."
+      },
+      {
+        "name": "n",
+        "meaning": "the bits that are still left"
+      }
+    ],
+    "steps": [
+      "Start with result 1.",
+      "If the lowest bit of n is 1, multiply the result by a.",
+      "Square a.",
+      "Remove the lowest bit of n.",
+      "Repeat until n is 0, with a remainder after every multiplication."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def power(a, n, m):\n    result = 1 % m\n    a %= m\n    while n:\n        if n & 1:                            # this power of two is part of n\n            result = result * a % m\n        a = a * a % m\n        n >>= 1\n    return result\n",
+      "sample_call": "power(3, 13, 100)",
+      "expected": 23
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(1)",
+      "why": "One round per bit of n, with at most two multiplications. In Python the built-in pow(a, n, m) does exactly this."
+    },
+    "pitfalls": [
+      "Taking the remainder only at the end: the numbers get enormous.",
+      "Overflow in other languages: the product of two remainders needs 64 bits or more.",
+      "Negative n: use the modular inverse of a and the positive exponent."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "square",
+          "bit of 13",
+          "result"
+        ],
+        "cols": [
+          "3^1",
+          "3^2",
+          "3^4",
+          "3^8"
+        ]
+      },
+      "steps": [
+        {
+          "note": "Three. Squared is nine. Squared again is eighty one. And once more, sixty one. We only keep the last two digits.",
+          "dp": [
+            [
+              3,
+              9,
+              81,
+              61
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "note": "Thirteen is one plus four plus eight. So we need three of these four numbers.",
+          "dp": [
+            [
+              3,
+              9,
+              81,
+              61
+            ],
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            1,
+            0
+          ],
+          "deps": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {
+            "13": "1 + 4 + 8"
+          }
+        },
+        {
+          "note": "The first one is needed. Our result is three.",
+          "dp": [
+            [
+              3,
+              9,
+              81,
+              61
+            ],
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              3,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            2,
+            0
+          ],
+          "deps": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "note": "The second one is not needed. The result stays.",
+          "dp": [
+            [
+              3,
+              9,
+              81,
+              61
+            ],
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              3,
+              3,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            2,
+            1
+          ],
+          "deps": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Then times eighty one. That is two hundred and forty three. We keep forty three.",
+          "dp": [
+            [
+              3,
+              9,
+              81,
+              61
+            ],
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              3,
+              3,
+              43,
+              null
+            ]
+          ],
+          "cell": [
+            2,
+            2
+          ],
+          "deps": [
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "And times sixty one. The last two digits are twenty three.",
+          "dp": [
+            [
+              3,
+              9,
+              81,
+              61
+            ],
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              3,
+              3,
+              43,
+              23
+            ]
+          ],
+          "cell": [
+            2,
+            3
+          ],
+          "deps": [
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "output": 23
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Pow(x, n)",
+      "source": "LeetCode 50",
+      "how": "The same with real numbers; for a negative n use 1 / x."
+    },
+    {
+      "name": "Count Good Numbers",
+      "source": "LeetCode 1922",
+      "how": "A product of two large powers modulo 10^9 + 7."
+    },
+    {
+      "name": "Super Pow",
+      "source": "LeetCode 372",
+      "how": "The exponent is given digit by digit."
+    }
+  ],
+  "related": [
+    "modular-inverse",
+    "matrix-power",
+    "miller-rabin",
+    "binary-lifting"
+  ]
+}

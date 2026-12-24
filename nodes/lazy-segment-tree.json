@@ -1,0 +1,225 @@
+{
+  "id": "lazy-segment-tree",
+  "title": "Lazy segment tree",
+  "path": [
+    "dsa",
+    "trees",
+    "special-trees",
+    "lazy-segment-tree"
+  ],
+  "summary": "Add to a whole range by leaving a note at a few nodes; pass the note down only when someone looks below.",
+  "core_problem": {
+    "what_it_solves": "You change a whole range (\"add 5 to all items from l to r\") and ask for the sum of ranges, in any order. A plain segment tree would have to change every leaf of the range. But a node that lies completely inside the range can be updated at once: its sum grows by 5 times its length. The nodes below can wait. A note, the lazy value, remembers what they still have to receive.",
+    "signals": [
+      "change all items of a range, and ask about ranges",
+      "add to a range, or set a range to one value",
+      "n and q up to about 10^5",
+      "a difference array is not enough because questions come in between"
+    ],
+    "brute_force": "Change each item of the range one by one: O(n) per update."
+  },
+  "general_solution": {
+    "idea": "An update goes down from the root. A node outside the range is left alone. A node completely inside gets its new sum and a note, and the walk stops there. Otherwise first hand the node's own note to both children, then go on with them. A question works the same way. So a note moves down only when someone needs to look below it, and each operation still touches only about 4 * log2(n) nodes.",
+    "state": [
+      {
+        "name": "total",
+        "meaning": "the sum of each node's range, always correct for the node itself"
+      },
+      {
+        "name": "lazy",
+        "meaning": "what still has to be added to every item below the node"
+      }
+    ],
+    "steps": [
+      "If the node's range is outside, stop.",
+      "If it is completely inside, change total, add to lazy, and stop.",
+      "Otherwise push the node's lazy value to both children.",
+      "Go to both children and add up their totals."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def run(a, ops):\n    n = len(a)\n    total, lazy = [0] * (4 * n), [0] * (4 * n)\n\n    def build(v, lo, hi):\n        if lo == hi:\n            total[v] = a[lo]\n            return\n        mid = (lo + hi) // 2\n        build(2 * v, lo, mid); build(2 * v + 1, mid + 1, hi)\n        total[v] = total[2 * v] + total[2 * v + 1]\n\n    def apply(v, lo, hi, x):\n        total[v] += x * (hi - lo + 1)\n        lazy[v] += x\n\n    def push(v, lo, mid, hi):                 # hand the note to both children\n        apply(2 * v, lo, mid, lazy[v]); apply(2 * v + 1, mid + 1, hi, lazy[v])\n        lazy[v] = 0\n\n    def add(v, lo, hi, l, r, x):\n        if r < lo or hi < l:\n            return\n        if l <= lo and hi <= r:\n            return apply(v, lo, hi, x)        # stop here, leave a note\n        mid = (lo + hi) // 2\n        push(v, lo, mid, hi)\n        add(2 * v, lo, mid, l, r, x); add(2 * v + 1, mid + 1, hi, l, r, x)\n        total[v] = total[2 * v] + total[2 * v + 1]\n\n    def ask(v, lo, hi, l, r):\n        if r < lo or hi < l:\n            return 0\n        if l <= lo and hi <= r:\n            return total[v]\n        mid = (lo + hi) // 2\n        push(v, lo, mid, hi)\n        return ask(2 * v, lo, mid, l, r) + ask(2 * v + 1, mid + 1, hi, l, r)\n\n    build(1, 0, n - 1)\n    out = []\n    for op in ops:\n        if op[0] == \"add\":\n            add(1, 0, n - 1, *op[1:])\n        else:\n            out.append(ask(1, 0, n - 1, *op[1:]))\n    return out\n",
+      "sample_call": "run([1, 2, 3, 4], [[\"add\", 0, 1, 5], [\"sum\", 1, 2]])",
+      "expected": [
+        10
+      ]
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(n)",
+      "why": "This is the cost of one operation: on each level at most four nodes are visited. Building the tree takes O(n). The tree has fewer than 4n places."
+    },
+    "pitfalls": [
+      "Forgetting to push before going down: the children then miss an update.",
+      "Adding x instead of x * length to the total of a node.",
+      "Mixing \"add\" and \"set\": a set must delete an older add note. Decide the order and store both."
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        10,
+        3,
+        7,
+        1,
+        2,
+        3,
+        4
+      ],
+      "steps": [
+        {
+          "note": "The leaves are our list, one, two, three, four. Every node above holds the sum of its part.",
+          "tree": [
+            10,
+            3,
+            7,
+            1,
+            2,
+            3,
+            4
+          ],
+          "highlight": [
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "note": "Add five to the first two items. One node covers exactly these two.",
+          "highlight": [
+            1
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "vars": {
+            "add 5 to": "0..1"
+          }
+        },
+        {
+          "note": "Its sum grows by five, two times. Three becomes thirteen. And we leave a note. Five more for everyone below.",
+          "tree": [
+            10,
+            13,
+            7,
+            1,
+            2,
+            3,
+            4
+          ],
+          "highlight": [
+            1
+          ],
+          "labels": {
+            "1": "note +5"
+          }
+        },
+        {
+          "note": "The root becomes twenty. The two leaves are still old, and that is all right. Nobody has asked for them.",
+          "tree": [
+            20,
+            13,
+            7,
+            1,
+            2,
+            3,
+            4
+          ],
+          "highlight": [
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "note": "Now a question. The sum of items one and two. We have to look below the note.",
+          "highlight": [
+            4,
+            5
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          "vars": {
+            "sum of": "1..2"
+          }
+        },
+        {
+          "note": "So the note moves down first. The leaves become six and seven.",
+          "tree": [
+            20,
+            13,
+            7,
+            6,
+            7,
+            3,
+            4
+          ],
+          "highlight": [
+            3,
+            4
+          ],
+          "labels": {
+            "3": "+5 done",
+            "4": "+5 done"
+          }
+        },
+        {
+          "note": "Seven plus three is ten. Every number we read was correct.",
+          "highlight": [
+            4,
+            5
+          ],
+          "labels": {},
+          "output": 10
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Falling Squares",
+      "source": "LeetCode 699",
+      "how": "Set a range to a value and ask for its maximum."
+    },
+    {
+      "name": "My Calendar III",
+      "source": "LeetCode 732",
+      "how": "Add one to a range and read the largest value."
+    },
+    {
+      "name": "Handling Sum Queries After Update",
+      "source": "LeetCode 2569",
+      "how": "Flip a range of bits; a note says whether to flip."
+    },
+    {
+      "name": "Range Module",
+      "source": "LeetCode 715",
+      "how": "Set ranges to true or false."
+    }
+  ],
+  "related": [
+    "segment-fenwick",
+    "difference-array",
+    "sqrt-decomposition",
+    "persistent-segment-tree"
+  ]
+}

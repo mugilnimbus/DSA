@@ -1,0 +1,305 @@
+{
+  "id": "inclusion-exclusion",
+  "title": "Inclusion-exclusion",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "counting-maths",
+    "inclusion-exclusion"
+  ],
+  "summary": "Add the single groups, subtract the pairs, add the triples: every item is counted exactly once.",
+  "core_problem": {
+    "what_it_solves": "How many numbers up to 30 are divisible by 2, 3 or 5? Adding the three counts is too much, because 6 is divisible by 2 and by 3 and is counted twice. Testing every number works for 30, but not for 10^18. The overlaps, however, are easy to count: divisible by 2 and 3 means divisible by 6.",
+    "signals": [
+      "at least one of several conditions holds",
+      "none of several conditions holds",
+      "overlaps are easy to count, unions are not",
+      "only a few conditions, up to about 20"
+    ],
+    "brute_force": "Test every number from 1 to n against every condition: O(n * k)."
+  },
+  "general_solution": {
+    "idea": "An item that belongs to exactly m groups is counted m times by the singles, minus once for each pair, plus once for each triple and so on. This sum with changing signs is always exactly 1. So go through all non-empty subsets of the conditions. Add the size of the overlap for an odd number of conditions, and subtract it for an even number. For \"none of them\", subtract the result from the total.",
+    "state": [
+      {
+        "name": "mask",
+        "meaning": "the subset of conditions that must all hold"
+      },
+      {
+        "name": "total",
+        "meaning": "the sum so far, with changing signs"
+      }
+    ],
+    "steps": [
+      "Go through all non-empty subsets of the conditions.",
+      "Count the items that meet all conditions of the subset.",
+      "Add the count if the subset has an odd size.",
+      "Subtract it if the size is even."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from math import gcd\n\ndef count_multiples(n, numbers):             # divisible by at least one of them\n    total = 0\n    for mask in range(1, 1 << len(numbers)):\n        lcm, size = 1, 0\n        for i, x in enumerate(numbers):\n            if mask >> i & 1:\n                lcm = lcm // gcd(lcm, x) * x\n                size += 1\n        total += n // lcm if size % 2 else -(n // lcm)\n    return total\n",
+      "sample_call": "count_multiples(30, [2, 3, 5])",
+      "expected": 22
+    },
+    "complexity": {
+      "time": "O(2^k * k)",
+      "space": "O(1)",
+      "why": "There are 2^k subsets of the k conditions, and for each one the least common multiple is built in k steps. n does not matter."
+    },
+    "pitfalls": [
+      "Multiplying the numbers instead of taking the least common multiple: for 4 and 6 the overlap is 12, not 24.",
+      "The sign: odd sizes add, even sizes subtract.",
+      "Too many conditions: with 40 there are a trillion subsets. Drop subsets whose lcm is already larger than n."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "count",
+          "sign"
+        ],
+        "cols": [
+          "2",
+          "3",
+          "5",
+          "6",
+          "10",
+          "15",
+          "30"
+        ]
+      },
+      "steps": [
+        {
+          "note": "Fifteen numbers can be divided by two. Ten by three, and six by five. That adds up to thirty one. More than there are numbers.",
+          "dp": [
+            [
+              15,
+              10,
+              6,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "+",
+              "+",
+              "+",
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            0
+          ],
+          "deps": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "vars": {
+            "total": 31
+          }
+        },
+        {
+          "note": "Six, for example, can be divided by two and by three. So we have counted it twice.",
+          "dp": [
+            [
+              15,
+              10,
+              6,
+              5,
+              null,
+              null,
+              null
+            ],
+            [
+              "+",
+              "+",
+              "+",
+              "−",
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            3
+          ],
+          "deps": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "vars": {
+            "total": "31 - 5 = 26"
+          }
+        },
+        {
+          "note": "The same for two and five, and for three and five. We subtract all the pairs. Twenty one is left.",
+          "dp": [
+            [
+              15,
+              10,
+              6,
+              5,
+              3,
+              2,
+              null
+            ],
+            [
+              "+",
+              "+",
+              "+",
+              "−",
+              "−",
+              "−",
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            5
+          ],
+          "deps": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "vars": {
+            "total": "31 - 10 = 21"
+          }
+        },
+        {
+          "note": "But what about thirty? It can be divided by all three. We added it three times, and subtracted it three times. Now it is missing.",
+          "cell": [
+            1,
+            6
+          ],
+          "deps": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "note": "So we add it again. Twenty two.",
+          "dp": [
+            [
+              15,
+              10,
+              6,
+              5,
+              3,
+              2,
+              1
+            ],
+            [
+              "+",
+              "+",
+              "+",
+              "−",
+              "−",
+              "−",
+              "+"
+            ]
+          ],
+          "cell": [
+            0,
+            6
+          ],
+          "vars": {
+            "total": "21 + 1 = 22"
+          },
+          "output": 22
+        },
+        {
+          "note": "Singles plus, pairs minus, triples plus. With four conditions, the next one would be minus again.",
+          "cell": [
+            1,
+            0
+          ],
+          "deps": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              6
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Ugly Number III",
+      "source": "LeetCode 1201",
+      "how": "Count the multiples and use binary search on the answer."
+    },
+    {
+      "name": "Kth Smallest Amount With Single Denomination Combination",
+      "source": "LeetCode 3116",
+      "how": "The same with up to 15 coins."
+    },
+    {
+      "name": "Permutations without fixed points",
+      "source": "Classic",
+      "how": "Subtract the ones with fixed points, with changing signs."
+    },
+    {
+      "name": "Numbers without a common divisor with n",
+      "source": "Classic",
+      "how": "The conditions are the prime factors of n."
+    }
+  ],
+  "related": [
+    "counting-mod",
+    "euclid",
+    "bitmasks",
+    "binary-search-answer"
+  ]
+}

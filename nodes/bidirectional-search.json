@@ -1,0 +1,342 @@
+{
+  "id": "bidirectional-search",
+  "title": "Bidirectional search",
+  "path": [
+    "dsa",
+    "graphs",
+    "shortest-path",
+    "bidirectional-search"
+  ],
+  "summary": "Search from the start and from the target at once; two small circles replace one very large one.",
+  "core_problem": {
+    "what_it_solves": "Start and target are both known and every step costs the same. Breadth-first search from the start grows quickly: with ten neighbours per node, six levels already hold a million nodes. If a second search starts at the target, each side has to go only half the distance. Two times a thousand nodes is far less than a million.",
+    "signals": [
+      "start and target are both known",
+      "many neighbours per node and a long path",
+      "steps can be reversed",
+      "change one word into another, one letter at a time"
+    ],
+    "brute_force": "Breadth-first search from one side: about b^d nodes for b neighbours and distance d."
+  },
+  "general_solution": {
+    "idea": "Keep the outer ring of both searches as two sets. In each round expand the smaller ring by one step and count the step. When a new node is already in the other ring, the two searches have met, and the number of steps counted is the length of the shortest path. Expanding the smaller side keeps both rings small.",
+    "state": [
+      {
+        "name": "front, back",
+        "meaning": "the outer rings of the two searches"
+      },
+      {
+        "name": "seen",
+        "meaning": "all nodes that were reached from one of the sides"
+      },
+      {
+        "name": "steps",
+        "meaning": "how many rounds were made, on both sides together"
+      }
+    ],
+    "steps": [
+      "Put the start in one ring and the target in the other.",
+      "Choose the smaller ring.",
+      "Replace it by all its new neighbours and add one step.",
+      "If a neighbour is in the other ring, return the number of steps.",
+      "Stop when a ring becomes empty."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def shortest(n, edges, start, goal):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b); adj[b].append(a)\n    if start == goal:\n        return 0\n    front, back, seen, steps = {start}, {goal}, {start, goal}, 0\n    while front and back:\n        if len(front) > len(back):           # always grow the smaller side\n            front, back = back, front\n        steps += 1\n        ring = set()\n        for v in front:\n            for w in adj[v]:\n                if w in back:                # the two searches meet\n                    return steps\n                if w not in seen:\n                    seen.add(w)\n                    ring.add(w)\n        front = ring\n    return -1\n",
+      "sample_call": "shortest(8, [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 5], [5, 6], [6, 7]], 0, 7)",
+      "expected": 5
+    },
+    "complexity": {
+      "time": "O(b^(d/2))",
+      "space": "O(b^(d/2))",
+      "why": "b is the number of neighbours per node and d the distance. Each side covers only half the distance. In the worst case it is still O(V + E), as for normal BFS."
+    },
+    "pitfalls": [
+      "Expanding node by node instead of ring by ring: the first meeting is then not always the shortest.",
+      "Directed graphs: the search from the target must follow the edges backward.",
+      "Weighted edges: the first meeting point is not always on the best route. Bidirectional Dijkstra needs another stop rule."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            7
+          ]
+        ],
+        "directed": false,
+        "pos": {
+          "0": [
+            0,
+            0.5
+          ],
+          "1": [
+            0.18,
+            0.15
+          ],
+          "2": [
+            0.18,
+            0.85
+          ],
+          "3": [
+            0.42,
+            0.15
+          ],
+          "4": [
+            0.42,
+            0.85
+          ],
+          "5": [
+            0.62,
+            0.5
+          ],
+          "6": [
+            0.82,
+            0.5
+          ],
+          "7": [
+            1,
+            0.5
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "We want to go from zero to seven. One search starts at each end.",
+          "highlight": [
+            0,
+            7
+          ],
+          "vars": {
+            "steps": 0
+          }
+        },
+        {
+          "note": "The left one grows first. It reaches one and two.",
+          "highlight": [
+            1,
+            2
+          ],
+          "visited": [
+            0
+          ],
+          "done": [
+            7
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "vars": {
+            "steps": 1
+          }
+        },
+        {
+          "note": "Now the right side is smaller, just one node. So that one grows. It reaches six.",
+          "highlight": [
+            6
+          ],
+          "visited": [
+            0,
+            7
+          ],
+          "done": [
+            1,
+            2
+          ],
+          "edges": [
+            [
+              7,
+              6
+            ]
+          ],
+          "vars": {
+            "steps": 2
+          }
+        },
+        {
+          "note": "It is still smaller. Next is five.",
+          "highlight": [
+            5
+          ],
+          "visited": [
+            0,
+            7,
+            6
+          ],
+          "done": [
+            1,
+            2
+          ],
+          "edges": [
+            [
+              6,
+              5
+            ]
+          ],
+          "vars": {
+            "steps": 3
+          }
+        },
+        {
+          "note": "And then three and four.",
+          "highlight": [
+            3,
+            4
+          ],
+          "visited": [
+            0,
+            7,
+            6,
+            5
+          ],
+          "done": [
+            1,
+            2
+          ],
+          "edges": [
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              4
+            ]
+          ],
+          "vars": {
+            "steps": 4
+          }
+        },
+        {
+          "note": "Now the left side again. One step from node one, and there is three. The searches meet. Five steps.",
+          "highlight": [
+            1,
+            3
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "edges": [
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {
+            "steps": 5
+          },
+          "output": 5
+        },
+        {
+          "note": "That is the shortest path. Each side had to cover only a part of the way.",
+          "done": [
+            0,
+            1,
+            3,
+            5,
+            6,
+            7
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Word Ladder",
+      "source": "LeetCode 127",
+      "how": "Grow the smaller set of words from both ends."
+    },
+    {
+      "name": "Open the Lock",
+      "source": "LeetCode 752",
+      "how": "Eight neighbours per state; two searches visit far fewer states."
+    },
+    {
+      "name": "Minimum Genetic Mutation",
+      "source": "LeetCode 433",
+      "how": "The same as Word Ladder with four letters."
+    }
+  ],
+  "related": [
+    "bfs-shortest-path",
+    "a-star",
+    "meet-in-the-middle"
+  ]
+}

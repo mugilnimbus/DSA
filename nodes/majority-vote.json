@@ -1,0 +1,188 @@
+{
+  "id": "majority-vote",
+  "title": "Majority vote",
+  "path": [
+    "dsa",
+    "linear-data",
+    "majority-vote"
+  ],
+  "summary": "Pair each item with a different one and cancel both; a value with more than half of the votes survives.",
+  "core_problem": {
+    "what_it_solves": "One value fills more than half of a list and you must find it. Counting every value works but needs a hash map with up to n entries. The Boyer-Moore vote uses the majority itself: if you cancel one majority item against one different item, again and again, some majority items must be left at the end.",
+    "signals": [
+      "an element that appears more than n / 2 times",
+      "constant extra memory",
+      "values that appear more than n / 3 times",
+      "one pass over a stream"
+    ],
+    "brute_force": "Count the occurrences of each value with a second loop, O(n^2), or use a hash map with O(n) memory."
+  },
+  "general_solution": {
+    "idea": "Keep one candidate and a counter. The same value adds one vote and a different value cancels one. When the counter is zero, everything so far has cancelled out, and the next item becomes the new candidate. A cancelled pair removes at most one majority item, and there are fewer other items than majority items. So the majority value is the candidate at the end.",
+    "state": [
+      {
+        "name": "candidate",
+        "meaning": "the value that is ahead now"
+      },
+      {
+        "name": "votes",
+        "meaning": "how many of its votes are not cancelled"
+      }
+    ],
+    "steps": [
+      "Start with zero votes and no candidate.",
+      "When votes is zero, take the current item as the candidate.",
+      "Add a vote for an equal item, remove one for a different item.",
+      "If a majority is not guaranteed, count the candidate in a second pass."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def majority(a):\n    candidate, votes = None, 0\n    for x in a:\n        if votes == 0:\n            candidate = x            # everything before has cancelled out\n        votes += 1 if x == candidate else -1\n    # The second pass is needed only when a majority is not guaranteed.\n    return candidate if a.count(candidate) > len(a) // 2 else None\n",
+      "sample_call": "majority([2, 2, 1, 1, 2, 3, 2])",
+      "expected": 2
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)",
+      "why": "One pass for the vote and one to verify it. Only the candidate and the counter are stored."
+    },
+    "pitfalls": [
+      "Trusting the candidate when no majority is promised: for [1, 2, 3] the vote ends with 3. Count it in a second pass.",
+      "Reading votes as the number of occurrences: it is only what is left after the cancelling.",
+      "More than n / 3 times: keep two candidates and two counters."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        2,
+        2,
+        1,
+        1,
+        2,
+        3,
+        2
+      ],
+      "steps": [
+        {
+          "note": "The first number is two. It becomes our candidate, with one vote.",
+          "pointers": {
+            "x": 0
+          },
+          "highlight": [
+            0
+          ],
+          "vars": {
+            "candidate": 2,
+            "votes": 1
+          }
+        },
+        {
+          "note": "Another two. Two votes.",
+          "pointers": {
+            "x": 1
+          },
+          "highlight": [
+            1
+          ],
+          "vars": {
+            "candidate": 2,
+            "votes": 2
+          }
+        },
+        {
+          "note": "A one. It cancels one vote. Then another one cancels the next. Zero votes left.",
+          "pointers": {
+            "x": 3
+          },
+          "highlight": [
+            2,
+            3
+          ],
+          "vars": {
+            "candidate": 2,
+            "votes": 0
+          }
+        },
+        {
+          "note": "So everything up to here has cancelled out. We start fresh, and two is the candidate again.",
+          "pointers": {
+            "x": 4
+          },
+          "highlight": [
+            4
+          ],
+          "window": [
+            4,
+            6
+          ],
+          "vars": {
+            "candidate": 2,
+            "votes": 1
+          }
+        },
+        {
+          "note": "Three cancels that vote. Zero again.",
+          "pointers": {
+            "x": 5
+          },
+          "highlight": [
+            5
+          ],
+          "vars": {
+            "candidate": 2,
+            "votes": 0
+          }
+        },
+        {
+          "note": "The last number is a two. It takes the lead, and the list is over.",
+          "pointers": {
+            "x": 6
+          },
+          "highlight": [
+            6
+          ],
+          "vars": {
+            "candidate": 2,
+            "votes": 1
+          }
+        },
+        {
+          "note": "Count it once to be sure. Four of seven. Two really is the majority.",
+          "pointers": {
+            "x": null
+          },
+          "window": null,
+          "done": [
+            0,
+            1,
+            4,
+            6
+          ],
+          "output": 2
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Majority Element",
+      "source": "LeetCode 169",
+      "how": "The vote alone, because a majority is guaranteed."
+    },
+    {
+      "name": "Majority Element II",
+      "source": "LeetCode 229",
+      "how": "Two candidates, then verify both with a second pass."
+    },
+    {
+      "name": "Check If a Number Is Majority Element in a Sorted Array",
+      "source": "LeetCode 1150",
+      "how": "The list is sorted, so two binary searches are enough."
+    }
+  ],
+  "related": [
+    "hashing",
+    "reservoir-sampling",
+    "count-min-sketch"
+  ]
+}

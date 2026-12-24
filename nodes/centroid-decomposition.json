@@ -1,0 +1,261 @@
+{
+  "id": "centroid-decomposition",
+  "title": "Centroid decomposition",
+  "path": [
+    "dsa",
+    "trees",
+    "tree-queries",
+    "centroid-decomposition"
+  ],
+  "summary": "Remove the node that leaves only halves, solve all paths through it, and repeat in each part.",
+  "core_problem": {
+    "what_it_solves": "You count or optimise over all paths of a tree, for example the pairs of nodes at distance at most k. There are about n^2 / 2 pairs. Every path that passes one fixed node is easy to handle with the distances to that node. Choose a node in the middle, a centroid, so that removing it leaves parts of at most half the size. All other paths lie inside one part, so repeat there.",
+    "signals": [
+      "count pairs of nodes at a given distance",
+      "the best path of a given length in a tree",
+      "find the nearest marked node, with updates",
+      "divide and conquer on a tree"
+    ],
+    "brute_force": "Compute the distance between every pair of nodes: O(n^2)."
+  },
+  "general_solution": {
+    "idea": "Every tree has a centroid: walk from any node towards the largest part until no part has more than half of the nodes. Handle all paths through it, mark it as removed, and do the same in each remaining part. Sizes halve each time, so there are at most log2(n) levels, and all parts of one level together have at most n nodes. The centroids form a second tree of that low depth.",
+    "state": [
+      {
+        "name": "removed",
+        "meaning": "nodes that were already used as centroids"
+      },
+      {
+        "name": "size",
+        "meaning": "subtree sizes inside the current part"
+      },
+      {
+        "name": "above",
+        "meaning": "for each centroid, the centroid of the larger part it came from"
+      }
+    ],
+    "steps": [
+      "Compute the subtree sizes in the current part.",
+      "Walk towards any part with more than half of the nodes until there is none.",
+      "Handle all paths through this centroid.",
+      "Mark it as removed.",
+      "Repeat for each part that is left."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def centroid_tree(n, edges):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b); adj[b].append(a)\n    removed, above = [False] * n, [-1] * n\n    work = [(0, -1)]                             # (any node of a part, centroid above it)\n    while work:\n        start, up = work.pop()\n        order, parent = [start], {start: -1}\n        for v in order:\n            for c in adj[v]:\n                if c != parent[v] and not removed[c]:\n                    parent[c] = v\n                    order.append(c)\n        size = {v: 1 for v in order}\n        for v in reversed(order[1:]):\n            size[parent[v]] += size[v]\n        half = len(order) // 2\n        c = start\n        while True:                              # walk towards the part that is too large\n            big = [w for w in adj[c] if not removed[w] and w != parent[c] and size[w] > half]\n            if not big:\n                break\n            c = big[0]\n        above[c] = up                            # here: handle all paths through c\n        removed[c] = True\n        work += [(w, c) for w in adj[c] if not removed[w]]\n    return above\n",
+      "sample_call": "centroid_tree(7, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]])",
+      "expected": [
+        1,
+        3,
+        1,
+        -1,
+        5,
+        3,
+        5
+      ]
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "Each part has at most half the nodes of the part it came from, so there are at most log2(n) + 1 levels, and the walks on one level visit each node a fixed number of times. The work for the paths through each centroid comes on top."
+    },
+    "pitfalls": [
+      "Counting pairs from the same part: they do not pass the centroid. Subtract them, or handle the parts one after the other.",
+      "Walking into removed nodes: check the mark in every loop.",
+      "Confusing centroid and centre: the centroid balances the number of nodes, not the distances."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        "directed": false,
+        "pos": {
+          "0": [
+            0,
+            0.75
+          ],
+          "1": [
+            0.17,
+            0.4
+          ],
+          "2": [
+            0.33,
+            0.7
+          ],
+          "3": [
+            0.5,
+            0.35
+          ],
+          "4": [
+            0.67,
+            0.7
+          ],
+          "5": [
+            0.83,
+            0.4
+          ],
+          "6": [
+            1,
+            0.75
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "This tree is one long line. The middle node is three. It leaves three nodes on each side.",
+          "highlight": [
+            3
+          ],
+          "labels": {
+            "3": "centroid"
+          }
+        },
+        {
+          "note": "Look at all paths that go through three. We only need the distances to it. One, two, three on the left, and the same on the right.",
+          "highlight": [
+            3
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "labels": {
+            "2": "1",
+            "1": "2",
+            "0": "3",
+            "4": "1",
+            "5": "2",
+            "6": "3"
+          }
+        },
+        {
+          "note": "Now remove it. No other path can cross from left to right.",
+          "done": [
+            3
+          ],
+          "visited": [],
+          "labels": {
+            "3": "level 1"
+          }
+        },
+        {
+          "note": "Each half gets its own middle. One on the left, five on the right.",
+          "done": [
+            3
+          ],
+          "highlight": [
+            1,
+            5
+          ],
+          "labels": {
+            "3": "level 1",
+            "1": "level 2",
+            "5": "level 2"
+          }
+        },
+        {
+          "note": "Remove them too. Only single nodes are left. Those are the last level.",
+          "done": [
+            3,
+            1,
+            5
+          ],
+          "highlight": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "labels": {
+            "3": "level 1",
+            "1": "level 2",
+            "5": "level 2",
+            "0": "level 3",
+            "2": "level 3",
+            "4": "level 3",
+            "6": "level 3"
+          }
+        },
+        {
+          "note": "Seven nodes, three levels. With a million nodes, it would be only about twenty.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Count pairs of nodes at distance at most k",
+      "source": "Classic",
+      "how": "Sort the distances to each centroid and use two pointers."
+    },
+    {
+      "name": "Race",
+      "source": "IOI 2011",
+      "how": "The fewest edges of a path with total length k."
+    },
+    {
+      "name": "Xenia and Tree",
+      "source": "Codeforces 342E",
+      "how": "Nearest red node: update and ask along the centroids above a node."
+    },
+    {
+      "name": "Minimum Height Trees",
+      "source": "LeetCode 310",
+      "how": "Asks for the centre, not the centroid; a good comparison."
+    }
+  ],
+  "related": [
+    "divide-and-conquer",
+    "heavy-light",
+    "tree-dfs",
+    "dp-tree"
+  ]
+}

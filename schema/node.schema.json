@@ -246,7 +246,8 @@
             "linked-list",
             "dp",
             "intervals",
-            "bits"
+            "bits",
+            "points"
           ]
         },
         "caption": {
@@ -254,7 +255,7 @@
           "description": "One line on what the animation shows."
         },
         "input": {
-          "description": "Starting data. array/bits: a list (or a string for array). grid: a list of rows. tree: a level-order list with null for gaps. graph: {nodes, edges, directed}. linked-list: a list of values. dp: {rows?, cols} axis labels. intervals: a list of [start, end]."
+          "description": "Starting data. array/bits: a list (or a string for array). grid: a list of rows. tree: a level-order list with null for gaps. graph: {nodes, edges, directed}. linked-list: a list of values. dp: {rows?, cols} axis labels. intervals: a list of [start, end]. points: a list of [x, y]."
         },
         "steps": {
           "type": "array",
@@ -263,6 +264,13 @@
           "items": {
             "$ref": "#/$defs/step"
           }
+        },
+        "names": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Other titles for side panels: stack, queue, heap, map, output."
         }
       }
     },
@@ -272,7 +280,7 @@
       "required": [
         "note"
       ],
-      "description": "One frame. Carried forward from the previous step when omitted: array, grid, next, intervals, dp, pointers, window, visited, labels, aux, vars, stack, queue, heap, map, output. Shown for this step only: highlight, done, cells, cell, deps, edges, aux_highlight.",
+      "description": "One frame. Carried forward from the previous step when omitted: array, grid, next, intervals, dp, pointers, window, visited, labels, aux, vars, stack, queue, heap, map, output, tree, graph, weights, lines, sweep. Shown for this step only: highlight, done, cells, cell, deps, edges, aux_highlight.",
       "properties": {
         "note": {
           "type": "string",
@@ -343,9 +351,19 @@
         "done": {
           "type": "array",
           "items": {
-            "type": "integer"
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/cellRef"
+              }
+            ]
           },
-          "description": "Indexes that are final.",
+          "description": "Indexes, node ids or cells that are final.",
           "maxItems": 40
         },
         "grid": {
@@ -511,6 +529,47 @@
           ],
           "maxItems": 40,
           "maxLength": 300
+        },
+        "tree": {
+          "type": "array",
+          "maxItems": 63,
+          "description": "tree: the tree from this step on, a level-order list. Use it when the shape changes."
+        },
+        "graph": {
+          "type": "object",
+          "required": [
+            "nodes",
+            "edges"
+          ],
+          "description": "graph: the graph from this step on, same form as input."
+        },
+        "weights": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 60,
+          "description": "graph: text on each edge, in the order of edges, e.g. flow 2/5. null shows the weights of the input."
+        },
+        "lines": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "points: pairs of points joined by a line."
+        },
+        "sweep": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "points: x of a vertical line; null hides it."
         }
       }
     }

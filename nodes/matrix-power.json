@@ -1,0 +1,233 @@
+{
+  "id": "matrix-power",
+  "title": "Matrix power",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "matrix-power"
+  ],
+  "summary": "Write one step of a recurrence as a matrix and square it: the n-th value takes only log n multiplications.",
+  "core_problem": {
+    "what_it_solves": "You need the n-th Fibonacci number, or the number of paths of length n in a small graph, for n up to 10^18. A loop with n steps is too slow. If each new value is a fixed sum of a few earlier ones, one step is a multiplication by a small matrix. And n steps are the n-th power of this matrix.",
+    "signals": [
+      "a linear recurrence with a huge n",
+      "the number of paths with exactly n edges in a small graph",
+      "the same small set of transitions, repeated n times",
+      "n up to 10^18 and only a few states"
+    ],
+    "brute_force": "Compute the values one after the other: O(n)."
+  },
+  "general_solution": {
+    "idea": "For Fibonacci, the matrix [[1, 1], [1, 0]] turns the pair (F(k), F(k-1)) into (F(k+1), F(k)). Multiplying by it n times gives the n-th number, and because the order of the brackets does not matter, you can square: M, M², M⁴, M⁸. Multiply the squares that the bits of n ask for. For another recurrence only the matrix changes: one row for the new value and ones that move the old values on.",
+    "state": [
+      {
+        "name": "result",
+        "meaning": "the product of the squares used so far; starts as the identity matrix"
+      },
+      {
+        "name": "M",
+        "meaning": "the current square of the matrix"
+      }
+    ],
+    "steps": [
+      "Write one step as a matrix.",
+      "Start with the identity matrix as the result.",
+      "If the lowest bit of n is 1, multiply the result by M.",
+      "Square M and remove the bit.",
+      "Read the answer from the result matrix."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def matrix_power(M, n, mod=10**9 + 7):\n    size = len(M)\n\n    def times(A, B):\n        return [[sum(A[i][k] * B[k][j] for k in range(size)) % mod\n                 for j in range(size)] for i in range(size)]\n\n    result = [[int(i == j) for j in range(size)] for i in range(size)]\n    while n:\n        if n & 1:\n            result = times(result, M)\n        M = times(M, M)\n        n >>= 1\n    return result\n",
+      "sample_call": "matrix_power([[1, 1], [1, 0]], 10)",
+      "expected": [
+        [
+          89,
+          55
+        ],
+        [
+          55,
+          34
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(k^3 log n)",
+      "space": "O(k^2)",
+      "why": "k is the size of the matrix, the number of states. Each multiplication takes k^3 steps, and there are at most two for each bit of n."
+    },
+    "pitfalls": [
+      "Too many states: with k = 1000 one multiplication takes a billion steps.",
+      "The order of the factors: matrices can not be swapped in general. Powers of the same matrix can.",
+      "Off by one: check with n = 1 and n = 2 which cell holds the value you want."
+    ],
+    "animation": {
+      "kind": "grid",
+      "input": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "steps": [
+        {
+          "note": "This little table is one step. The top row says, add both numbers. The bottom row says, keep the old one.",
+          "vars": {
+            "steps": 1
+          }
+        },
+        {
+          "note": "Multiply it by itself, and you have two steps. Each cell is row times column.",
+          "grid": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "vars": {
+            "steps": 2
+          }
+        },
+        {
+          "note": "Square that, and you have four steps. Two times two, plus one times one is five.",
+          "grid": [
+            [
+              5,
+              3
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "vars": {
+            "steps": 4
+          }
+        },
+        {
+          "note": "Once more, and it is eight. All these numbers are Fibonacci numbers.",
+          "grid": [
+            [
+              34,
+              21
+            ],
+            [
+              21,
+              13
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "vars": {
+            "steps": 8
+          }
+        },
+        {
+          "note": "We want the tenth number. Ten is eight plus two. So we multiply the table for eight by the table for two.",
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "vars": {
+            "steps": "8 + 2"
+          }
+        },
+        {
+          "note": "Thirty four plus twenty one is fifty five. The tenth Fibonacci number.",
+          "grid": [
+            [
+              89,
+              55
+            ],
+            [
+              55,
+              34
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              1
+            ]
+          ],
+          "vars": {
+            "steps": 10
+          },
+          "output": 55
+        }
+      ],
+      "names": {
+        "output": "F(10)"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Climbing Stairs",
+      "source": "LeetCode 70",
+      "how": "Fibonacci; a loop is enough there, but the matrix works for a huge n."
+    },
+    {
+      "name": "Count Vowels Permutation",
+      "source": "LeetCode 1220",
+      "how": "Five states with fixed transitions."
+    },
+    {
+      "name": "Student Attendance Record II",
+      "source": "LeetCode 552",
+      "how": "Six states: absences and late days in a row."
+    },
+    {
+      "name": "String Transformation",
+      "source": "LeetCode 2851",
+      "how": "Two states and up to 10^15 steps."
+    }
+  ],
+  "related": [
+    "fast-power",
+    "dp-state-machine",
+    "gaussian-elimination"
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "id": "bloom-filter",
+  "title": "Bloom filter",
+  "path": [
+    "dsa",
+    "structures",
+    "bloom-filter"
+  ],
+  "summary": "A few bits per item answer 'definitely not here' or 'probably here', without storing the items.",
+  "core_problem": {
+    "what_it_solves": "Before an expensive lookup, on a disk or over a network, you want to know whether the item can exist at all. Keeping all keys in memory takes too much space. A Bloom filter stores no keys. It sets a few bits for each one. If one of a key's bits is not set, that key was certainly never added.",
+    "signals": [
+      "skip expensive lookups for items that do not exist",
+      "a set too large to keep in memory",
+      "a small number of false alarms is acceptable",
+      "have we visited this address before?"
+    ],
+    "brute_force": "Keep every key in a hash set: exact, but it needs the memory of all keys."
+  },
+  "general_solution": {
+    "idea": "Start with m bits, all 0. To add a key, compute k hash values and set those bits to 1. To test a key, look at its k bits. If one of them is 0, the key was never added, because adding it would have set the bit. If all are 1, it was probably added, but other keys may have set those bits. With about 10 bits per key and 7 hash functions, about 1 of 100 absent keys gives a false alarm.",
+    "state": [
+      {
+        "name": "bits",
+        "meaning": "m bits, all 0 at the start"
+      },
+      {
+        "name": "k",
+        "meaning": "how many bits each key uses"
+      }
+    ],
+    "steps": [
+      "Choose the number of bits and hash functions from the allowed error.",
+      "To add a key, set all of its k bits.",
+      "To test a key, look at its k bits.",
+      "Answer \"no\" if one is 0, and \"probably yes\" otherwise."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def places(key, m):\n    # Two simple hash functions. Real filters use stronger ones.\n    return [(3 * key + 1) % m, (7 * key + 2) % m]\n\ndef bloom(added, asked, m=10):\n    bits = [0] * m\n    for key in added:\n        for p in places(key, m):\n            bits[p] = 1\n    return [all(bits[p] for p in places(key, m)) for key in asked]\n",
+      "sample_call": "bloom([4, 9], [5, 4, 3])",
+      "expected": [
+        false,
+        true,
+        true
+      ]
+    },
+    "complexity": {
+      "time": "O(k)",
+      "space": "O(m)",
+      "why": "This is the cost of one add or test: k hash values and k bits. The filter has a fixed size of m bits, whatever the size of the keys."
+    },
+    "pitfalls": [
+      "Treating \"yes\" as certain: confirm it with a real lookup when it matters.",
+      "Deleting a key by clearing its bits: other keys may share them. Use counters instead of bits if you must delete.",
+      "Adding far more keys than planned: most bits become 1 and almost every answer is \"yes\"."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "name": "bits",
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "steps": [
+        {
+          "note": "Ten bits, all off. Each number will have two bits, computed by two hash functions.",
+          "dp": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cell": [
+            0
+          ],
+          "deps": [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ],
+            [
+              5
+            ],
+            [
+              6
+            ],
+            [
+              7
+            ],
+            [
+              8
+            ],
+            [
+              9
+            ]
+          ]
+        },
+        {
+          "note": "Add the number four. Its bits are three and zero. Switch both on.",
+          "dp": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cell": [
+            3
+          ],
+          "deps": [
+            [
+              0
+            ]
+          ],
+          "vars": {
+            "add": 4
+          }
+        },
+        {
+          "note": "Add nine. Its bits are eight and five.",
+          "dp": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "cell": [
+            8
+          ],
+          "deps": [
+            [
+              5
+            ]
+          ],
+          "vars": {
+            "add": 9
+          }
+        },
+        {
+          "note": "Was five added? Its bits are six and seven. They are off. So no, for certain.",
+          "cell": [
+            6
+          ],
+          "deps": [
+            [
+              7
+            ]
+          ],
+          "vars": {
+            "ask": 5
+          },
+          "output": "no"
+        },
+        {
+          "note": "Was four added? Bits three and zero are both on. So probably yes.",
+          "cell": [
+            3
+          ],
+          "deps": [
+            [
+              0
+            ]
+          ],
+          "vars": {
+            "ask": 4
+          },
+          "output": "probably yes"
+        },
+        {
+          "note": "Was three added? Its bits are zero and three. Both are on, but only because of the four. A false alarm.",
+          "cell": [
+            0
+          ],
+          "deps": [
+            [
+              3
+            ]
+          ],
+          "vars": {
+            "ask": 3
+          },
+          "output": "probably yes"
+        },
+        {
+          "note": "So a no is always true, and a yes needs a second look. With more bits per item, false alarms become rare.",
+          "cell": [
+            0
+          ],
+          "deps": [
+            [
+              3
+            ],
+            [
+              5
+            ],
+            [
+              8
+            ]
+          ],
+          "vars": {},
+          "output": "no = certain"
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Checking whether a user name can be taken",
+      "source": "Classic",
+      "how": "A \"no\" from the filter saves the database lookup."
+    },
+    {
+      "name": "Web crawler: was this page visited?",
+      "source": "Classic",
+      "how": "A false alarm only skips one page."
+    },
+    {
+      "name": "Skipping files in a database",
+      "source": "Classic",
+      "how": "Each file has a filter, so most files need not be opened."
+    }
+  ],
+  "related": [
+    "hash-table",
+    "count-min-sketch",
+    "bitmasks"
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "id": "lfu-cache",
+  "title": "LFU cache",
+  "path": [
+    "dsa",
+    "structures",
+    "lfu-cache"
+  ],
+  "summary": "Count how often each entry is used and drop the one with the lowest count; ties go to the least recently used.",
+  "core_problem": {
+    "what_it_solves": "An LRU cache forgets a page that was used a hundred times as soon as a few new pages come in. If some entries are popular for a long time, how often they are used says more than when. An LFU cache (least frequently used) counts the uses. The hard part is to find the entry with the lowest count in constant time, while the counts keep changing.",
+    "signals": [
+      "remove the least frequently used entry",
+      "some items stay popular for a long time",
+      "a tie must go to the least recently used one",
+      "get and put in O(1), with counts"
+    ],
+    "brute_force": "Search all entries for the lowest count whenever one must leave: O(capacity). A heap needs O(log k), and old counts inside it must be handled."
+  },
+  "general_solution": {
+    "idea": "Group the entries by their count. Each group keeps the order of use. A hit takes the entry out of group c and puts it at the end of group c + 1. Remember the lowest count that exists. A new entry has count 1, so the lowest count becomes 1. If the lowest group gets empty through a hit, the entry just moved to c + 1, so that is the new lowest count. No search is ever needed.",
+    "state": [
+      {
+        "name": "count",
+        "meaning": "how often each key was used"
+      },
+      {
+        "name": "groups",
+        "meaning": "for each count, the keys with that count, oldest first"
+      },
+      {
+        "name": "least",
+        "meaning": "the lowest count that exists"
+      }
+    ],
+    "steps": [
+      "On a hit, move the key from its group to the next higher one.",
+      "If the old group was the lowest and is empty now, add one to least.",
+      "On a miss with a full cache, remove the oldest key of the lowest group.",
+      "Insert the new key into group 1 and set least to 1."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import OrderedDict, defaultdict\n\nclass LFUCache:\n    def __init__(self, capacity):\n        self.capacity, self.least = capacity, 0\n        self.count, self.groups = {}, defaultdict(OrderedDict)\n\n    def use(self, key):\n        if key in self.count:                       # hit: one group up\n            c = self.count[key]\n            del self.groups[c][key]\n            if not self.groups[c] and c == self.least:\n                self.least += 1\n            self.count[key] = c + 1\n            self.groups[c + 1][key] = True\n            return \"hit\"\n        if len(self.count) == self.capacity:        # full: lowest count, oldest\n            old, _ = self.groups[self.least].popitem(last=False)\n            del self.count[old]\n        self.count[key] = self.least = 1\n        self.groups[1][key] = True\n        return \"miss\"\n\ndef serve(requests, capacity):\n    cache = LFUCache(capacity)\n    return [cache.use(key) for key in requests]\n",
+      "sample_call": "serve([\"A\", \"B\", \"A\", \"C\", \"D\", \"A\"], 3)",
+      "expected": [
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss",
+        "hit"
+      ]
+    },
+    "complexity": {
+      "time": "O(1)",
+      "space": "O(k)",
+      "why": "This is the cost of one request: every step is a map operation or a change at one end of a group. At most k entries are stored, each in one group."
+    },
+    "pitfalls": [
+      "Searching for the new lowest count: it is either 1 after an insert, or one more after a hit.",
+      "Ties: inside a group the oldest use must leave first, so the order inside matters.",
+      "Old favourites that never leave: real systems let the counts fade over time."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        "A",
+        "B",
+        "A",
+        "C",
+        "D",
+        "A"
+      ],
+      "steps": [
+        {
+          "note": "Pages A and B come in. Both were used once, so both are in group one.",
+          "pointers": {
+            "now": 1
+          },
+          "highlight": [
+            0,
+            1
+          ],
+          "map": {
+            "used 1x": "A B"
+          },
+          "vars": {
+            "least": 1
+          }
+        },
+        {
+          "note": "Page A again, a hit. It moves up to group two.",
+          "pointers": {
+            "now": 2
+          },
+          "highlight": [
+            2
+          ],
+          "map": {
+            "used 1x": "B",
+            "used 2x": "A"
+          },
+          "output": "hit"
+        },
+        {
+          "note": "C comes in. It starts in group one, behind B. The cache is full now.",
+          "pointers": {
+            "now": 3
+          },
+          "highlight": [
+            3
+          ],
+          "map": {
+            "used 1x": "B C",
+            "used 2x": "A"
+          },
+          "output": "miss"
+        },
+        {
+          "note": "Page D needs room. The lowest group is group one. B is the oldest there, so B leaves.",
+          "pointers": {
+            "now": 4
+          },
+          "highlight": [
+            4
+          ],
+          "map": {
+            "used 1x": "C D",
+            "used 2x": "A"
+          }
+        },
+        {
+          "note": "Page A is asked for again. It is still here, because we counted. Now it has three uses.",
+          "pointers": {
+            "now": 5
+          },
+          "highlight": [
+            5
+          ],
+          "map": {
+            "used 1x": "C D",
+            "used 3x": "A"
+          },
+          "output": "hit"
+        },
+        {
+          "note": "And we never searched for the lowest count. A new page always makes it one again.",
+          "pointers": {
+            "now": null
+          },
+          "vars": {
+            "least": 1
+          },
+          "done": [
+            2,
+            5
+          ]
+        }
+      ],
+      "names": {
+        "map": "Groups",
+        "output": "Result"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "LFU Cache",
+      "source": "LeetCode 460",
+      "how": "The pattern itself; the values are stored next to the counts."
+    },
+    {
+      "name": "All O`one Data Structure",
+      "source": "LeetCode 432",
+      "how": "The same groups by count, with access to the lowest and the highest."
+    },
+    {
+      "name": "Maximum Frequency Stack",
+      "source": "LeetCode 895",
+      "how": "Groups by count again, but the newest key of the highest group leaves."
+    }
+  ],
+  "related": [
+    "lru-cache",
+    "hash-table",
+    "doubly-linked-list"
+  ]
+}

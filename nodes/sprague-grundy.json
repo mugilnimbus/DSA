@@ -1,0 +1,242 @@
+{
+  "id": "sprague-grundy",
+  "title": "Sprague-Grundy",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "sprague-grundy"
+  ],
+  "summary": "Give every position a number, the smallest one its moves do not reach; XOR joins independent games.",
+  "core_problem": {
+    "what_it_solves": "Two players take turns at several piles, and whoever can not move loses. Who wins? For one pile you can mark each size as won or lost. With several piles there are far too many combinations, and won or lost is not enough: two won piles together can be lost. One number per pile is enough, and the piles are joined with XOR.",
+    "signals": [
+      "two players, the same moves for both, the last move wins",
+      "several independent piles or boards",
+      "a move splits a position into independent parts",
+      "Nim with special rules"
+    ],
+    "brute_force": "Mark every combination of all piles as won or lost: the product of all sizes."
+  },
+  "general_solution": {
+    "idea": "The Grundy number of a position is the smallest number 0, 1, 2, ... that is not among the numbers of the positions you can move to (called mex). Without a move it is 0. A position is lost for the player to move exactly when its number is 0. Such a position behaves like a Nim pile of that size. So for several independent games, take the XOR of all numbers: 0 means lost, anything else means won.",
+    "state": [
+      {
+        "name": "grundy",
+        "meaning": "the Grundy number of each pile size"
+      },
+      {
+        "name": "total",
+        "meaning": "the XOR over all piles"
+      }
+    ],
+    "steps": [
+      "The smallest position without a move gets 0.",
+      "For each larger position, collect the numbers of all positions it can reach.",
+      "Its number is the smallest one that is missing.",
+      "XOR the numbers of all piles.",
+      "The player to move wins if the result is not 0."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def first_wins(piles, moves):                # moves: how many stones may be taken\n    grundy = [0] * (max(piles) + 1)\n    for size in range(1, len(grundy)):\n        reached = {grundy[size - m] for m in moves if m <= size}\n        value = 0\n        while value in reached:              # the smallest number that is missing\n            value += 1\n        grundy[size] = value\n    total = 0\n    for pile in piles:\n        total ^= grundy[pile]\n    return total != 0\n",
+      "sample_call": "first_wins([5, 6], [1, 3, 4])",
+      "expected": true
+    },
+    "complexity": {
+      "time": "O(n * m)",
+      "space": "O(n)",
+      "why": "n is the largest pile and m the number of allowed moves. Joining the piles takes one XOR each."
+    },
+    "pitfalls": [
+      "Games in which the players have different moves, or in which the last move loses: the rule does not hold there in this form.",
+      "Adding instead of XOR: 1 + 1 is not 0, but two equal piles are lost.",
+      "Large sizes: compute the first values and look for a period."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "name": "value",
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "steps": [
+        {
+          "note": "An empty pile has no moves. Its value is zero, and zero means that you lose.",
+          "dp": [
+            0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "cell": [
+            0
+          ]
+        },
+        {
+          "note": "From one, you can get to zero. The value is the smallest number that you can't reach. That is one.",
+          "dp": [
+            0,
+            1,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "cell": [
+            1
+          ],
+          "deps": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "note": "From two, you only get to one. Zero is missing, so the value is zero. From three, you get to two and zero. Both have zero. So it is one.",
+          "dp": [
+            0,
+            1,
+            0,
+            1,
+            null,
+            null,
+            null
+          ],
+          "cell": [
+            3
+          ],
+          "deps": [
+            [
+              2
+            ],
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "note": "From four, you get to three, one and zero. These have the values one, one and zero. The smallest that is missing is two.",
+          "dp": [
+            0,
+            1,
+            0,
+            1,
+            2,
+            null,
+            null
+          ],
+          "cell": [
+            4
+          ],
+          "deps": [
+            [
+              3
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "note": "Five gets three, and six gets two.",
+          "dp": [
+            0,
+            1,
+            0,
+            1,
+            2,
+            3,
+            2
+          ],
+          "cell": [
+            5
+          ],
+          "deps": [
+            [
+              4
+            ],
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Our piles are five and six. Three XOR two is one. That is not zero, so the first player wins.",
+          "cell": [
+            5
+          ],
+          "deps": [
+            [
+              6
+            ]
+          ],
+          "vars": {
+            "3 xor 2": 1
+          },
+          "output": true
+        },
+        {
+          "note": "And this is how. Take one stone from the pile of five. Then both piles have the value two. Two XOR two is zero, and the other player loses.",
+          "cell": [
+            4
+          ],
+          "deps": [
+            [
+              6
+            ]
+          ],
+          "vars": {
+            "2 xor 2": 0
+          }
+        }
+      ],
+      "names": {
+        "output": "First wins"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Nim Game",
+      "source": "LeetCode 292",
+      "how": "One pile and moves 1 to 3: lost at every multiple of 4."
+    },
+    {
+      "name": "Stone Game IV",
+      "source": "LeetCode 1510",
+      "how": "One pile, square numbers as moves; won or lost is enough."
+    },
+    {
+      "name": "Flip Game II",
+      "source": "LeetCode 294",
+      "how": "A move splits the row into two independent parts."
+    },
+    {
+      "name": "Nim",
+      "source": "Classic",
+      "how": "Any number may be taken, so the Grundy number is the size itself."
+    }
+  ],
+  "related": [
+    "dp-game",
+    "xor-tricks",
+    "bitmasks"
+  ]
+}

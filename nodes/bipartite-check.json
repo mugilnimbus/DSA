@@ -1,0 +1,353 @@
+{
+  "id": "bipartite-check",
+  "title": "Bipartite check",
+  "path": [
+    "dsa",
+    "graphs",
+    "graph-structure",
+    "bipartite-check"
+  ],
+  "summary": "Give neighbours opposite colours; if two neighbours end up with the same colour, two groups are impossible.",
+  "core_problem": {
+    "what_it_solves": "You want to split the nodes into two groups so that every edge goes from one group to the other: two teams without enemies in the same team, or people and jobs. There are 2^n ways to split n nodes. But after the first node has a colour, everything connected to it is forced.",
+    "signals": [
+      "split into two groups with no conflict inside a group",
+      "every pair on the list must be separated",
+      "colour a graph with two colours",
+      "does the graph have a cycle of odd length?"
+    ],
+    "brute_force": "Try all 2^n ways to split the nodes into two groups."
+  },
+  "general_solution": {
+    "idea": "Give any node the colour 0. Its neighbours must get 1, their neighbours 0, and so on. Breadth-first or depth-first search hands out the colours. There is never a choice, so when an edge connects two nodes of the same colour, no split exists. That happens exactly when the graph has a cycle with an odd number of edges. Start again in every part that is not connected.",
+    "state": [
+      {
+        "name": "color",
+        "meaning": "0, 1 or not coloured yet"
+      },
+      {
+        "name": "queue",
+        "meaning": "coloured nodes whose neighbours are not checked yet"
+      }
+    ],
+    "steps": [
+      "Take a node without a colour and give it colour 0.",
+      "Take the next node from the queue.",
+      "Give each neighbour without a colour the opposite one.",
+      "If a neighbour has the same colour, stop: it is impossible.",
+      "Repeat for every part of the graph."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import deque\n\ndef two_colors(n, edges):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b); adj[b].append(a)\n    color = [None] * n\n    for start in range(n):                   # every connected part\n        if color[start] is not None:\n            continue\n        color[start] = 0\n        queue = deque([start])\n        while queue:\n            u = queue.popleft()\n            for v in adj[u]:\n                if color[v] is None:\n                    color[v] = 1 - color[u]  # forced, no choice\n                    queue.append(v)\n                elif color[v] == color[u]:\n                    return None              # an odd cycle\n    return color\n",
+      "sample_call": "two_colors(5, [[0, 1], [1, 2], [2, 3], [3, 0], [2, 4]])",
+      "expected": [
+        0,
+        1,
+        0,
+        1,
+        1
+      ]
+    },
+    "complexity": {
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "why": "Each node enters the queue once and each edge is checked from both ends. The adjacency lists hold all edges."
+    },
+    "pitfalls": [
+      "Starting from one node only: other parts of the graph stay unchecked.",
+      "Checking the colour only for new nodes: the conflict shows at nodes that already have one.",
+      "An edge from a node to itself: it is always a conflict."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "directed": false,
+        "pos": {
+          "0": [
+            0.1,
+            0.1
+          ],
+          "1": [
+            0.5,
+            0.1
+          ],
+          "2": [
+            0.5,
+            0.85
+          ],
+          "3": [
+            0.1,
+            0.85
+          ],
+          "4": [
+            0.95,
+            0.5
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Every line is a rivalry. Put person zero into team A.",
+          "highlight": [
+            0
+          ],
+          "labels": {
+            "0": "A"
+          },
+          "queue": [
+            0
+          ]
+        },
+        {
+          "note": "Its rivals are one and three. They have to go into team B.",
+          "highlight": [
+            1,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "visited": [
+            0
+          ],
+          "labels": {
+            "0": "A",
+            "1": "B",
+            "3": "B"
+          },
+          "queue": [
+            1,
+            3
+          ]
+        },
+        {
+          "note": "One has the rival two. So two goes into team A.",
+          "highlight": [
+            2
+          ],
+          "edges": [
+            [
+              1,
+              2
+            ]
+          ],
+          "visited": [
+            0,
+            1,
+            3
+          ],
+          "labels": {
+            "0": "A",
+            "1": "B",
+            "2": "A",
+            "3": "B"
+          },
+          "queue": [
+            3,
+            2
+          ]
+        },
+        {
+          "note": "Three is a rival of two as well. B against A. No conflict.",
+          "highlight": [
+            2,
+            3
+          ],
+          "edges": [
+            [
+              2,
+              3
+            ]
+          ],
+          "queue": [
+            2
+          ]
+        },
+        {
+          "note": "Last, four goes into team B. Everyone is placed, and the split works.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "edges": [
+            [
+              2,
+              4
+            ]
+          ],
+          "labels": {
+            "0": "A",
+            "1": "B",
+            "2": "A",
+            "3": "B",
+            "4": "B"
+          },
+          "queue": [],
+          "output": "A: 0 2, B: 1 3 4"
+        },
+        {
+          "note": "But what if one and three were rivals too? Both are in team B, and nobody had a choice. Then it is impossible.",
+          "graph": {
+            "nodes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "edges": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                1,
+                3
+              ]
+            ],
+            "directed": false,
+            "pos": {
+              "0": [
+                0.1,
+                0.1
+              ],
+              "1": [
+                0.5,
+                0.1
+              ],
+              "2": [
+                0.5,
+                0.85
+              ],
+              "3": [
+                0.1,
+                0.85
+              ],
+              "4": [
+                0.95,
+                0.5
+              ]
+            }
+          },
+          "highlight": [
+            1,
+            3
+          ],
+          "edges": [
+            [
+              1,
+              3
+            ]
+          ],
+          "output": "impossible"
+        },
+        {
+          "note": "The reason is the triangle zero, one, three. A circle with an odd number of lines can never be split.",
+          "highlight": [
+            0,
+            1,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Is Graph Bipartite?",
+      "source": "LeetCode 785",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Possible Bipartition",
+      "source": "LeetCode 886",
+      "how": "Dislikes are the edges."
+    },
+    {
+      "name": "Divide Nodes Into the Maximum Number of Groups",
+      "source": "LeetCode 2493",
+      "how": "Possible only when each part is bipartite."
+    },
+    {
+      "name": "Maximum matching",
+      "source": "Classic",
+      "how": "Check this first: the simple matching algorithms need two sides."
+    }
+  ],
+  "related": [
+    "graph-traversal",
+    "bipartite-matching",
+    "cycle-detection",
+    "union-find"
+  ]
+}

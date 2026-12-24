@@ -1,0 +1,413 @@
+{
+  "id": "matrix-traversal",
+  "title": "Matrix traversal",
+  "path": [
+    "dsa",
+    "linear-data",
+    "matrix-traversal"
+  ],
+  "summary": "Walk a grid in a set order by moving its four borders inward, not by marking cells.",
+  "core_problem": {
+    "what_it_solves": "You must read a matrix in a special order: in a spiral, along the diagonals, or while turning it by 90 degrees. The difficulty is not speed but control of the indexes. Four numbers are enough for the spiral: the top, bottom, left and right border of the part that is left. Each finished side moves one border inward.",
+    "signals": [
+      "return the matrix in spiral order",
+      "rotate an image by 90 degrees in place",
+      "walk along the diagonals",
+      "fill a matrix from the outside in"
+    ],
+    "brute_force": "Mark each visited cell in a second matrix and turn when the next cell is taken. It works, but needs O(rows * columns) extra memory and a test at every step."
+  },
+  "general_solution": {
+    "idea": "Read the top row from left to right, then move the top border down. Read the right column downward and move the right border left. Read the bottom row backward and move the bottom border up. Read the left column upward and move the left border right. The part that is left is a smaller matrix, so the same four moves repeat until the borders cross.",
+    "state": [
+      {
+        "name": "top, bottom",
+        "meaning": "first and last row that is not read yet"
+      },
+      {
+        "name": "left, right",
+        "meaning": "first and last column that is not read yet"
+      },
+      {
+        "name": "out",
+        "meaning": "the values in the order they were read"
+      }
+    ],
+    "steps": [
+      "Set the four borders to the edges of the matrix.",
+      "Read the top row and move top down.",
+      "Read the right column and move right to the left.",
+      "If rows are left, read the bottom row backward and move bottom up.",
+      "If columns are left, read the left column upward and move left to the right.",
+      "Repeat until the borders cross."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def spiral(m):\n    out = []\n    top, bottom, left, right = 0, len(m) - 1, 0, len(m[0]) - 1\n    while top <= bottom and left <= right:\n        out += [m[top][c] for c in range(left, right + 1)]\n        top += 1\n        out += [m[r][right] for r in range(top, bottom + 1)]\n        right -= 1\n        if top <= bottom:                      # a row is left\n            out += [m[bottom][c] for c in range(right, left - 1, -1)]\n            bottom -= 1\n        if left <= right:                      # a column is left\n            out += [m[r][left] for r in range(bottom, top - 1, -1)]\n            left += 1\n    return out\n",
+      "sample_call": "spiral([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]])",
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        12,
+        11,
+        10,
+        9,
+        5,
+        6,
+        7
+      ]
+    },
+    "complexity": {
+      "time": "O(r * c)",
+      "space": "O(1)",
+      "why": "Every cell of the r rows and c columns is read exactly once. Only the four borders are stored, besides the output."
+    },
+    "pitfalls": [
+      "Reading the last row or column twice: test the borders again before the backward row and the upward column.",
+      "Mixing up rows and columns: m[r][c] is row first.",
+      "Rotating in place cell by cell without a plan: transpose the matrix, then reverse each row."
+    ],
+    "animation": {
+      "kind": "grid",
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          9,
+          10,
+          11,
+          12
+        ]
+      ],
+      "steps": [
+        {
+          "note": "Top row first, from left to right. One, two, three, four.",
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "vars": {
+            "top": 0,
+            "bottom": 2,
+            "left": 0,
+            "right": 3
+          },
+          "output": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "note": "That row is finished, so the top border moves down.",
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "vars": {
+            "top": 1,
+            "bottom": 2,
+            "left": 0,
+            "right": 3
+          }
+        },
+        {
+          "note": "Now down the right side. Eight and twelve. The right border moves in.",
+          "cells": [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "vars": {
+            "top": 1,
+            "bottom": 2,
+            "left": 0,
+            "right": 2
+          },
+          "output": [
+            1,
+            2,
+            3,
+            4,
+            8,
+            12
+          ]
+        },
+        {
+          "note": "Then the bottom row, backwards. Eleven, ten, nine. The bottom border moves up.",
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "cells": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "vars": {
+            "top": 1,
+            "bottom": 1,
+            "left": 0,
+            "right": 2
+          },
+          "output": [
+            1,
+            2,
+            3,
+            4,
+            8,
+            12,
+            11,
+            10,
+            9
+          ]
+        },
+        {
+          "note": "Up the left side. Only the five is left there. The left border moves in.",
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "cells": [
+            [
+              1,
+              0
+            ]
+          ],
+          "vars": {
+            "top": 1,
+            "bottom": 1,
+            "left": 1,
+            "right": 2
+          },
+          "output": [
+            1,
+            2,
+            3,
+            4,
+            8,
+            12,
+            11,
+            10,
+            9,
+            5
+          ]
+        },
+        {
+          "note": "What remains is a smaller grid, so we start again. Six, seven. Then the borders cross, and we stop.",
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "cells": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "vars": {
+            "top": 2,
+            "bottom": 1,
+            "left": 1,
+            "right": 2
+          },
+          "output": [
+            1,
+            2,
+            3,
+            4,
+            8,
+            12,
+            11,
+            10,
+            9,
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Spiral Matrix",
+      "source": "LeetCode 54",
+      "how": "Exactly this walk with four borders."
+    },
+    {
+      "name": "Rotate Image",
+      "source": "LeetCode 48",
+      "how": "Swap across the diagonal, then reverse each row."
+    },
+    {
+      "name": "Diagonal Traverse",
+      "source": "LeetCode 498",
+      "how": "On one diagonal, row + column is constant."
+    },
+    {
+      "name": "Set Matrix Zeroes",
+      "source": "LeetCode 73",
+      "how": "Use the first row and column as marks for the rest."
+    }
+  ],
+  "related": [
+    "dp-grid",
+    "graph-traversal",
+    "two-pointers"
+  ]
+}

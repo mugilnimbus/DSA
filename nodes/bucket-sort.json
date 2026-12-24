@@ -1,0 +1,220 @@
+{
+  "id": "bucket-sort",
+  "title": "Bucket sort",
+  "path": [
+    "dsa",
+    "sorting",
+    "bucket-sort"
+  ],
+  "summary": "Drop each value into the bucket of its range, sort the small buckets, and join them.",
+  "core_problem": {
+    "what_it_solves": "The values are spread evenly over a known range, for example decimal numbers from 0 to 1. Counting sort does not work, because the values are not whole numbers. But the value still tells roughly where an item belongs. Split the range into as many buckets as there are items. Each bucket then holds about one item, and sorting it costs almost nothing.",
+    "signals": [
+      "decimal values spread evenly over a range",
+      "group items by range before you order them",
+      "the k most frequent items in linear time",
+      "find the largest gap between sorted neighbours"
+    ],
+    "brute_force": "A comparison sort ignores that the values are evenly spread and needs O(n log n)."
+  },
+  "general_solution": {
+    "idea": "Make n buckets that cover the range in equal parts. For values from 0 to 1, a value x goes to bucket int(x * n). All items in one bucket are smaller than all items in the next. So sort each bucket on its own, with any simple sort, and join the buckets from left to right.",
+    "state": [
+      {
+        "name": "buckets",
+        "meaning": "n lists; bucket i holds the values of the i-th part of the range"
+      },
+      {
+        "name": "n",
+        "meaning": "the number of items, also the number of buckets"
+      }
+    ],
+    "steps": [
+      "Make one empty bucket for each item.",
+      "Compute the bucket of each value from its position in the range.",
+      "Sort every bucket.",
+      "Join the buckets in order."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def bucket_sort(a):                    # values in the range 0 <= x < 1\n    n = len(a)\n    buckets = [[] for _ in range(n)]\n    for x in a:\n        buckets[int(x * n)].append(x)\n    out = []\n    for bucket in buckets:\n        out.extend(sorted(bucket))     # each bucket is tiny\n    return out\n",
+      "sample_call": "bucket_sort([0.42, 0.32, 0.75, 0.12, 0.47, 0.91])",
+      "expected": [
+        0.12,
+        0.32,
+        0.42,
+        0.47,
+        0.75,
+        0.91
+      ]
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)",
+      "why": "This is the average for evenly spread values: n items in n buckets give about one item per bucket. If all values land in one bucket, the time is that of the sort used inside, O(n log n) here."
+    },
+    "pitfalls": [
+      "Values that crowd together: most items fall into a few buckets and the gain is lost.",
+      "A value equal to the upper end of the range: its bucket number is n, which does not exist. Use min(n - 1, ...).",
+      "Forgetting other ranges: scale with (x - low) / (high - low) first."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        0.42,
+        0.32,
+        0.75,
+        0.12,
+        0.47,
+        0.91
+      ],
+      "steps": [
+        {
+          "note": "Six numbers between zero and one, so we make six buckets. Each one covers a sixth of the range.",
+          "vars": {
+            "buckets": 6
+          }
+        },
+        {
+          "note": "Zero point four two, times six, is about two and a half. So it goes into bucket two.",
+          "pointers": {
+            "x": 0
+          },
+          "highlight": [
+            0
+          ],
+          "map": {
+            "2": [
+              0.42
+            ]
+          }
+        },
+        {
+          "note": "Zero point three two lands in bucket one. Zero point seven five lands in bucket four.",
+          "pointers": {
+            "x": 2
+          },
+          "highlight": [
+            1,
+            2
+          ],
+          "map": {
+            "1": [
+              0.32
+            ],
+            "2": [
+              0.42
+            ],
+            "4": [
+              0.75
+            ]
+          }
+        },
+        {
+          "note": "Then zero point one two goes into bucket zero, and point four seven joins bucket two.",
+          "pointers": {
+            "x": 4
+          },
+          "highlight": [
+            3,
+            4
+          ],
+          "map": {
+            "0": [
+              0.12
+            ],
+            "1": [
+              0.32
+            ],
+            "2": [
+              0.42,
+              0.47
+            ],
+            "4": [
+              0.75
+            ]
+          }
+        },
+        {
+          "note": "The last one goes into bucket five. No bucket holds more than two numbers.",
+          "pointers": {
+            "x": 5
+          },
+          "highlight": [
+            5
+          ],
+          "map": {
+            "0": [
+              0.12
+            ],
+            "1": [
+              0.32
+            ],
+            "2": [
+              0.42,
+              0.47
+            ],
+            "4": [
+              0.75
+            ],
+            "5": [
+              0.91
+            ]
+          }
+        },
+        {
+          "note": "Sort inside each bucket, which is almost no work. Then join them from left to right.",
+          "array": [
+            0.12,
+            0.32,
+            0.42,
+            0.47,
+            0.75,
+            0.91
+          ],
+          "pointers": {
+            "x": null
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "names": {
+        "map": "Buckets"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Top K Frequent Elements",
+      "source": "LeetCode 347",
+      "how": "Use the frequency as the bucket number and read the buckets from the end."
+    },
+    {
+      "name": "Maximum Gap",
+      "source": "LeetCode 164",
+      "how": "Only the smallest and largest value of each bucket matter, so the largest gap takes linear time."
+    },
+    {
+      "name": "Sort Characters By Frequency",
+      "source": "LeetCode 451",
+      "how": "Put each letter into the bucket of its count."
+    },
+    {
+      "name": "Contains Duplicate III",
+      "source": "LeetCode 220",
+      "how": "Buckets of width t + 1 show near values without a search."
+    }
+  ],
+  "related": [
+    "counting-sort",
+    "radix-sort",
+    "insertion-sort"
+  ]
+}

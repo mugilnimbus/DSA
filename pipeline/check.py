@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -36,20 +37,21 @@ RUN_TIMEOUT = 10  # seconds
 PLACEHOLDER = re.compile(r"\b(todo|tbd|fixme)\b|lorem ipsum|^\s*(\.\.\.|…)\s*$", re.I)
 
 CARRY = ["array", "grid", "next", "intervals", "dp", "pointers", "window", "visited", "labels", "aux",
-         "vars", "stack", "queue", "heap", "map", "output"]
+         "vars", "stack", "queue", "heap", "map", "output", "tree", "graph", "weights", "lines", "sweep"]
 COMMON_FIELDS = {"note", "vars", "stack", "queue", "heap", "map", "output", "pointers", "highlight", "done"}
 KIND_FIELDS = {
     "array": {"array", "window", "aux", "aux_highlight"},
     "bits": {"array", "aux", "aux_highlight"},
     "linked-list": {"array", "next", "visited"},
     "grid": {"grid", "cells", "visited"},
-    "tree": {"visited", "labels", "edges"},
-    "graph": {"visited", "labels", "edges"},
+    "tree": {"visited", "labels", "edges", "tree"},
+    "graph": {"visited", "labels", "edges", "graph", "weights"},
+    "points": {"visited", "labels", "edges", "lines", "sweep"},
     "dp": {"dp", "cell", "deps", "aux", "aux_highlight"},
     "intervals": {"intervals"},
 }
 # Kinds whose animation input must be one of the template's sample arguments.
-MATCH_KINDS = {"array", "bits", "linked-list", "grid", "tree", "intervals"}
+MATCH_KINDS = {"array", "bits", "linked-list", "grid", "tree", "intervals", "points"}
 
 
 # ---------------------------------------------------------------- helpers
@@ -122,15 +124,23 @@ def sample_args(sample_call: str):
 
 
 def run_template(t: dict) -> list[str]:
+    got, errs = run_sample(t)
+    if not errs and not equal(got, t["expected"]):
+        errs = [f"template returned {short(norm(got))} for {t['sample_call']}, but expected is {short(t['expected'])}"]
+    return errs
+
+
+def run_sample(t: dict):
+    """Run the template on its sample call. Returns (value, errors)."""
     errs = code_problems(t["code"])
     try:
         fname, _ = sample_args(t["sample_call"])
     except ValueError as e:
-        return errs + [str(e)]
+        return None, errs + [str(e)]
     if errs:
-        return errs
+        return None, errs
     if f"def {fname}(" not in t["code"]:
-        return [f"sample_call calls {fname}(), but the code defines no function with that name"]
+        return None, [f"sample_call calls {fname}(), but the code defines no function with that name"]
     script = f"{t['code']}\n\n__result = {t['sample_call'].strip()}\nprint(repr(__result))\n"
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "template.py"
@@ -139,20 +149,17 @@ def run_template(t: dict) -> list[str]:
             r = subprocess.run([sys.executable, "-I", "-S", str(f)], capture_output=True, text=True,
                                timeout=RUN_TIMEOUT, cwd=tmp)
         except subprocess.TimeoutExpired:
-            return [f"template did not finish within {RUN_TIMEOUT} s on the sample call (endless loop?)"]
+            return None, [f"template did not finish within {RUN_TIMEOUT} s on the sample call (endless loop?)"]
     if r.returncode != 0:
         last = (r.stderr.strip().splitlines() or ["no error text"])[-1]
-        return [f"template raised an error on the sample call: {last}"]
+        return None, [f"template raised an error on the sample call: {last}"]
     out = r.stdout.strip().splitlines()
     if not out:
-        return ["template printed nothing"]
+        return None, ["template printed nothing"]
     try:
-        got = ast.literal_eval(out[-1])
+        return ast.literal_eval(out[-1]), []
     except (ValueError, SyntaxError):
-        return [f"template returned a value that is not a plain literal: {short(out[-1])}"]
-    if not equal(got, t["expected"]):
-        return [f"template returned {short(norm(got))} for {t['sample_call']}, but expected is {short(t['expected'])}"]
-    return []
+        return None, [f"template returned a value that is not a plain literal: {short(out[-1])}"]
 
 
 # ---------------------------------------------------------------- animation
@@ -167,6 +174,8 @@ def frames(anim: dict) -> list[dict]:
         cur["next"] = (inp or {}).get("next") if isinstance(inp, dict) and "next" in inp else [i + 1 if i + 1 < len(vals) else None for i in range(len(vals))]
     if kind == "grid":
         cur["grid"] = [list(r) if isinstance(r, (list, str)) else [] for r in (inp or [])]
+    if kind in ("tree", "graph"):
+        cur[kind] = inp
     if kind == "intervals":
         cur["intervals"] = inp or []
     out = []
@@ -214,7 +223,7 @@ def tree_edges(values) -> set[tuple[int, int]]:
 def picture_problems(anim: dict) -> list[str]:
     """Steps that are valid data but show nothing useful."""
     errs, steps = [], anim["steps"]
-    main = {"array": "array", "bits": "array", "linked-list": "array", "grid": "grid", "dp": "dp", "intervals": "intervals"}.get(anim["kind"])
+    main = {"array": "array", "bits": "array", "linked-list": "array", "grid": "grid", "dp": "dp", "intervals": "intervals", "tree": "tree", "graph": "graph"}.get(anim["kind"])
     shown = [{k: v for k, v in f.items() if k != "note" and v not in (None, [], {})} for f in frames(anim)]
     for i, step in enumerate(steps, 1):
         if main in step and not step[main]:
@@ -266,7 +275,9 @@ def check_animation(anim: dict, template: dict) -> list[str]:
         return errs
 
     # input must be what the template runs on
-    if kind in MATCH_KINDS:
+    # A tree that is built has no input yet, and lines drawn from the start are given by their end points.
+    own = (kind == "tree" and any("tree" in s for s in anim["steps"])) or (kind == "points" and anim["steps"][0].get("lines"))
+    if kind in MATCH_KINDS and not own:
         try:
             _, args = sample_args(template["sample_call"])
         except ValueError:
@@ -280,16 +291,9 @@ def check_animation(anim: dict, template: dict) -> list[str]:
             _, args = sample_args(template["sample_call"])
         except ValueError:
             args = []
-        edge_lists = [a for a in args if isinstance(a, list) and a and all(isinstance(e, (list, tuple)) and len(e) in (2, 3) for e in a)]
+        edge_lists = [a for a in args if isinstance(a, list) and a and all(isinstance(e, (list, tuple)) and len(e) in (2, 3) and e[0] in inp["nodes"] and e[1] in inp["nodes"] for e in a)]
         if edge_lists and not any(equal(inp["edges"], a) for a in edge_lists):
             errs.append("animation.input.edges must equal the edge list passed in sample_call")
-
-    tree_ids = parse_tree(inp) if kind == "tree" else set()
-    t_edges = tree_edges(inp) if kind == "tree" else set()
-    g_nodes = inp["nodes"] if kind == "graph" else []
-    g_edges = {(e[0], e[1]) for e in inp["edges"]} if kind == "graph" else set()
-    if kind == "graph" and not inp.get("directed"):
-        g_edges |= {(b, a) for a, b in g_edges}
 
     def idx_ok(x, n):
         return isinstance(x, int) and not isinstance(x, bool) and 0 <= x < n
@@ -338,7 +342,30 @@ def check_animation(anim: dict, template: dict) -> list[str]:
                 for c in f.get(key) or []:
                     if not cell_ok(c):
                         bad(f"{key} cell {short(c)} is not a [row, col] inside the grid")
+        elif kind == "points":
+            for key in ("highlight", "done", "visited"):
+                for v in f.get(key) or []:
+                    if not idx_ok(v, len(inp)):
+                        bad(f"{key} {short(v)} is not a point index")
+            for v in [*ptrs.values(), *(x for l in (f.get("lines") or []) + (f.get("edges") or []) for x in l)]:
+                if v is not None and not idx_ok(v, len(inp)):
+                    bad(f"{short(v)} is not a point index")
+            for k in f.get("labels") or {}:
+                if not (k.isdigit() and int(k) < len(inp)):
+                    bad(f"labels key {short(k)} is not a point index")
         elif kind in ("tree", "graph"):
+            # The structure can change from step to step.
+            shape = f[kind]
+            tree_ids = parse_tree(shape) if kind == "tree" else set()
+            t_edges = tree_edges(shape) if kind == "tree" else set()
+            g_nodes = shape["nodes"] if kind == "graph" else []
+            g_edges = {(e[0], e[1]) for e in shape["edges"]} if kind == "graph" else set()
+            if any(x not in g_nodes for e in g_edges for x in e):
+                bad("an edge joins a node that is not in the graph")
+            if kind == "graph" and f.get("weights") and len(f["weights"]) != len(shape["edges"]):
+                bad(f"weights needs one value for each of the {len(shape['edges'])} edges")
+            if kind == "graph" and not shape.get("directed"):
+                g_edges |= {(b, a) for a, b in g_edges}
             valid = tree_ids if kind == "tree" else set(map(lambda x: json.dumps(x), g_nodes))
             key_of = (lambda x: x if isinstance(x, int) else None) if kind == "tree" else json.dumps
             what = "node id (its position in the level-order input)" if kind == "tree" else "node in input.nodes"
@@ -461,12 +488,14 @@ def main(argv: list[str]) -> int:
 
     index = index_tree(load_tree())
     paths = [NODES_DIR / f"{a}.json" for a in argv] if argv else node_files()
+    with ThreadPoolExecutor(8) as pool:  # each page runs its template in its own process
+        results = dict(zip(paths, pool.map(lambda p: check_file(p, index) if p.exists() else [], paths)))
     passed, failed = [], {}
     for p in paths:
         if not p.exists():
             failed[p.stem] = ["file not found"]
             continue
-        errs = check_file(p, index)
+        errs = results[p]
         (failed.__setitem__(p.stem, errs) if errs else passed.append(p.stem))
     for nid in passed:
         print(f"PASS {nid}")

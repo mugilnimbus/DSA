@@ -1,0 +1,322 @@
+{
+  "id": "dag-shortest-path",
+  "title": "Shortest path in a DAG",
+  "path": [
+    "dsa",
+    "graphs",
+    "shortest-path",
+    "dag-shortest-path"
+  ],
+  "summary": "Without cycles, visit the nodes in topological order and every distance is final when you reach it.",
+  "core_problem": {
+    "what_it_solves": "The graph is directed and has no cycles (a DAG), such as tasks with dependencies. You want the shortest or the longest path from a start. Dijkstra fails on negative edges and Bellman-Ford takes O(V * E). But without cycles there is an order in which every edge points forward, and one pass in that order is enough.",
+    "signals": [
+      "a directed graph without cycles",
+      "negative edges are allowed",
+      "the longest path, for example in a project plan",
+      "tasks with durations and dependencies"
+    ],
+    "brute_force": "Bellman-Ford works on every graph but takes O(V * E)."
+  },
+  "general_solution": {
+    "idea": "In a topological order all edges into a node come from nodes before it. So when it is a node's turn, every possible way to it has already been tried and its distance is final. Then use the node to improve its neighbours. The order does not depend on the weights, so negative edges do no harm. For the longest path, keep the larger value instead of the smaller one.",
+    "state": [
+      {
+        "name": "order",
+        "meaning": "the nodes in topological order"
+      },
+      {
+        "name": "dist",
+        "meaning": "the best distance from the start so far"
+      }
+    ],
+    "steps": [
+      "Compute a topological order.",
+      "Set the distance of the start to 0 and all others to infinity.",
+      "Go through the nodes in that order.",
+      "For each edge out of the node, keep the better distance."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import deque\n\ndef dag_shortest(n, edges, start):\n    adj, waiting = [[] for _ in range(n)], [0] * n\n    for u, v, w in edges:\n        adj[u].append((v, w))\n        waiting[v] += 1\n    dist = [float(\"inf\")] * n\n    dist[start] = 0\n    ready = deque(v for v in range(n) if waiting[v] == 0)\n    while ready:                             # topological order\n        u = ready.popleft()                  # dist[u] is final now\n        for v, w in adj[u]:\n            dist[v] = min(dist[v], dist[u] + w)\n            waiting[v] -= 1\n            if waiting[v] == 0:\n                ready.append(v)\n    return [d if d < float(\"inf\") else None for d in dist]\n",
+      "sample_call": "dag_shortest(5, [[0, 1, 2], [0, 2, 4], [1, 2, -1], [1, 3, 5], [2, 3, 3], [2, 4, 6], [3, 4, -2]], 0)",
+      "expected": [
+        0,
+        2,
+        1,
+        4,
+        2
+      ]
+    },
+    "complexity": {
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "why": "Each node and each edge is handled once. The adjacency lists hold all edges."
+    },
+    "pitfalls": [
+      "A graph with a cycle: the nodes on it never become ready. Check that all nodes were handled.",
+      "Starting the queue with the start node only: other nodes without incoming edges must be handled too, or later nodes wait for ever.",
+      "Longest path in a graph with cycles: this trick does not work there, and the problem is hard."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            1,
+            2,
+            -1
+          ],
+          [
+            1,
+            3,
+            5
+          ],
+          [
+            2,
+            3,
+            3
+          ],
+          [
+            2,
+            4,
+            6
+          ],
+          [
+            3,
+            4,
+            -2
+          ]
+        ],
+        "directed": true,
+        "pos": {
+          "0": [
+            0,
+            0.5
+          ],
+          "1": [
+            0.28,
+            0.05
+          ],
+          "2": [
+            0.4,
+            0.95
+          ],
+          "3": [
+            0.72,
+            0.05
+          ],
+          "4": [
+            1,
+            0.6
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "No circles here. In the order zero, one, two, three, four, every arrow points forward. Zero costs nothing.",
+          "highlight": [
+            0
+          ],
+          "labels": {
+            "0": 0,
+            "1": "∞",
+            "2": "∞",
+            "3": "∞",
+            "4": "∞"
+          },
+          "queue": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "note": "From zero, we reach one for two, and two for four.",
+          "highlight": [
+            0
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "labels": {
+            "0": 0,
+            "1": 2,
+            "2": 4,
+            "3": "∞",
+            "4": "∞"
+          }
+        },
+        {
+          "note": "Next is one. No other arrow can still reach it, so its two is final. Through one, node two costs only one. That is better than four.",
+          "highlight": [
+            1
+          ],
+          "visited": [
+            0
+          ],
+          "edges": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "labels": {
+            "0": 0,
+            "1": 2,
+            "2": 1,
+            "3": 7,
+            "4": "∞"
+          }
+        },
+        {
+          "note": "Now two, with a final cost of one. Three improves from seven to four. Four costs seven for now.",
+          "highlight": [
+            2
+          ],
+          "visited": [
+            0,
+            1
+          ],
+          "edges": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          "labels": {
+            "0": 0,
+            "1": 2,
+            "2": 1,
+            "3": 4,
+            "4": 7
+          }
+        },
+        {
+          "note": "Then three. The last road gives two back. Four minus two is two.",
+          "highlight": [
+            3
+          ],
+          "visited": [
+            0,
+            1,
+            2
+          ],
+          "edges": [
+            [
+              3,
+              4
+            ]
+          ],
+          "labels": {
+            "0": 0,
+            "1": 2,
+            "2": 1,
+            "3": 4,
+            "4": 2
+          }
+        },
+        {
+          "note": "Done after one pass. The cheapest route goes through every node, and costs two.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "output": [
+            0,
+            2,
+            1,
+            4,
+            2
+          ]
+        }
+      ],
+      "names": {
+        "queue": "Order"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Parallel Courses III",
+      "source": "LeetCode 2050",
+      "how": "The longest path, with the course times on the nodes."
+    },
+    {
+      "name": "Longest Increasing Path in a Matrix",
+      "source": "LeetCode 329",
+      "how": "Edges go to larger neighbours, so there are no cycles."
+    },
+    {
+      "name": "All Paths From Source to Target",
+      "source": "LeetCode 797",
+      "how": "The same kind of graph; here every path is listed."
+    },
+    {
+      "name": "Critical path of a project",
+      "source": "Classic",
+      "how": "The longest path gives the shortest possible duration."
+    }
+  ],
+  "related": [
+    "topological-sort",
+    "bellman-ford",
+    "dijkstra",
+    "dp-1d"
+  ]
+}

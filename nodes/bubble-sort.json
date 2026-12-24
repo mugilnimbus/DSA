@@ -1,0 +1,225 @@
+{
+  "id": "bubble-sort",
+  "title": "Bubble sort",
+  "path": [
+    "dsa",
+    "sorting",
+    "bubble-sort"
+  ],
+  "summary": "Swap neighbours that are in the wrong order; each pass moves the largest remaining item to the end.",
+  "core_problem": {
+    "what_it_solves": "You have a short list and want it in order with the simplest possible rule. A list is sorted exactly when no two neighbours are the wrong way round. Bubble sort uses that fact directly: walk along the list and swap every wrong pair. After one pass the largest item has been carried to the end, so the next pass can stop one place earlier.",
+    "signals": [
+      "the task asks you to sort by swapping neighbours only",
+      "count the swaps or inversions needed to sort",
+      "a very short list, or a teaching example",
+      "check whether a list is already sorted while you sort it"
+    ],
+    "brute_force": "Trying every ordering of n items until one is sorted takes up to n! orderings. Even ten items have more than three million."
+  },
+  "general_solution": {
+    "idea": "Compare items 0 and 1, then 1 and 2, and so on, and swap when the left one is larger. The larger item always moves right, so the largest item of the unsorted part reaches the end of it. That place is final. Repeat on the rest. A pass without a swap proves that every neighbour pair is in order, so the list is sorted and the loop can stop.",
+    "state": [
+      {
+        "name": "end",
+        "meaning": "last index of the part that is not sorted yet"
+      },
+      {
+        "name": "swapped",
+        "meaning": "whether this pass changed anything"
+      }
+    ],
+    "steps": [
+      "Set end to the last index.",
+      "Walk i from 0 to end - 1 and swap items i and i + 1 when they are in the wrong order.",
+      "The item at end is final, so move end left by one.",
+      "Stop when a pass makes no swap."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def bubble_sort(a):\n    a = a[:]\n    for end in range(len(a) - 1, 0, -1):\n        swapped = False\n        for i in range(end):\n            if a[i] > a[i + 1]:\n                a[i], a[i + 1] = a[i + 1], a[i]\n                swapped = True\n        if not swapped:          # no wrong pair left\n            break\n    return a\n",
+      "sample_call": "bubble_sort([5, 1, 4, 2, 3])",
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "why": "The passes compare n - 1, n - 2, ... pairs, about n^2 / 2 in total. A sorted list needs only one pass, O(n). The swaps happen inside the list; the template copies it once so that the caller's list stays unchanged."
+    },
+    "pitfalls": [
+      "Comparing past the sorted end: stop the inner loop at end, or you waste work on items that are final.",
+      "Forgetting the swapped flag: without it a sorted list still costs O(n^2).",
+      "Swapping when the items are equal: use > and not >=, or equal items change their order."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        5,
+        1,
+        4,
+        2,
+        3
+      ],
+      "steps": [
+        {
+          "note": "Look at the first two. Five and one. The bigger one is on the left, so they swap.",
+          "pointers": {
+            "i": 0
+          },
+          "highlight": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "One is in front now. Next pair: five and four. Swap again.",
+          "array": [
+            1,
+            5,
+            4,
+            2,
+            3
+          ],
+          "pointers": {
+            "i": 1
+          },
+          "highlight": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Five keeps winning. It passes two as well.",
+          "array": [
+            1,
+            4,
+            5,
+            2,
+            3
+          ],
+          "pointers": {
+            "i": 2
+          },
+          "highlight": [
+            2,
+            3
+          ]
+        },
+        {
+          "note": "And it passes three. The five has bubbled all the way to the end.",
+          "array": [
+            1,
+            4,
+            2,
+            5,
+            3
+          ],
+          "pointers": {
+            "i": 3
+          },
+          "highlight": [
+            3,
+            4
+          ]
+        },
+        {
+          "note": "That place is final. The largest item always ends up there after one pass.",
+          "array": [
+            1,
+            4,
+            2,
+            3,
+            5
+          ],
+          "pointers": {
+            "i": null
+          },
+          "done": [
+            4
+          ]
+        },
+        {
+          "note": "Second pass, one step shorter. One and four are fine. Four and two are not. Swap.",
+          "pointers": {
+            "i": 1
+          },
+          "highlight": [
+            1,
+            2
+          ],
+          "done": [
+            4
+          ]
+        },
+        {
+          "note": "Four and three swap too. Now four is final.",
+          "array": [
+            1,
+            2,
+            4,
+            3,
+            5
+          ],
+          "pointers": {
+            "i": 2
+          },
+          "highlight": [
+            2,
+            3
+          ],
+          "done": [
+            4
+          ]
+        },
+        {
+          "note": "Third pass. No pair is wrong, so nothing moves. That tells us we are finished.",
+          "array": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pointers": {
+            "i": null
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Sort an Array",
+      "source": "LeetCode 912",
+      "how": "It sorts correctly but is too slow for the large tests, which shows why O(n log n) matters."
+    },
+    {
+      "name": "Minimum Adjacent Swaps to sort",
+      "source": "Classic",
+      "how": "The number of swaps bubble sort makes equals the number of inversions."
+    },
+    {
+      "name": "Move Zeroes",
+      "source": "LeetCode 283",
+      "how": "Bubbling zeroes to the end works; two pointers do the same in one pass."
+    }
+  ],
+  "related": [
+    "insertion-sort",
+    "selection-sort",
+    "merge-sort"
+  ]
+}

@@ -771,3 +771,1446 @@ $ There are two to the power of n masks. That is fine up to about twenty items.
 - What is left is prime. Two, three, five and seven. Four primes.
 $ It takes O(n log log n), which is almost linear. The memory is one flag per number.
 = Don't test each number. Cross out the multiples, and see what survives.
+
+# bubble-sort
+? How do you sort a list if you may only swap two neighbours?
+~ You could try every possible order. Five items already have one hundred and twenty. Ten have over three million.
+! A list is sorted when no two neighbours are the wrong way round. So just keep fixing wrong pairs.
+- Look at the first two. Five and one. The bigger one is on the left, so they swap.
+- One is in front now. Next pair: five and four. Swap again.
+- Five keeps winning. It passes two as well.
+- And it passes three. The five has bubbled all the way to the end.
+- That place is final. The largest item always ends up there after one pass.
+- Second pass, one step shorter. One and four are fine. Four and two are not. Swap.
+- Four and three swap too. Now four is final.
+- Third pass. No pair is wrong, so nothing moves. That tells us we are finished.
+$ Every pass walks the list again, so this is n squared time. But it needs no extra memory.
+= Swap wrong neighbours until a pass changes nothing.
+
+# insertion-sort
+? How do you sort playing cards in your hand?
+~ Nobody sorts the whole hand again for each new card. That repeats work that is already done.
+! Keep the left side sorted. Take the next card, and slide it back until it fits.
+- The first card alone is a sorted hand. That is our start.
+- Take out the three. Seven is bigger, so seven moves right.
+- The three drops into the gap. Two cards are sorted.
+- Next is five. It goes past seven, and stops behind three.
+- Now the one. Everything is bigger, so seven, five and three all move right.
+- The one lands at the very front.
+- Last, the six. It only has to pass seven. One step, and the hand is sorted.
+$ A reversed list costs n squared. But a list that is almost sorted costs close to linear time. And no extra memory.
+= Nearly sorted, or very short? Slide each item back to its place.
+
+# selection-sort
+? How do you sort a list with as few swaps as possible?
+~ Swapping neighbours moves an item one small step at a time. A single item can be moved over and over.
+! Look first, then move. Find the smallest item, and put it straight where it belongs.
+- Which number belongs in the first place? Start with four as our best guess.
+- Scan the rest. Two is smaller. Then one is smaller still. One is the smallest of all.
+- Swap one with four. One is home, and it never moves again.
+- Now the second place. The smallest of the rest is two, and it is already there.
+- Third place. Five is standing there, but three is the smallest one left.
+- Swap them. Three is home.
+- Four is already smaller than five, so we are done. Five numbers, and only two real swaps.
+$ The scanning is n squared time, even for a sorted list. But there are never more than n minus one swaps.
+= Find the smallest, put it in front, repeat.
+
+# merge-sort
+? How can you sort a million items without comparing everything with everything?
+~ The simple sorts need about n squared steps. For a million items, that is a trillion.
+! Two sorted lists are easy to join. The smallest item is always at one of the two fronts.
+- Split the list in half, and in half again, until every piece is a single number. One number is always sorted.
+- Now join neighbours in pairs. Two and six, five and eight, one and seven, three and four.
+- Join the pairs into fours. Now we have two sorted halves.
+- The last merge. Compare the two fronts, two and one. One is smaller, so it goes out first.
+- Two against three. Take the two.
+- Five against three, then five against four. Both come from the right side.
+- Then five and six from the left, and seven from the right.
+- The right side is empty. Whatever is left, here the eight, just follows. Sorted.
+$ Each level touches every item once, and there are about log n levels. So n log n time, always. The price is a second list of size n.
+= Split until it is trivial, then merge by taking the smaller front.
+
+# quick-sort
+? Can we sort fast, without copying the list?
+~ Merge sort is fast, but it needs a second list. The simple sorts stay in place, but they are slow.
+! Pick one item, the pivot. Smaller ones go left, bigger ones go right. Then the pivot is already in its final place.
+- Our pivot is the last number, four. The border starts at the front. Nothing smaller has been found yet.
+- Five is not smaller, so it stays. Two is smaller. It swaps to the border, and the border moves on.
+- Seven stays. One is smaller than four, so it swaps to the border as well.
+- Six stays. The scan is over. Everything before the border is smaller than four.
+- Swap the pivot to the border. Smaller on the left, bigger on the right. Four is final.
+- Now the left side alone. The pivot is one, and two moves behind it.
+- Then the right side. Seven is the pivot, and everything there is already smaller. No swaps needed.
+- Each side was solved alone, so there is nothing to join. The list is sorted.
+$ On average this is n log n time, and only the recursion uses memory. But bad pivots can push it to n squared, so choose the pivot at random.
+= Pick a pivot, split around it, repeat on both sides.
+
+# heap-sort
+? Selection sort always takes the largest item. Can it find that item faster?
+~ Scanning the whole list for every item costs n squared.
+! Keep the list as a heap. In a heap, every parent beats its children, so the largest item is always on top.
+- Read the list as a tree, row by row. Four is on top, nine and two below it, then seven and five.
+- Four is smaller than nine, so it has to sink. Nine moves up.
+- Seven beats four as well. They swap. Now every parent is bigger than its children.
+- The largest number, nine, is on top. Swap it with the last item, and close the heap in front of it.
+- Five is now on top, and seven is bigger. So five sinks one step. Seven is the new top.
+- Seven goes to the end, right before the nine. Four comes up, and sinks below five.
+- Then five moves behind the heap, and four comes to the top.
+- Read the rows again. Two, four, five, seven, nine. Sorted, inside the same list.
+$ Each item sinks at most log n levels, so this is n log n time on every input. And it needs no second list.
+= Heapsort is selection sort, with a heap to find the largest item.
+
+# counting-sort
+? Can you sort without comparing two items even once?
+~ Any sort that only compares items needs about n log n comparisons. You can not get below that.
+! If the values are small whole numbers, a value already tells you where it belongs. Just count them.
+- The values go from zero to five. So we make six counters, all at zero.
+- The first number is two. Counter number two goes up to one.
+- Then five, and then three. Each one just raises its own counter.
+- After one pass we know everything. Two zeroes, two twos, three threes, and one five.
+- Now write the list again from the counters. Two zeroes first.
+- No ones. Two twos.
+- Three threes, no fours, and one five. Sorted, without a single comparison.
+$ One pass over the items and one over the counters. That is n plus k time and space, where k is the size of the range.
+= Small whole numbers? Count them, don't compare them.
+
+# radix-sort
+? Counting needs one counter for every possible value. What if the numbers are huge?
+~ A counter for every value up to a billion does not fit in memory. And comparing takes n log n.
+! A single digit has only ten values. So sort by one digit at a time, starting from the right.
+- Look only at the last digit of each number. Zero, five, five, zero, two, four, two, six.
+- Put them into piles by that digit, and collect the piles in order.
+- This is the list after the first pass. The last digits go up from left to right.
+- Now the tens digit. A missing digit counts as zero.
+- Collect again. Inside a pile, the old order stays. That is why the first pass was not wasted.
+- Last, the hundreds digit. Almost all numbers have none, so they land in pile zero, still in order.
+- Collect one last time, and everything is sorted. Three digits, three passes.
+$ One pass for each digit. With d digits, that is d times n, plus the ten piles. For numbers of a fixed length, this is linear.
+= Sort by the last digit first, and never disturb equal digits.
+
+# bucket-sort
+? Counting sort needs whole numbers. What about values like zero point four two?
+~ A comparing sort works, but it ignores something useful. These values are spread evenly.
+! A value tells you roughly where it belongs. So drop it into a bucket for its part of the range.
+- Six numbers between zero and one, so we make six buckets. Each one covers a sixth of the range.
+- Zero point four two, times six, is about two and a half. So it goes into bucket two.
+- Zero point three two lands in bucket one. Zero point seven five lands in bucket four.
+- Then zero point one two goes into bucket zero, and point four seven joins bucket two.
+- The last one goes into bucket five. No bucket holds more than two numbers.
+- Sort inside each bucket, which is almost no work. Then join them from left to right.
+$ With evenly spread values, each bucket has about one item, so the time is linear. If they all crowd into one bucket, that advantage is gone.
+= Evenly spread values? Let the value choose its bucket.
+
+# shell-sort
+? Insertion sort is slow when a small item starts at the far end. Can we fix that?
+~ It moves one place at a time. The one at the end of this list would need six steps to get home.
+! Take long jumps first. Then shorter ones. Finish with a normal insertion sort.
+- Eight items, so the first gap is four. Compare eight and six, which are four places apart.
+- They swap. So do five and two, three and one, seven and four. Small numbers jumped to the front half.
+- Now the gap is two. Look at every second number. Six, one, eight, three.
+- Sort just those four. One, three, six, eight.
+- The other four are two, four, five, seven. They are in order already.
+- Now the gap is one, a normal insertion sort. But look how little is left. Only five and seven are one step away.
+- Two short moves, and the list is sorted.
+$ The worst case with these gaps is still n squared, but in practice it is far faster than insertion sort. And it needs no extra memory.
+= Long jumps first, then small steps.
+
+# quickselect
+? What is the third smallest number here? We don't need anything else.
+~ You could sort the whole list first. But that puts every number in order, and we only want one.
+! Splitting around a pivot puts the pivot in its final place. Then we know which side our answer is on.
+- The third smallest belongs at index two. Our first pivot is the last number, three.
+- Only two is smaller than three. After the split, the three stands at index one.
+- One is before two. So the answer is on the right, and we can forget the left side.
+- New pivot, seven. Four and six are smaller. Nine is not.
+- Now seven stands at index four. That is too far. So we keep only what is left of it.
+- Two numbers remain. The pivot six stays at index three, still one too far.
+- Only index two is left. The answer is four.
+$ Each round throws away about half of the items. n, plus half of n, plus a quarter. That adds up to linear time on average.
+= Need only the k-th item? Split like quicksort, but follow one side.
+
+# ternary-search
+? These numbers go up, and then down. Where is the peak?
+~ Looking at every number works. But for a million values, or for a curve, that is too slow.
+! Compare two points inside. The lower one shows you which side to throw away.
+- The peak can be anywhere, from the first number to the last.
+- Take two points inside. Eight on the left, nine on the right.
+- Eight is lower, so we are still climbing there. The peak must come after it.
+- Two new points. Nine and five. Now the right one is lower. We are already going down.
+- So five and everything after it can go.
+- Two numbers left. Twelve beats nine. The peak is twelve, at index three.
+$ Each round drops a third of the range, so the time is logarithmic. Only a few positions are stored.
+= Up, then down? Compare two inner points, and drop the side of the lower one.
+
+# exponential-search
+? How do you use binary search when you don't know where the list ends?
+~ Walking forward one by one works, but it is slow. And without a right end, there is no middle.
+! Jump ahead in steps that double, until you have gone too far. Then search inside the last jump.
+- We are looking for twenty. Test index one. Three is too small.
+- Double it. Index two holds four. Still too small.
+- Double again. Index four holds nine.
+- Index eight holds twenty six. Too big. So twenty is somewhere between index four and index eight.
+- Now a normal binary search. The middle is fifteen, too small. Go right.
+- The next middle is twenty. Found it, at index seven.
+$ If the target is at position p, both parts take about log p steps. The length of the list does not matter.
+= No end in sight? Double your steps, then search the last one.
+
+# interpolation-search
+? When you look up a word that starts with W, do you open the dictionary in the middle?
+~ Binary search does. It always tests the middle, no matter what it is looking for.
+! Use the value to guess the position. Like opening the book near the back.
+- We want eighteen. The list goes from two to forty.
+- Eighteen is less than half way from two to forty. So our guess is index three.
+- We find ten there. Too small. So everything up to index three is out.
+- Now the range starts at fifteen. Eighteen is very close to that, so we guess right at the start.
+- Fifteen is still too small. One step further.
+- Now the first value is eighteen, so the guess is exact. Found, at index five.
+$ On evenly spread values, this takes about log log n steps. That is almost nothing. On very uneven values, it can drop to linear time.
+= Even numbers in order? Let the value guess the place.
+
+# matrix-traversal
+? How do you read this grid in a spiral, from the outside to the middle?
+~ You could mark every cell you have seen, and turn when you hit one. That needs a second grid.
+! You only need four borders. Finish a side, and move that border inward.
+- Top row first, from left to right. One, two, three, four.
+- That row is finished, so the top border moves down.
+- Now down the right side. Eight and twelve. The right border moves in.
+- Then the bottom row, backwards. Eleven, ten, nine. The bottom border moves up.
+- Up the left side. Only the five is left there. The left border moves in.
+- What remains is a smaller grid, so we start again. Six, seven. Then the borders cross, and we stop.
+$ Every cell is read once. And apart from the answer, we store just four numbers.
+= Don't mark cells. Move the borders.
+
+# majority-vote
+? One number fills more than half of this list. Which one is it?
+~ Counting every number works, but you have to remember a counter for each of them.
+! Let different numbers cancel each other. The majority can not be cancelled completely.
+- The first number is two. It becomes our candidate, with one vote.
+- Another two. Two votes.
+- A one. It cancels one vote. Then another one cancels the next. Zero votes left.
+- So everything up to here has cancelled out. We start fresh, and two is the candidate again.
+- Three cancels that vote. Zero again.
+- The last number is a two. It takes the lead, and the list is over.
+- Count it once to be sure. Four of seven. Two really is the majority.
+$ Two short passes, so linear time. And we only remember one number and one counter.
+= Cancel different pairs. The majority survives.
+
+# coordinate-compression
+? How do you use the number forty thousand as an index, without forty thousand places?
+~ An array with one place for every possible value would be almost completely empty.
+! Often only the order matters. So give the smallest value number zero, the next one number one, and so on.
+- Six numbers, some of them large. But only four of them are different.
+- Sort the different ones. Three, fifteen, nine hundred, forty thousand.
+- The position in that list is the new name of the value. Three becomes zero. Forty thousand becomes three.
+- Now replace. Nine hundred becomes two, in both places.
+- Fifteen becomes one. Three becomes zero, and forty thousand becomes three.
+- Whatever was smaller is still smaller. And the sorted list gives us the real value back at any time.
+$ The sort costs n log n. The new numbers are never larger than n.
+= If only the order matters, use the rank instead of the value.
+
+# sparse-table
+? What is the smallest number between two positions, if you are asked a million times?
+~ Scanning the range each time is slow. And prefix sums don't help. You can not subtract a minimum.
+! For a minimum, looking at a number twice does no harm. So two blocks that overlap are enough.
+- First we prepare. Store the smallest of every two neighbours. Five and two give two. Four and seven give four.
+- Two blocks of length two make a block of length four. Again, keep the smaller one.
+- Now a question. What is the smallest number from index one to index six?
+- That is six numbers. The largest block that fits has length four. Take the one that starts on the left. Its minimum is one.
+- And take the block that ends on the right. It overlaps the first one, and that is fine. Also one.
+- The smaller of the two is the answer. One, after looking at only two stored numbers.
+- Another question, from five to seven. Two blocks of length two. Three and six. The answer is three.
+$ The preparation costs n log n time and space. After that, every question is constant time. But the list must not change.
+= Minimum of a range, no updates? Two overlapping blocks.
+
+# sqrt-decomposition
+? How do you add up a range quickly, when the numbers keep changing?
+~ Prefix sums are fast to read, but a single change can force you to rewrite all of them.
+! Cut the list into blocks, and keep one total for each block.
+- Nine numbers, so blocks of three. Their totals are eight, fifteen and thirteen.
+- We want the sum from index one to index seven.
+- The first block is only partly inside. So we add its numbers one by one. One plus four is five.
+- The middle block is completely inside. We take its total, fifteen, and jump. That makes twenty.
+- The last block is partly inside again. Two plus six. The sum is twenty eight.
+- Now a change. The five becomes an eight. We fix that number, and one total. Fifteen becomes eighteen.
+- The same question now gives thirty one. And nothing else had to change.
+$ With blocks of about root n, a question takes about root n steps, and a change takes constant time.
+= Whole blocks by their total, the edges one by one.
+
+# mos-algorithm
+? How many different numbers are in this range? And in that one? And in a thousand more?
+~ Walking through every range from the start repeats a lot of work, because the ranges overlap.
+! We know all the questions already. So answer them in a clever order, and let one window slide between them.
+- Three questions. Three to five, zero to two, and one to four. We sort them, so the window moves as little as possible.
+- First, zero to two. Two ones and one two. So there are two different numbers.
+- Next is one to four. Grow on the right first. The three is new. The two is not.
+- Then drop one item on the left. There is still another one inside, so we stay at three different numbers.
+- Last, three to five. Add a three on the right. Nothing new.
+- Drop two items on the left. No ones are left, so only two different numbers remain.
+- Write the answers back in the order of the questions. Two, two, three.
+$ With this order, the ends of the window make about n times root n steps in total, instead of n for every question.
+= All questions known in advance? Sort them, and slide one window.
+
+# kmp
+? How do you find a word in a text, without ever reading a letter twice?
+~ When a match fails, the simple way starts over, one letter further. It reads the same letters again and again.
+! The part that matched is not wasted. If its end looks like its beginning, we can keep that piece.
+- We look for this word. For every position we prepared one number. How much of the beginning is repeated at the end?
+- Read the text. The first four letters fit.
+- The word wants a d now, but the text has an [a]. The match breaks.
+- But look at what matched. It starts with [a] b, and it also ends with [a] b. So two letters still count.
+- The word slides forward, and we stay at the same letter. Now the [a] fits. That makes three.
+- Next letter, b. That makes four.
+- And here is the d. All five letters match. The word starts at index two.
+$ The position in the text never goes back, so this is linear time. The extra space is one number for each letter of the word.
+= When a match breaks, keep the end that looks like the beginning.
+
+# z-function
+? At every position, how far does this text repeat its own beginning?
+~ You can compare with the beginning at every position. On a repetitive text, that is n squared.
+! Inside a stretch that already matched the beginning, we have seen everything before. So copy the answers.
+- Position one is an [a], like the first letter. The next letters, b and [a], differ. So the answer here is one.
+- b and c don't match the first letter at all. Zero for both.
+- At position four we get a long match. Three letters, just like the beginning. This is our window.
+- Position five is inside the window. It looks exactly like position one. So we copy the one.
+- Position six looks like position two, so we copy the zero. No letters were compared again.
+- The x matches nothing. Then position eight matches two letters. A new window.
+- Position nine copies the one again, and the z at the end gets a zero. Finished.
+$ The right end of the window only moves forward, so the whole thing is linear time, with one number per letter.
+= Inside a known match, copy. Past its end, compare.
+
+# rolling-hash
+? Can you compare a whole word with a single comparison?
+~ Checking letter by letter, at every position, repeats almost the same work each time.
+! Turn the window into one number. When it slides, update the number instead of reading everything again.
+- To keep it simple, our letters are digits. We look for one five nine. The first window reads as three hundred fourteen.
+- Not equal, so slide. Take away the three hundred. Fourteen is left.
+- Shift it one place, and add the new digit, one. One hundred forty one. Still not equal.
+- Slide again. The one goes out, the five comes in. Four hundred fifteen.
+- Once more. The four goes out, the nine comes in. One hundred fifty nine. The numbers are equal.
+- With real letters, we keep only a remainder, so two words can share a number. That is why we check the letters once. They match, at index three.
+$ Each slide is a little arithmetic, so the expected time is linear. And we store only a few numbers.
+= Turn the window into a number, and roll it forward.
+
+# manacher
+? How do you find the longest palindrome, without checking every centre from scratch?
+~ Growing outward from each letter works. But on repetitive texts, it is n squared.
+! A palindrome is a mirror. What happens on its left side also happens on its right side.
+- For each letter, we note how far its palindrome reaches. The first ones are short.
+- Around the first b, one step works. The letters x and c stop it.
+- Now the c in the middle. It grows three steps to each side. A big palindrome.
+- The next letter is inside that palindrome. Its mirror on the left has reach zero. So we copy zero.
+- The second b mirrors the first one. So we copy its reach, one. That ends right at the border, so we try one step more. But c and y differ.
+- The last two get zero. The winner is the c, with three letters on each side.
+$ The right border only moves forward, so this is linear time. Even lengths work the same way, with a separator between the letters.
+= Inside a palindrome, copy from the mirror.
+
+# aho-corasick
+? How do you find many words in a text, all at the same time?
+~ Searching once for every word reads the whole text again and again.
+! Put all the words into one tree. And when a path breaks, jump to the longest ending that is still a beginning.
+- Our words are he, she, his and hers. Words with the same beginning share a path.
+- Now the links. The end of she is he, and he is in the tree as well. So she points to he.
+- Read the text. No word starts with u, so we stay at the top. Then s, and h. We are at s h.
+- Next is e. We found she. And because of the link, we found he at the same moment.
+- Now an r. There is no r below she. So we follow the link to he, without going back in the text.
+- From he, the r fits.
+- And the last s completes hers. Three words found, in one pass.
+$ The time is the length of the text, plus the length of all words, plus the number of matches. It does not grow with the number of words times the text.
+= Many words, one text? One tree, with links for the way back.
+
+# suffix-array
+? How do you prepare a text, so that you can find any word in it quickly?
+~ Searching the whole text for every new word gets slow when there are many words.
+! Every word inside a text is the start of some ending. So sort all the endings, like in a dictionary.
+- The word banana has six endings, one from each position. We begin by ranking the single letters. [a] is zero, b is one, n is two.
+- Now two letters. Position five is just an [a], with nothing after it. That comes before [a] n. So it gets rank zero.
+- Positions one and three both start with [a] n. They still share a rank.
+- For four letters, we only combine two old ranks. The one here, and the one two places further. No letters needed.
+- Position three wins against position one. Now all ranks are different, so the endings are sorted.
+- In sorted order, the endings start at five, three, one, zero, four and two. That is the suffix array.
+- Where is ana? All endings that start with it stand side by side. Binary search finds them. Positions three and one.
+$ Each round doubles the length, so there are log n rounds, and each one sorts. That is n log squared n with this simple version.
+= Sort all endings once. Then any word is a binary search away.
+
+# suffix-automaton
+? How do you store every substring of a text, when there can be n squared of them?
+~ Listing them all is hopeless. A text of a million letters has about five hundred billion.
+! Build a small machine instead. Every path from the start spells one substring.
+- We build it for the text [a] b b, one letter at a time. At the start there is just state zero, the empty text.
+- Add an [a]. A new state, one, and an arrow to it. The machine knows one substring.
+- Add a b. State two follows after [a]. But b alone is a substring too, so the start gets an arrow as well.
+- Add another b. State three follows state two.
+- Now there is a problem. The single b occurs in two places, but [a] b in only one. State two can not stand for both.
+- So we split it. State four now stands for the single b, and keeps the same way forward.
+- Count the paths from the start. [a], [a] b, [a] b b, b, and b b. Five different substrings, in five small states.
+$ There are at most two states per letter, so both building it and storing it are linear.
+= One path, one substring. Split a state when its words stop sharing their places.
+
+# minimal-rotation
+? This word is written on a circle. Where do you have to start, to get the first one in the dictionary?
+~ You could build every rotation and compare them all. That is n squared.
+! Let two starting points race. The loser drops out, and takes its neighbours with it.
+- Two starts, position zero and position one. c against [a].
+- c is larger, so position zero is out. The race goes on with positions one and two.
+- [a] against b. Position two loses at once. Next comes position three.
+- [a] against [a]. A tie. So we look one letter further.
+- b against c. Position three loses. And position four, which we just read, can not win either.
+- There is no other start left. So we begin at position one, and go around the circle.
+$ Every comparison moves something forward, so the time is linear. We only remember three numbers.
+= When a start loses, everything it tied with loses too.
+
+# doubly-linked-list
+? How do you take one item out of the middle of a long line, without touching all the others?
+~ In an array, everything behind it has to move up. In a simple linked list, you have to search for the item before it.
+! Let every item know both neighbours. Then those two can just shake hands.
+- Every node points forward and backward. At both ends stand two fixed nodes, head and tail, without any data.
+- We want to remove B. B itself knows its neighbours, A and C.
+- Now A points to C, and C points back to A. B is out of the line. Nobody else had to move.
+- Let's put B at the front. Between head and A.
+- Four pointers change. B gets both of its neighbours, and both neighbours get B.
+- B moved to the front in constant time, no matter how long the line is.
+$ Removing and inserting take constant time, if you already hold the node. Finding it is a different job. And each item needs two pointers.
+= Know both neighbours, and leaving is easy.
+
+# circular-buffer
+? How do you build a queue that never grows, and never moves its items?
+~ If you take the first item out of an array, all the others have to move up one place.
+! Don't move the items. Move the front. And when you reach the end, go around to the beginning.
+- Four places, all empty. The front is at zero.
+- One, two and three come in. Each one goes right behind the last.
+- Take one out. We read the one, and only the front moves on.
+- Take another one. Two goes out. The three is the oldest now.
+- Four comes in. It goes into the last place.
+- Five comes in. The place after the last one is the first one. So we go around.
+- The order is still right. Three goes out next, then four, then five.
+$ Adding and removing take constant time, and the memory never grows.
+= Move the front, not the items, and wrap around at the end.
+
+# hash-table
+? How does a dictionary find your key at once, among a million others?
+~ Going through a list takes longer with every item you add.
+! Don't search for the place. Compute it, from the key itself.
+- Our table has five buckets. The first key is twelve. Divide by five, and the remainder is two. So it goes into bucket two.
+- Next is seven. The remainder is two again. That is a collision. No problem, the bucket just holds both.
+- Four goes into bucket four.
+- Twenty two lands in bucket two as well. Now the table is getting too full.
+- So we double the buckets, and put every key in its new place. The crowd in bucket two splits up.
+- Nine gets a bucket of its own.
+- Now look for twenty two. We go straight to bucket two, and compare just two keys. Found.
+$ On average, every operation takes constant time. In the worst case, with all keys in one bucket, it is linear.
+= Compute the bucket, compare a few keys, and grow before it gets crowded.
+
+# binary-heap
+? How do you always have the smallest item ready, while new ones keep coming in?
+~ A sorted list has it ready, but every new item pushes others aside.
+! Keep only a little order. Every parent is smaller than its children. Then the smallest must be on top.
+- This is a heap. Two is on top, and every parent is smaller than its children. The rest is in no special order.
+- A new item, one. It goes to the next free place at the bottom.
+- It is smaller than its parent, three. So they swap.
+- And it is smaller than two. One more swap, and the one is on top. Only one path was touched.
+- Now take the smallest out. The top is empty, so the last item, three, moves up there.
+- Three is too big for the top. It swaps with its smaller child, the two.
+- Every parent is smaller again. The heap is ready for the next one.
+$ Adding and removing follow one path, so they take log n steps. Reading the smallest item is instant.
+= New items rise from the bottom. The last item sinks from the top.
+
+# lru-cache
+? Your cache has room for three pages. A fourth one comes in. Which one do you throw out?
+~ You could write down the time of every use, and search for the oldest one. That is slow when the cache is big.
+! Keep the pages in the order of use. Whatever you touch goes to the front. The one at the back has to leave.
+- The first request is page [A]. It is not here yet, a miss. So we load it.
+- B and C are misses as well. The newest page is always in front. The cache is full.
+- Page [A] again. This time it is here, a hit. It was at the back, and moves to the front.
+- Now page D, and there is no room. B is at the back. It was not used for the longest time.
+- So B leaves, and D goes to the front.
+- And of course, now someone asks for B. A miss. C has to go. No rule can guess right every time.
+$ With a hash map to find the page, and a linked list for the order, every request takes constant time.
+= Touch it, move it to the front. Full? Drop the one at the back.
+
+# lfu-cache
+? One page is used all the time, others only once. Which one should a full cache drop?
+~ Looking only at the last use can throw out a popular page. And searching for the lowest count is slow.
+! Sort the pages into groups by how often they were used. The lowest group loses a page.
+- Pages [A] and B come in. Both were used once, so both are in group one.
+- Page [A] again, a hit. It moves up to group two.
+- C comes in. It starts in group one, behind B. The cache is full now.
+- Page D needs room. The lowest group is group one. B is the oldest there, so B leaves.
+- Page [A] is asked for again. It is still here, because we counted. Now it has three uses.
+- And we never searched for the lowest count. A new page always makes it one again.
+$ Every request moves one page between two groups, so it takes constant time.
+= Group by count. Drop the oldest page of the lowest group.
+
+# skip-list
+? Can you search a linked list, without visiting every node?
+~ A plain list has only one way through it. Step by step, from the front.
+! Build express lanes above it. Fast lanes with few stops at the top, all stops at the bottom.
+- At the bottom is every item, in order. Each one flips a coin to see if it also gets a stop on the lane above.
+- So the lanes get emptier towards the top. Here, only twelve made it to the highest one.
+- Let's find nineteen. We start at the top left. The next stop is twelve. That is not too far, so we ride there.
+- In one step, we passed three and seven. There is nothing after twelve up here, so we go down a lane.
+- The next stop on this lane is twenty five. Too far. Down again.
+- On the lowest lane, the next stop is nineteen. Found it.
+- A new item just finds its place and flips its coins. Nothing has to be rebalanced.
+$ With about log n lanes, and a few steps on each, a search takes logarithmic time on average. The extra lanes only double the links.
+= Ride the express lane as far as you can, then go down.
+
+# bloom-filter
+? How can ten bits remember which numbers you have seen?
+~ A normal set stores every item. With billions of long keys, that does not fit in memory.
+! Don't store the item. Just switch on a few bits that belong to it.
+- Ten bits, all off. Each number will have two bits, computed by two hash functions.
+- Add the number four. Its bits are three and zero. Switch both on.
+- Add nine. Its bits are eight and five.
+- Was five added? Its bits are six and seven. They are off. So no, for certain.
+- Was four added? Bits three and zero are both on. So probably yes.
+- Was three added? Its bits are zero and three. Both are on, but only because of the four. A false alarm.
+- So a no is always true, and a yes needs a second look. With more bits per item, false alarms become rare.
+$ Adding and asking take a few hash values. The size is fixed, about ten bits per item for one percent false alarms.
+= No means no. Yes means maybe.
+
+# count-min-sketch
+? How do you count billions of events, when there is no room for a counter per key?
+~ A dictionary with one counter for each key keeps growing with every new key.
+! Let the keys share counters. But do it twice, in different ways, and believe the smaller one.
+- Two rows with five counters. Each row has its own hash function.
+- The number seven comes in. It adds one in the first row, and one in the second row.
+- Then a three. It uses two other counters.
+- Seven again. Its two counters go up to two.
+- Now twelve. In the first row, it shares a counter with seven. In the second row, it does not.
+- And one more seven.
+- How often did we see seven? The rows say four and three. The smaller one is right. Sharing can only make a counter too high.
+$ Every event costs a few steps, and the table never grows, no matter how many keys there are.
+= Share the counters, and trust the smallest.
+
+# morris-traversal
+? How do you walk through a tree and find your way back, without remembering anything?
+~ Recursion remembers the way back for you. But on a very deep tree, that takes a lot of memory.
+! The tree has empty pointers. Borrow one, and use it as a signpost.
+- We are at four, and we want to go left first. How will we get back here?
+- The last node on the left side is three. Its right pointer is empty. So we let it point back to four.
+- Now go left, to two. The same again. One gets a signpost back to two.
+- One has nothing on its left. So we visit it. Then we follow the signpost, back to two.
+- The signpost was there already, so the left side is finished. Remove it, visit two, and go right.
+- Visit three, and follow its signpost to four. Remove it, and visit four.
+- Last, the right side. Six. Everything is in order, and the tree is exactly as before.
+$ Every edge is walked only a few times, so this is linear time. And we remember just two nodes.
+= Before you go left, leave a signpost for the way back.
+
+# avl-tree
+? What happens to a search tree when the keys arrive already sorted?
+~ It becomes one long chain. And searching a chain is no better than searching a list.
+! Watch the height of both sides. When one side is two levels higher, turn the tree at that spot.
+- Insert one, then two. Two is bigger, so it hangs on the right. That is still fine.
+- Three goes to the right again. Now the right side of one is two levels high, and the left side is empty.
+- So we rotate. Two moves up, and one comes down on its left. The order is still right.
+- Four and five arrive. Now three has the same problem.
+- Rotate at three. Four moves up.
+- Six arrives. Below the root, the left side has one level, and the right side has three.
+- Rotate at the root. Four is the new top. The three was between two and four, so it moves over to two.
+- Six keys in sorted order, and still only three levels.
+$ The height always stays near log n. So searching and inserting take logarithmic time, guaranteed.
+= Two levels of difference? Rotate.
+
+# red-black-tree
+? How do the sorted maps in Java and C plus plus stay balanced?
+~ A plain search tree can turn into a chain. And very strict balance means a lot of repair work.
+! Paint every node red or black. No red below red, and the same number of blacks on every path.
+- The first key is one. The root is always black.
+- New keys are red. Two goes to the right of one. A red node below a black one is allowed.
+- Three goes below two, and it is red as well. Red below red breaks the rule.
+- Take the three keys, and let the middle one be the top. One and three become its black children.
+- Two is the root now, so we paint it black. Both rules hold again.
+- Four arrives, red, below the black three. Fine. Then five arrives below four. Red below red again.
+- The same repair, one level lower. Four goes up and is red. Three and five are black.
+- Every path from the top passes two black nodes. That is why no path can be more than twice as long as another.
+$ The height is at most two times log n. So searching and inserting take logarithmic time, with little repair work.
+= Never red below red, and the same number of blacks everywhere.
+
+# treap
+? Can chance keep a tree in balance, with almost no code?
+~ Keys in sorted order turn a plain search tree into a chain. Keys in random order don't.
+! So give every key a random priority. The higher priority goes further up.
+- Key one gets the priority forty. It is alone, so it is the root.
+- Key two goes to the right. But its priority is seventy, which is higher than forty.
+- So it rotates up. Two is the root now, and one is its left child.
+- Key three has priority twenty. It goes to the right, and stays at the bottom.
+- Key four lands below three. Its priority is ninety, the highest of all.
+- It rotates past three.
+- And then past two. Now it is the root.
+- From left to right, the keys are sorted. From top to bottom, the priorities fall. Both orders at once.
+$ With random priorities, the depth is about log n on average. So every operation is fast, with very little code.
+= Sorted by key, stacked by luck.
+
+# splay-tree
+? What if a tree could learn which keys you use most?
+~ This tree is a chain. Reaching the one at the bottom takes five steps, every single time.
+! Whatever you touch, move it to the top. And on the way, fold the path together.
+- We look for one. It is all the way down.
+- One, two and three are in a straight line. So we rotate twice. One rises two levels, and the line below it turns around.
+- Now one, four and five are in a line. Again two rotations, first at five, then at four.
+- One is the root now. And look at the others. The chain was five levels deep. Now it is only four.
+- If we ask for one again, it is right there. Its neighbours came closer as well.
+$ A single access can be slow. But averaged over many, each one costs about log n steps. And no extra data is stored in the nodes.
+= Use it, and it moves to the top.
+
+# b-tree
+? How does a database find one row among a billion, with only a few disk reads?
+~ A binary tree would have about thirty levels. That is thirty slow reads for every search.
+! Make the nodes wide. When one gets too full, split it, and send the middle key up.
+- In our small tree, a node can hold two keys. Ten and twenty fit into the first one.
+- Thirty is one too many.
+- So the node splits. The middle key, twenty, moves up. Ten and thirty hang below it.
+- Forty joins thirty in the same leaf. Fifty would be too much there.
+- Split again. Forty goes up, and joins twenty. Now the root has two keys and three children.
+- Sixty fits next to fifty. Seventy does not. So sixty goes up, and now the root is too full.
+- The root splits too, and forty becomes the new root. The tree grows at the top, so all leaves stay on the same level.
+$ Real nodes hold hundreds of keys. So a billion keys need only four or five levels, and just as many reads.
+= Wide nodes, split in the middle, grow at the top.
+
+# lazy-segment-tree
+? How do you add five to a million items, without touching a million items?
+~ Changing every item in the range takes as long as the range is.
+! Be lazy. Fix the total of the whole block, and leave a note for later.
+- The leaves are our list, one, two, three, four. Every node above holds the sum of its part.
+- Add five to the first two items. One node covers exactly these two.
+- Its sum grows by five, two times. Three becomes thirteen. And we leave a note. Five more for everyone below.
+- The root becomes twenty. The two leaves are still old, and that is all right. Nobody has asked for them.
+- Now a question. The sum of items one and two. We have to look below the note.
+- So the note moves down first. The leaves become six and seven.
+- Seven plus three is ten. Every number we read was correct.
+$ Changing a range and asking about a range both take about log n steps.
+= Update the block, leave a note, and pass it on only when someone looks below.
+
+# persistent-segment-tree
+? Can you change an array, and still ask questions about how it was before?
+~ Saving a full copy after every change takes a lot of time and memory.
+! A change only touches one path in the tree. So copy that path, and share everything else.
+- Here is a tree of sums over four numbers. One, two, four and eight. The root is fifteen.
+- We want to change the eight to a six. But the old tree must stay as it is.
+- So we make a new leaf, six. And a new parent with the sum ten. Its other child is the old four.
+- And a new root, thirteen. On the left, it simply points to the old three.
+- Three new nodes, and four old ones are used by both versions.
+- What is the sum of the last two numbers in the old version? Start at the old root. Twelve.
+- And in the new version? Start at the new root. Ten.
+$ Each change makes only about log n new nodes. And every old version stays ready for questions.
+= Never change a node. Copy the path, share the rest.
+
+# binary-lifting
+? Who is the ancestor five steps above this node? And what if it were five million steps?
+~ Going up one parent at a time takes as many steps as the distance.
+! Prepare jumps of one, two, four and eight steps. Every distance is a sum of those.
+- Node six is at the bottom of this tree. Zero is the root.
+- Every node knows its parent. That is a jump of one.
+- Two jumps of one make a jump of two. So six knows that it reaches four.
+- And two jumps of two make a jump of four. Six reaches two. We store this for every node.
+- Now the question. Five steps above six. Five is four plus one.
+- First the jump of one. We are at five.
+- Then the jump of four. We land on node one. That is the answer, after only two jumps.
+$ The table takes n log n time and space. After that, every question needs at most log n jumps.
+= Jumps of one, two, four and eight add up to any distance.
+
+# euler-tour
+? What is the sum of this whole subtree? And how do you answer that a million times?
+~ Walking through the subtree again for each question is slow when it is big.
+! Write the nodes down in the order you visit them. Then every subtree is one solid block.
+- Walk through the tree, depth first. Seven is the first one on our list.
+- Then the left side. Two, one, three. Each node notes its position.
+- We leave node two. Everything from position one to three belongs to it.
+- Then the right side. Five and four, at positions four and five.
+- Now the question. The sum below node two is the sum from position one to three. Two, one, three. That is six.
+- And below node five, positions four to five. Five plus four is nine. The tree became a list.
+$ One walk through the tree, linear time. After that, a subtree question is just a range question.
+= In depth first order, every subtree is a range.
+
+# heavy-light
+? What is the sum along the path between two nodes, if you are asked again and again?
+~ Walking along the path each time is slow in a deep tree.
+! Cut the tree into long chains. A path uses only a few of them, and each chain is a range.
+- For every node, find the child with the biggest subtree. At the root, that is node one, with four nodes below and including it.
+- Follow the biggest child all the way down. Zero, one, three, five. That is our first chain.
+- What is left makes chains of its own. Two and six. And four alone.
+- In the array, each chain is one block. So the sum of any piece of a chain is a range question.
+- Now the path from five to six. They are in different chains. The chain of six starts deeper, so we take that one first. Four plus two is six.
+- Jump to the parent of that chain, node zero. Now both ends are in the same chain. Three, one, one and nine. That is fourteen.
+- The sum of the whole path is twenty, from only two pieces.
+$ Each time you leave a chain, the subtree at least doubles. So a path has at most log n pieces.
+= Follow the biggest child. Few chains, and each chain is a range.
+
+# centroid-decomposition
+? How do you look at all paths in a tree, without checking every pair of nodes?
+~ Seven nodes have twenty one pairs. A million nodes have half a trillion.
+! Take the node in the middle. Handle every path through it. Then remove it, and only small parts are left.
+- This tree is one long line. The middle node is three. It leaves three nodes on each side.
+- Look at all paths that go through three. We only need the distances to it. One, two, three on the left, and the same on the right.
+- Now remove it. No other path can cross from left to right.
+- Each half gets its own middle. One on the left, five on the right.
+- Remove them too. Only single nodes are left. Those are the last level.
+- Seven nodes, three levels. With a million nodes, it would be only about twenty.
+$ The parts halve every time, so there are about log n levels. Each level walks over the tree once. That is n log n.
+= Solve everything through the middle, remove it, and repeat.
+
+# cartesian-tree
+? Can one tree tell you the smallest item of every range?
+~ You could search for the smallest item, split there, and search again on both sides. That can take n squared.
+! Read the list once. A new item can only change the right edge of the tree.
+- The list is five, two, six, one, four. We start with the five.
+- Two is smaller, so it goes above. The five stands on its left in the list, so it becomes the left child.
+- Six is bigger than two. It becomes the right child.
+- Now one. It is smaller than six, and smaller than two. Both leave the right edge.
+- So one is the new root. Everything before it hangs on its left.
+- Four is bigger than one, so it goes to the right.
+- From left to right, we still read the list. And the smallest item of any range is where its two ends meet.
+$ Every item enters the edge once and leaves it at most once. So the whole tree takes linear time.
+= The smallest on top, and a stack for the right edge.
+
+# floyd-warshall
+? How far is it from every city to every other city?
+~ Starting a new search from each city works. But with negative roads, it gets really slow.
+! Begin with the direct roads only. Then allow one more city as a stop, again and again.
+- This table shows the direct roads. From zero to one costs three. A dot means there is no road yet.
+- Now we may stop in city zero. From three to zero is four, plus three to city one. A new route for seven.
+- City one is allowed as well. Zero to one, and one to two. Three plus two is five.
+- And three to two becomes seven plus two. Nine.
+- With city two, the direct road from zero to three is no longer the best. Five plus one is six, not nine.
+- Last, city three opens the way back to zero. Now every city can reach every other one.
+$ Three loops over all cities. That is n cubed time, and one table of n squared. Good for a few hundred cities.
+= Allow one more stop at a time, and keep what gets shorter.
+
+# zero-one-bfs
+? You can walk for free, but breaking a wall costs one. What is the cheapest way through?
+~ Normal breadth first search counts every step the same. That gives the wrong answer here.
+! Use a queue with two open ends. Free steps go to the front, steps that cost one go to the back.
+- We start at the top left, and want to go to the bottom right. A one is a wall.
+- Both neighbours are walls. They cost one, so they go to the back of the queue.
+- Take the first one. We broke one wall. From here, two free cells. Those go to the front.
+- The front is always the cheapest. We go to the cell in the middle. To the right it is free again. Below is another wall, so that goes to the back.
+- One more free step to the right. And below it is the target.
+- The target comes out of the queue. One broken wall is the best we can do.
+$ Every edge is looked at only a few times, and there is no heap. That is linear time.
+= Only zeros and ones? Free to the front, one to the back.
+
+# a-star
+? You want to get to the goal. Why would you search in the wrong direction as well?
+~ Dijkstra does exactly that. It spreads out evenly, like water, until it happens to touch the goal.
+! Add an estimate. The steps you have taken, plus the steps that are left if nothing is in the way.
+- S is the start, G is the goal, and the hashes are walls. From the start, the goal is five steps away if we ignore the walls.
+- Both neighbours have one step taken, and four left. Together five. So both still look perfect.
+- Take the one on the right. The next one to the right has the sum five again. We keep going.
+- Along the top, past the wall. Still five.
+- Then down on the right side.
+- And we are there, with five steps. We never went into the bottom left corner. Dijkstra would have looked there too.
+$ In the worst case, it does the same work as Dijkstra. With a good estimate, it visits only a small part of the map.
+= Steps taken plus steps left. And never estimate too high.
+
+# bidirectional-search
+? You know where you start, and you know where you want to go. Why search from one side only?
+~ A search grows in every direction. Each step can multiply the number of nodes by ten.
+! Start a second search at the goal. They only have to meet in the middle.
+- We want to go from zero to seven. One search starts at each end.
+- The left one grows first. It reaches one and two.
+- Now the right side is smaller, just one node. So that one grows. It reaches six.
+- It is still smaller. Next is five.
+- And then three and four.
+- Now the left side again. One step from node one, and there is three. The searches meet. Five steps.
+- That is the shortest path. Each side had to cover only a part of the way.
+$ With b neighbours per node and distance d, each side needs about b to the power of half d. That can be thousands instead of millions.
+= Know both ends? Search from both ends, and grow the smaller side.
+
+# dag-shortest-path
+? Some roads give you money back. Can you still find the cheapest route in a single pass?
+~ Dijkstra can not handle negative roads. Bellman-Ford can, but it looks at every road again and again.
+! If there are no circles, line up the nodes so that every road points forward. Then go through them once.
+- No circles here. In the order zero, one, two, three, four, every arrow points forward. Zero costs nothing.
+- From zero, we reach one for two, and two for four.
+- Next is one. No other arrow can still reach it, so its two is final. Through one, node two costs only one. That is better than four.
+- Now two, with a final cost of one. Three improves from seven to four. Four costs seven for now.
+- Then three. The last road gives two back. Four minus two is two.
+- Done after one pass. The cheapest route goes through every node, and costs two.
+$ Every node and every road is used once. That is linear time, even with negative roads.
+= No circles? Go through the nodes in order, once.
+
+# johnson
+? Dijkstra is fast, but negative roads break it. Can we make them positive, without changing the best route?
+~ Adding the same number to every road does not work. It punishes routes with many roads.
+! Give every node a height. Going down pays for the negative roads.
+- Two of these roads are negative. We want the distances between all nodes.
+- First, one run of Bellman-Ford gives each node a height. Zero, minus two, minus three, minus one.
+- Each road gets a new cost. The old cost, plus the height at its start, minus the height at its end.
+- Do that for all roads. Zero, zero, seven, zero and three. Nothing is negative any more.
+- Along a route, the heights in the middle cancel out. So the best route is still the best one.
+- Now Dijkstra works. From zero to three it finds the cost zero.
+- Take the heights back out. Zero, minus one, minus zero. The true cost is minus one. Repeat this from every node.
+$ One Bellman-Ford, and then one Dijkstra from each node. For large graphs with few roads, that is much faster than n cubed.
+= Shift with heights. The best route does not notice.
+
+# cycle-detection
+? Task one waits for task two, and somewhere down the line, someone waits for task one. How do you find that?
+~ Marking the places you have seen is not enough. Reaching the same task in two ways is perfectly fine.
+! Use three colours. Not visited, still open, and finished. Only an open one can close a circle.
+- Start at zero. It is open now, so it is on our path.
+- Go to five. It has no arrows out, so it is finished right away.
+- Then to one. It also points to five. But five is finished, so that is harmless. Just a second way to get there.
+- On to two, three and four. All of them are open.
+- Four points to two. And two is still open. We have come back to our own path.
+- That is the circle. Two, three, four, and back to two. The part of the path before it does not belong to it.
+$ Each node is opened and closed once, and each arrow is followed once. That is linear time.
+= Seen before is fine. Still open is a circle.
+
+# bipartite-check
+? Can you split these people into two teams, so that no two rivals are together?
+~ With thirty people, there are more than a billion ways to split them.
+! Put one person in a team, and everything else is forced. Rivals always go to the other team.
+- Every line is a rivalry. Put person zero into team A.
+- Its rivals are one and three. They have to go into team B.
+- One has the rival two. So two goes into team A.
+- Three is a rival of two as well. B against A. No conflict.
+- Last, four goes into team B. Everyone is placed, and the split works.
+- But what if one and three were rivals too? Both are in team B, and nobody had a choice. Then it is impossible.
+- The reason is the triangle zero, one, three. A circle with an odd number of lines can never be split.
+$ Each person and each rivalry is looked at once or twice. That is linear time.
+= Colour one, and the rest follows. The same colour next to each other means no.
+
+# strongly-connected
+? In which parts of this network can everybody get to everybody else, and back?
+~ You could start a search from every node, and compare what each one reaches.
+! One search is enough, if every node remembers the oldest node it can get back to.
+- Visit zero, one and two. They get the numbers zero, one, two, and go onto a stack.
+- Two has an arrow back to zero, which is still on the stack. So the oldest it can reach is zero.
+- One can go through two. So one reaches zero as well.
+- One also leads to three, and then four. Four points back to three.
+- Three can not reach anything older than itself. So it is the first of its group. Take everything down to three off the stack.
+- Back at zero. It can not get further back either. Zero, one and two are the second group.
+- From the first group you can get to the second one, but never back.
+$ One search over all nodes and arrows. That is linear time.
+= If the oldest you can reach is yourself, your group is complete.
+
+# bridges
+? Which single cable would split this network in two, if it broke?
+~ You could remove each cable, one after the other, and test the network every time.
+! A cable is critical when there is no other way around it. One search can see that.
+- Visit the nodes and number them. Zero, one, two.
+- Two has a line back to zero. So two can get to zero without going through one. And one can use that way too.
+- From one, we go to three, four and five.
+- Five has a line back to three. So four and five can get back to three, but no further.
+- Now look at the line between one and three. The best that three can reach is three itself. That comes after one.
+- So this line is a bridge. All the others lie on a circle, so there is always a second way.
+$ One search over the whole network, so linear time.
+= If nothing below can get past you, the line to you is a bridge.
+
+# euler-path
+? Can you draw this figure without lifting the pen, and without drawing a line twice?
+~ Trying the lines in every order takes forever. Ten lines already have more than three million orders.
+! Just walk until you get stuck. Then go back, and add the loops you have missed.
+- Every corner has an even number of lines, so a round trip exists. We start at one.
+- One to zero, to two, and back to one. Now we are stuck. All lines at one are used.
+- So one is finished. We write it down, and go back. Two has no line left either.
+- Then we are at zero. Here are two lines that we have not used.
+- Walk that loop. Three, four, and back to zero. Stuck again.
+- Now everything is used. Go back to the start, and write down every node on the way.
+- Read the list backwards. One, zero, three, four, zero, two, one. The missing loop is right in the middle.
+$ Every line is walked once, and left behind once. That is linear time.
+= Stuck means finished. Write it down on the way back.
+
+# two-sat
+? Two switches, three rules. Is there a setting that keeps every rule?
+~ Two switches are easy. But fifty switches have more settings than you could ever try.
+! Turn every rule into arrows. If one side is false, the other side must be true.
+- Rule one. x or y must be true. So if x is false, y must be true. And if y is false, x must be true. Two arrows.
+- Rule two. Not x, or y. If x is true, y must be true. If y is false, x must be false.
+- Rule three. Not both of them. If x is true, y is false. If y is true, x is false.
+- Now look for circles. x leads to not y, and back to x. So those two always go together.
+- On the other side, y and not x go together as well.
+- x and not x are in different groups. So there is a solution. If they were together, x would have to be true and false.
+- The arrows go from group one to group two. Choose the group at the end. y is true, and x is false. All three rules hold.
+$ Two nodes for each switch, two arrows for each rule, and one search. That is linear time.
+= Or means two arrows. A choice and its opposite in one circle means no.
+
+# max-flow
+? How much water can get from the left to the right, if every pipe has a limit?
+~ You could fill one path after another. But a bad first choice can block everything that follows.
+! Allow yourself to change your mind. Flow that you have sent can be sent back.
+- Zero is the source, three is the sink. Every pipe can carry one unit.
+- Our first path goes zero, one, two, three. One unit gets through. Three pipes are full.
+- Now a second unit goes from zero to two. But the pipe from two to three is full. It looks like the end.
+- But two is getting a unit from one. We can refuse that unit, and send it back to one.
+- From one, it takes the free pipe to three. The second unit gets through.
+- The pipe in the middle is empty again. That first choice was simply corrected.
+- Both pipes at the source are full now, so there is no other path. Two units is the maximum.
+$ Each path costs one search, and adds at least one unit. For large capacities, use the shortest path each time.
+= Find a path with room, fill it, and let later paths send flow back.
+
+# min-cut
+? What is the cheapest way to cut the left side off from the right side?
+~ With n nodes in between, there are two to the n ways to choose the sides.
+! Everything that flows has to pass the cut. So the largest flow tells you the cheapest cut.
+- The numbers say how much each pipe can carry, and also what it costs to cut it.
+- First, fill the network. Two units along the top, and three along the bottom.
+- One more unit fits through the middle. The maximum is six.
+- Now start at the source again, and use only pipes that still have room. We get to one.
+- From there, every pipe is full. So zero and one are the left side. Two and three are the right side.
+- The pipes from left to right are the cut. Three plus two plus one. That is six, exactly the flow.
+- The last pipe on the right is full as well. But it is not in the cut, because both of its ends are on the same side.
+$ It costs as much as the maximum flow, plus one more search.
+= Largest flow equals cheapest cut. Look where you can no longer get through.
+
+# bipartite-matching
+? Three people, three jobs. Can everyone get a job they are able to do?
+~ If everybody grabs the first free job, someone may be left without one. Trying all combinations takes too long.
+! If your job is taken, ask the owner to move. Maybe there is another job for them.
+- The lines show who can do which job. Person [A] can do jobs one and two. B can only do job one.
+- Person [A] comes first, and takes job one.
+- B needs job one as well. It is taken. So we ask [A]. Can you do something else?
+- Yes. Job two is free. [A] moves there.
+- Now B gets job one. Two pairs.
+- C asks for job two. [A] would have to move, but job one belongs to B, and B has no other choice. So no.
+- But C can also do job three, and it is free. Everyone has a job.
+$ One search for each person, and each search looks at every line once at most.
+= Taken? Ask the owner to move.
+
+# min-cost-flow
+? You have to send three boxes from left to right. Every road has a price, and a limit. What is the cheapest way?
+~ The cheapest road alone can not carry everything. And trying every split takes far too long.
+! Send one box at a time, always along the cheapest path that still has room.
+- The labels show the price for each box. The first and the last road can carry two boxes. The others only one.
+- The cheapest path goes through one and two. One plus one plus one is three.
+- Now the road in the middle is full.
+- The next cheapest path costs five plus one. The second box makes the total nine.
+- Two more roads are full. One path is left.
+- It costs one plus six. Three boxes, for a total of sixteen.
+- Three, six, seven. Each box costs at least as much as the one before. And if an old choice was bad, a later path can undo it and get the money back.
+$ Every path costs one search that allows negative prices. That is repeated until everything is sent.
+= Always the cheapest path with room. And going back returns the money.
+
+# hungarian
+? Three workers, three jobs, and a price for every pair. Who does what, for the lowest total?
+~ Three workers have six possibilities. Twenty workers have more than two quintillion.
+! If you take the same amount from a whole row, the best plan does not change. So make zeros, and use only those.
+- Each row is a worker, each column is a job. We need one number from every row and every column.
+- Take the smallest number out of each row. One, zero and two. Whatever plan we pick, it gets cheaper by exactly three.
+- The first column has no zero yet. Take one out of it.
+- Now try to use only zeros. The first two workers both need the job in the middle. Not enough zeros.
+- So we shift. The smallest number outside is one. Take it from the first two rows, and give it back to the middle column.
+- A new zero for the second worker. Now everyone gets a zero of their own.
+- Look at the real prices. One plus two plus two is five. Exactly what we took out, so nothing can be cheaper.
+$ This takes n cubed time. A few hundred workers are no problem.
+= Shift rows and columns until the zeros are enough.
+
+# knapsack-bounded
+? You have three of one item, and one of another. What is the best way to fill the bag?
+~ You could treat every copy as its own item. But what if there are a million copies?
+! Pack the copies into bundles of one, two, four, and so on. A few bundles can make any number.
+- The bag holds seven kilos. The first item weighs two, is worth three, and we have three of them.
+- The first bundle is one copy. Two kilos, worth three. Wherever it fits, the value is three.
+- The second bundle holds two copies. Four kilos, worth six. At seven kilos, we add it to the best of three kilos. That is nine.
+- One and two copies make zero, one, two or three. So two bundles cover all three copies.
+- The other item weighs three, is worth five, and there is only one. At seven kilos, we look at the best for four. Six plus five is eleven.
+- Eleven is the best. Two copies of the first item, and one of the second.
+$ A million copies become only twenty bundles. Each bundle walks over the table once.
+= One, two, four, and the rest. Then it is a normal knapsack.
+
+# dp-palindromes
+? Which letters do you have to remove, so that the word reads the same from both sides?
+~ Every letter can stay or go. Thirty letters already give a billion combinations.
+! Look at the two ends. If they are equal, keep both, and solve what is inside.
+- The word is [a] b b c [a]. The row is the first letter of a part, the column is the last one. A single letter is always fine. Length one.
+- Now parts with two letters. Here both are b. They are equal, so that is two.
+- With three letters, [a] b b. The ends are different. One of them has to go. The best that is left is two.
+- The same with four letters. We only take over the better one.
+- And now the whole word. Both ends are [a]. So we keep them, and add what is inside. Two plus two is four.
+- Four letters can stay. [a], b, b, [a]. Only the c has to go.
+$ Every part of the word is solved once. That is n squared time.
+= Equal ends count two, and the inside does the rest.
+
+# dp-tree
+? You may pick any nodes in this tree, but never two neighbours. What is the highest sum?
+~ Every node can be in or out. With thirty nodes, that is a billion combinations.
+! Let every node report two numbers to its parent. The best with me, and the best without me.
+- Start at the bottom. The left leaf is three. With it, the sum is three. Without it, zero.
+- The other leaf is one. In is one, out is zero.
+- Now the two. If we take it, its child must stay out. That is two. If we don't, the child may count. Three.
+- The three on the right. In is three, because its child stays out. Out is one.
+- The root is three. With it, both children are out. Three plus three plus one is seven.
+- Without the root, each child takes its better number. Three plus three is six.
+- Seven is better. We take the root, and the two leaves.
+$ Every node is solved once, from the bottom to the top. Linear time.
+= Report the best with me, and the best without me.
+
+# dp-rerooting
+? How far is every node from all the others? And can you answer that for all nodes at once?
+~ Adding up the distances for one node is easy. Doing it again for each node takes n squared.
+! Solve it for one node. Then take one step, and look at what changes.
+- We start at node zero. Two nodes are one step away, and three nodes are two steps away. That adds up to eight.
+- We also count how many nodes hang below each one. Below two, there are four, if we count two itself.
+- Now we step from zero to two. These four nodes are one step closer. Eight minus four.
+- The other two are one step further away. Plus two. So node two gets six.
+- The step from zero to one. Only one node is closer, five are further. Eight minus one plus five is twelve.
+- From two to its children, it is the same. Six minus one plus five is ten.
+- Every node has its answer. Node two is the most central one, with six.
+$ One pass up, one pass down. Linear time, for all the nodes together.
+= Take one step. My side comes closer, the rest moves away.
+
+# dp-bitmask
+? What is the shortest trip that visits every city once, and comes back home?
+~ Fifteen cities have more than a trillion possible orders.
+! Forget the order. Only remember which cities you have seen, and where you are now.
+- We start in city zero. The first rows are trips to one city. To one costs one, to two costs five, to three costs four.
+- Now two cities. For one and two, ending in two, we come from one. One plus two is three.
+- Each pair of cities gets two numbers. One for each city where the trip can end.
+- All three cities, ending in three. We come from the row with one and two. Seven plus six, or three plus three. Six is better.
+- The same for the other two ends.
+- Last, the way home. Nine plus one, ten plus five, or six plus four. The shortest trip is ten.
+$ Two to the n sets, times n squared. That works for up to about twenty cities.
+= Remember the set and the place, not the order.
+
+# dp-digit
+? How many numbers up to three hundred and twenty five do not contain a four?
+~ You could test each one. But not if the limit has eighteen digits.
+! Choose the digits from left to right. Once you are below the limit, all the other digits are free.
+- The limit is three, two, five. We choose the first digit.
+- It can be zero, one or two. Then we are below the limit, and the other two digits are free.
+- Free means nine choices each, because four is not allowed. Three times nine times nine is two hundred and forty three.
+- Or the first digit is three. Then the second may be zero or one, and the last is free. Two times nine is eighteen more.
+- Or it starts with three, two. Then the last digit can be zero, one, two or three. Four more.
+- And the limit itself has no four either. That makes two hundred and sixty six.
+$ The work grows with the number of digits, not with the size of the number.
+= Follow the limit, or fall below it. Below it, everything is free.
+
+# dp-probability
+? You roll two dice. How likely is a total of four?
+~ You can write down every combination. With ten normal dice, there are sixty million.
+! Many combinations have the same total. So only remember how likely each total is.
+- Our dice have three sides. Before the first roll, the total is zero, for sure.
+- The first roll gives one, two or three. Each gets a third.
+- Now the second roll. How can we get to four? From one, two or three.
+- Each of these has a third, times a third for the right side. That is one ninth, three times. Three ninths.
+- For a total of two, there is only one way. One and one. So just one ninth.
+- The chance for four is one third. And all the chances together still make one.
+$ Number of steps, times number of totals, times sides. No list of all combinations.
+= Pass every chance on, and add what meets in the same place.
+
+# dp-game
+? You may take a number from the left or the right end. Then I may. Who wins, if nobody makes a mistake?
+~ Taking the bigger number looks right. But then the nine is open, and I take it.
+! Count how far the player on turn will be ahead. After your move, that player is your opponent.
+- The row is three, nine, one, two. If only one number is left, you get it. That is your lead.
+- With three and nine left, take the nine. I get the three. You are six ahead.
+- Three, nine and one. Take the three, and I am eight ahead in the rest. Take the one, and I am six ahead. Both are bad. Minus five.
+- Nine, one and two. Take the nine, and I am only one ahead in the rest. That gives eight.
+- Now the whole row. If you take the three, I am eight ahead. Three minus eight is minus five.
+- But if you take the two, I get the row that is bad for whoever is on turn. Two minus minus five is seven.
+- So you win by seven points. By taking the small number first.
+$ Every part of the row is solved once. That is n squared time.
+= What I take, minus what you gain from the rest.
+
+# dp-subset-sums
+? Eight sets, and each one has a value. What is the sum over all the subsets of each set?
+~ Going through all subsets of all sets takes three to the n steps.
+! Take one item at a time. With it, or without it. Like a prefix sum for every bit.
+- The labels are sets. Zero one one means that the first two items are in. Each set has its own value.
+- Round one is for the last bit. Every set that has it adds the value of the same set without it. Two plus one is three.
+- The last set gets one plus two. Three.
+- Round two, for the middle bit. This set adds the one at zero zero one. Three plus three is six. That is already all four of its subsets.
+- Round three, for the first bit. The full set has four, and adds six.
+- Ten is the sum of all eight values. And every other set has its own sum as well.
+$ One round for each item, over all the sets. Two to the n, times n.
+= One bit at a time, with it and without it.
+
+# convex-hull-trick
+? Four lines. Which one is the lowest at this place? And what if there are a million lines?
+~ Comparing all of them for every question takes far too long.
+! Many lines are never the lowest, at any place. Throw them out, and keep the rest in order.
+- Line [A] is flat. Line B falls. It crosses [A] at ten, and it is lower from there on.
+- Then line C arrives. It falls faster, and crosses [A] already at eight.
+- So B is never the lowest any more. Before eight it is [A], after eight it is C. We remove B.
+- Line D falls even faster. It passes C at twelve. Everyone else still has a place where they are the lowest.
+- Now the questions. At four, [A] is the lowest. Fourteen.
+- At ten, we move on to C. Its value is ten.
+- At thirteen, on to D. The value is two. We only ever move forward through the lines.
+$ Every line is added once and removed at most once. With sorted questions, that is linear time.
+= Keep only the lines that win somewhere, and walk along them.
+
+# dp-divide-conquer
+? Cut a list into groups, as cheaply as possible. Do you really have to try every cut, for every end?
+~ For each end, you would test all the places for the last cut. That is n squared, for every group.
+! When the end moves right, the best cut never moves left. So solve the middle first.
+- The list is one, three, two, four, one, two. A group costs its sum, squared. The first row is everything in one group.
+- Now two groups. We start in the middle, with the first four numbers. The cut can be after one, two or three.
+- After two is the best. Sixteen plus six squared is fifty two.
+- So everything to the left only needs cuts up to two. For the first three numbers, that leaves two tries.
+- And everything to the right only needs cuts from two on. With five numbers, the best cut is after three. Sixty one.
+- For the last one, we start at three. Thirty six plus seven squared is eighty five.
+- Look at the last row. One, two, two, three, three. The cut only moves to the right.
+$ For each group, n log n instead of n squared.
+= Solve the middle, and its cut is the border for both sides.
+
+# dp-knuth
+? You merge neighbouring piles until one is left. Which order is the cheapest?
+~ The usual table tries every split of every part. That is n cubed.
+! Remember where the best split was. A longer part has its best split between those of the two shorter ones.
+- The piles are four, one, two, three and one. A merge costs the size of the new pile. A single pile costs nothing.
+- Two neighbours can only be merged in one way. Four and one cost five.
+- One, two and three. It is best to merge the one and the two first. Three plus six is nine. The split is behind the two.
+- Two, three and one. Here the best split is also behind the two.
+- Now the last four piles together. Both shorter parts were split behind the two. So this one is as well. One try instead of three.
+- And all five. We only try the splits up to the two, not the last one. The best total is twenty five.
+$ The tries for all parts of one length add up to about two n. So the total is n squared, not n cubed.
+= The best split lies between the splits of your two smaller neighbours.
+
+# meet-in-the-middle
+? Which of these numbers add up to thirty four? And what if there are forty numbers?
+~ Forty numbers have a trillion combinations. That takes hours.
+! Cut the list in half. Each half has only a million combinations.
+- Our left half is five and nine. The right half is fourteen and twenty.
+- The left half has four possible sums. Zero, five, nine and fourteen. We write them down.
+- Now the right half. Take nothing from it, and thirty four is missing. That is not on our list.
+- Take fourteen, and twenty is missing. No.
+- Take twenty, and fourteen is missing. That is on the list. Five plus nine plus twenty.
+- Take both. That is thirty four, and zero is missing. Taking nothing on the left gives us zero. The second solution.
+$ Two halves with a million sums each, instead of a trillion. Two to the power of n over two.
+= Split it, list both sides, and look up what is missing.
+
+# branch-and-bound
+? How can you find the best answer, without looking at every possibility?
+~ Each item can go in or stay out. Every new item doubles the work.
+! Before you go down a path, ask what it could give at most. If that is not better, skip it.
+- Three items for a bag of six kilos. [A] is three kilos for twelve, B is two for six, C is four for eight.
+- What is possible at most? [A], B, and a quarter of C. Twelve plus six plus two is twenty. You can't really cut C, but it can never be more than that.
+- So we take [A], and then B. That is eighteen. One kilo is left, and C does not fit. Our best so far.
+- Now [A] without B. At most twelve, plus three quarters of C. That is eighteen. Not better than what we have. Skip it.
+- And without [A]? B and C together are only fourteen. Skip that too.
+- Eighteen is the best. We never had to look below those two branches.
+$ In the worst case, it is still exponential. But a good estimate often cuts off almost everything.
+= If the best case is not good enough, don't go there.
+
+# iterative-deepening
+? How do you find the shortest solution, when a queue would not even fit into memory?
+~ Going level by level stores a whole level. Going deep first may run past a short solution.
+! Go deep, but only down to a limit. If you find nothing, raise the limit, and start again.
+- We are looking for the six. The limit is zero, so we may only look at the root.
+- Nothing. Now the limit is one. We start again at the root, and look at two.
+- Then three. We may not go further down. Still no six.
+- Limit two. Again from the start. One, two, four.
+- Then five. We only ever remember the path we are on. Three numbers.
+- On to three, and there is the six. Two steps from the root. It can't be less, or we would have seen it before.
+$ It takes about as long as a search by levels, because the last level is the biggest. But it only stores one path.
+= Deep first, with a limit that grows.
+
+# huffman
+? How can a file get smaller, without losing a single letter?
+~ If every letter takes two bits, eight letters take sixteen. Even if half of them are the same.
+! Give short codes to frequent letters. And start with the two rarest ones.
+- Our text has four times [a], two times b, and c and d once each.
+- The two rarest are c and d. We join them. Together they count two.
+- Now b and the new pair are the smallest. Join them. That makes four.
+- Last, [a] and all the others. One tree is left.
+- Left is a zero, right is a one. So [a] is just zero, and b is one zero.
+- c and d are rare, so they get three bits.
+- Four times one, two times two, and two times three. Fourteen bits instead of sixteen. In real texts, you save much more.
+$ Count the letters once. Then every join takes a few steps in a heap.
+= Join the two rarest, again and again.
+
+# fractional-knapsack
+? You may fill one bag with precious powder. What do you take first?
+~ Trying all the combinations is far too much work. And the most valuable bag may also be the heaviest.
+! Don't look at the price. Look at the price per kilo.
+- Three kinds of powder, and room for fifty kilos.
+- Divide the value by the weight. [A] is worth six per kilo, B five, and C four.
+- [A] has the best price per kilo. We take all of it.
+- Then all of B. One hundred and sixty, and room for twenty kilos.
+- C does not fit completely. So we take twenty kilos of it, for four each. Eighty more.
+- Two hundred and forty. Any other mix would swap a good kilo for a worse one.
+$ Sort once, and then a single pass. n log n.
+= Best price per kilo first, and cut the last one.
+
+# job-scheduling
+? Five jobs, one per day, and each has a deadline. Which ones make you the most money?
+~ Every job can be done or dropped. With forty jobs, that is a trillion plans.
+! Say yes to every job. And when it gets too much, cancel the one that pays the least.
+- The jobs are sorted by deadline. The first one is due on day one, and pays nineteen. We take it.
+- The next one is also due on day one. Two jobs for one day. Cancel the nineteen.
+- Now the deadline is day two. One hundred. Two jobs, two days. That fits.
+- Job four pays twenty seven. Three jobs for two days. The twenty five has to go.
+- The last one has time until day three. It only pays fifteen, but there is a free day.
+- Three jobs, one hundred and forty two in total.
+$ Sort the jobs once, and use a heap. n log n.
+= Take it now, and drop the worst one later.
+
+# euclid
+? What is the largest number that divides forty eight and eighteen?
+~ You could test every number up to eighteen. But not if the numbers have a hundred digits.
+! Divide, and keep only the remainder. The greatest common divisor stays the same.
+- Forty eight divided by eighteen leaves twelve.
+- Now the same with eighteen and twelve. That leaves six.
+- Twelve divided by six leaves nothing. So six is the greatest common divisor.
+- Now we go back up. We want to write six with the two numbers of each row. In the last row, that is easy. Zero times twelve, plus one times six.
+- One row up. Eighteen minus twelve is six.
+- And at the top, minus one times forty eight, plus three times eighteen. That is six as well.
+$ The numbers halve at least every two steps. So even numbers with a hundred digits need only a few hundred steps.
+= Divide, keep the rest, and repeat until nothing is left.
+
+# fast-power
+? What are the last two digits of three to the power of thirteen? And what if it were a billion?
+~ Multiplying by three a billion times takes far too long.
+! Square it. From one to two, to four, to eight. The exponent doubles every time.
+- Three. Squared is nine. Squared again is eighty one. And once more, sixty one. We only keep the last two digits.
+- Thirteen is one plus four plus eight. So we need three of these four numbers.
+- The first one is needed. Our result is three.
+- The second one is not needed. The result stays.
+- Then times eighty one. That is two hundred and forty three. We keep forty three.
+- And times sixty one. The last two digits are twenty three.
+$ One step for each bit of the exponent. A billion needs only thirty.
+= Keep squaring, and multiply where the bit is one.
+
+# modular-inverse
+? On a clock with seven hours, what is four divided by three?
+~ Four thirds is not a whole number. And remainders can't simply be divided.
+! Don't divide by three. Multiply by the number that turns three into one.
+- We multiply three by one, two, three, and so on. And we only keep the remainder after dividing by seven.
+- Three times two is six. Three times three is nine, that leaves two. Then five, one and four.
+- At five, there is a one. Three times five is fifteen, and that leaves one. So five is the inverse of three.
+- Now four divided by three. We calculate four times five. Twenty, and that leaves six.
+- Check it. Six times three is eighteen. That leaves four. It works.
+- For large numbers, we don't try them all. Seven is prime, so three to the power of seven minus two gives the same. Two hundred and forty three leaves five.
+$ With Euclid or with fast powers, it takes only about log m steps.
+= Dividing means multiplying by the inverse.
+
+# chinese-remainder
+? Which number leaves two after dividing by three, three after dividing by five, and two after dividing by seven?
+~ You can try all the numbers. But with bigger divisors, there are too many.
+! Solve one condition at a time, and only take steps that don't break the ones before.
+- The first condition. Two divided by three leaves two. So we start with two.
+- But divided by five, it leaves two and not three. We may add three, because that does not change the first remainder.
+- Five leaves zero. Eight leaves three. That fits.
+- Now we take steps of fifteen. Three times five. They change neither of the two remainders.
+- Eight divided by seven leaves one. We need two. So take one step, to twenty three.
+- Twenty three divided by seven leaves two. All three conditions hold.
+- The next solution is one hundred and five further. That is three times five times seven.
+$ We don't have to try the steps. One modular inverse tells us how many we need.
+= Step by the product of what already fits.
+
+# miller-rabin
+? Is this number prime? What if it has eighteen digits?
+~ Testing all possible divisors would take a billion steps.
+! Look at powers. When you square your way up to one, a prime only allows one way in. Through minus one.
+- Let's test five hundred and sixty one. For a prime, two to the power of five hundred and sixty must leave a one.
+- And it does. So is it prime? No. This number is a famous liar.
+- So we look at the way there. Five hundred and sixty is thirty five, doubled four times. Two to the thirty five leaves two hundred and sixty three.
+- Square it. One hundred and sixty six. Again. Sixty seven.
+- And sixty seven squared leaves one.
+- For a prime, only one and minus one have the square one. Minus one would be five hundred and sixty here. But we came from sixty seven.
+- So it can't be a prime. It is three times eleven times seventeen.
+$ About log n multiplications for each base. Twelve bases are enough for numbers with more than twenty digits.
+= Only one and minus one may lead to one.
+
+# pollard-rho
+? Which numbers divide eight thousand and fifty one?
+~ You could try three, five, seven, and so on. With eighteen digits, that takes a billion tries.
+! Send two walkers through a chain of numbers. One of them is twice as fast. When they meet inside a hidden circle, the factor shows up.
+- The rule for a step is to square the number, add one, and keep the remainder. We start at two.
+- The slow one goes to five. The fast one takes two steps, to twenty six. The difference is twenty one. No common divisor.
+- Next round. Slow is at twenty six, fast is far ahead. Still nothing.
+- Third round. The difference is one hundred and ninety four.
+- And now there is a common divisor. Ninety seven.
+- Ninety seven times eighty three is our number. Seen through ninety seven, the two walkers stood on the same spot.
+$ It takes about as many steps as the square root of the factor. For eighteen digits, tens of thousands instead of a billion.
+= Two walkers, one difference, one common divisor.
+
+# counting-mod
+? In how many ways can you pick two of five things? And what if it is a thousand out of a million?
+~ The real number has thousands of digits. And the formula contains a division.
+! Calculate with remainders. Prepare the factorials, and also the numbers that undo them.
+- We calculate modulo seven. The factorials are one, one, two, six. Four factorial is twenty four, that leaves three. And five factorial leaves one.
+- Now the second row. It holds the number that turns each factorial back into one. For the last one, that is one.
+- Then we go backwards. One times five is five. Check it. Three times five is fifteen, and that leaves one.
+- Five times four is twenty. That leaves six. And so on, down to zero.
+- Now two out of five. Five factorial, times the inverse of two factorial, times the inverse of three factorial.
+- One times four times six is twenty four. That leaves three. The real answer is ten, and ten leaves three as well.
+$ One pass to prepare, and then only two multiplications for each question.
+= Factorials up, inverses down, then just multiply.
+
+# inclusion-exclusion
+? How many numbers up to thirty can be divided by two, three or five?
+~ You can test all thirty. But not a billion billion.
+! Count each one alone. Then take away what you have counted twice.
+- Fifteen numbers can be divided by two. Ten by three, and six by five. That adds up to thirty one. More than there are numbers.
+- Six, for example, can be divided by two and by three. So we have counted it twice.
+- The same for two and five, and for three and five. We subtract all the pairs. Twenty one is left.
+- But what about thirty? It can be divided by all three. We added it three times, and subtracted it three times. Now it is missing.
+- So we add it again. Twenty two.
+- Singles plus, pairs minus, triples plus. With four conditions, the next one would be minus again.
+$ It depends only on the number of conditions. Two to the k groups, no matter how big the numbers are.
+= Add the singles, subtract the pairs, add the triples.
+
+# catalan
+? In how many ways can you write four pairs of brackets, so that they all fit together?
+~ You can list them all. For twenty pairs, there are more than six billion.
+! Look at the first bracket, and find its partner. It cuts the problem into two smaller ones.
+- With no pairs, there is exactly one way. Write nothing. With one pair, there is one way as well.
+- Two pairs. Either the second pair is inside the first, or it stands behind it. Two ways.
+- Three pairs. Two others can be inside or behind. Two inside is two ways, one and one is one way, two behind is two ways. Five.
+- Now four. Three are left for inside and behind. None inside, and three behind. One times five.
+- One inside, two behind. One times two. And the other way round, two times one.
+- Three inside is five again. Together, fourteen.
+$ Every size adds up all the splits. That is n squared. And with a formula, it goes even faster.
+= Inside times behind, added over all splits.
+
+# matrix-power
+? What is the Fibonacci number at position one billion?
+~ Adding the last two numbers a billion times takes too long.
+! Put one step into a small table. If you multiply the table by itself, you take two steps at once.
+- This little table is one step. The top row says, add both numbers. The bottom row says, keep the old one.
+- Multiply it by itself, and you have two steps. Each cell is row times column.
+- Square that, and you have four steps. Two times two, plus one times one is five.
+- Once more, and it is eight. All these numbers are Fibonacci numbers.
+- We want the tenth number. Ten is eight plus two. So we multiply the table for eight by the table for two.
+- Thirty four plus twenty one is fifty five. The tenth Fibonacci number.
+$ Only about thirty squarings for a billion steps. With k states, each multiplication takes k cubed.
+= Put one step in a matrix, and square it.
+
+# gaussian-elimination
+? Two unknown numbers. Together they make four, and twice the first minus the second is two. Which are they?
+~ With two unknowns, you can guess. With a hundred, you can't.
+! Write only the numbers into a table. And then clear one column after the other.
+- Each row is an equation. The first number belongs to x, the second to y, and the last one is the result.
+- In the first column, two is the largest number. So we move that row to the top.
+- Divide the row by two. Now there is a one in front.
+- Subtract it from the second row. The x is gone there. One and a half y is three.
+- Now the second column. Divide by one and a half. y is two.
+- Add half of that row to the first one. The y is gone there as well. x is two.
+- Two plus two is four. And four minus two is two. Both equations hold.
+$ Every column changes every row. That is n cubed. A few hundred unknowns are no problem.
+= Make a one, clear the column, go on.
+
+# fft
+? How can you multiply two numbers with a million digits in less than a second?
+~ At school, you multiply every digit by every other one. That would be a trillion steps.
+! Don't multiply the digits. Go to a place where multiplying is easy, and then come back.
+- Our example is small. One plus two x, times three plus four x. We need the values at a few points. At one, the first is three.
+- At minus one, it is minus one. The even part is the same for both points. Only the odd part changes its sign. That saves half of the work.
+- The other two points are i and minus i. They are complex numbers, and their square is minus one. Here too, one calculation is enough for two points.
+- The same for the second one.
+- Now the multiplication is easy. One for each point. Three times seven is twenty one.
+- From these four values, the same method takes us back. Three, ten and eight. That is three plus ten x plus eight x squared.
+$ The work halves on every level. So it is n log n, instead of n squared.
+= Go to the points, multiply there, and come back.
+
+# sprague-grundy
+? Two piles of stones. You may take one, three or four from one of them. Who takes the last stone?
+~ One pile is easy. But with many piles, the combinations explode.
+! Give each pile a single number. Then combine the numbers with X or.
+- An empty pile has no moves. Its value is zero, and zero means that you lose.
+- From one, you can get to zero. The value is the smallest number that you can't reach. That is one.
+- From two, you only get to one. Zero is missing, so the value is zero. From three, you get to two and zero. Both have zero. So it is one.
+- From four, you get to three, one and zero. These have the values one, one and zero. The smallest that is missing is two.
+- Five gets three, and six gets two.
+- Our piles are five and six. Three X or two is one. That is not zero, so the first player wins.
+- And this is how. Take one stone from the pile of five. Then both piles have the value two. Two X or two is zero, and the other player loses.
+$ Calculate each pile size once, and then one X or for each pile.
+= The smallest value you can't reach. And X or for the piles together.
+
+# orientation-test
+? You walk from [A] to B. Is this point on your left, or on your right?
+~ With slopes, you have to divide. That gets inexact, and a vertical line breaks it completely.
+! Two multiplications and one subtraction. Only the sign matters.
+- Here is our line, from [A] to B. Four to the right, two up.
+- The first point is one to the right and three up. Four times three, minus two times one. That is ten.
+- Ten is positive. So the point is on the left.
+- The next one is five to the right, one up. Four times one, minus two times five. Minus six. Negative means right.
+- And two to the right, one up? Four times one, minus two times two. Zero. The point is exactly on the line.
+- The number itself is useful too. Ten is twice the area of this triangle.
+$ A handful of operations, only whole numbers, and always exact.
+= Positive is left, negative is right, zero is on the line.
+
+# line-intersection
+? Do these two lines cross each other?
+~ You could calculate where they meet. But then you have to divide, and parallel lines need extra care.
+! Just ask four times. Left, or right?
+- The first segment goes from [A] to B, the second one from C to D.
+- Look along [A] B. C is on the left, D is on the right. They are on different sides.
+- Now look along C D. [A] is on the right, B is on the left. Different sides again. So they cross.
+- Another pair. [A] B, and this one from E to F.
+- E is on the right of [A] B, and F is on the left. Different sides. Do they cross?
+- No. Look along E F. [A] and B are both on the left. The line would have to be longer to get there.
+$ Four small tests, without a single division.
+= Each one has to separate the ends of the other.
+
+# convex-hull
+? Which points would a rubber band touch, if you put it around all of them?
+~ You could test every pair of points, and look if all the others are on one side. That is n cubed.
+! Walk from left to right, and only ever turn left. If you have to turn right, the point before was wrong.
+- We start at the left, and look for the lower edge. The first two points.
+- The third one makes us turn right. So the point in the middle does not belong to the lower edge. Remove it.
+- The next one is even lower. Another right turn. This one goes too.
+- The two after that only stay for a moment. On the way to the last point, both of them would mean a right turn. So they are out again.
+- That was the lower edge. Now back from right to left, with the same rule. First to the top.
+- The points in between fall out again. Then we get to the point at the top left.
+- And back to the start. Five points are on the outline, two are inside.
+$ Sorting takes n log n. After that, every point comes in once, and goes out at most once.
+= Sort, and only turn left.
+
+# point-in-polygon
+? Is this point inside the shape, or outside?
+~ The shape has a notch at the top. So looking at one side or at a box around it is not enough.
+! Go straight to the right, and count how many walls you pass.
+- Here is the shape, with a notch at the top. Is the point P inside?
+- We start at P, and go to the right. The first wall. Now we are outside, in the notch.
+- The second wall. Inside again.
+- And the third one. After that, there is nothing.
+- At the end, we are outside. Three changes, that is odd. So P must have been inside.
+- Now Q, in the notch. It passes only two walls. Even, so Q is outside.
+$ Every wall is looked at once. That is linear time for each point.
+= Count the walls. Odd is inside, even is outside.
+
+# closest-pair
+? Which two of these points are the closest to each other?
+~ A million points have five hundred billion pairs. You can't measure them all.
+! Cut the points into two halves. Then only a thin strip in the middle is left to check.
+- Six points, sorted from left to right. We cut them in the middle, three on each side.
+- On the left, the closest two are here. The distance is about two point two.
+- On the right, the shortest distance is about three point two. That is not better.
+- But we have not compared left with right yet. A better pair must be close to the line, on both sides. Everyone else is too far away.
+- Only two points are left. Their distance is about one point four. That is the best.
+- If there are many points in the strip, sort them by height. Then each one only has to look at a few neighbours.
+$ Halving gives log n levels, and each level only looks at strips. That is about n log n, instead of n squared.
+= Solve both halves, and then check the strip in between.
+
+# sweep-line
+? Four meetings in one day. How many rooms do you need?
+~ You could check every minute of the day. Or compare each meeting with all the others.
+! Move a line through the day, and only stop where something begins or ends.
+- Each bar is a meeting. From left to right is the time.
+- At one, the first meeting starts. One room.
+- At two, the second one starts. Two rooms.
+- Nothing happens until four. Then the third one starts, and we need three rooms.
+- At five, the first one ends. Back to two.
+- At six and seven, the others end too. Then the last one starts at eight. Only one room.
+- The highest number was three. So three rooms are enough for the whole day.
+$ Two events for each meeting, sorted. That is n log n.
+= Only stop where something changes.
+
+# reservoir-sampling
+? Names come in, one after the other. How do you pick two winners fairly, if you don't know how many will come?
+~ You could write down everyone, and draw at the end. But the list may be endless.
+! Always keep two. And let each new one in with exactly the right chance.
+- [A] and B come first. They get the two places.
+- Then C. We draw a number from zero to two. It is a one. So C takes place one, and B is out.
+- D comes. The range is now zero to three, and we draw a three. There is no such place. D goes home.
+- E draws a zero, and pushes [A] out.
+- F draws a four. Nothing changes.
+- Is it fair? F had two chances out of six to get in. And everyone else is still in with two out of six as well, because every new name could push them out.
+$ One pass, one random number for each name, and only two places in memory.
+= The newer the item, the smaller its chance to get in.
+
+# shuffle
+? How do you shuffle cards so that every order is equally likely?
+~ Swapping every card with any other one sounds random. But some orders come up more often than others.
+! Fill the places from the back. Each one gets a random card from those that are left.
+- Five cards. We begin with the last place.
+- We draw a number from zero to four. It is a one. So the card at place one goes to the end.
+- That card is final now. For the next place, we draw from zero to three. A three. So the card stays where it is. That has to be possible too.
+- Next, a number from zero to two. A zero. Swap one and three.
+- The last draw is zero or one. A zero again. Swap the first two.
+- Five times four times three times two is one hundred and twenty runs. And there are one hundred and twenty orders. One for each. That is fair.
+$ One draw and one swap for each card. Linear time, and no extra memory.
+= From the back, and only draw from what is left.
+

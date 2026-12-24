@@ -1,0 +1,241 @@
+{
+  "id": "heap-sort",
+  "title": "Heapsort",
+  "path": [
+    "dsa",
+    "sorting",
+    "heap-sort"
+  ],
+  "summary": "Build a max-heap inside the array, then swap the largest item to the end again and again.",
+  "core_problem": {
+    "what_it_solves": "You want guaranteed O(n log n) time and no second list. Merge sort needs extra memory, and quicksort can be slow on a bad input. Selection sort already has the right plan, take the largest item and put it at the end, but it scans everything to find it. A max-heap keeps the largest item at the top and repairs itself in O(log n) steps.",
+    "signals": [
+      "sort in place with a guaranteed O(n log n) time",
+      "repeatedly take the largest remaining item",
+      "memory is very limited",
+      "turn an array into a heap in linear time"
+    ],
+    "brute_force": "Selection sort scans the unsorted part for each item, O(n^2) in total."
+  },
+  "general_solution": {
+    "idea": "Read the array as a tree: the children of index i are 2i + 1 and 2i + 2. In a max-heap every parent is at least as large as its children, so index 0 holds the largest item. Swap it with the last item of the heap and make the heap one shorter. The new top is probably too small, so let it sink: swap it with its larger child until it is in order. The largest items collect at the end, in order.",
+    "state": [
+      {
+        "name": "a",
+        "meaning": "the array, read as a tree"
+      },
+      {
+        "name": "size",
+        "meaning": "how many items still belong to the heap"
+      },
+      {
+        "name": "i",
+        "meaning": "the item that is sinking"
+      }
+    ],
+    "steps": [
+      "Build the heap: let every parent sink, from the last parent to the top.",
+      "Swap the top with the last item of the heap.",
+      "Make the heap one item shorter; the item behind it is final.",
+      "Let the new top sink to its place.",
+      "Repeat until one item is left."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def heap_sort(a):\n    a = a[:]\n\n    def sink(i, size):\n        while True:\n            big = i\n            for child in (2 * i + 1, 2 * i + 2):\n                if child < size and a[child] > a[big]:\n                    big = child\n            if big == i:\n                return\n            a[i], a[big] = a[big], a[i]\n            i = big\n\n    n = len(a)\n    for i in range(n // 2 - 1, -1, -1):     # build the max-heap\n        sink(i, n)\n    for end in range(n - 1, 0, -1):         # largest item to the end\n        a[0], a[end] = a[end], a[0]\n        sink(0, end)\n    return a\n",
+      "sample_call": "heap_sort([4, 9, 2, 7, 5])",
+      "expected": [
+        2,
+        4,
+        5,
+        7,
+        9
+      ]
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(1)",
+      "why": "Building the heap takes O(n), because most items are near the bottom and sink only a little. Then n - 1 items sink at most log2(n) levels each. Everything happens inside the array."
+    },
+    "pitfalls": [
+      "Building the heap from the top down with sink: start at the last parent, n // 2 - 1, or the parts below are not heaps yet.",
+      "Sinking into the sorted end: compare children with the current size, not with the length of the array.",
+      "Swapping with the smaller child: the larger child must move up, or the heap rule breaks."
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        4,
+        9,
+        2,
+        7,
+        5
+      ],
+      "steps": [
+        {
+          "note": "Read the list as a tree, row by row. Four is on top, nine and two below it, then seven and five.",
+          "pointers": {
+            "top": 0
+          }
+        },
+        {
+          "note": "Four is smaller than nine, so it has to sink. Nine moves up.",
+          "tree": [
+            9,
+            4,
+            2,
+            7,
+            5
+          ],
+          "pointers": {
+            "top": null
+          },
+          "highlight": [
+            0,
+            1
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Seven beats four as well. They swap. Now every parent is bigger than its children.",
+          "tree": [
+            9,
+            7,
+            2,
+            4,
+            5
+          ],
+          "highlight": [
+            1,
+            3
+          ],
+          "edges": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "The largest number, nine, is on top. Swap it with the last item, and close the heap in front of it.",
+          "tree": [
+            5,
+            7,
+            2,
+            4,
+            9
+          ],
+          "highlight": [
+            0
+          ],
+          "done": [
+            4
+          ]
+        },
+        {
+          "note": "Five is now on top, and seven is bigger. So five sinks one step. Seven is the new top.",
+          "tree": [
+            7,
+            5,
+            2,
+            4,
+            9
+          ],
+          "highlight": [
+            0,
+            1
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "done": [
+            4
+          ]
+        },
+        {
+          "note": "Seven goes to the end, right before the nine. Four comes up, and sinks below five.",
+          "tree": [
+            5,
+            4,
+            2,
+            7,
+            9
+          ],
+          "highlight": [
+            0,
+            1
+          ],
+          "done": [
+            3,
+            4
+          ]
+        },
+        {
+          "note": "Then five moves behind the heap, and four comes to the top.",
+          "tree": [
+            4,
+            2,
+            5,
+            7,
+            9
+          ],
+          "highlight": [
+            0
+          ],
+          "done": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "note": "Read the rows again. Two, four, five, seven, nine. Sorted, inside the same list.",
+          "tree": [
+            2,
+            4,
+            5,
+            7,
+            9
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Sort an Array",
+      "source": "LeetCode 912",
+      "how": "Meets the O(n log n) limit with almost no extra memory."
+    },
+    {
+      "name": "Kth Largest Element in an Array",
+      "source": "LeetCode 215",
+      "how": "Build the heap and take only k items out."
+    },
+    {
+      "name": "Last Stone Weight",
+      "source": "LeetCode 1046",
+      "how": "Take the two largest items again and again."
+    }
+  ],
+  "related": [
+    "binary-heap",
+    "selection-sort",
+    "top-k"
+  ]
+}

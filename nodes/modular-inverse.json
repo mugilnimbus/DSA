@@ -1,0 +1,157 @@
+{
+  "id": "modular-inverse",
+  "title": "Modular inverse",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "number-tools",
+    "modular-inverse"
+  ],
+  "summary": "To divide by a under a modulus, multiply by the number that turns a into 1.",
+  "core_problem": {
+    "what_it_solves": "The answer is wanted modulo m, and the formula contains a division. Remainders can be added and multiplied, but not divided: 20 / 4 is 5, while the remainders modulo 7 are 6 and 4. Dividing by a means multiplying by its inverse: the number x with a·x = 1 modulo m. It exists exactly when a and m have no common divisor.",
+    "signals": [
+      "a fraction in a formula, and the answer modulo a prime",
+      "binomial coefficients modulo 10^9 + 7",
+      "undo a multiplication in a hash",
+      "solve a·x = b modulo m"
+    ],
+    "brute_force": "Try every x from 1 to m - 1 until a·x leaves the remainder 1: O(m)."
+  },
+  "general_solution": {
+    "idea": "Euclid's extended algorithm finds x and y with a·x + m·y = 1. Modulo m the second part disappears, so a·x = 1, and x is the inverse. If m is prime, there is a shorter way: by Fermat's little theorem a^(m-1) = 1, so a^(m-2) is the inverse, computed with fast power.",
+    "state": [
+      {
+        "name": "a, m",
+        "meaning": "the number and the modulus, made smaller as in Euclid's algorithm"
+      },
+      {
+        "name": "x, y",
+        "meaning": "the factors of the original a that belong to the current pair"
+      }
+    ],
+    "steps": [
+      "Run Euclid's algorithm with a and m and carry the factor of a along.",
+      "If the gcd is not 1, there is no inverse.",
+      "Otherwise bring the factor into the range 0 to m - 1.",
+      "Multiply by this number instead of dividing by a."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def inverse(a, m):\n    r, s, x, y = a % m, m, 1, 0              # always: r = a*x and s = a*y (mod m)\n    while s:\n        q = r // s\n        r, s = s, r - q * s\n        x, y = y, x - q * y\n    return x % m if r == 1 else None         # None: a and m share a divisor\n",
+      "sample_call": "inverse(3, 7)",
+      "expected": 5
+    },
+    "complexity": {
+      "time": "O(log m)",
+      "space": "O(1)",
+      "why": "It takes as many steps as Euclid's algorithm. With a prime m, fast power needs O(log m) multiplications as well."
+    },
+    "pitfalls": [
+      "Using a^(m-2) when m is not prime: the result is wrong.",
+      "Dividing by a multiple of m: there is no inverse of 0.",
+      "Computing many inverses one by one: for 1 to n they can be found together in O(n) from factorials."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "name": "3·x % 7",
+        "cols": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "steps": [
+        {
+          "note": "We multiply three by one, two, three, and so on. And we only keep the remainder after dividing by seven.",
+          "dp": [
+            3,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "cell": [
+            0
+          ]
+        },
+        {
+          "note": "Three times two is six. Three times three is nine, that leaves two. Then five, one and four.",
+          "dp": [
+            3,
+            6,
+            2,
+            5,
+            1,
+            4
+          ]
+        },
+        {
+          "note": "At five, there is a one. Three times five is fifteen, and that leaves one. So five is the inverse of three.",
+          "cell": [
+            4
+          ],
+          "vars": {
+            "3 · 5": "15 = 1"
+          }
+        },
+        {
+          "note": "Now four divided by three. We calculate four times five. Twenty, and that leaves six.",
+          "cell": [
+            4
+          ],
+          "vars": {
+            "4 / 3": "4 · 5 = 20 = 6"
+          }
+        },
+        {
+          "note": "Check it. Six times three is eighteen. That leaves four. It works.",
+          "cell": [
+            5
+          ],
+          "vars": {
+            "6 · 3": "18 = 4"
+          }
+        },
+        {
+          "note": "For large numbers, we don't try them all. Seven is prime, so three to the power of seven minus two gives the same. Two hundred and forty three leaves five.",
+          "cell": [
+            4
+          ],
+          "vars": {
+            "3^5": "243 = 5"
+          },
+          "output": 5
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Combinations modulo a prime",
+      "source": "Classic",
+      "how": "Multiply by the inverses of the factorials."
+    },
+    {
+      "name": "Fancy Sequence",
+      "source": "LeetCode 1622",
+      "how": "Undo a multiplication for elements that were added later."
+    },
+    {
+      "name": "Count Anagrams",
+      "source": "LeetCode 2514",
+      "how": "Factorials divided by factorials, modulo 10^9 + 7."
+    }
+  ],
+  "related": [
+    "euclid",
+    "fast-power",
+    "counting-mod",
+    "chinese-remainder"
+  ]
+}

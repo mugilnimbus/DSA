@@ -1,0 +1,305 @@
+{
+  "id": "fft",
+  "title": "Fast Fourier transform",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "fft"
+  ],
+  "summary": "Multiply long polynomials by going to their values at special points, multiplying there, and going back.",
+  "core_problem": {
+    "what_it_solves": "Multiplying two polynomials, or two numbers with a million digits, takes n^2 steps when every part is multiplied by every other one. A polynomial is also fixed by its values at enough points, and values are easy to multiply: one multiplication per point. The question is only how to get to the values and back quickly.",
+    "signals": [
+      "multiply very long numbers or polynomials",
+      "for every sum s, count the pairs with x + y = s",
+      "c[k] = sum of a[i] · b[k-i]",
+      "compare a pattern with every place of a text, with a count of matches"
+    ],
+    "brute_force": "Multiply every coefficient by every other one: O(n^2)."
+  },
+  "general_solution": {
+    "idea": "Split a polynomial into its even and odd coefficients: A(x) = E(x²) + x·O(x²). For x and -x the square is the same, so one computation of E and O serves two points. Take as points the complex numbers that lie evenly on a circle (1, i, -1, -i for four points). Their squares are again such a set, half as large. So the problem halves on every level. Going back is the same algorithm with the points in the other direction, divided by n.",
+    "state": [
+      {
+        "name": "a",
+        "meaning": "the coefficients, filled with zeros up to a power of two"
+      },
+      {
+        "name": "even, odd",
+        "meaning": "the values of the two halves"
+      },
+      {
+        "name": "w",
+        "meaning": "the current point on the circle"
+      }
+    ],
+    "steps": [
+      "Fill both lists with zeros up to a power of two that has room for the result.",
+      "Transform both lists into values.",
+      "Multiply the values point by point.",
+      "Transform back and divide by the length.",
+      "Round to whole numbers."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from math import cos, sin, pi\n\ndef transform(a, sign):\n    n = len(a)\n    if n == 1:\n        return a\n    even, odd = transform(a[::2], sign), transform(a[1::2], sign)\n    out = [0] * n\n    for k in range(n // 2):\n        w = complex(cos(2 * pi * k / n), sign * sin(2 * pi * k / n))\n        out[k] = even[k] + w * odd[k]                # the point w\n        out[k + n // 2] = even[k] - w * odd[k]       # the point -w\n    return out\n\ndef multiply(a, b):\n    size = 1\n    while size < len(a) + len(b) - 1:\n        size *= 2\n    fa = transform(a + [0] * (size - len(a)), 1)\n    fb = transform(b + [0] * (size - len(b)), 1)\n    values = [x * y for x, y in zip(fa, fb)]\n    c = transform(values, -1)\n    return [round(x.real / size) for x in c][:len(a) + len(b) - 1]\n",
+      "sample_call": "multiply([1, 2], [3, 4])",
+      "expected": [
+        3,
+        10,
+        8
+      ]
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "There are log2(n) levels, and all parts of one level together need O(n) steps. Two transforms forward and one back."
+    },
+    "pitfalls": [
+      "Too few points: the result wraps around. The size must be at least len(a) + len(b) - 1.",
+      "Rounding errors with very large numbers: use the version modulo a prime (NTT) for exact results.",
+      "Forgetting to divide by the size after going back."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "A",
+          "B",
+          "A · B"
+        ],
+        "cols": [
+          "x = 1",
+          "x = i",
+          "x = -1",
+          "x = -i"
+        ]
+      },
+      "steps": [
+        {
+          "note": "Our example is small. One plus two x, times three plus four x. We need the values at a few points. At one, the first is three.",
+          "dp": [
+            [
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            0
+          ],
+          "vars": {
+            "A": "1 + 2x",
+            "B": "3 + 4x"
+          }
+        },
+        {
+          "note": "At minus one, it is minus one. The even part is the same for both points. Only the odd part changes its sign. That saves half of the work.",
+          "dp": [
+            [
+              3,
+              null,
+              -1,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            2
+          ],
+          "deps": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "note": "The other two points are i and minus i. They are complex numbers, and their square is minus one. Here too, one calculation is enough for two points.",
+          "dp": [
+            [
+              3,
+              "1+2i",
+              -1,
+              "1-2i"
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            1
+          ],
+          "deps": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "The same for the second one.",
+          "dp": [
+            [
+              3,
+              "1+2i",
+              -1,
+              "1-2i"
+            ],
+            [
+              7,
+              "3+4i",
+              -1,
+              "3-4i"
+            ],
+            [
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            1,
+            0
+          ],
+          "deps": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Now the multiplication is easy. One for each point. Three times seven is twenty one.",
+          "dp": [
+            [
+              3,
+              "1+2i",
+              -1,
+              "1-2i"
+            ],
+            [
+              7,
+              "3+4i",
+              -1,
+              "3-4i"
+            ],
+            [
+              21,
+              "-5+10i",
+              1,
+              "-5-10i"
+            ]
+          ],
+          "cell": [
+            2,
+            0
+          ],
+          "deps": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "note": "From these four values, the same method takes us back. Three, ten and eight. That is three plus ten x plus eight x squared.",
+          "cell": [
+            2,
+            0
+          ],
+          "deps": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "output": [
+            3,
+            10,
+            8
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Multiply Strings",
+      "source": "LeetCode 43",
+      "how": "Digits are coefficients; carry at the end. The numbers are short enough for the simple way."
+    },
+    {
+      "name": "Count pairs for every sum",
+      "source": "Classic",
+      "how": "Multiply the lists of frequencies."
+    },
+    {
+      "name": "Pattern matching with wildcards",
+      "source": "Classic",
+      "how": "The number of matches at each place is such a product."
+    }
+  ],
+  "related": [
+    "divide-and-conquer",
+    "dp-subset-sums",
+    "fast-power"
+  ]
+}

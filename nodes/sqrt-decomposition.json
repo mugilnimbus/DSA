@@ -1,0 +1,220 @@
+{
+  "id": "sqrt-decomposition",
+  "title": "Square-root decomposition",
+  "path": [
+    "dsa",
+    "linear-data",
+    "sqrt-decomposition"
+  ],
+  "summary": "Cut the list into blocks of about the square root of n and keep one total per block.",
+  "core_problem": {
+    "what_it_solves": "You need the sum of a range many times, and values change in between. Prefix sums answer a range at once, but one change rewrites up to n of them. Cut the list into blocks of about the square root of n items and store the total of each block. A question then reads few totals and few single items, and a change touches one item and one total.",
+    "signals": [
+      "range questions mixed with updates",
+      "a segment tree works but is long to write",
+      "n and q up to about 10^5",
+      "the block summary is unusual, such as a sorted copy of the block"
+    ],
+    "brute_force": "Add up the range for each question, O(n), or rebuild all prefix sums after each change, also O(n)."
+  },
+  "general_solution": {
+    "idea": "With block size s there are n / s blocks. A range covers some whole blocks in the middle, whose totals are stored, and at most two partial blocks at the ends, which are read item by item. The work is about n / s + 2s, and that is smallest when s is about the square root of n.",
+    "state": [
+      {
+        "name": "size",
+        "meaning": "the length of a block, about the square root of n"
+      },
+      {
+        "name": "total",
+        "meaning": "the sum of each block"
+      }
+    ],
+    "steps": [
+      "Choose the block size and compute the total of each block.",
+      "To change an item, change it in the list and correct its block's total.",
+      "To answer a range, walk from l to r.",
+      "At the start of a block that fits completely, add its total and jump over it.",
+      "Otherwise add the single item."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def run(a, ops):\n    a = a[:]\n    size = max(1, int(len(a) ** 0.5))\n    total = [sum(a[i:i + size]) for i in range(0, len(a), size)]\n    out = []\n    for op, x, y in ops:\n        if op == \"set\":                       # a[x] = y\n            total[x // size] += y - a[x]\n            a[x] = y\n        else:                                 # sum of a[x..y]\n            s, i = 0, x\n            while i <= y:\n                if i % size == 0 and i + size - 1 <= y:\n                    s += total[i // size]     # a whole block\n                    i += size\n                else:\n                    s += a[i]\n                    i += 1\n            out.append(s)\n    return out\n",
+      "sample_call": "run([3, 1, 4, 1, 5, 9, 2, 6, 5], [[\"sum\", 1, 7], [\"set\", 4, 8], [\"sum\", 1, 7]])",
+      "expected": [
+        28,
+        31
+      ]
+    },
+    "complexity": {
+      "time": "O(q * sqrt(n))",
+      "space": "O(sqrt(n))",
+      "why": "A question reads at most two partial blocks and all block totals, each about sqrt(n) steps. A change takes constant time. There is one total for each of the sqrt(n) blocks."
+    },
+    "pitfalls": [
+      "The last block can be shorter: slices handle that, fixed loops may run past the end.",
+      "Changing the item but not the total: do both in the same place.",
+      "Very many questions: a segment or Fenwick tree needs O(log n) instead of O(sqrt(n))."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        3,
+        1,
+        4,
+        1,
+        5,
+        9,
+        2,
+        6,
+        5
+      ],
+      "steps": [
+        {
+          "note": "Nine numbers, so blocks of three. Their totals are eight, fifteen and thirteen.",
+          "window": [
+            0,
+            2
+          ],
+          "aux": {
+            "name": "total",
+            "values": [
+              8,
+              15,
+              13
+            ]
+          },
+          "aux_highlight": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "note": "We want the sum from index one to index seven.",
+          "window": [
+            1,
+            7
+          ],
+          "pointers": {
+            "l": 1,
+            "r": 7
+          }
+        },
+        {
+          "note": "The first block is only partly inside. So we add its numbers one by one. One plus four is five.",
+          "highlight": [
+            1,
+            2
+          ],
+          "vars": {
+            "sum": 5
+          }
+        },
+        {
+          "note": "The middle block is completely inside. We take its total, fifteen, and jump. That makes twenty.",
+          "highlight": [
+            3,
+            4,
+            5
+          ],
+          "aux_highlight": [
+            1
+          ],
+          "vars": {
+            "sum": 20
+          }
+        },
+        {
+          "note": "The last block is partly inside again. Two plus six. The sum is twenty eight.",
+          "highlight": [
+            6,
+            7
+          ],
+          "vars": {
+            "sum": 28
+          },
+          "output": [
+            28
+          ]
+        },
+        {
+          "note": "Now a change. The five becomes an eight. We fix that number, and one total. Fifteen becomes eighteen.",
+          "array": [
+            3,
+            1,
+            4,
+            1,
+            8,
+            9,
+            2,
+            6,
+            5
+          ],
+          "highlight": [
+            4
+          ],
+          "aux": {
+            "name": "total",
+            "values": [
+              8,
+              18,
+              13
+            ]
+          },
+          "aux_highlight": [
+            1
+          ],
+          "window": null,
+          "pointers": {
+            "l": null,
+            "r": null
+          },
+          "vars": {}
+        },
+        {
+          "note": "The same question now gives thirty one. And nothing else had to change.",
+          "window": [
+            1,
+            7
+          ],
+          "pointers": {
+            "l": 1,
+            "r": 7
+          },
+          "aux_highlight": [
+            1
+          ],
+          "vars": {
+            "sum": 31
+          },
+          "output": [
+            28,
+            31
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Range Sum Query - Mutable",
+      "source": "LeetCode 307",
+      "how": "One total per block; change one item and one total."
+    },
+    {
+      "name": "Count of values below x in a range",
+      "source": "Classic",
+      "how": "Keep a sorted copy of each block and use binary search inside it."
+    },
+    {
+      "name": "Jump game with updates (Holes)",
+      "source": "Codeforces 13E",
+      "how": "Each block stores where a ball leaves it."
+    }
+  ],
+  "related": [
+    "segment-fenwick",
+    "mos-algorithm",
+    "prefix-sums"
+  ]
+}

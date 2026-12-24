@@ -1,0 +1,212 @@
+{
+  "id": "lru-cache",
+  "title": "LRU cache",
+  "path": [
+    "dsa",
+    "structures",
+    "lru-cache"
+  ],
+  "summary": "A hash map finds an entry, a linked list keeps the order of use, and the least recently used entry leaves first.",
+  "core_problem": {
+    "what_it_solves": "A cache holds the results of slow work, such as pages from a disk, but it has room for only a few. When it is full, one entry must go. What was used recently is likely to be used again soon, so drop the entry that was not used for the longest time (least recently used). Both the lookup and the reordering must take constant time.",
+    "signals": [
+      "a cache with a fixed capacity",
+      "remove the least recently used entry when it is full",
+      "get and put must take O(1)",
+      "keep the most recently opened items"
+    ],
+    "brute_force": "Store a time with each entry and search for the oldest when the cache is full: O(capacity) per insert."
+  },
+  "general_solution": {
+    "idea": "Two structures work together. The hash map goes from a key to its entry. The doubly linked list holds the entries in the order of use, newest first. Every hit moves the entry to the front. When the cache is full, the entry at the back is the one unused for longest. Python's OrderedDict combines both structures; with an own list, the map stores the nodes.",
+    "state": [
+      {
+        "name": "cache",
+        "meaning": "from key to value, and at the same time the order of use"
+      },
+      {
+        "name": "capacity",
+        "meaning": "the number of entries that fit"
+      }
+    ],
+    "steps": [
+      "Look the key up in the map.",
+      "On a hit, move the entry to the recent end and return it.",
+      "On a miss, load the value and insert it at the recent end.",
+      "If there are now too many entries, remove the one at the old end."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity, self.cache = capacity, OrderedDict()   # oldest first\n\n    def get(self, key):\n        if key not in self.cache:\n            return None\n        self.cache.move_to_end(key)            # used just now\n        return self.cache[key]\n\n    def put(self, key, value):\n        self.cache[key] = value\n        self.cache.move_to_end(key)\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)     # drop the least recently used\n\ndef serve(requests, capacity):\n    c, log = LRUCache(capacity), []\n    for key in requests:\n        if c.get(key) is None:\n            c.put(key, \"page \" + key)\n            log.append(\"miss\")\n        else:\n            log.append(\"hit\")\n    return log\n",
+      "sample_call": "serve([\"A\", \"B\", \"C\", \"A\", \"D\", \"B\"], 3)",
+      "expected": [
+        "miss",
+        "miss",
+        "miss",
+        "hit",
+        "miss",
+        "miss"
+      ]
+    },
+    "complexity": {
+      "time": "O(1)",
+      "space": "O(k)",
+      "why": "This is the cost of one request: a map lookup and a fixed number of pointer changes. The cache never holds more than k entries."
+    },
+    "pitfalls": [
+      "Forgetting that reading counts as use: get must also move the entry.",
+      "Updating an existing key: move it too, and do not count it twice.",
+      "An own list without a map to its nodes: finding the node would take O(k)."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        "A",
+        "B",
+        "C",
+        "A",
+        "D",
+        "B"
+      ],
+      "steps": [
+        {
+          "note": "The first request is page A. It is not here yet, a miss. So we load it.",
+          "pointers": {
+            "now": 0
+          },
+          "highlight": [
+            0
+          ],
+          "aux": {
+            "name": "cache",
+            "values": [
+              "A"
+            ]
+          },
+          "aux_highlight": [
+            0
+          ],
+          "output": "miss"
+        },
+        {
+          "note": "B and C are misses as well. The newest page is always in front. The cache is full.",
+          "pointers": {
+            "now": 2
+          },
+          "highlight": [
+            1,
+            2
+          ],
+          "aux": {
+            "name": "cache",
+            "values": [
+              "C",
+              "B",
+              "A"
+            ]
+          },
+          "aux_highlight": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "Page A again. This time it is here, a hit. It was at the back, and moves to the front.",
+          "pointers": {
+            "now": 3
+          },
+          "highlight": [
+            3
+          ],
+          "aux": {
+            "name": "cache",
+            "values": [
+              "A",
+              "C",
+              "B"
+            ]
+          },
+          "aux_highlight": [
+            0
+          ],
+          "output": "hit"
+        },
+        {
+          "note": "Now page D, and there is no room. B is at the back. It was not used for the longest time.",
+          "pointers": {
+            "now": 4
+          },
+          "highlight": [
+            4
+          ],
+          "aux_highlight": [
+            2
+          ],
+          "output": "miss"
+        },
+        {
+          "note": "So B leaves, and D goes to the front.",
+          "aux": {
+            "name": "cache",
+            "values": [
+              "D",
+              "A",
+              "C"
+            ]
+          },
+          "aux_highlight": [
+            0
+          ],
+          "highlight": [
+            4
+          ]
+        },
+        {
+          "note": "And of course, now someone asks for B. A miss. C has to go. No rule can guess right every time.",
+          "pointers": {
+            "now": 5
+          },
+          "highlight": [
+            5
+          ],
+          "aux": {
+            "name": "cache",
+            "values": [
+              "B",
+              "D",
+              "A"
+            ]
+          },
+          "aux_highlight": [
+            0
+          ]
+        }
+      ],
+      "names": {
+        "output": "Result"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "LRU Cache",
+      "source": "LeetCode 146",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Design Browser History",
+      "source": "LeetCode 1472",
+      "how": "Also an ordered list of visits, but with a current position."
+    },
+    {
+      "name": "All O`one Data Structure",
+      "source": "LeetCode 432",
+      "how": "A map plus a linked list of buckets."
+    }
+  ],
+  "related": [
+    "lfu-cache",
+    "doubly-linked-list",
+    "hash-table"
+  ]
+}

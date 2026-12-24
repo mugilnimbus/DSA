@@ -1,0 +1,291 @@
+{
+  "id": "chinese-remainder",
+  "title": "Chinese remainder theorem",
+  "path": [
+    "dsa",
+    "bits-maths",
+    "number-tools",
+    "chinese-remainder"
+  ],
+  "summary": "Find the number with given remainders by joining the conditions one after the other.",
+  "core_problem": {
+    "what_it_solves": "You look for a number that leaves 2 when divided by 3, 3 when divided by 5, and 2 when divided by 7. In practice: when do several cycles of different length meet? Trying all numbers takes up to 3 · 5 · 7 steps, and with larger divisors the product explodes.",
+    "signals": [
+      "one number with several remainders",
+      "cycles of different length that must meet at given places",
+      "the modulus is a product of different primes",
+      "combine results that were computed modulo several primes"
+    ],
+    "brute_force": "Test every number up to the product of all divisors."
+  },
+  "general_solution": {
+    "idea": "If the divisors have no common factor, there is exactly one solution below their product. Join the conditions one at a time. Suppose x fits all conditions so far and M is the product of their divisors. Adding M to x changes none of these remainders. So add the right number of times M until the next condition fits as well. That number follows from one modular inverse: k = (r - x) · M^-1 modulo m.",
+    "state": [
+      {
+        "name": "x",
+        "meaning": "a number that meets all conditions so far"
+      },
+      {
+        "name": "M",
+        "meaning": "the product of the divisors so far; the step that changes nothing"
+      }
+    ],
+    "steps": [
+      "Start with x = 0 and M = 1.",
+      "Take the next condition: remainder r for divisor m.",
+      "Compute how many steps of size M are needed.",
+      "Add them to x and multiply M by m.",
+      "After the last condition, x is the smallest solution."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def crt(conditions):                         # pairs (remainder, divisor), no common factors\n    x, M = 0, 1\n    for r, m in conditions:\n        k = (r - x) * pow(M, -1, m) % m      # steps of size M that are needed\n        x += k * M\n        M *= m\n    return x\n",
+      "sample_call": "crt([[2, 3], [3, 5], [2, 7]])",
+      "expected": 23
+    },
+    "complexity": {
+      "time": "O(k log m)",
+      "space": "O(1)",
+      "why": "Each of the k conditions needs one modular inverse, O(log m), where m is the largest divisor."
+    },
+    "pitfalls": [
+      "Divisors with common factors: the inverse does not exist. The conditions can then contradict each other; use the general form with the gcd.",
+      "Very large products: in other languages x can overflow 64 bits.",
+      "Forgetting further solutions: every x + t·M is one as well."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "2",
+          "5",
+          "8",
+          "23"
+        ],
+        "cols": [
+          "x % 3",
+          "x % 5",
+          "x % 7"
+        ]
+      },
+      "steps": [
+        {
+          "note": "The first condition. Two divided by three leaves two. So we start with two.",
+          "dp": [
+            [
+              2,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            0
+          ],
+          "vars": {
+            "step": 3
+          }
+        },
+        {
+          "note": "But divided by five, it leaves two and not three. We may add three, because that does not change the first remainder.",
+          "dp": [
+            [
+              2,
+              2,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "Five leaves zero. Eight leaves three. That fits.",
+          "dp": [
+            [
+              2,
+              2,
+              null
+            ],
+            [
+              2,
+              0,
+              null
+            ],
+            [
+              2,
+              3,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            2,
+            1
+          ],
+          "deps": [
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "note": "Now we take steps of fifteen. Three times five. They change neither of the two remainders.",
+          "cell": [
+            2,
+            0
+          ],
+          "deps": [
+            [
+              2,
+              1
+            ]
+          ],
+          "vars": {
+            "step": 15
+          }
+        },
+        {
+          "note": "Eight divided by seven leaves one. We need two. So take one step, to twenty three.",
+          "dp": [
+            [
+              2,
+              2,
+              null
+            ],
+            [
+              2,
+              0,
+              null
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            2,
+            2
+          ]
+        },
+        {
+          "note": "Twenty three divided by seven leaves two. All three conditions hold.",
+          "dp": [
+            [
+              2,
+              2,
+              null
+            ],
+            [
+              2,
+              0,
+              null
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              2,
+              3,
+              2
+            ]
+          ],
+          "cell": [
+            3,
+            2
+          ],
+          "deps": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "output": 23
+        },
+        {
+          "note": "The next solution is one hundred and five further. That is three times five times seven.",
+          "cell": [
+            3,
+            2
+          ],
+          "vars": {
+            "step": 105
+          }
+        }
+      ],
+      "names": {
+        "output": "x"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "When do the cycles meet?",
+      "source": "Classic",
+      "how": "Each cycle gives one condition with its length as the divisor."
+    },
+    {
+      "name": "Combinations modulo a product of primes",
+      "source": "Classic",
+      "how": "Compute modulo each prime, then join the results."
+    },
+    {
+      "name": "Prison Cells After N Days",
+      "source": "LeetCode 957",
+      "how": "Only cycle finding is needed here; a good first step."
+    }
+  ],
+  "related": [
+    "modular-inverse",
+    "euclid",
+    "number-theory"
+  ]
+}

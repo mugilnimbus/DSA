@@ -1,0 +1,353 @@
+{
+  "id": "a-star",
+  "title": "A* search",
+  "path": [
+    "dsa",
+    "graphs",
+    "shortest-path",
+    "a-star"
+  ],
+  "summary": "Dijkstra with a sense of direction: rank nodes by the way walked plus an estimate of the way left.",
+  "core_problem": {
+    "what_it_solves": "You look for the shortest way to one target. Dijkstra spreads evenly in all directions and visits many nodes on the wrong side of the start. Often you can estimate how far the target still is, for example by the straight distance on a map. A* prefers nodes whose way so far plus estimate is small, so it heads for the target.",
+    "signals": [
+      "one start and one target",
+      "an estimate of the remaining distance is available",
+      "routes on a map, or characters in a game",
+      "puzzles such as the 15-puzzle"
+    ],
+    "brute_force": "Dijkstra visits every node that is nearer to the start than the target, in all directions."
+  },
+  "general_solution": {
+    "idea": "For each node let g be the cost of the best known way from the start, and h an estimate of the rest. The heap is ordered by f = g + h. The estimate must never be too high. Then f is never larger than the true length of a route through the node, so the target can not come out of the heap while a shorter route is still possible. On a grid with four directions, |dr| + |dc| is such an estimate. With h = 0, A* is Dijkstra.",
+    "state": [
+      {
+        "name": "g",
+        "meaning": "cost of the best known way to each cell"
+      },
+      {
+        "name": "h",
+        "meaning": "the estimate from a cell to the target; never too high"
+      },
+      {
+        "name": "heap",
+        "meaning": "open cells, ordered by g + h"
+      }
+    ],
+    "steps": [
+      "Put the start into the heap with f = h(start).",
+      "Take the cell with the smallest f.",
+      "If it is the target, its g is the answer.",
+      "For each neighbour, compute the new g; if it is smaller, store it.",
+      "Push the neighbour with f = g + h."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from heapq import heappush, heappop\n\ndef a_star(grid):                            # S = start, G = goal, # = wall\n    cells = {ch: (r, c) for r, row in enumerate(grid) for c, ch in enumerate(row)}\n    start, goal = cells[\"S\"], cells[\"G\"]\n\n    def h(cell):                             # steps left if there were no walls\n        return abs(cell[0] - goal[0]) + abs(cell[1] - goal[1])\n\n    g = {start: 0}\n    heap = [(h(start), 0, start)]\n    while heap:\n        f, minus_g, cell = heappop(heap)\n        if cell == goal:\n            return g[cell]\n        if -minus_g > g[cell]:\n            continue                         # an old, worse entry\n        r, c = cell\n        for nr, nc in ((r, c + 1), (r + 1, c), (r, c - 1), (r - 1, c)):\n            if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]) and grid[nr][nc] != \"#\":\n                new = g[cell] + 1\n                if new < g.get((nr, nc), float(\"inf\")):\n                    g[nr, nc] = new          # on equal f, the larger g comes first\n                    heappush(heap, (new + h((nr, nc)), -new, (nr, nc)))\n    return -1\n",
+      "sample_call": "a_star([\"S...\", \"..#.\", \"..#G\"])",
+      "expected": 5
+    },
+    "complexity": {
+      "time": "O(E log V)",
+      "space": "O(V)",
+      "why": "This is the worst case for this estimate: as in Dijkstra, every edge can cause one heap operation. A good estimate visits far fewer nodes in practice."
+    },
+    "pitfalls": [
+      "An estimate that is too high: the first route found may not be the shortest.",
+      "The wrong estimate for the moves: with diagonal steps |dr| + |dc| is too high. Use max(|dr|, |dc|).",
+      "Marking cells as finished when they are pushed: the first way to a cell is not always the best."
+    ],
+    "animation": {
+      "kind": "grid",
+      "input": [
+        "S...",
+        "..#.",
+        "..#G"
+      ],
+      "steps": [
+        {
+          "note": "S is the start, G is the goal, and the hashes are walls. From the start, the goal is five steps away if we ignore the walls.",
+          "pointers": {
+            "at": [
+              0,
+              0
+            ]
+          },
+          "vars": {
+            "taken": 0,
+            "left": 5
+          }
+        },
+        {
+          "note": "Both neighbours have one step taken, and four left. Together five. So both still look perfect.",
+          "cells": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "visited": [
+            [
+              0,
+              0
+            ]
+          ],
+          "grid": [
+            [
+              "S",
+              5,
+              ".",
+              "."
+            ],
+            [
+              5,
+              ".",
+              "#",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              "#",
+              "G"
+            ]
+          ],
+          "vars": {
+            "taken": 1,
+            "left": 4
+          }
+        },
+        {
+          "note": "Take the one on the right. The next one to the right has the sum five again. We keep going.",
+          "pointers": {
+            "at": [
+              0,
+              1
+            ]
+          },
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "grid": [
+            [
+              "S",
+              5,
+              5,
+              "."
+            ],
+            [
+              5,
+              5,
+              "#",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              "#",
+              "G"
+            ]
+          ],
+          "vars": {
+            "taken": 2,
+            "left": 3
+          }
+        },
+        {
+          "note": "Along the top, past the wall. Still five.",
+          "pointers": {
+            "at": [
+              0,
+              2
+            ]
+          },
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              3
+            ]
+          ],
+          "grid": [
+            [
+              "S",
+              5,
+              5,
+              5
+            ],
+            [
+              5,
+              5,
+              "#",
+              "."
+            ],
+            [
+              ".",
+              ".",
+              "#",
+              "G"
+            ]
+          ],
+          "vars": {
+            "taken": 3,
+            "left": 2
+          }
+        },
+        {
+          "note": "Then down on the right side.",
+          "pointers": {
+            "at": [
+              0,
+              3
+            ]
+          },
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "cells": [
+            [
+              1,
+              3
+            ]
+          ],
+          "grid": [
+            [
+              "S",
+              5,
+              5,
+              5
+            ],
+            [
+              5,
+              5,
+              "#",
+              5
+            ],
+            [
+              ".",
+              ".",
+              "#",
+              "G"
+            ]
+          ],
+          "vars": {
+            "taken": 4,
+            "left": 1
+          }
+        },
+        {
+          "note": "And we are there, with five steps. We never went into the bottom left corner. Dijkstra would have looked there too.",
+          "pointers": {
+            "at": [
+              2,
+              3
+            ]
+          },
+          "visited": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "vars": {
+            "taken": 5,
+            "left": 0
+          },
+          "output": 5
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Sliding Puzzle",
+      "source": "LeetCode 773",
+      "how": "Estimate with the sum of the distances of all tiles to their places."
+    },
+    {
+      "name": "Shortest Path in Binary Matrix",
+      "source": "LeetCode 1091",
+      "how": "A* with max(|dr|, |dc|), because diagonal steps are allowed."
+    },
+    {
+      "name": "Route planning on a map",
+      "source": "Classic",
+      "how": "The straight-line distance is never too long."
+    }
+  ],
+  "related": [
+    "dijkstra",
+    "bfs-shortest-path",
+    "bidirectional-search",
+    "iterative-deepening"
+  ]
+}

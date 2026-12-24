@@ -1,0 +1,241 @@
+{
+  "id": "branch-and-bound",
+  "title": "Branch and bound",
+  "path": [
+    "dsa",
+    "recursion-search",
+    "branch-and-bound"
+  ],
+  "summary": "Search all choices, but drop a branch when even its best possible result cannot beat what you already have.",
+  "core_problem": {
+    "what_it_solves": "You want the best solution of a hard problem such as a knapsack with large weights or a round trip. Trying everything takes 2^n steps or more. Often a quick estimate shows that a branch is hopeless: even with everything going well, it can not beat the best solution found so far. Then the whole branch can be skipped.",
+    "signals": [
+      "the exact best answer of a hard problem",
+      "a quick optimistic estimate is available",
+      "backtracking is right but too slow",
+      "weights or values too large for a DP table"
+    ],
+    "brute_force": "Go through all 2^n selections."
+  },
+  "general_solution": {
+    "idea": "Branch: decide about one item after the other, with and without it. Bound: for each partial solution compute a value that can not be exceeded. For the knapsack, fill the rest of the bag by value per weight and cut the last item; that is never less than the true best. If the bound is not better than the best complete solution so far, stop. Good solutions found early make the bound work better, so try the promising branch first.",
+    "state": [
+      {
+        "name": "best",
+        "meaning": "the best complete solution so far"
+      },
+      {
+        "name": "bound",
+        "meaning": "the most that the current branch could still reach"
+      }
+    ],
+    "steps": [
+      "Sort the items by value per weight.",
+      "Update the best value with the current selection.",
+      "Compute the bound for the rest of the items.",
+      "If the bound is not larger than best, go back.",
+      "Otherwise try the next item with it, then without it."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def knapsack(items, capacity):\n    items = sorted(items, key=lambda it: it[1] / it[0], reverse=True)\n    best = 0\n\n    def bound(i, room, value):               # fill up, and cut the last item\n        for weight, worth in items[i:]:\n            if weight > room:\n                return value + worth * room / weight\n            room -= weight\n            value += worth\n        return value\n\n    def go(i, room, value):\n        nonlocal best\n        best = max(best, value)\n        if i == len(items) or bound(i, room, value) <= best:\n            return                           # nothing better down here\n        weight, worth = items[i]\n        if weight <= room:\n            go(i + 1, room - weight, value + worth)\n        go(i + 1, room, value)\n\n    go(0, capacity, 0)\n    return best\n",
+      "sample_call": "knapsack([[3, 12], [2, 6], [4, 8]], 6)",
+      "expected": 18
+    },
+    "complexity": {
+      "time": "O(2^n * n)",
+      "space": "O(n)",
+      "why": "This is the worst case, when no branch can be dropped; each step computes a bound in O(n). In practice a good bound removes most of the tree, but there is no guarantee."
+    },
+    "pitfalls": [
+      "A bound that is too low: it cuts off the best solution. The estimate must always be optimistic.",
+      "A bound that is too weak: nothing is cut. Test how many branches are really dropped.",
+      "Poor order: without an early good solution, the bound can not cut anything."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          "start",
+          "+A",
+          "-A",
+          "+B",
+          "-B"
+        ],
+        "edges": [
+          [
+            "start",
+            "+A"
+          ],
+          [
+            "start",
+            "-A"
+          ],
+          [
+            "+A",
+            "+B"
+          ],
+          [
+            "+A",
+            "-B"
+          ]
+        ],
+        "directed": false,
+        "pos": {
+          "start": [
+            0.55,
+            0
+          ],
+          "+A": [
+            0.3,
+            0.45
+          ],
+          "-A": [
+            0.85,
+            0.45
+          ],
+          "+B": [
+            0.08,
+            0.95
+          ],
+          "-B": [
+            0.55,
+            0.95
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "Three items for a bag of six kilos. A is three kilos for twelve, B is two for six, C is four for eight.",
+          "highlight": [
+            "start"
+          ],
+          "vars": {
+            "best": 0
+          }
+        },
+        {
+          "note": "What is possible at most? A, B, and a quarter of C. Twelve plus six plus two is twenty. You can't really cut C, but it can never be more than that.",
+          "highlight": [
+            "start"
+          ],
+          "labels": {
+            "start": "≤ 20"
+          }
+        },
+        {
+          "note": "So we take A, and then B. That is eighteen. One kilo is left, and C does not fit. Our best so far.",
+          "highlight": [
+            "+A",
+            "+B"
+          ],
+          "edges": [
+            [
+              "start",
+              "+A"
+            ],
+            [
+              "+A",
+              "+B"
+            ]
+          ],
+          "labels": {
+            "start": "≤ 20",
+            "+A": "≤ 20",
+            "+B": "18"
+          },
+          "vars": {
+            "best": 18
+          }
+        },
+        {
+          "note": "Now A without B. At most twelve, plus three quarters of C. That is eighteen. Not better than what we have. Skip it.",
+          "highlight": [
+            "-B"
+          ],
+          "visited": [
+            "+B"
+          ],
+          "edges": [
+            [
+              "+A",
+              "-B"
+            ]
+          ],
+          "labels": {
+            "start": "≤ 20",
+            "+A": "≤ 20",
+            "+B": "18",
+            "-B": "≤ 18"
+          }
+        },
+        {
+          "note": "And without A? B and C together are only fourteen. Skip that too.",
+          "highlight": [
+            "-A"
+          ],
+          "visited": [
+            "+B",
+            "-B",
+            "+A"
+          ],
+          "edges": [
+            [
+              "start",
+              "-A"
+            ]
+          ],
+          "labels": {
+            "start": "≤ 20",
+            "+A": "≤ 20",
+            "+B": "18",
+            "-B": "≤ 18",
+            "-A": "≤ 14"
+          }
+        },
+        {
+          "note": "Eighteen is the best. We never had to look below those two branches.",
+          "done": [
+            "start",
+            "+A",
+            "+B"
+          ],
+          "edges": [
+            [
+              "start",
+              "+A"
+            ],
+            [
+              "+A",
+              "+B"
+            ]
+          ],
+          "output": 18
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Travelling salesman with a lower bound",
+      "source": "Classic",
+      "how": "The bound is the way so far plus a minimum spanning tree of the rest."
+    },
+    {
+      "name": "Tiling a Rectangle with the Fewest Squares",
+      "source": "LeetCode 1240",
+      "how": "Stop when the number of squares reaches the best so far."
+    },
+    {
+      "name": "Minimum Number of Work Sessions to Finish the Tasks",
+      "source": "LeetCode 1986",
+      "how": "Stop when the sessions so far reach the best."
+    }
+  ],
+  "related": [
+    "backtracking-constraints",
+    "knapsack-01",
+    "a-star",
+    "fractional-knapsack"
+  ]
+}

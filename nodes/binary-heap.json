@@ -1,0 +1,213 @@
+{
+  "id": "binary-heap",
+  "title": "Binary heap",
+  "path": [
+    "dsa",
+    "structures",
+    "binary-heap"
+  ],
+  "summary": "A tree inside an array where every parent is smaller than its children, so the smallest item is always on top.",
+  "core_problem": {
+    "what_it_solves": "You repeatedly need the smallest item of a collection that keeps changing: the next event, the nearest node, the most urgent task. A sorted list finds it at once, but inserting shifts many items. A heap keeps only as much order as needed. The smallest item is on top, and repairing the order after a change touches one path of the tree.",
+    "signals": [
+      "take the smallest or largest item again and again",
+      "a priority queue",
+      "new items arrive while you remove others",
+      "you do not need the whole list in order"
+    ],
+    "brute_force": "Search an unsorted list for the smallest item, O(n) each time, or insert into a sorted list, O(n) each time."
+  },
+  "general_solution": {
+    "idea": "The tree is always full from left to right, so it fits into an array without gaps: the children of index i are at 2i + 1 and 2i + 2, and the parent is at (i - 1) // 2. A new item is appended at the end and rises while it is smaller than its parent. To take the top, put the last item in its place and let it sink: swap it with its smaller child until it fits.",
+    "state": [
+      {
+        "name": "a",
+        "meaning": "the array that holds the tree, level by level"
+      },
+      {
+        "name": "i",
+        "meaning": "the item that is rising or sinking"
+      }
+    ],
+    "steps": [
+      "Insert: append the item at the end.",
+      "While it is smaller than its parent, swap the two.",
+      "Remove: save the top and put the last item in its place.",
+      "While a child is smaller, swap with the smaller child."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def push(a, x):\n    a.append(x)\n    i = len(a) - 1\n    while i > 0 and a[i] < a[(i - 1) // 2]:        # rise\n        p = (i - 1) // 2\n        a[i], a[p] = a[p], a[i]\n        i = p\n\ndef pop(a):\n    top, last = a[0], a.pop()\n    if a:\n        a[0], i = last, 0\n        while 2 * i + 1 < len(a):                  # sink\n            c = 2 * i + 1\n            if c + 1 < len(a) and a[c + 1] < a[c]:\n                c += 1                             # the smaller child\n            if a[i] <= a[c]:\n                break\n            a[i], a[c] = a[c], a[i]\n            i = c\n    return top\n\ndef push_then_pop(heap, x):\n    push(heap, x)\n    return [pop(heap), heap]\n",
+      "sample_call": "push_then_pop([2, 5, 3, 9, 6], 1)",
+      "expected": [
+        1,
+        [
+          2,
+          5,
+          3,
+          9,
+          6
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(1)",
+      "why": "This is the cost of one insert or remove: an item moves along one path, and the tree has about log2(n) levels. Reading the top is O(1). The heap needs no memory besides the array."
+    },
+    "pitfalls": [
+      "Expecting a sorted array: only the top is in its final place. Siblings are in any order.",
+      "Sinking to the larger child: the larger one would then be above the smaller one. Take the smaller child.",
+      "Python's heapq is a min-heap: store negative values for the largest first."
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        2,
+        5,
+        3,
+        9,
+        6
+      ],
+      "steps": [
+        {
+          "note": "This is a heap. Two is on top, and every parent is smaller than its children. The rest is in no special order.",
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "A new item, one. It goes to the next free place at the bottom.",
+          "tree": [
+            2,
+            5,
+            3,
+            9,
+            6,
+            1
+          ],
+          "highlight": [
+            5
+          ]
+        },
+        {
+          "note": "It is smaller than its parent, three. So they swap.",
+          "tree": [
+            2,
+            5,
+            1,
+            9,
+            6,
+            3
+          ],
+          "highlight": [
+            2,
+            5
+          ],
+          "edges": [
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "note": "And it is smaller than two. One more swap, and the one is on top. Only one path was touched.",
+          "tree": [
+            1,
+            5,
+            2,
+            9,
+            6,
+            3
+          ],
+          "highlight": [
+            0,
+            2
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Now take the smallest out. The top is empty, so the last item, three, moves up there.",
+          "tree": [
+            3,
+            5,
+            2,
+            9,
+            6
+          ],
+          "highlight": [
+            0
+          ],
+          "output": 1
+        },
+        {
+          "note": "Three is too big for the top. It swaps with its smaller child, the two.",
+          "tree": [
+            2,
+            5,
+            3,
+            9,
+            6
+          ],
+          "highlight": [
+            0,
+            2
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Every parent is smaller again. The heap is ready for the next one.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "names": {
+        "output": "Taken out"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Kth Largest Element in a Stream",
+      "source": "LeetCode 703",
+      "how": "Keep a min-heap with k items; its top is the answer."
+    },
+    {
+      "name": "Last Stone Weight",
+      "source": "LeetCode 1046",
+      "how": "Take the two largest and insert the difference."
+    },
+    {
+      "name": "Merge k Sorted Lists",
+      "source": "LeetCode 23",
+      "how": "The heap holds the front item of every list."
+    },
+    {
+      "name": "Task Scheduler",
+      "source": "LeetCode 621",
+      "how": "Always run the task with the most copies left."
+    }
+  ],
+  "related": [
+    "top-k",
+    "heap-sort",
+    "k-way-merge",
+    "dijkstra"
+  ]
+}

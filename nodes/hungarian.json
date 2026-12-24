@@ -1,0 +1,301 @@
+{
+  "id": "hungarian",
+  "title": "Hungarian algorithm",
+  "path": [
+    "dsa",
+    "graphs",
+    "flow-matching",
+    "hungarian"
+  ],
+  "summary": "Assign n workers to n jobs at the lowest cost by shifting rows and columns until zeros give the answer.",
+  "core_problem": {
+    "what_it_solves": "Each of n workers gets exactly one of n jobs, and a table says what each pair costs. You want the lowest total. There are n! assignments. Taking the cheapest pair first can force very expensive pairs later. The key is that subtracting a number from a whole row changes every assignment by the same amount, so the best one stays the best.",
+    "signals": [
+      "assign n things to n others, one to one",
+      "a table with the cost of each pair",
+      "the lowest or highest total",
+      "n up to a few hundred"
+    ],
+    "brute_force": "Try all n! assignments. A bitmask DP needs O(n * 2^n), which works up to about n = 20."
+  },
+  "general_solution": {
+    "idea": "Subtract from every row its smallest number, then from every column. The total of every assignment falls by the same amount, and no number is negative. If there is now an assignment that uses only zeros, nothing can be cheaper. If the zeros are not enough, shift again: take the smallest number that is not covered and move it, which creates a new zero. The code keeps the shifts as one number per row and column, and adds one worker at a time.",
+    "state": [
+      {
+        "name": "u, v",
+        "meaning": "the amount taken from each row and each column"
+      },
+      {
+        "name": "owner",
+        "meaning": "the worker of each job"
+      },
+      {
+        "name": "slack",
+        "meaning": "how much is missing to a new zero in each column"
+      }
+    ],
+    "steps": [
+      "Take the next worker.",
+      "Look for a job with zero remaining cost.",
+      "If the job is taken, look also at the zeros of its owner.",
+      "If there is no zero, shift rows and columns by the smallest slack.",
+      "When a free job is reached, move everyone along the chain."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def assign(cost):\n    n, inf = len(cost), float(\"inf\")\n    u, v, owner = [0] * (n + 1), [0] * (n + 1), [n] * (n + 1)     # place n is a helper\n    for worker in range(n):\n        owner[n], job = worker, n\n        slack, came, used = [inf] * n, [n] * n, [False] * (n + 1)\n        while owner[job] != n:\n            used[job] = True\n            row, best, nxt = owner[job], inf, None\n            for j in range(n):\n                if not used[j]:\n                    rest = cost[row][j] - u[row] - v[j]\n                    if rest < slack[j]:\n                        slack[j], came[j] = rest, job\n                    if slack[j] < best:\n                        best, nxt = slack[j], j\n            for j in range(n + 1):                                # shift: a new zero appears\n                if used[j]:\n                    u[owner[j]] += best\n                    v[j] -= best\n                elif j < n:\n                    slack[j] -= best\n            job = nxt\n        while job != n:                                           # everyone moves along the chain\n            owner[job] = owner[came[job]]\n            job = came[job]\n    jobs = [0] * n\n    for j in range(n):\n        jobs[owner[j]] = j\n    return [sum(cost[i][jobs[i]] for i in range(n)), jobs]\n",
+      "sample_call": "assign([[4, 1, 3], [2, 0, 5], [3, 2, 2]])",
+      "expected": [
+        5,
+        [
+          1,
+          0,
+          2
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "why": "For each of the n workers the inner loop runs at most n + 1 times, and each run looks at n jobs. Besides the table only a few lists of length n are kept."
+    },
+    "pitfalls": [
+      "Looking for the highest total: use negative costs, or subtract each cost from the largest one.",
+      "Fewer workers than jobs: add rows with cost 0.",
+      "Forbidden pairs: give them a very high cost and check the result."
+    ],
+    "animation": {
+      "kind": "grid",
+      "input": [
+        [
+          4,
+          1,
+          3
+        ],
+        [
+          2,
+          0,
+          5
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "steps": [
+        {
+          "note": "Each row is a worker, each column is a job. We need one number from every row and every column.",
+          "cells": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "Take the smallest number out of each row. One, zero and two. Whatever plan we pick, it gets cheaper by exactly three.",
+          "grid": [
+            [
+              3,
+              0,
+              2
+            ],
+            [
+              2,
+              0,
+              5
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "vars": {
+            "taken out": 3
+          }
+        },
+        {
+          "note": "The first column has no zero yet. Take one out of it.",
+          "grid": [
+            [
+              2,
+              0,
+              2
+            ],
+            [
+              1,
+              0,
+              5
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "vars": {
+            "taken out": 4
+          }
+        },
+        {
+          "note": "Now try to use only zeros. The first two workers both need the job in the middle. Not enough zeros.",
+          "cells": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "note": "So we shift. The smallest number outside is one. Take it from the first two rows, and give it back to the middle column.",
+          "grid": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              4
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "cells": [
+            [
+              1,
+              0
+            ]
+          ],
+          "vars": {
+            "taken out": 5
+          }
+        },
+        {
+          "note": "A new zero for the second worker. Now everyone gets a zero of their own.",
+          "cells": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Look at the real prices. One plus two plus two is five. Exactly what we took out, so nothing can be cheaper.",
+          "grid": [
+            [
+              4,
+              1,
+              3
+            ],
+            [
+              2,
+              0,
+              5
+            ],
+            [
+              3,
+              2,
+              2
+            ]
+          ],
+          "cells": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "output": 5
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Maximum Compatibility Score Sum",
+      "source": "LeetCode 1947",
+      "how": "Small enough for a bitmask DP; the Hungarian algorithm also works."
+    },
+    {
+      "name": "Campus Bikes II",
+      "source": "LeetCode 1066",
+      "how": "Assign bikes to people with the lowest total distance."
+    },
+    {
+      "name": "Minimum XOR Sum of Two Arrays",
+      "source": "LeetCode 1879",
+      "how": "The cost of a pair is its XOR."
+    }
+  ],
+  "related": [
+    "bipartite-matching",
+    "min-cost-flow",
+    "dp-bitmask"
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "id": "sweep-line",
+  "title": "Sweep line",
+  "path": [
+    "dsa",
+    "geometry",
+    "sweep-line"
+  ],
+  "summary": "Move a line across the plane and stop only where something starts or ends.",
+  "core_problem": {
+    "what_it_solves": "Many things start and end along an axis: meetings in time, rectangles in the plane, walls on a skyline. You want to know how many overlap at once, how large the covered area is, or what is visible. Comparing all pairs takes O(n^2), and testing every position is impossible on a long axis. But something changes only at a start or an end.",
+    "signals": [
+      "how many things overlap at the same time?",
+      "the area covered by rectangles",
+      "the outline of a skyline",
+      "events along an axis, handled in order"
+    ],
+    "brute_force": "Compare every pair, or test every position on the axis: O(n^2) or worse."
+  },
+  "general_solution": {
+    "idea": "Turn every object into two events: it starts at x1 and ends at x2. Sort the events and move from one to the next. Between two events nothing changes. Keep a structure with the objects that the line touches right now: a counter for the overlap, a heap for the highest building, a segment tree for the covered length. The order of events at the same place matters: decide whether an end comes before a start.",
+    "state": [
+      {
+        "name": "events",
+        "meaning": "(position, +1 or -1), sorted"
+      },
+      {
+        "name": "active",
+        "meaning": "how many objects the line touches now"
+      }
+    ],
+    "steps": [
+      "Make a start and an end event for each object.",
+      "Sort the events; at the same place, ends come first here.",
+      "Go through them and update the active objects.",
+      "After each event, update the answer."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def most_at_once(intervals):\n    events = []\n    for start, end in intervals:\n        events.append((start, 1))\n        events.append((end, -1))             # sorts before a start at the same place\n    active = best = 0\n    for _, change in sorted(events):\n        active += change\n        best = max(best, active)\n    return best\n",
+      "sample_call": "most_at_once([[1, 5], [2, 7], [4, 6], [8, 9]])",
+      "expected": 3
+    },
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "why": "There are 2n events. Sorting them takes O(n log n), and each one is handled in O(1) here, or O(log n) with a heap or tree."
+    },
+    "pitfalls": [
+      "The order at the same place: if one meeting may start when another ends, handle the end first. If touching counts as overlap, handle the start first.",
+      "Testing every position: only the events matter.",
+      "Removing from the middle of a heap: mark the object as gone and drop it when it reaches the top."
+    ],
+    "animation": {
+      "kind": "points",
+      "input": [
+        [
+          1,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          1
+        ]
+      ],
+      "steps": [
+        {
+          "note": "Each bar is a meeting. From left to right is the time.",
+          "lines": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "labels": {
+            "0": "1",
+            "1": "5",
+            "2": "2",
+            "3": "7",
+            "4": "4",
+            "5": "6",
+            "6": "8",
+            "7": "9"
+          },
+          "vars": {
+            "rooms": 0
+          }
+        },
+        {
+          "note": "At one, the first meeting starts. One room.",
+          "sweep": 1,
+          "highlight": [
+            0
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "vars": {
+            "rooms": 1
+          }
+        },
+        {
+          "note": "At two, the second one starts. Two rooms.",
+          "sweep": 2,
+          "highlight": [
+            2
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "vars": {
+            "rooms": 2
+          }
+        },
+        {
+          "note": "Nothing happens until four. Then the third one starts, and we need three rooms.",
+          "sweep": 4,
+          "highlight": [
+            4
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "vars": {
+            "rooms": 3
+          }
+        },
+        {
+          "note": "At five, the first one ends. Back to two.",
+          "sweep": 5,
+          "highlight": [
+            1
+          ],
+          "edges": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "vars": {
+            "rooms": 2
+          }
+        },
+        {
+          "note": "At six and seven, the others end too. Then the last one starts at eight. Only one room.",
+          "sweep": 8,
+          "highlight": [
+            6
+          ],
+          "edges": [
+            [
+              6,
+              7
+            ]
+          ],
+          "vars": {
+            "rooms": 1
+          }
+        },
+        {
+          "note": "The highest number was three. So three rooms are enough for the whole day.",
+          "sweep": 9,
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "vars": {
+            "rooms": 0
+          },
+          "output": 3
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Meeting Rooms II",
+      "source": "LeetCode 253",
+      "how": "The largest number of active meetings."
+    },
+    {
+      "name": "The Skyline Problem",
+      "source": "LeetCode 218",
+      "how": "Active buildings in a heap; note each change of the highest one."
+    },
+    {
+      "name": "Rectangle Area II",
+      "source": "LeetCode 850",
+      "how": "Sweep over x and keep the covered length in y."
+    },
+    {
+      "name": "Describe the Painting",
+      "source": "LeetCode 1943",
+      "how": "Between two events the colours are the same."
+    }
+  ],
+  "related": [
+    "intervals",
+    "difference-array",
+    "closest-pair",
+    "coordinate-compression"
+  ]
+}

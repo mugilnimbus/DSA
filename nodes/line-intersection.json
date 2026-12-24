@@ -1,0 +1,233 @@
+{
+  "id": "line-intersection",
+  "title": "Segment intersection",
+  "path": [
+    "dsa",
+    "geometry",
+    "line-intersection"
+  ],
+  "summary": "Two segments cross when each one separates the end points of the other.",
+  "core_problem": {
+    "what_it_solves": "Do two line segments cross? Computing the intersection point of the two lines needs a division, fails for parallel lines, and still leaves the question whether the point lies on both segments. Four orientation tests give the answer without a division.",
+    "signals": [
+      "do two segments, walls or roads cross?",
+      "does a path cross itself?",
+      "is there a clear line of sight?",
+      "find all crossings of many segments"
+    ],
+    "brute_force": "Compute the crossing point of the two lines and check that it lies on both segments; parallel lines need extra cases."
+  },
+  "general_solution": {
+    "idea": "The segments AB and CD cross if C and D lie on different sides of the line through AB, and A and B lie on different sides of the line through CD. One of the two conditions alone is not enough: the segment could pass beside the end. If a result is 0, a point lies on the line of the other segment. Then check whether it lies within the box around that segment: in this case they touch.",
+    "state": [
+      {
+        "name": "d1, d2",
+        "meaning": "on which side of AB the points C and D lie"
+      },
+      {
+        "name": "d3, d4",
+        "meaning": "on which side of CD the points A and B lie"
+      }
+    ],
+    "steps": [
+      "Test C and D against the line through A and B.",
+      "Test A and B against the line through C and D.",
+      "If both pairs lie on different sides, the segments cross.",
+      "If a result is 0, check whether that point lies on the other segment."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def cross(a, b, p):\n    return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])\n\ndef on_box(a, b, p):                         # p is on the line; is it between a and b?\n    return min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1])\n\ndef meet(a, b, c, d):\n    d1, d2 = cross(a, b, c), cross(a, b, d)\n    d3, d4 = cross(c, d, a), cross(c, d, b)\n    if d1 * d2 < 0 and d3 * d4 < 0:\n        return True                          # each one separates the other\n    return (d1 == 0 and on_box(a, b, c)) or (d2 == 0 and on_box(a, b, d)) or \\\n           (d3 == 0 and on_box(c, d, a)) or (d4 == 0 and on_box(c, d, b))\n\ndef crossings(points):                       # pairs of points; test each against the first\n    a, b = points[:2]\n    return [meet(a, b, points[i], points[i + 1]) for i in range(2, len(points), 2)]\n",
+      "sample_call": "crossings([[0, 0], [6, 4], [1, 4], [5, 0], [9, 4], [8, 7]])",
+      "expected": [
+        true,
+        false
+      ]
+    },
+    "complexity": {
+      "time": "O(1)",
+      "space": "O(1)",
+      "why": "This is the cost of one pair: four orientation tests. For n segments all pairs take O(n^2); a sweep line finds all k crossings in O((n + k) log n)."
+    },
+    "pitfalls": [
+      "Testing only one pair of sides: the lines cross, but not the segments.",
+      "Touching at an end point: decide whether it counts, and handle the zeros.",
+      "Overflow of the product d1 * d2 in other languages: compare the signs instead."
+    ],
+    "animation": {
+      "kind": "points",
+      "input": [
+        [
+          0,
+          0
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          8,
+          7
+        ]
+      ],
+      "steps": [
+        {
+          "note": "The first segment goes from A to B, the second one from C to D.",
+          "lines": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "labels": {
+            "0": "A",
+            "1": "B",
+            "2": "C",
+            "3": "D",
+            "4": "E",
+            "5": "F"
+          }
+        },
+        {
+          "note": "Look along A B. C is on the left, D is on the right. They are on different sides.",
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "highlight": [
+            2,
+            3
+          ],
+          "vars": {
+            "C": "left",
+            "D": "right"
+          }
+        },
+        {
+          "note": "Now look along C D. A is on the right, B is on the left. Different sides again. So they cross.",
+          "edges": [
+            [
+              2,
+              3
+            ]
+          ],
+          "highlight": [
+            0,
+            1
+          ],
+          "vars": {
+            "A": "right",
+            "B": "left"
+          },
+          "output": [
+            true
+          ]
+        },
+        {
+          "note": "Another pair. A B, and this one from E to F.",
+          "lines": [
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "edges": [
+            [
+              4,
+              5
+            ]
+          ],
+          "vars": {}
+        },
+        {
+          "note": "E is on the right of A B, and F is on the left. Different sides. Do they cross?",
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "highlight": [
+            4,
+            5
+          ],
+          "vars": {
+            "E": "right",
+            "F": "left"
+          }
+        },
+        {
+          "note": "No. Look along E F. A and B are both on the left. The line would have to be longer to get there.",
+          "edges": [
+            [
+              4,
+              5
+            ]
+          ],
+          "highlight": [
+            0,
+            1
+          ],
+          "vars": {
+            "A": "left",
+            "B": "left"
+          },
+          "output": [
+            true,
+            false
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Self Crossing",
+      "source": "LeetCode 335",
+      "how": "Only the last few steps of the spiral can cross."
+    },
+    {
+      "name": "Crossing point of two segments",
+      "source": "Classic",
+      "how": "Also compute the point, once you know that it exists."
+    },
+    {
+      "name": "Clear line of sight",
+      "source": "Classic",
+      "how": "The line between two points may not cross any wall."
+    }
+  ],
+  "related": [
+    "orientation-test",
+    "sweep-line",
+    "point-in-polygon"
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "id": "counting-sort",
+  "title": "Counting sort",
+  "path": [
+    "dsa",
+    "sorting",
+    "counting-sort"
+  ],
+  "summary": "Count how often each value occurs, then write the values out in order; no item is ever compared.",
+  "core_problem": {
+    "what_it_solves": "The items are whole numbers in a small range, such as ages or exam marks. Comparing them pair by pair costs at least O(n log n). You do not need to compare: a value already says where it belongs. Count how often each value occurs, and the counts describe the sorted list completely.",
+    "signals": [
+      "values are whole numbers in a small, known range",
+      "sort marks, ages, letters or colours",
+      "sort in linear time",
+      "values between 0 and k, with k not much larger than n"
+    ],
+    "brute_force": "A comparison sort takes O(n log n), although the values already tell you their order."
+  },
+  "general_solution": {
+    "idea": "Make a list of zeroes, one for each possible value. Read the input once and add one to the count of each value. Then walk through the counts from the smallest value to the largest and write each value as often as it was counted. When the items carry more data than the number, add up the counts first: the running total says at which index each value starts.",
+    "state": [
+      {
+        "name": "count",
+        "meaning": "how often each value occurs; the index is the value"
+      },
+      {
+        "name": "k",
+        "meaning": "the largest value"
+      }
+    ],
+    "steps": [
+      "Find the largest value k and make k + 1 counters, all zero.",
+      "Read the input and add one to the counter of each value.",
+      "Walk through the counters in order and write each value count times."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def counting_sort(a):\n    if not a:\n        return []\n    count = [0] * (max(a) + 1)\n    for x in a:\n        count[x] += 1                  # the value is the index\n    out = []\n    for value, times in enumerate(count):\n        out.extend([value] * times)\n    return out\n",
+      "sample_call": "counting_sort([2, 5, 3, 0, 2, 3, 0, 3])",
+      "expected": [
+        0,
+        0,
+        2,
+        2,
+        3,
+        3,
+        3,
+        5
+      ]
+    },
+    "complexity": {
+      "time": "O(n + k)",
+      "space": "O(n + k)",
+      "why": "One pass over the n items and one over the k + 1 counters. The counters need O(k) memory and the output O(n)."
+    },
+    "pitfalls": [
+      "A large range: sorting [1, 1000000000] this way needs a billion counters. Use radix sort instead.",
+      "Negative values: subtract the smallest value before you use a value as an index.",
+      "Losing attached data: to sort records, use the running totals and fill the output from the back, which also keeps the sort stable."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        2,
+        5,
+        3,
+        0,
+        2,
+        3,
+        0,
+        3
+      ],
+      "steps": [
+        {
+          "note": "The values go from zero to five. So we make six counters, all at zero.",
+          "aux": {
+            "name": "count",
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "note": "The first number is two. Counter number two goes up to one.",
+          "pointers": {
+            "x": 0
+          },
+          "highlight": [
+            0
+          ],
+          "aux": {
+            "name": "count",
+            "values": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          "aux_highlight": [
+            2
+          ]
+        },
+        {
+          "note": "Then five, and then three. Each one just raises its own counter.",
+          "pointers": {
+            "x": 2
+          },
+          "highlight": [
+            1,
+            2
+          ],
+          "aux": {
+            "name": "count",
+            "values": [
+              0,
+              0,
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          "aux_highlight": [
+            3,
+            5
+          ]
+        },
+        {
+          "note": "After one pass we know everything. Two zeroes, two twos, three threes, and one five.",
+          "pointers": {
+            "x": 7
+          },
+          "highlight": [
+            7
+          ],
+          "aux": {
+            "name": "count",
+            "values": [
+              2,
+              0,
+              2,
+              3,
+              0,
+              1
+            ]
+          },
+          "aux_highlight": [
+            0,
+            2,
+            3,
+            5
+          ]
+        },
+        {
+          "note": "Now write the list again from the counters. Two zeroes first.",
+          "array": [
+            0,
+            0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "pointers": {
+            "x": null
+          },
+          "highlight": [
+            0,
+            1
+          ],
+          "aux_highlight": [
+            0
+          ]
+        },
+        {
+          "note": "No ones. Two twos.",
+          "array": [
+            0,
+            0,
+            2,
+            2,
+            null,
+            null,
+            null,
+            null
+          ],
+          "highlight": [
+            2,
+            3
+          ],
+          "aux_highlight": [
+            2
+          ]
+        },
+        {
+          "note": "Three threes, no fours, and one five. Sorted, without a single comparison.",
+          "array": [
+            0,
+            0,
+            2,
+            2,
+            3,
+            3,
+            3,
+            5
+          ],
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "aux_highlight": [
+            3,
+            5
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Sort Colors",
+      "source": "LeetCode 75",
+      "how": "Three values, so three counters are enough."
+    },
+    {
+      "name": "H-Index",
+      "source": "LeetCode 274",
+      "how": "Count papers by number of citations, capped at n, and add up from the top."
+    },
+    {
+      "name": "Height Checker",
+      "source": "LeetCode 1051",
+      "how": "Sort the heights by counting and compare with the original."
+    },
+    {
+      "name": "Relative Sort Array",
+      "source": "LeetCode 1122",
+      "how": "Write the counted values in the order that the second list gives."
+    }
+  ],
+  "related": [
+    "radix-sort",
+    "bucket-sort",
+    "hashing"
+  ]
+}

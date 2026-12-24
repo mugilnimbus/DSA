@@ -1,0 +1,285 @@
+{
+  "id": "bipartite-matching",
+  "title": "Bipartite matching",
+  "path": [
+    "dsa",
+    "graphs",
+    "flow-matching",
+    "bipartite-matching"
+  ],
+  "summary": "Pair people and jobs: if a job is taken, ask its owner to move to another one.",
+  "core_problem": {
+    "what_it_solves": "There are people and jobs, and each person can do some of the jobs. Each job goes to one person at most. How many can work? Giving everyone the first free job can fail: someone takes the only job another person can do. But a pair can be changed later, if its owner finds another job.",
+    "signals": [
+      "pair up the items of two groups, each item at most once",
+      "workers and jobs, students and seats",
+      "place as many pieces as possible without conflicts",
+      "can everyone be served?"
+    ],
+    "brute_force": "Try all ways to assign the jobs with backtracking: exponential."
+  },
+  "general_solution": {
+    "idea": "Take the people one after another. A person asks for each suitable job. If the job is free, take it. If it is taken, ask its owner to look for another job, in the same way. If the owner succeeds, the job is free. Such a chain is called an augmenting path, and it always adds one pair. When no such chain exists for a person, no other assignment can include more people so far.",
+    "state": [
+      {
+        "name": "owner",
+        "meaning": "the person who has each job, or nobody"
+      },
+      {
+        "name": "tried",
+        "meaning": "jobs that were already asked for in this round"
+      }
+    ],
+    "steps": [
+      "Take the next person.",
+      "For each suitable job that was not tried in this round, mark it as tried.",
+      "If the job is free or its owner can move, give it to this person.",
+      "Count the person if a job was found."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def match(can_do, jobs):\n    owner = [None] * jobs\n\n    def find_job(person, tried):\n        for job in can_do[person]:\n            if job in tried:\n                continue\n            tried.add(job)\n            if owner[job] is None or find_job(owner[job], tried):   # free, or the owner moves\n                owner[job] = person\n                return True\n        return False\n\n    count = sum(find_job(person, set()) for person in range(len(can_do)))\n    return [count, owner]\n",
+      "sample_call": "match([[0, 1], [0], [1, 2]], 3)",
+      "expected": [
+        3,
+        [
+          1,
+          0,
+          2
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(V * E)",
+      "space": "O(V)",
+      "why": "For each person one search looks at every edge at most once. The owners, the tried set and the recursion need O(V). Hopcroft-Karp finds many chains at once and needs only O(E * sqrt(V))."
+    },
+    "pitfalls": [
+      "Sharing the tried set between people: it must be empty again for each new person.",
+      "Not marking a job before asking its owner: the search can run in a circle.",
+      "Groups that are not separate: check with two colours first whether the graph is bipartite."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          "A",
+          "B",
+          "C",
+          "1",
+          "2",
+          "3"
+        ],
+        "edges": [
+          [
+            "A",
+            "1"
+          ],
+          [
+            "A",
+            "2"
+          ],
+          [
+            "B",
+            "1"
+          ],
+          [
+            "C",
+            "2"
+          ],
+          [
+            "C",
+            "3"
+          ]
+        ],
+        "directed": false,
+        "pos": {
+          "A": [
+            0.1,
+            0.05
+          ],
+          "B": [
+            0.1,
+            0.5
+          ],
+          "C": [
+            0.1,
+            0.95
+          ],
+          "1": [
+            0.9,
+            0.05
+          ],
+          "2": [
+            0.9,
+            0.5
+          ],
+          "3": [
+            0.9,
+            0.95
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "The lines show who can do which job. Person A can do jobs one and two. B can only do job one.",
+          "highlight": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "note": "Person A comes first, and takes job one.",
+          "highlight": [
+            "A",
+            "1"
+          ],
+          "edges": [
+            [
+              "A",
+              "1"
+            ]
+          ],
+          "map": {
+            "1": "A"
+          },
+          "vars": {
+            "pairs": 1
+          }
+        },
+        {
+          "note": "B needs job one as well. It is taken. So we ask A. Can you do something else?",
+          "highlight": [
+            "B",
+            "1"
+          ],
+          "edges": [
+            [
+              "B",
+              "1"
+            ]
+          ]
+        },
+        {
+          "note": "Yes. Job two is free. A moves there.",
+          "highlight": [
+            "A",
+            "2"
+          ],
+          "edges": [
+            [
+              "A",
+              "2"
+            ]
+          ],
+          "map": {
+            "2": "A"
+          }
+        },
+        {
+          "note": "Now B gets job one. Two pairs.",
+          "highlight": [
+            "B",
+            "1"
+          ],
+          "edges": [
+            [
+              "B",
+              "1"
+            ],
+            [
+              "A",
+              "2"
+            ]
+          ],
+          "map": {
+            "1": "B",
+            "2": "A"
+          },
+          "vars": {
+            "pairs": 2
+          }
+        },
+        {
+          "note": "C asks for job two. A would have to move, but job one belongs to B, and B has no other choice. So no.",
+          "highlight": [
+            "C",
+            "2"
+          ],
+          "edges": [
+            [
+              "C",
+              "2"
+            ]
+          ]
+        },
+        {
+          "note": "But C can also do job three, and it is free. Everyone has a job.",
+          "done": [
+            "A",
+            "B",
+            "C",
+            "1",
+            "2",
+            "3"
+          ],
+          "edges": [
+            [
+              "A",
+              "2"
+            ],
+            [
+              "B",
+              "1"
+            ],
+            [
+              "C",
+              "3"
+            ]
+          ],
+          "map": {
+            "1": "B",
+            "2": "A",
+            "3": "C"
+          },
+          "vars": {
+            "pairs": 3
+          },
+          "output": 3
+        }
+      ],
+      "names": {
+        "map": "Job → person"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Maximum Students Taking Exam",
+      "source": "LeetCode 1349",
+      "how": "Seats in odd and even columns form the two groups."
+    },
+    {
+      "name": "Maximum Number of Accepted Invitations",
+      "source": "LeetCode 1820",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Domino covering of a board",
+      "source": "Classic",
+      "how": "Black and white cells are the two groups."
+    },
+    {
+      "name": "Smallest set of nodes that touches all edges",
+      "source": "Classic",
+      "how": "In a bipartite graph it is as large as the maximum matching."
+    }
+  ],
+  "related": [
+    "max-flow",
+    "hungarian",
+    "bipartite-check",
+    "backtracking-constraints"
+  ]
+}

@@ -1,0 +1,303 @@
+{
+  "id": "min-cost-flow",
+  "title": "Minimum-cost flow",
+  "path": [
+    "dsa",
+    "graphs",
+    "flow-matching",
+    "min-cost-flow"
+  ],
+  "summary": "Send flow along the cheapest path again and again; reverse edges give the money back.",
+  "core_problem": {
+    "what_it_solves": "Every edge has a capacity and also a price per unit. You must send a certain amount from the source to the sink as cheaply as possible, for example goods from factories to shops. Maximum flow ignores the price. If you always choose the cheapest path with room left, each new unit costs as little as possible, and reverse edges can correct earlier choices.",
+    "signals": [
+      "send an amount at the lowest total price",
+      "edges with both a capacity and a cost",
+      "assign workers to jobs with different costs",
+      "transport goods from several places to several others"
+    ],
+    "brute_force": "Try all ways to split the amount over the paths: exponential."
+  },
+  "general_solution": {
+    "idea": "Use the residual graph of maximum flow. A reverse edge has the negative price, because taking a unit back returns its cost. Find the cheapest path from the source to the sink with Bellman-Ford, because prices can be negative now. Send as much as fits, and repeat. Path costs never go down from one round to the next, and the flow is the cheapest possible for its amount after every round.",
+    "state": [
+      {
+        "name": "room, price",
+        "meaning": "the free capacity and the cost of each edge and its reverse"
+      },
+      {
+        "name": "dist",
+        "meaning": "the cheapest cost to reach each node in this round"
+      },
+      {
+        "name": "came",
+        "meaning": "the edge by which each node was reached"
+      }
+    ],
+    "steps": [
+      "Add every edge with its price, and a reverse edge with the negative price.",
+      "Find the cheapest path over edges with room.",
+      "Send the smallest room on the path, but not more than is needed.",
+      "Update the room and add amount times path price to the total.",
+      "Stop when enough was sent or no path is left."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def min_cost_flow(n, edges, source, sink, want):\n    start, to, room, price = [], [], [], []\n    for u, v, cap, cost in edges:                    # edge i and its reverse i ^ 1\n        start += [u, v]; to += [v, u]\n        room += [cap, 0]; price += [cost, -cost]\n    sent = total = 0\n    while sent < want:\n        dist, came = [float(\"inf\")] * n, [None] * n\n        dist[source] = 0\n        for _ in range(n - 1):                       # Bellman-Ford\n            for i in range(len(to)):\n                if room[i] and dist[start[i]] + price[i] < dist[to[i]]:\n                    dist[to[i]] = dist[start[i]] + price[i]\n                    came[to[i]] = i\n        if came[sink] is None:\n            break                                    # no more room\n        path, v = [], sink\n        while v != source:\n            path.append(came[v])\n            v = start[came[v]]\n        amount = min(want - sent, *(room[i] for i in path))\n        for i in path:\n            room[i] -= amount\n            room[i ^ 1] += amount\n        sent += amount\n        total += amount * dist[sink]\n    return [sent, total]\n",
+      "sample_call": "min_cost_flow(4, [[0, 1, 2, 1], [0, 2, 1, 5], [1, 2, 1, 1], [1, 3, 1, 6], [2, 3, 2, 1]], 0, 3, 3)",
+      "expected": [
+        3,
+        16
+      ]
+    },
+    "complexity": {
+      "time": "O(F * V * E)",
+      "space": "O(V + E)",
+      "why": "Each of the at most F rounds runs one Bellman-Ford in O(V * E). With heights as in Johnson's algorithm, Dijkstra can be used instead."
+    },
+    "pitfalls": [
+      "Using Dijkstra directly: reverse edges have negative prices.",
+      "Forgetting the negative sign on the reverse price: taking flow back must return the money.",
+      "Stopping too early: if less than the wanted amount fits, report how much was sent."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            "$1"
+          ],
+          [
+            0,
+            2,
+            "$5"
+          ],
+          [
+            1,
+            2,
+            "$1"
+          ],
+          [
+            1,
+            3,
+            "$6"
+          ],
+          [
+            2,
+            3,
+            "$1"
+          ]
+        ],
+        "directed": true,
+        "pos": {
+          "0": [
+            0,
+            0.5
+          ],
+          "1": [
+            0.5,
+            0
+          ],
+          "2": [
+            0.5,
+            1
+          ],
+          "3": [
+            1,
+            0.5
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "The labels show the price for each box. The first and the last road can carry two boxes. The others only one.",
+          "highlight": [
+            0,
+            3
+          ],
+          "vars": {
+            "sent": 0,
+            "total": 0
+          }
+        },
+        {
+          "note": "The cheapest path goes through one and two. One plus one plus one is three.",
+          "highlight": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "vars": {
+            "sent": 1,
+            "total": 3
+          }
+        },
+        {
+          "note": "Now the road in the middle is full.",
+          "edges": [
+            [
+              1,
+              2
+            ]
+          ],
+          "weights": [
+            "$1",
+            "$5",
+            "full",
+            "$6",
+            "$1"
+          ],
+          "highlight": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "The next cheapest path costs five plus one. The second box makes the total nine.",
+          "highlight": [
+            0,
+            2,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "vars": {
+            "sent": 2,
+            "total": 9
+          }
+        },
+        {
+          "note": "Two more roads are full. One path is left.",
+          "edges": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "weights": [
+            "$1",
+            "full",
+            "full",
+            "$6",
+            "full"
+          ]
+        },
+        {
+          "note": "It costs one plus six. Three boxes, for a total of sixteen.",
+          "highlight": [
+            0,
+            1,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {
+            "sent": 3,
+            "total": 16
+          },
+          "output": [
+            3,
+            16
+          ]
+        },
+        {
+          "note": "Three, six, seven. Each box costs at least as much as the one before. And if an old choice was bad, a later path can undo it and get the money back.",
+          "done": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Minimum cost assignment",
+      "source": "Classic",
+      "how": "Source to workers, workers to jobs, jobs to sink, all with capacity 1."
+    },
+    {
+      "name": "Minimum Cost to Connect Two Groups of Points",
+      "source": "LeetCode 1595",
+      "how": "Has a flow solution next to the bitmask DP."
+    },
+    {
+      "name": "Transport problem",
+      "source": "Classic",
+      "how": "Factories, shops, and prices for the roads between them."
+    }
+  ],
+  "related": [
+    "max-flow",
+    "johnson",
+    "hungarian",
+    "bellman-ford"
+  ]
+}

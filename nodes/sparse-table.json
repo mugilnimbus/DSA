@@ -1,0 +1,226 @@
+{
+  "id": "sparse-table",
+  "title": "Sparse table",
+  "path": [
+    "dsa",
+    "linear-data",
+    "sparse-table"
+  ],
+  "summary": "Store the minimum of every block whose length is a power of two; two overlapping blocks answer any range.",
+  "core_problem": {
+    "what_it_solves": "A list never changes, and you get very many questions like \"what is the smallest value from index l to r?\". Prefix sums do not work for a minimum, because you can not subtract it. But for a minimum it does no harm to count an item twice. So any range can be covered by two overlapping blocks whose minimum was stored before.",
+    "signals": [
+      "minimum or maximum of a range, asked many times",
+      "the list never changes",
+      "greatest common divisor of a range",
+      "answer each question in constant time after some preparation"
+    ],
+    "brute_force": "Scan the range for each question: O(n) per question, O(n * q) in total."
+  },
+  "general_solution": {
+    "idea": "Level 0 is the list itself. In level k, entry i holds the minimum of the 2^k items that start at i. It comes from two entries of the level below: the block at i and the block at i + 2^(k-1). For a question l..r, take the largest power of two that fits. One block starts at l and one ends at r. Together they cover the range, and the overlap does not change a minimum.",
+    "state": [
+      {
+        "name": "t[k][i]",
+        "meaning": "minimum of the 2^k items that start at i"
+      },
+      {
+        "name": "k",
+        "meaning": "the largest power with 2^k not longer than the range"
+      }
+    ],
+    "steps": [
+      "Copy the list as level 0.",
+      "Build each level from the one below, while blocks fit into the list.",
+      "For a question, find the largest block length that fits the range.",
+      "Return the smaller of the block at l and the block that ends at r."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def range_min(a, queries):\n    t = [a[:]]\n    size = 1\n    while 2 * size <= len(a):\n        prev = t[-1]\n        t.append([min(prev[i], prev[i + size]) for i in range(len(a) - 2 * size + 1)])\n        size *= 2\n    out = []\n    for l, r in queries:\n        k = (r - l + 1).bit_length() - 1          # largest 2^k that fits\n        out.append(min(t[k][l], t[k][r - 2 ** k + 1]))\n    return out\n",
+      "sample_call": "range_min([5, 2, 4, 7, 1, 3, 6, 8], [[1, 6], [5, 7]])",
+      "expected": [
+        1,
+        3
+      ]
+    },
+    "complexity": {
+      "time": "O(n log n + q)",
+      "space": "O(n log n)",
+      "why": "There are about log2(n) levels with up to n entries, and each entry is one comparison. After that each of the q questions compares two stored values."
+    },
+    "pitfalls": [
+      "Using it for sums: the overlap would be counted twice. Use prefix sums.",
+      "Changing the list: one change touches many entries. Use a segment tree when there are updates.",
+      "A wrong second block: it starts at r - 2^k + 1, so that it ends exactly at r."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        5,
+        2,
+        4,
+        7,
+        1,
+        3,
+        6,
+        8
+      ],
+      "steps": [
+        {
+          "note": "First we prepare. Store the smallest of every two neighbours. Five and two give two. Four and seven give four.",
+          "highlight": [
+            0,
+            1
+          ],
+          "aux": {
+            "name": "len 2",
+            "values": [
+              2,
+              2,
+              4,
+              1,
+              1,
+              3,
+              6
+            ]
+          },
+          "aux_highlight": [
+            0,
+            2
+          ]
+        },
+        {
+          "note": "Two blocks of length two make a block of length four. Again, keep the smaller one.",
+          "aux": {
+            "name": "len 4",
+            "values": [
+              2,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "aux_highlight": [
+            0
+          ],
+          "highlight": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "note": "Now a question. What is the smallest number from index one to index six?",
+          "window": [
+            1,
+            6
+          ],
+          "pointers": {
+            "l": 1,
+            "r": 6
+          }
+        },
+        {
+          "note": "That is six numbers. The largest block that fits has length four. Take the one that starts on the left. Its minimum is one.",
+          "highlight": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "aux_highlight": [
+            1
+          ]
+        },
+        {
+          "note": "And take the block that ends on the right. It overlaps the first one, and that is fine. Also one.",
+          "highlight": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "aux_highlight": [
+            3
+          ]
+        },
+        {
+          "note": "The smaller of the two is the answer. One, after looking at only two stored numbers.",
+          "done": [
+            4
+          ],
+          "output": [
+            1
+          ]
+        },
+        {
+          "note": "Another question, from five to seven. Two blocks of length two. Three and six. The answer is three.",
+          "window": [
+            5,
+            7
+          ],
+          "pointers": {
+            "l": 5,
+            "r": 7
+          },
+          "highlight": [
+            5,
+            6,
+            7
+          ],
+          "aux": {
+            "name": "len 2",
+            "values": [
+              2,
+              2,
+              4,
+              1,
+              1,
+              3,
+              6
+            ]
+          },
+          "aux_highlight": [
+            5,
+            6
+          ],
+          "output": [
+            1,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Range Minimum Query",
+      "source": "Classic",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Lowest common ancestor with an Euler tour",
+      "source": "Classic",
+      "how": "The ancestor is the minimum depth in a range of the tour."
+    },
+    {
+      "name": "Longest common prefix of two suffixes",
+      "source": "Classic",
+      "how": "A range minimum on the LCP array of a suffix array."
+    },
+    {
+      "name": "Shortest subarray with a given GCD",
+      "source": "Classic",
+      "how": "The GCD of a range also allows overlapping blocks."
+    }
+  ],
+  "related": [
+    "segment-fenwick",
+    "prefix-sums",
+    "binary-lifting",
+    "euler-tour"
+  ]
+}

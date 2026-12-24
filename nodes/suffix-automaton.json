@@ -1,0 +1,385 @@
+{
+  "id": "suffix-automaton",
+  "title": "Suffix automaton",
+  "path": [
+    "dsa",
+    "strings",
+    "suffix-automaton"
+  ],
+  "summary": "The smallest machine that accepts every substring of a text, built one letter at a time.",
+  "core_problem": {
+    "what_it_solves": "You want to know which substrings a text has: test a word, count the different ones, or find the longest part shared with another text. The text has up to n^2 / 2 different substrings, so you can not list them. A suffix automaton stores all of them in at most 2n states. Every path from the start spells a substring, and every substring is such a path.",
+    "signals": [
+      "count the different substrings of a long text",
+      "is this word a substring? asked many times, letter by letter",
+      "longest common substring in linear time",
+      "how often does each substring occur?"
+    ],
+    "brute_force": "Put all substrings into a set: O(n^2) entries, and O(n^3) letters in total."
+  },
+  "general_solution": {
+    "idea": "A state groups the substrings that end at exactly the same places in the text. It stores the length of its longest one and a link to the state for the next shorter ending that also occurs elsewhere. Adding a letter creates one new state. Walk along the links and add the letter wherever it is missing. If it already exists but leads to a state that is too long, split that state: make a copy (clone) with the shorter length.",
+    "state": [
+      {
+        "name": "next",
+        "meaning": "the transitions of each state, by letter"
+      },
+      {
+        "name": "link",
+        "meaning": "the state of the longest ending that belongs to another group"
+      },
+      {
+        "name": "length",
+        "meaning": "the longest substring of each state"
+      },
+      {
+        "name": "last",
+        "meaning": "the state of the whole text so far"
+      }
+    ],
+    "steps": [
+      "Start with one state for the empty text.",
+      "For each letter create a new state, one longer than the last one.",
+      "Follow the links from the last state and add the missing transition.",
+      "If the letter already leads to a state that is too long, clone that state.",
+      "Set the links and continue with the new state."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def distinct_substrings(s):\n    nxt, link, length, last = [{}], [-1], [0], 0\n    for ch in s:\n        cur = len(nxt)\n        nxt.append({}); link.append(0); length.append(length[last] + 1)\n        p = last\n        while p != -1 and ch not in nxt[p]:       # add the letter where it is missing\n            nxt[p][ch] = cur\n            p = link[p]\n        if p != -1:\n            q = nxt[p][ch]\n            if length[q] == length[p] + 1:\n                link[cur] = q\n            else:                                 # q is too long: split it\n                clone = len(nxt)\n                nxt.append(dict(nxt[q])); link.append(link[q]); length.append(length[p] + 1)\n                while p != -1 and nxt[p].get(ch) == q:\n                    nxt[p][ch] = clone\n                    p = link[p]\n                link[q] = link[cur] = clone\n        last = cur\n    # a state holds length - length(link) different substrings\n    return sum(length[v] - length[link[v]] for v in range(1, len(nxt)))\n",
+      "sample_call": "distinct_substrings(\"abb\")",
+      "expected": 5
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)",
+      "why": "This holds for an alphabet of fixed size. A text of n letters gives at most 2n - 1 states (for n > 1) and fewer than 3n transitions, and all walks along the links add up to O(n)."
+    },
+    "pitfalls": [
+      "Cloning without copying the transitions: the clone needs a copy of its own.",
+      "Redirecting only one transition: follow the links while they still lead to q.",
+      "Counting occurrences: a clone starts with 0, a normal state with 1; then add up along the links from long to short."
+    ],
+    "animation": {
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          0
+        ],
+        "edges": [],
+        "directed": true,
+        "pos": {
+          "0": [
+            0,
+            0.55
+          ]
+        }
+      },
+      "steps": [
+        {
+          "note": "We build it for the text a b b, one letter at a time. At the start there is just state zero, the empty text.",
+          "labels": {
+            "0": "start"
+          },
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "Add an a. A new state, one, and an arrow to it. The machine knows one substring.",
+          "graph": {
+            "nodes": [
+              0,
+              1
+            ],
+            "edges": [
+              [
+                0,
+                1,
+                "a"
+              ]
+            ],
+            "directed": true,
+            "pos": {
+              "0": [
+                0,
+                0.55
+              ],
+              "1": [
+                0.36,
+                0.1
+              ]
+            }
+          },
+          "highlight": [
+            1
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "labels": {
+            "0": "start",
+            "1": "len 1"
+          }
+        },
+        {
+          "note": "Add a b. State two follows after a. But b alone is a substring too, so the start gets an arrow as well.",
+          "graph": {
+            "nodes": [
+              0,
+              1,
+              2
+            ],
+            "edges": [
+              [
+                0,
+                1,
+                "a"
+              ],
+              [
+                1,
+                2,
+                "b"
+              ],
+              [
+                0,
+                2,
+                "b"
+              ]
+            ],
+            "directed": true,
+            "pos": {
+              "0": [
+                0,
+                0.55
+              ],
+              "1": [
+                0.36,
+                0.1
+              ],
+              "2": [
+                0.72,
+                0.1
+              ]
+            }
+          },
+          "highlight": [
+            2
+          ],
+          "edges": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "labels": {
+            "0": "start",
+            "1": "len 1",
+            "2": "len 2"
+          }
+        },
+        {
+          "note": "Add another b. State three follows state two.",
+          "graph": {
+            "nodes": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "edges": [
+              [
+                0,
+                1,
+                "a"
+              ],
+              [
+                1,
+                2,
+                "b"
+              ],
+              [
+                0,
+                2,
+                "b"
+              ],
+              [
+                2,
+                3,
+                "b"
+              ]
+            ],
+            "directed": true,
+            "pos": {
+              "0": [
+                0,
+                0.55
+              ],
+              "1": [
+                0.36,
+                0.1
+              ],
+              "2": [
+                0.72,
+                0.1
+              ],
+              "3": [
+                1,
+                0.55
+              ]
+            }
+          },
+          "highlight": [
+            3
+          ],
+          "edges": [
+            [
+              2,
+              3
+            ]
+          ],
+          "labels": {
+            "0": "start",
+            "1": "len 1",
+            "2": "len 2",
+            "3": "len 3"
+          }
+        },
+        {
+          "note": "Now there is a problem. The single b occurs in two places, but a b in only one. State two can not stand for both.",
+          "highlight": [
+            2
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "So we split it. State four now stands for the single b, and keeps the same way forward.",
+          "graph": {
+            "nodes": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "edges": [
+              [
+                0,
+                1,
+                "a"
+              ],
+              [
+                1,
+                2,
+                "b"
+              ],
+              [
+                2,
+                3,
+                "b"
+              ],
+              [
+                0,
+                4,
+                "b"
+              ],
+              [
+                4,
+                3,
+                "b"
+              ]
+            ],
+            "directed": true,
+            "pos": {
+              "0": [
+                0,
+                0.55
+              ],
+              "1": [
+                0.36,
+                0.1
+              ],
+              "2": [
+                0.72,
+                0.1
+              ],
+              "3": [
+                1,
+                0.55
+              ],
+              "4": [
+                0.5,
+                1
+              ]
+            }
+          },
+          "highlight": [
+            4
+          ],
+          "edges": [
+            [
+              0,
+              4
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          "labels": {
+            "0": "start",
+            "1": "len 1",
+            "2": "len 2",
+            "3": "len 3",
+            "4": "len 1"
+          }
+        },
+        {
+          "note": "Count the paths from the start. a, a b, a b b, b, and b b. Five different substrings, in five small states.",
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "output": 5
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Number of distinct substrings",
+      "source": "Classic",
+      "how": "Add up length - length(link) over all states."
+    },
+    {
+      "name": "Longest common substring",
+      "source": "Classic",
+      "how": "Feed the second text through the automaton and follow links when a letter is missing."
+    },
+    {
+      "name": "Occurrences of every substring length",
+      "source": "SPOJ NSUBSTR",
+      "how": "Count the end positions of each state."
+    }
+  ],
+  "related": [
+    "suffix-array",
+    "aho-corasick",
+    "trie"
+  ]
+}

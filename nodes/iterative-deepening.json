@@ -1,0 +1,233 @@
+{
+  "id": "iterative-deepening",
+  "title": "Iterative deepening",
+  "path": [
+    "dsa",
+    "recursion-search",
+    "iterative-deepening"
+  ],
+  "summary": "Depth-first search with a limit of 0, 1, 2, ...: finds the shortest solution with very little memory.",
+  "core_problem": {
+    "what_it_solves": "You look for the shortest solution in a huge tree of possibilities, for example the moves of a puzzle. Breadth-first search finds it, but keeps a whole level in memory, which can be millions of states. Depth-first search needs little memory, but may get lost in the depth. Iterative deepening combines both: depth-first search that may only go to a limited depth, and the limit grows.",
+    "signals": [
+      "the fewest moves, and too many states for a queue",
+      "the tree is very deep or endless",
+      "memory is short",
+      "the depth of the solution is not known"
+    ],
+    "brute_force": "Breadth-first search: right, but it stores O(b^d) states."
+  },
+  "general_solution": {
+    "idea": "Run a depth-first search that stops at depth 0, then again with depth 1, then 2. The first limit that finds the target is the shortest distance. The upper levels are visited again and again, but that costs little: with b children per node, the last level is larger than all others together. With an estimate of the remaining steps you can cut even earlier; this is called IDA*.",
+    "state": [
+      {
+        "name": "limit",
+        "meaning": "the largest depth allowed in this round"
+      },
+      {
+        "name": "left",
+        "meaning": "how many levels the search may still go down"
+      }
+    ],
+    "steps": [
+      "Start with limit 0.",
+      "Search depth first, but do not go below the limit.",
+      "If the target was found, the limit is the answer.",
+      "Otherwise raise the limit by one and start again.",
+      "Stop when a round reaches no new nodes."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def depth_of(values, target):                # values: level-order list of a binary tree\n    kids, queue, i = {0: []}, [0], 1\n    while queue and i < len(values):         # find the children of every node\n        p = queue.pop(0)\n        for c in range(i, min(i + 2, len(values))):\n            if values[c] is not None:\n                kids[p].append(c)\n                kids[c] = []\n                queue.append(c)\n        i += 2\n\n    def search(v, left):                     # may go down `left` more levels\n        if values[v] == target:\n            return True\n        return left > 0 and any(search(c, left - 1) for c in kids[v])\n\n    for limit in range(len(values)):\n        if search(0, limit):\n            return limit\n    return -1\n",
+      "sample_call": "depth_of([1, 2, 3, 4, 5, 6, 7], 6)",
+      "expected": 2
+    },
+    "complexity": {
+      "time": "O(b^d)",
+      "space": "O(d)",
+      "why": "b is the number of children per node and d the depth of the solution. The last round visits about b^d nodes, and all earlier rounds together fewer than that for b of 2 or more. Only the current path is stored."
+    },
+    "pitfalls": [
+      "A graph with many ways to the same state: the search visits it again for each way. At least do not go straight back.",
+      "No solution: without a largest limit the loop runs for ever in an endless tree.",
+      "A tree with one child per node: repeating costs O(d^2) there."
+    ],
+    "animation": {
+      "kind": "tree",
+      "input": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "steps": [
+        {
+          "note": "We are looking for the six. The limit is zero, so we may only look at the root.",
+          "highlight": [
+            0
+          ],
+          "vars": {
+            "limit": 0
+          },
+          "stack": [
+            1
+          ]
+        },
+        {
+          "note": "Nothing. Now the limit is one. We start again at the root, and look at two.",
+          "highlight": [
+            1
+          ],
+          "visited": [
+            0
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ]
+          ],
+          "vars": {
+            "limit": 1
+          },
+          "stack": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Then three. We may not go further down. Still no six.",
+          "highlight": [
+            2
+          ],
+          "visited": [
+            0,
+            1
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ]
+          ],
+          "stack": [
+            1,
+            3
+          ]
+        },
+        {
+          "note": "Limit two. Again from the start. One, two, four.",
+          "highlight": [
+            3
+          ],
+          "visited": [
+            0,
+            1
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "vars": {
+            "limit": 2
+          },
+          "stack": [
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "note": "Then five. We only ever remember the path we are on. Three numbers.",
+          "highlight": [
+            4
+          ],
+          "visited": [
+            0,
+            1,
+            3
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              4
+            ]
+          ],
+          "stack": [
+            1,
+            2,
+            5
+          ]
+        },
+        {
+          "note": "On to three, and there is the six. Two steps from the root. It can't be less, or we would have seen it before.",
+          "highlight": [
+            5
+          ],
+          "visited": [
+            0,
+            1,
+            3,
+            4,
+            2
+          ],
+          "edges": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          "stack": [
+            1,
+            3,
+            6
+          ],
+          "output": 2
+        }
+      ],
+      "names": {
+        "stack": "Path (newest first)"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Sliding Puzzle",
+      "source": "LeetCode 773",
+      "how": "Small enough for BFS; iterative deepening needs almost no memory."
+    },
+    {
+      "name": "15-puzzle",
+      "source": "Classic",
+      "how": "IDA* with the sum of the tile distances as the estimate."
+    },
+    {
+      "name": "Rubik's Cube",
+      "source": "Classic",
+      "how": "Far too many states for a queue."
+    }
+  ],
+  "related": [
+    "tree-dfs",
+    "tree-bfs",
+    "a-star",
+    "branch-and-bound"
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "id": "selection-sort",
+  "title": "Selection sort",
+  "path": [
+    "dsa",
+    "sorting",
+    "selection-sort"
+  ],
+  "summary": "Find the smallest remaining item and swap it to the front; at most n - 1 swaps in total.",
+  "core_problem": {
+    "what_it_solves": "You want to sort a list with as few writes as possible. Bubble sort and insertion sort can move one item many times. Selection sort looks first and moves later: it scans the unsorted part for the smallest item, then puts it in its final place with one swap.",
+    "signals": [
+      "swapping or writing an item is expensive, reading is cheap",
+      "sort with at most n - 1 swaps",
+      "repeatedly take the smallest or largest remaining item",
+      "only the first few items in order are needed"
+    ],
+    "brute_force": "Bubble sort makes up to about n^2 / 2 swaps, because items travel one place at a time."
+  },
+  "general_solution": {
+    "idea": "Split the list into a sorted front and an unsorted rest. Scan the rest and remember the index of its smallest item. Swap that item with the first one of the rest. Nothing left behind is smaller, so the place is final, and the sorted front grows by one. The scans cost n^2 / 2 comparisons, but each place needs one swap at most.",
+    "state": [
+      {
+        "name": "i",
+        "meaning": "first index of the unsorted part, the place to fill"
+      },
+      {
+        "name": "best",
+        "meaning": "index of the smallest item seen in this scan"
+      }
+    ],
+    "steps": [
+      "Let i be the first place that is not final.",
+      "Scan from i to the end and remember the index of the smallest item.",
+      "Swap that item into place i.",
+      "Move i right and repeat."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def selection_sort(a):\n    a = a[:]\n    for i in range(len(a) - 1):\n        best = i\n        for j in range(i + 1, len(a)):\n            if a[j] < a[best]:\n                best = j\n        a[i], a[best] = a[best], a[i]   # one swap, final place\n    return a\n",
+      "sample_call": "selection_sort([4, 2, 5, 1, 3])",
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "why": "The scans look at n - 1, n - 2, ... items, about n^2 / 2 comparisons, even when the list is already sorted. There are at most n - 1 swaps."
+    },
+    "pitfalls": [
+      "Swapping inside the scan: only remember the index, and swap once after the scan.",
+      "Expecting it to be stable: the long swap can jump an item over an equal one. Use insertion or merge sort when equal items must keep their order.",
+      "Expecting it to be faster on a sorted list: it always scans everything."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        4,
+        2,
+        5,
+        1,
+        3
+      ],
+      "steps": [
+        {
+          "note": "Which number belongs in the first place? Start with four as our best guess.",
+          "pointers": {
+            "i": 0,
+            "best": 0
+          },
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "Scan the rest. Two is smaller. Then one is smaller still. One is the smallest of all.",
+          "pointers": {
+            "i": 0,
+            "best": 3
+          },
+          "highlight": [
+            3
+          ]
+        },
+        {
+          "note": "Swap one with four. One is home, and it never moves again.",
+          "array": [
+            1,
+            2,
+            5,
+            4,
+            3
+          ],
+          "pointers": {
+            "i": 0,
+            "best": null
+          },
+          "done": [
+            0
+          ]
+        },
+        {
+          "note": "Now the second place. The smallest of the rest is two, and it is already there.",
+          "pointers": {
+            "i": 1,
+            "best": 1
+          },
+          "highlight": [
+            1
+          ],
+          "done": [
+            0
+          ]
+        },
+        {
+          "note": "Third place. Five is standing there, but three is the smallest one left.",
+          "pointers": {
+            "i": 2,
+            "best": 4
+          },
+          "highlight": [
+            2,
+            4
+          ],
+          "done": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "Swap them. Three is home.",
+          "array": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pointers": {
+            "i": 2,
+            "best": null
+          },
+          "done": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Four is already smaller than five, so we are done. Five numbers, and only two real swaps.",
+          "pointers": {
+            "i": null,
+            "best": null
+          },
+          "done": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Kth Largest Element in an Array",
+      "source": "LeetCode 215",
+      "how": "Run only k rounds, O(n * k); a heap or quickselect is faster for large k."
+    },
+    {
+      "name": "Minimum Swaps to Sort",
+      "source": "Classic",
+      "how": "Placing each item directly in its final place shows why n - 1 swaps are always enough."
+    },
+    {
+      "name": "Cycle sort",
+      "source": "Classic",
+      "how": "Takes the idea further and writes every item at most once."
+    }
+  ],
+  "related": [
+    "heap-sort",
+    "bubble-sort",
+    "quickselect"
+  ]
+}

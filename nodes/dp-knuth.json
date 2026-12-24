@@ -1,0 +1,369 @@
+{
+  "id": "dp-knuth",
+  "title": "Knuth optimisation",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-speedups",
+    "dp-knuth"
+  ],
+  "summary": "In many interval DPs the best split lies between the best splits of the two shorter intervals.",
+  "core_problem": {
+    "what_it_solves": "Interval problems such as merging neighbouring piles or building the best search tree try every split point of every interval. That is O(n^3). For a large class of costs, the best split of an interval lies between the best split without its last item and the one without its first item. Trying only those splits is enough.",
+    "signals": [
+      "merge neighbouring piles, always two at a time",
+      "an optimal binary search tree",
+      "interval DP with d[i][j] = min(d[i][k] + d[k+1][j]) + cost(i, j)",
+      "n is a few thousand, too many for n^3"
+    ],
+    "brute_force": "Interval DP with all split points: O(n^3)."
+  },
+  "general_solution": {
+    "idea": "Remember for every interval not only its cost but also its best split, opt[i][j]. For a suitable cost, opt[i][j-1] <= opt[i][j] <= opt[i+1][j]. So for each interval try only the splits in this range. For all intervals of one length the ranges follow each other with little overlap, so together they have about 2n splits. With n lengths, this gives O(n^2). A cost is suitable when longer intervals never cost less and overlapping intervals satisfy the quadrangle inequality. The sum of positive numbers is suitable.",
+    "state": [
+      {
+        "name": "d",
+        "meaning": "d[i][j] is the lowest cost to merge the piles i to j"
+      },
+      {
+        "name": "opt",
+        "meaning": "opt[i][j] is the best last split of that interval"
+      }
+    ],
+    "steps": [
+      "A single pile costs 0 and has itself as the split.",
+      "Go from short intervals to long ones.",
+      "Read the range of splits from the two intervals that are one shorter.",
+      "Try only the splits in this range.",
+      "Store the best cost and the best split."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def merge_piles(a):                          # merge two neighbours at a time; cost = new size\n    n, prefix = len(a), [0]\n    for x in a:\n        prefix.append(prefix[-1] + x)\n    d = [[0] * n for _ in range(n)]\n    opt = [[i] * n for i in range(n)]        # opt[i][i] = i\n    for length in range(2, n + 1):\n        for i in range(n - length + 1):\n            j = i + length - 1\n            lo, hi = opt[i][j - 1], min(opt[i + 1][j], j - 1)\n            best, split = min((d[i][k] + d[k + 1][j], k) for k in range(lo, hi + 1))\n            d[i][j] = best + prefix[j + 1] - prefix[i]\n            opt[i][j] = split\n    return d[0][n - 1]\n",
+      "sample_call": "merge_piles([4, 1, 2, 3, 1])",
+      "expected": 25
+    },
+    "complexity": {
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "why": "For one length, the ranges of splits add up to at most about 2n. There are n lengths. Costs and splits need one table each."
+    },
+    "pitfalls": [
+      "Using it with an unsuitable cost: the result can be wrong without any error. Compare with the slow version on random inputs.",
+      "A split range that reaches j: the right part would be empty. Limit it to j - 1.",
+      "Merging any two piles, not only neighbours: that is Huffman's algorithm and much simpler."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "4",
+          "1",
+          "2",
+          "3",
+          "1"
+        ],
+        "cols": [
+          "4",
+          "1",
+          "2",
+          "3",
+          "1"
+        ]
+      },
+      "steps": [
+        {
+          "note": "The piles are four, one, two, three and one. A merge costs the size of the new pile. A single pile costs nothing.",
+          "dp": [
+            [
+              0,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              0,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              0,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0
+            ]
+          ]
+        },
+        {
+          "note": "Two neighbours can only be merged in one way. Four and one cost five.",
+          "dp": [
+            [
+              0,
+              5,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              0,
+              3,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              0,
+              5,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              4
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0
+            ]
+          ],
+          "cell": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "One, two and three. It is best to merge the one and the two first. Three plus six is nine. The split is behind the two.",
+          "dp": [
+            [
+              0,
+              5,
+              10,
+              null,
+              null
+            ],
+            [
+              null,
+              0,
+              3,
+              9,
+              null
+            ],
+            [
+              null,
+              null,
+              0,
+              5,
+              10
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              4
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0
+            ]
+          ],
+          "cell": [
+            1,
+            3
+          ],
+          "deps": [
+            [
+              1,
+              2
+            ]
+          ],
+          "vars": {
+            "best split": "1 2 | 3"
+          }
+        },
+        {
+          "note": "Two, three and one. Here the best split is also behind the two.",
+          "cell": [
+            2,
+            4
+          ],
+          "deps": [
+            [
+              3,
+              4
+            ]
+          ],
+          "vars": {
+            "best split": "2 | 3 1"
+          }
+        },
+        {
+          "note": "Now the last four piles together. Both shorter parts were split behind the two. So this one is as well. One try instead of three.",
+          "dp": [
+            [
+              0,
+              5,
+              10,
+              19,
+              null
+            ],
+            [
+              null,
+              0,
+              3,
+              9,
+              14
+            ],
+            [
+              null,
+              null,
+              0,
+              5,
+              10
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              4
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0
+            ]
+          ],
+          "cell": [
+            1,
+            4
+          ],
+          "deps": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "vars": {
+            "best split": "1 2 | 3 1"
+          }
+        },
+        {
+          "note": "And all five. We only try the splits up to the two, not the last one. The best total is twenty five.",
+          "dp": [
+            [
+              0,
+              5,
+              10,
+              19,
+              25
+            ],
+            [
+              null,
+              0,
+              3,
+              9,
+              14
+            ],
+            [
+              null,
+              null,
+              0,
+              5,
+              10
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              4
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              0
+            ]
+          ],
+          "cell": [
+            0,
+            4
+          ],
+          "deps": [
+            [
+              1,
+              4
+            ]
+          ],
+          "vars": {
+            "best split": "4 | 1 2 3 1"
+          },
+          "output": 25
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Optimal binary search tree",
+      "source": "Classic",
+      "how": "The problem for which Knuth found the method."
+    },
+    {
+      "name": "Merge neighbouring piles",
+      "source": "Classic",
+      "how": "As in this example; the cost is the size of the new pile."
+    },
+    {
+      "name": "Minimum Cost to Merge Stones",
+      "source": "LeetCode 1000",
+      "how": "With two piles per merge it is this pattern; for more, use the usual interval DP."
+    },
+    {
+      "name": "Cutting Sticks",
+      "source": "UVa 10003",
+      "how": "The cost is the length of the stick."
+    }
+  ],
+  "related": [
+    "dp-intervals",
+    "dp-divide-conquer",
+    "huffman"
+  ]
+}

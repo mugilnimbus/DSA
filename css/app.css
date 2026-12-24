@@ -63,6 +63,7 @@ ul.plain { margin: 0; padding-left: 1.2em; }
 .lv-1 .dot { width: 20px; height: 20px; } .lv-3 .dot { width: 9px; height: 9px; }
 .lv-1 .name { font-weight: 600; }
 .name { padding-top: 4px; text-wrap: balance; }
+.choosing .name { background: var(--bg) content-box; } /* keeps names readable where a dashed link passes */
 .stop.seen .dot { background: var(--text); }
 .stop:hover .dot, .stop:focus-visible .dot { transform: scale(1.25); }
 .stop:hover .name { text-decoration: underline; text-underline-offset: 3px; }
@@ -308,13 +309,17 @@ ol.probs li::before { content: counter(p) "."; grid-row: span 2; font-family: va
 .t-node { fill: var(--surface); stroke: var(--control); stroke-width: 1.5; }
 .t-edge, .gr-edge { stroke: var(--control); stroke-width: 1.6; }
 .t-edge.hot, .gr-edge.hot { stroke: var(--accent); stroke-width: 3.5; }
-.t-lab { font: 12px var(--mono); fill: var(--muted); text-anchor: middle; }
+.t-lab { font: 12px var(--mono); fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+.t-node.is-red { fill: color-mix(in srgb, var(--danger) 22%, var(--surface)); stroke: var(--danger); stroke-width: 2.5; }
+.t-node.is-black { fill: color-mix(in srgb, var(--text) 16%, var(--surface)); stroke: var(--text); stroke-width: 2.5; }
 .gr-w { font: 12px var(--mono); fill: var(--muted); text-anchor: middle; }
 .iv-bar { fill: var(--tint-accent); stroke: var(--accent); stroke-width: 1; }
 .iv-bar.hl { fill: var(--accent); }
 .iv-bar.done { fill: var(--tint-success); stroke: var(--success); }
 .iv-txt { font: 12px var(--mono); fill: var(--text); }
 .iv-bar.hl + .iv-txt { fill: var(--on-accent); }
+.pt-plane { fill: none; stroke: var(--border); }
+.pt-sweep { stroke: var(--warning); stroke-width: 2; stroke-dasharray: 5 5; }
 .iv-lab { font: 12px var(--mono); fill: var(--muted); text-anchor: end; }
 
 .s-box { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s2) var(--s3); background: var(--surface); }

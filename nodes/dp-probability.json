@@ -1,0 +1,199 @@
+{
+  "id": "dp-probability",
+  "title": "Probability DP",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-probability"
+  ],
+  "summary": "Carry a chance for every state from step to step; chances that meet in one state are added.",
+  "core_problem": {
+    "what_it_solves": "You roll several dice and want the chance of an exact total, or you want to know how many steps a random walk takes on average. Listing every outcome grows exponentially: ten dice have 60 million results. Many outcomes lead to the same state. So keep only one number per state, its chance.",
+    "signals": [
+      "the probability of an event after k random steps",
+      "an expected number of steps or points",
+      "a piece that moves at random",
+      "return the answer within 10^-5"
+    ],
+    "brute_force": "List all outcomes: sides^dice."
+  },
+  "general_solution": {
+    "idea": "p[s] is the chance of being in state s now. For the next step, every state passes its chance on: each possible result gets p[s] times the chance of that result. If several ways lead to the same state, their chances are added. For an expected value go backward: E[s] is the cost of one step plus the average of E over the next states.",
+    "state": [
+      {
+        "name": "p",
+        "meaning": "p[s] is the chance that the total is s after the dice so far"
+      }
+    ],
+    "steps": [
+      "Start with chance 1 for the start state.",
+      "For each step, make a new table filled with 0.",
+      "Pass the chance of each state on to its next states, times the chance of that step.",
+      "Add up what arrives in the same state.",
+      "Read the chance of the wanted state."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def chance(dice, sides, target):\n    p = {0: 1.0}                             # before the first roll the total is 0\n    for _ in range(dice):\n        nxt = {}\n        for total, q in p.items():\n            for face in range(1, sides + 1):\n                nxt[total + face] = nxt.get(total + face, 0) + q / sides\n        p = nxt\n    return round(p.get(target, 0), 5)\n",
+      "sample_call": "chance(2, 3, 4)",
+      "expected": 0.33333
+    },
+    "complexity": {
+      "time": "O(k * S * m)",
+      "space": "O(S)",
+      "why": "k is the number of steps, S the number of states and m the number of results of one step. Only the current table is kept."
+    },
+    "pitfalls": [
+      "Changing the table while reading it: use a new table for each step.",
+      "Adding chances of things that can happen together: only separate cases may be added.",
+      "Loops in an expected value: if a state can lead back to itself, solve the equation for E[s] first."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "name": "chance",
+        "cols": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "steps": [
+        {
+          "note": "Our dice have three sides. Before the first roll, the total is zero, for sure.",
+          "dp": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cell": [
+            0
+          ]
+        },
+        {
+          "note": "The first roll gives one, two or three. Each gets a third.",
+          "dp": [
+            0,
+            "1/3",
+            "1/3",
+            "1/3",
+            0,
+            0,
+            0
+          ],
+          "cell": [
+            1
+          ],
+          "deps": [
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "vars": {
+            "rolls": 1
+          }
+        },
+        {
+          "note": "Now the second roll. How can we get to four? From one, two or three.",
+          "cell": [
+            4
+          ],
+          "deps": [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "note": "Each of these has a third, times a third for the right side. That is one ninth, three times. Three ninths.",
+          "dp": [
+            0,
+            0,
+            "1/9",
+            "2/9",
+            "3/9",
+            "2/9",
+            "1/9"
+          ],
+          "cell": [
+            4
+          ],
+          "vars": {
+            "rolls": 2
+          }
+        },
+        {
+          "note": "For a total of two, there is only one way. One and one. So just one ninth.",
+          "cell": [
+            2
+          ]
+        },
+        {
+          "note": "The chance for four is one third. And all the chances together still make one.",
+          "cell": [
+            4
+          ],
+          "deps": [
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              5
+            ],
+            [
+              6
+            ]
+          ],
+          "output": 0.33333
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Knight Probability in Chessboard",
+      "source": "LeetCode 688",
+      "how": "States are the squares; moves off the board are lost."
+    },
+    {
+      "name": "New 21 Game",
+      "source": "LeetCode 837",
+      "how": "A sliding sum replaces the inner loop."
+    },
+    {
+      "name": "Soup Servings",
+      "source": "LeetCode 808",
+      "how": "Four equally likely results per step."
+    },
+    {
+      "name": "Number of Dice Rolls With Target Sum",
+      "source": "LeetCode 1155",
+      "how": "The same table with counts instead of chances."
+    }
+  ],
+  "related": [
+    "dp-1d",
+    "dp-state-machine",
+    "gaussian-elimination"
+  ]
+}

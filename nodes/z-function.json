@@ -1,0 +1,317 @@
+{
+  "id": "z-function",
+  "title": "Z-function",
+  "path": [
+    "dsa",
+    "strings",
+    "z-function"
+  ],
+  "summary": "For each position, how many letters match the beginning of the text; copy known answers from inside a match.",
+  "core_problem": {
+    "what_it_solves": "For every position of a text you want to know how far the text from there on matches the text's own beginning. Many string questions reduce to that. Comparing from scratch at each position is slow on repetitive texts. But inside a stretch that already matched the beginning, the answers were computed before.",
+    "signals": [
+      "longest common part of the text and each of its endings",
+      "find a word: put it in front of the text with a separator",
+      "the smallest period of a text",
+      "count how often each beginning occurs"
+    ],
+    "brute_force": "At each position compare letters with the beginning until one differs: O(n^2) for a text like aaaa."
+  },
+  "general_solution": {
+    "idea": "Remember the match that reaches furthest to the right, text[l..r]. It equals the beginning text[0..r-l]. For a position i inside it, the text around i looks like the text around i - l, whose answer is known. So start with min(z[i - l], r - i + 1) and compare further only past r. Each successful comparison moves r to the right, which can happen n times at most.",
+    "state": [
+      {
+        "name": "z",
+        "meaning": "z[i] is the length of the match between text[i..] and the beginning"
+      },
+      {
+        "name": "l, r",
+        "meaning": "the match that reaches furthest right so far"
+      }
+    ],
+    "steps": [
+      "Start with an empty match window.",
+      "For a position inside the window, copy the known answer, cut at the window's end.",
+      "Compare further letters while they are equal.",
+      "If this match ends past r, it becomes the new window."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def z_function(s):\n    n = len(s)\n    z = [0] * n\n    l = r = 0                                # s[l:r] equals s[0:r - l]\n    for i in range(1, n):\n        if i < r:\n            z[i] = min(z[i - l], r - i)      # known from the beginning\n        while i + z[i] < n and s[z[i]] == s[i + z[i]]:\n            z[i] += 1\n        if i + z[i] > r:\n            l, r = i, i + z[i]\n    return z\n",
+      "sample_call": "z_function(\"aabcaabxaaz\")",
+      "expected": [
+        0,
+        1,
+        0,
+        0,
+        3,
+        1,
+        0,
+        0,
+        2,
+        1,
+        0
+      ]
+    },
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(n)",
+      "why": "Every successful comparison moves the right end of the window forward, at most n times. Every position has at most one failed comparison. The answers need one number per letter."
+    },
+    "pitfalls": [
+      "Copying z[i - l] without the cut: past the end of the window nothing is known yet.",
+      "Searching a word without a separator: use word + \"#\" + text, or a match can run over the border.",
+      "z[0]: it would be the whole length. By convention it is 0 here, so handle it separately."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": "aabcaabxaaz",
+      "steps": [
+        {
+          "note": "Position one is an a, like the first letter. The next letters, b and a, differ. So the answer here is one.",
+          "pointers": {
+            "i": 1
+          },
+          "highlight": [
+            1
+          ],
+          "aux": {
+            "name": "z",
+            "values": [
+              null,
+              1,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "aux_highlight": [
+            1
+          ]
+        },
+        {
+          "note": "b and c don't match the first letter at all. Zero for both.",
+          "pointers": {
+            "i": 3
+          },
+          "highlight": [
+            2,
+            3
+          ],
+          "aux": {
+            "name": "z",
+            "values": [
+              null,
+              1,
+              0,
+              0,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "aux_highlight": [
+            2,
+            3
+          ]
+        },
+        {
+          "note": "At position four we get a long match. Three letters, just like the beginning. This is our window.",
+          "pointers": {
+            "i": 4
+          },
+          "window": [
+            4,
+            6
+          ],
+          "highlight": [
+            0,
+            1,
+            2
+          ],
+          "aux": {
+            "name": "z",
+            "values": [
+              null,
+              1,
+              0,
+              0,
+              3,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "aux_highlight": [
+            4
+          ]
+        },
+        {
+          "note": "Position five is inside the window. It looks exactly like position one. So we copy the one.",
+          "pointers": {
+            "i": 5
+          },
+          "highlight": [
+            1,
+            5
+          ],
+          "aux": {
+            "name": "z",
+            "values": [
+              null,
+              1,
+              0,
+              0,
+              3,
+              1,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "aux_highlight": [
+            1,
+            5
+          ]
+        },
+        {
+          "note": "Position six looks like position two, so we copy the zero. No letters were compared again.",
+          "pointers": {
+            "i": 6
+          },
+          "highlight": [
+            2,
+            6
+          ],
+          "aux": {
+            "name": "z",
+            "values": [
+              null,
+              1,
+              0,
+              0,
+              3,
+              1,
+              0,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "aux_highlight": [
+            2,
+            6
+          ]
+        },
+        {
+          "note": "The x matches nothing. Then position eight matches two letters. A new window.",
+          "pointers": {
+            "i": 8
+          },
+          "window": [
+            8,
+            9
+          ],
+          "highlight": [
+            0,
+            1
+          ],
+          "aux": {
+            "name": "z",
+            "values": [
+              null,
+              1,
+              0,
+              0,
+              3,
+              1,
+              0,
+              0,
+              2,
+              null,
+              null
+            ]
+          },
+          "aux_highlight": [
+            7,
+            8
+          ]
+        },
+        {
+          "note": "Position nine copies the one again, and the z at the end gets a zero. Finished.",
+          "pointers": {
+            "i": 10
+          },
+          "window": null,
+          "highlight": [
+            9,
+            10
+          ],
+          "aux": {
+            "name": "z",
+            "values": [
+              null,
+              1,
+              0,
+              0,
+              3,
+              1,
+              0,
+              0,
+              2,
+              1,
+              0
+            ]
+          },
+          "aux_highlight": [
+            9,
+            10
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Find the Index of the First Occurrence in a String",
+      "source": "LeetCode 28",
+      "how": "Compute z of word + \"#\" + text and look for the word's length."
+    },
+    {
+      "name": "Sum of Scores of Built Strings",
+      "source": "LeetCode 2223",
+      "how": "The sum of all z values plus the length of the text."
+    },
+    {
+      "name": "Longest Happy Prefix",
+      "source": "LeetCode 1392",
+      "how": "The first i with i + z[i] == n."
+    },
+    {
+      "name": "Smallest period of a text",
+      "source": "Classic",
+      "how": "The smallest i with i + z[i] == n."
+    }
+  ],
+  "related": [
+    "kmp",
+    "manacher",
+    "suffix-array"
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "id": "skip-list",
+  "title": "Skip list",
+  "path": [
+    "dsa",
+    "structures",
+    "skip-list"
+  ],
+  "summary": "A sorted linked list with express lanes above it; chance decides how high each item reaches.",
+  "core_problem": {
+    "what_it_solves": "You want a sorted collection with fast search, insert and delete. A sorted array searches fast but inserts slowly. A linked list inserts fast but must be searched item by item. Balanced trees do both, but their code is long. A skip list adds sparse lanes above a sorted linked list. You run along the top lane, and go down one lane when the next item is too large.",
+    "signals": [
+      "a sorted set with fast insert, delete and range reading",
+      "simpler than a balanced tree",
+      "an ordered index in a database",
+      "the k-th item or the next larger item while the data changes"
+    ],
+    "brute_force": "Walk along a sorted linked list: O(n) per search."
+  },
+  "general_solution": {
+    "idea": "Level 0 holds all items. Each item also appears on the next level with probability one half, so level 1 has about n / 2 items, level 2 about n / 4, and so on. A search moves right while the next item is not larger than the target, then goes down. On each level only a few steps are expected, because otherwise a higher lane would have carried us further. No rebalancing is needed; the coin flips keep the lanes even enough.",
+    "state": [
+      {
+        "name": "next",
+        "meaning": "for each node, the next node on each of its levels"
+      },
+      {
+        "name": "level",
+        "meaning": "the lane we are on"
+      },
+      {
+        "name": "update",
+        "meaning": "the last node before the new item on each level"
+      }
+    ],
+    "steps": [
+      "Start at the head on the top level.",
+      "Move right while the next item is smaller than the target.",
+      "Go down one level and repeat, until level 0.",
+      "The next node on level 0 is the target, if it exists.",
+      "To insert, link the new node behind the last node of each level it reaches."
+    ],
+    "template": {
+      "language": "python",
+      "code": "class Node:\n    def __init__(self, value, height):\n        self.value, self.next = value, [None] * height\n\ndef path_to(head, x):\n    last, node, visited = [head] * len(head.next), head, []\n    for level in range(len(head.next) - 1, -1, -1):       # from the top lane down\n        while node.next[level] and node.next[level].value < x:\n            node = node.next[level]\n            visited.append(node.value)\n        last[level] = node\n    return last, visited\n\ndef insert(head, x, height):                 # height: 1 + number of heads in coin flips\n    last, _ = path_to(head, x)\n    node = Node(x, height)\n    for level in range(height):\n        node.next[level], last[level].next[level] = last[level].next[level], node\n\ndef search_demo(items, heights, target):\n    head = Node(None, max(heights))\n    for x, h in zip(items, heights):\n        insert(head, x, h)\n    last, visited = path_to(head, target)\n    found = last[0].next[0]\n    return [found is not None and found.value == target, visited]\n",
+      "sample_call": "search_demo([3, 7, 12, 19, 25], [1, 2, 3, 1, 2], 19)",
+      "expected": [
+        true,
+        [
+          12
+        ]
+      ]
+    },
+    "complexity": {
+      "time": "O(log n)",
+      "space": "O(n)",
+      "why": "This is the expected cost of a search, insert or delete: about log2(n) levels with a constant number of steps on each. An item appears on two levels on average, so there are about 2n links. Very unlucky coin flips can make it O(n)."
+    },
+    "pitfalls": [
+      "Using fixed heights instead of coin flips: sorted input can then ruin the lanes.",
+      "Moving right while the next item is equal: stop before the target, so that its links can be changed.",
+      "Forgetting to cap the height: about log2(n) levels are enough."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "level 2",
+          "level 1",
+          "level 0"
+        ],
+        "cols": [
+          "head",
+          3,
+          7,
+          12,
+          19,
+          25
+        ]
+      },
+      "steps": [
+        {
+          "note": "At the bottom is every item, in order. Each one flips a coin to see if it also gets a stop on the lane above.",
+          "dp": [
+            [
+              "•",
+              null,
+              null,
+              12,
+              null,
+              null
+            ],
+            [
+              "•",
+              null,
+              7,
+              12,
+              null,
+              25
+            ],
+            [
+              "•",
+              3,
+              7,
+              12,
+              19,
+              25
+            ]
+          ],
+          "cell": [
+            2,
+            1
+          ],
+          "deps": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "note": "So the lanes get emptier towards the top. Here, only twelve made it to the highest one.",
+          "cell": [
+            0,
+            3
+          ],
+          "deps": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "note": "Let's find nineteen. We start at the top left. The next stop is twelve. That is not too far, so we ride there.",
+          "cell": [
+            0,
+            3
+          ],
+          "deps": [
+            [
+              0,
+              0
+            ]
+          ],
+          "vars": {
+            "find": 19
+          }
+        },
+        {
+          "note": "In one step, we passed three and seven. There is nothing after twelve up here, so we go down a lane.",
+          "cell": [
+            1,
+            3
+          ],
+          "deps": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "note": "The next stop on this lane is twenty five. Too far. Down again.",
+          "cell": [
+            2,
+            3
+          ],
+          "deps": [
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "note": "On the lowest lane, the next stop is nineteen. Found it.",
+          "cell": [
+            2,
+            4
+          ],
+          "deps": [
+            [
+              2,
+              3
+            ]
+          ],
+          "output": true
+        },
+        {
+          "note": "A new item just finds its place and flips its coins. Nothing has to be rebalanced.",
+          "cell": [
+            0,
+            0
+          ],
+          "deps": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Design Skiplist",
+      "source": "LeetCode 1206",
+      "how": "The structure itself."
+    },
+    {
+      "name": "Sorted sets in Redis",
+      "source": "Classic",
+      "how": "The ordered index behind them is a skip list."
+    },
+    {
+      "name": "Sliding window median",
+      "source": "LeetCode 480",
+      "how": "A skip list with counted links finds the middle item."
+    }
+  ],
+  "related": [
+    "bst",
+    "avl-tree",
+    "doubly-linked-list",
+    "treap"
+  ]
+}

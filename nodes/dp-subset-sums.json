@@ -1,0 +1,240 @@
+{
+  "id": "dp-subset-sums",
+  "title": "Sum over subsets",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-subset-sums"
+  ],
+  "summary": "For every set, add up the values of all its subsets by handling one bit at a time.",
+  "core_problem": {
+    "what_it_solves": "Every set of n items has a value, stored at the index given by its bits. For each set you want the sum of the values of all its subsets. Going through all pairs of set and subset takes 3^n steps. It is a prefix sum, only in n dimensions: one dimension for each bit. And prefix sums can be built one dimension after the other.",
+    "signals": [
+      "for every mask, combine the values of all its submasks",
+      "count pairs with a AND b equal to 0",
+      "numbers with up to about 20 bits",
+      "an OR or AND over many pairs"
+    ],
+    "brute_force": "For each mask, walk through all its submasks: O(3^n)."
+  },
+  "general_solution": {
+    "idea": "Handle the bits one after the other. In the round for bit b, each mask that contains b also adds the value of the mask without b. After that round, f[mask] holds the sum over all submasks that differ from mask only in the bits handled so far. After all n rounds these are all submasks. Each one is counted exactly once, because its way through the rounds is fixed.",
+    "state": [
+      {
+        "name": "f",
+        "meaning": "f[mask] is the sum over the submasks that differ only in the bits handled so far"
+      },
+      {
+        "name": "b",
+        "meaning": "the bit of the current round"
+      }
+    ],
+    "steps": [
+      "Copy the values.",
+      "For each bit, go through all masks.",
+      "If the mask contains the bit, add the value of the mask without it.",
+      "After the last bit, f holds the sums over all subsets."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def subset_sums(values):                     # len(values) is a power of two\n    f = values[:]\n    bit = 1\n    while bit < len(f):\n        for mask in range(len(f)):\n            if mask & bit:\n                f[mask] += f[mask ^ bit]     # the same set without this item\n        bit *= 2\n    return f\n",
+      "sample_call": "subset_sums([1, 2, 0, 3, 1, 0, 2, 1])",
+      "expected": [
+        1,
+        3,
+        1,
+        6,
+        2,
+        4,
+        4,
+        10
+      ]
+    },
+    "complexity": {
+      "time": "O(2^n * n)",
+      "space": "O(2^n)",
+      "why": "There are n rounds over 2^n masks. For n = 20 that is about 20 million steps instead of 3.5 billion."
+    },
+    "pitfalls": [
+      "The loops in the wrong order: the bit must be the outer loop, or submasks are counted several times.",
+      "Supersets instead of subsets: add when the bit is missing, from the mask that has it.",
+      "Undoing it: subtract in the same order to get the original values back."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "name": "sum",
+        "cols": [
+          "000",
+          "001",
+          "010",
+          "011",
+          "100",
+          "101",
+          "110",
+          "111"
+        ]
+      },
+      "steps": [
+        {
+          "note": "The labels are sets. Zero one one means that the first two items are in. Each set has its own value.",
+          "dp": [
+            1,
+            2,
+            0,
+            3,
+            1,
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "note": "Round one is for the last bit. Every set that has it adds the value of the same set without it. Two plus one is three.",
+          "dp": [
+            1,
+            3,
+            0,
+            3,
+            1,
+            1,
+            2,
+            3
+          ],
+          "cell": [
+            1
+          ],
+          "deps": [
+            [
+              0
+            ]
+          ],
+          "vars": {
+            "bit": "001"
+          }
+        },
+        {
+          "note": "The last set gets one plus two. Three.",
+          "cell": [
+            7
+          ],
+          "deps": [
+            [
+              6
+            ]
+          ]
+        },
+        {
+          "note": "Round two, for the middle bit. This set adds the one at zero zero one. Three plus three is six. That is already all four of its subsets.",
+          "dp": [
+            1,
+            3,
+            1,
+            6,
+            1,
+            1,
+            3,
+            4
+          ],
+          "cell": [
+            3
+          ],
+          "deps": [
+            [
+              1
+            ]
+          ],
+          "vars": {
+            "bit": "010"
+          }
+        },
+        {
+          "note": "Round three, for the first bit. The full set has four, and adds six.",
+          "dp": [
+            1,
+            3,
+            1,
+            6,
+            2,
+            4,
+            4,
+            10
+          ],
+          "cell": [
+            7
+          ],
+          "deps": [
+            [
+              3
+            ]
+          ],
+          "vars": {
+            "bit": "100"
+          }
+        },
+        {
+          "note": "Ten is the sum of all eight values. And every other set has its own sum as well.",
+          "cell": [
+            7
+          ],
+          "deps": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ],
+            [
+              5
+            ],
+            [
+              6
+            ]
+          ],
+          "output": [
+            1,
+            3,
+            1,
+            6,
+            2,
+            4,
+            4,
+            10
+          ]
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Compatible Numbers",
+      "source": "Codeforces 165E",
+      "how": "Find a partner with a AND b equal to 0: look among the submasks of the complement."
+    },
+    {
+      "name": "Triplets with Bitwise AND Equal To Zero",
+      "source": "LeetCode 982",
+      "how": "Count the pairs first, then sum over subsets."
+    },
+    {
+      "name": "Maximum AND Sum of Array",
+      "source": "LeetCode 2172",
+      "how": "A related DP over masks with two places per slot."
+    }
+  ],
+  "related": [
+    "bitmasks",
+    "prefix-sums",
+    "dp-bitmask",
+    "fft"
+  ]
+}

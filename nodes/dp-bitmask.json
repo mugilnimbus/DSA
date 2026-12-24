@@ -1,0 +1,388 @@
+{
+  "id": "dp-bitmask",
+  "title": "Bitmask DP",
+  "path": [
+    "dsa",
+    "dynamic-programming",
+    "dp-bitmask"
+  ],
+  "summary": "When order does not matter, remember only which items are used; a number's bits hold the set.",
+  "core_problem": {
+    "what_it_solves": "You must put up to about 20 items in order or assign them, for example visit all cities on the shortest round trip. There are n! orders: for 15 cities more than a trillion. But for the rest of the trip it does not matter in which order you visited the first cities. Only two things matter: which ones, and where you are now. That leaves 2^n * n states.",
+    "signals": [
+      "n is at most about 20",
+      "visit everything once at the lowest cost",
+      "assign n people to n tasks",
+      "the state is a set of used items"
+    ],
+    "brute_force": "Try all n! orders of the cities and keep the shortest."
+  },
+  "general_solution": {
+    "idea": "A set of cities is one number: bit i is 1 if city i was visited. best[mask][last] is the shortest way that visits exactly the cities in mask and ends in last. To extend it, go to any city that is not in mask. Adding a city makes the number larger, so walking through the masks from small to large always finds finished values.",
+    "state": [
+      {
+        "name": "best",
+        "meaning": "best[mask][last] is the shortest way through the set mask, ending in last"
+      },
+      {
+        "name": "mask",
+        "meaning": "a number whose bits say which cities were visited"
+      }
+    ],
+    "steps": [
+      "Start with only the first city in the set and length 0.",
+      "Go through all sets from small to large.",
+      "For each last city, try every city that is not in the set.",
+      "Keep the shortest length for the larger set.",
+      "At the end, add the way back to the start."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def round_trip(dist):\n    n, inf = len(dist), float(\"inf\")\n    best = [[inf] * n for _ in range(1 << n)]\n    best[1][0] = 0                               # only city 0, and we are there\n    for mask in range(1 << n):\n        for last in range(n):\n            if best[mask][last] == inf:\n                continue\n            for city in range(n):\n                if not mask >> city & 1:         # not visited yet\n                    bigger = mask | 1 << city\n                    best[bigger][city] = min(best[bigger][city], best[mask][last] + dist[last][city])\n    full = (1 << n) - 1\n    return min(best[full][last] + dist[last][0] for last in range(n))\n",
+      "sample_call": "round_trip([[0, 1, 5, 4], [1, 0, 2, 6], [5, 2, 0, 3], [4, 6, 3, 0]])",
+      "expected": 10
+    },
+    "complexity": {
+      "time": "O(2^n * n^2)",
+      "space": "O(2^n * n)",
+      "why": "There are 2^n sets with n possible last cities, and each state tries n next cities. For n = 15 that is about 7 million steps instead of 15! orders."
+    },
+    "pitfalls": [
+      "n above about 20: the table does not fit into memory any more.",
+      "Forgetting the last city: the set alone does not say where you are. For an assignment it is enough, because the number of bits tells whose turn it is.",
+      "Operator order: write mask >> i & 1 or use parentheses, and test the direction of the shift."
+    ],
+    "animation": {
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "{1}",
+          "{2}",
+          "{3}",
+          "{1,2}",
+          "{1,3}",
+          "{2,3}",
+          "{1,2,3}"
+        ],
+        "cols": [
+          "end 1",
+          "end 2",
+          "end 3"
+        ]
+      },
+      "steps": [
+        {
+          "note": "We start in city zero. The first rows are trips to one city. To one costs one, to two costs five, to three costs four.",
+          "dp": [
+            [
+              1,
+              null,
+              null
+            ],
+            [
+              null,
+              5,
+              null
+            ],
+            [
+              null,
+              null,
+              4
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "note": "Now two cities. For one and two, ending in two, we come from one. One plus two is three.",
+          "dp": [
+            [
+              1,
+              null,
+              null
+            ],
+            [
+              null,
+              5,
+              null
+            ],
+            [
+              null,
+              null,
+              4
+            ],
+            [
+              7,
+              3,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            3,
+            1
+          ],
+          "deps": [
+            [
+              0,
+              0
+            ]
+          ],
+          "vars": {
+            "1 → 2": 2
+          }
+        },
+        {
+          "note": "Each pair of cities gets two numbers. One for each city where the trip can end.",
+          "dp": [
+            [
+              1,
+              null,
+              null
+            ],
+            [
+              null,
+              5,
+              null
+            ],
+            [
+              null,
+              null,
+              4
+            ],
+            [
+              7,
+              3,
+              null
+            ],
+            [
+              10,
+              null,
+              7
+            ],
+            [
+              null,
+              7,
+              8
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ],
+          "cell": [
+            5,
+            1
+          ],
+          "deps": [
+            [
+              2,
+              2
+            ]
+          ],
+          "vars": {
+            "3 → 2": 3
+          }
+        },
+        {
+          "note": "All three cities, ending in three. We come from the row with one and two. Seven plus six, or three plus three. Six is better.",
+          "dp": [
+            [
+              1,
+              null,
+              null
+            ],
+            [
+              null,
+              5,
+              null
+            ],
+            [
+              null,
+              null,
+              4
+            ],
+            [
+              7,
+              3,
+              null
+            ],
+            [
+              10,
+              null,
+              7
+            ],
+            [
+              null,
+              7,
+              8
+            ],
+            [
+              null,
+              null,
+              6
+            ]
+          ],
+          "cell": [
+            6,
+            2
+          ],
+          "deps": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "vars": {
+            "1 → 3": 6,
+            "2 → 3": 3
+          }
+        },
+        {
+          "note": "The same for the other two ends.",
+          "dp": [
+            [
+              1,
+              null,
+              null
+            ],
+            [
+              null,
+              5,
+              null
+            ],
+            [
+              null,
+              null,
+              4
+            ],
+            [
+              7,
+              3,
+              null
+            ],
+            [
+              10,
+              null,
+              7
+            ],
+            [
+              null,
+              7,
+              8
+            ],
+            [
+              9,
+              10,
+              6
+            ]
+          ],
+          "cell": [
+            6,
+            0
+          ],
+          "deps": [
+            [
+              5,
+              1
+            ],
+            [
+              5,
+              2
+            ]
+          ],
+          "vars": {
+            "2 → 1": 2,
+            "3 → 1": 6
+          }
+        },
+        {
+          "note": "Last, the way home. Nine plus one, ten plus five, or six plus four. The shortest trip is ten.",
+          "cell": [
+            6,
+            2
+          ],
+          "deps": [
+            [
+              6,
+              0
+            ],
+            [
+              6,
+              1
+            ]
+          ],
+          "vars": {
+            "home from 1, 2, 3": "1, 5, 4"
+          },
+          "output": 10
+        }
+      ]
+    }
+  },
+  "problems": [
+    {
+      "name": "Find the Shortest Superstring",
+      "source": "LeetCode 943",
+      "how": "Cities are words; the distance is the part that does not overlap."
+    },
+    {
+      "name": "Partition to K Equal Sum Subsets",
+      "source": "LeetCode 698",
+      "how": "The set of used numbers also fixes the sum of the current group."
+    },
+    {
+      "name": "Shortest Path Visiting All Nodes",
+      "source": "LeetCode 847",
+      "how": "BFS over pairs of set and node."
+    },
+    {
+      "name": "Minimum Number of Work Sessions to Finish the Tasks",
+      "source": "LeetCode 1986",
+      "how": "For each set, the fewest sessions and the time used in the last one."
+    }
+  ],
+  "related": [
+    "bitmasks",
+    "dp-subset-sums",
+    "hungarian",
+    "backtracking-permutations"
+  ]
+}

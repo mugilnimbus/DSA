@@ -1,0 +1,170 @@
+{
+  "id": "meet-in-the-middle",
+  "title": "Meet in the middle",
+  "path": [
+    "dsa",
+    "recursion-search",
+    "meet-in-the-middle"
+  ],
+  "summary": "Split 40 items into two halves of 20, list the sums of each half, and match them.",
+  "core_problem": {
+    "what_it_solves": "You look for subsets with a given sum, and there are about 40 numbers. All 2^40 subsets are about a trillion, too many. A DP over the sum fails when the numbers are huge. Each subset is a part from the left half plus a part from the right half. Each half has only 2^20 parts, about a million.",
+    "signals": [
+      "n is about 30 to 40",
+      "subset sum with very large numbers",
+      "2^n is too slow, but 2^(n/2) is fine",
+      "a state can be reached from both ends"
+    ],
+    "brute_force": "Go through all 2^n subsets and add up each one."
+  },
+  "general_solution": {
+    "idea": "List all subset sums of the left half and count how often each occurs. For each subset sum s of the right half you now know what is missing: target - s. Look it up. If you need the nearest sum instead of an exact one, sort one list and use binary search.",
+    "state": [
+      {
+        "name": "left",
+        "meaning": "how often each sum of the left half occurs"
+      },
+      {
+        "name": "s",
+        "meaning": "a sum of the right half; target - s must come from the left"
+      }
+    ],
+    "steps": [
+      "Split the numbers into two halves.",
+      "List all subset sums of both halves.",
+      "Count the sums of the left half in a hash map.",
+      "For each sum of the right half, look up what is missing.",
+      "Add up the counts."
+    ],
+    "template": {
+      "language": "python",
+      "code": "from collections import Counter\n\ndef count_subsets(a, target):\n    def sums(part):\n        out = [0]\n        for x in part:\n            out += [s + x for s in out]      # without x and with x\n        return out\n\n    half = len(a) // 2\n    left = Counter(sums(a[:half]))\n    return sum(left[target - s] for s in sums(a[half:]))\n",
+      "sample_call": "count_subsets([5, 9, 14, 20], 34)",
+      "expected": 2
+    },
+    "complexity": {
+      "time": "O(2^(n/2))",
+      "space": "O(2^(n/2))",
+      "why": "Each half has 2^(n/2) subset sums, and each one is stored or looked up once. For n = 40 these are about two million steps."
+    },
+    "pitfalls": [
+      "The empty subset: decide whether it counts, on each side and in total.",
+      "Memory: 2^20 sums are fine, 2^25 may be too many.",
+      "Looking for the nearest sum: a hash map does not help; sort and use binary search or two pointers."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        5,
+        9,
+        14,
+        20
+      ],
+      "steps": [
+        {
+          "note": "Our left half is five and nine. The right half is fourteen and twenty.",
+          "window": [
+            0,
+            1
+          ]
+        },
+        {
+          "note": "The left half has four possible sums. Zero, five, nine and fourteen. We write them down.",
+          "window": [
+            0,
+            1
+          ],
+          "highlight": [
+            0,
+            1
+          ],
+          "map": {
+            "0": 1,
+            "5": 1,
+            "9": 1,
+            "14": 1
+          }
+        },
+        {
+          "note": "Now the right half. Take nothing from it, and thirty four is missing. That is not on our list.",
+          "window": [
+            2,
+            3
+          ],
+          "vars": {
+            "right": 0,
+            "missing": 34
+          }
+        },
+        {
+          "note": "Take fourteen, and twenty is missing. No.",
+          "highlight": [
+            2
+          ],
+          "vars": {
+            "right": 14,
+            "missing": 20
+          }
+        },
+        {
+          "note": "Take twenty, and fourteen is missing. That is on the list. Five plus nine plus twenty.",
+          "highlight": [
+            3
+          ],
+          "done": [
+            0,
+            1
+          ],
+          "vars": {
+            "right": 20,
+            "missing": 14
+          },
+          "output": 1
+        },
+        {
+          "note": "Take both. That is thirty four, and zero is missing. Taking nothing on the left gives us zero. The second solution.",
+          "highlight": [
+            2,
+            3
+          ],
+          "vars": {
+            "right": 34,
+            "missing": 0
+          },
+          "output": 2
+        }
+      ],
+      "names": {
+        "map": "Left sums"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "Partition Array Into Two Arrays to Minimize Sum Difference",
+      "source": "LeetCode 2035",
+      "how": "Group the sums of each half by the number of items."
+    },
+    {
+      "name": "Closest Subsequence Sum",
+      "source": "LeetCode 1755",
+      "how": "Sort the sums of one half and search the nearest one."
+    },
+    {
+      "name": "4Sum II",
+      "source": "LeetCode 454",
+      "how": "Sums of two lists, matched with the sums of the other two."
+    },
+    {
+      "name": "Split Array With Same Average",
+      "source": "LeetCode 805",
+      "how": "Turn it into a subset sum with 15 items per half."
+    }
+  ],
+  "related": [
+    "hashing",
+    "backtracking-subsets",
+    "bidirectional-search",
+    "knapsack-01"
+  ]
+}

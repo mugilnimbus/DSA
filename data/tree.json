@@ -81,6 +81,34 @@
         [
           "Palindromes or finding a pattern in a text",
           "string-patterns"
+        ],
+        [
+          "The input is a text and you search inside it",
+          "strings"
+        ],
+        [
+          "Walk a matrix in a special order",
+          "matrix-traversal"
+        ],
+        [
+          "One value fills more than half of the list",
+          "majority-vote"
+        ],
+        [
+          "Values are huge but there are few of them",
+          "coordinate-compression"
+        ],
+        [
+          "Minimum of a range, many times, and the list never changes",
+          "sparse-table"
+        ],
+        [
+          "Range questions and updates, with simple code",
+          "sqrt-decomposition"
+        ],
+        [
+          "Many range questions, all known in advance",
+          "mos-algorithm"
         ]
       ],
       "children": [
@@ -205,6 +233,128 @@
           "level": 2
         },
         {
+          "id": "matrix-traversal",
+          "title": "Matrix traversal",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "Walk a grid in a set order by moving its four borders inward, not by marking cells.",
+          "seed_problems": [
+            "Spiral Matrix",
+            "Rotate Image",
+            "Diagonal Traverse",
+            "Set Matrix Zeroes"
+          ]
+        },
+        {
+          "id": "majority-vote",
+          "title": "Majority vote",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Pair each item with a different one and cancel both; a value with more than half of the votes survives.",
+          "seed_problems": [
+            "Majority Element",
+            "Majority Element II",
+            "Check If a Number Is Majority Element in a Sorted Array"
+          ]
+        },
+        {
+          "id": "coordinate-compression",
+          "title": "Coordinate compression",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Replace each value by its rank among the sorted values, so huge numbers become small indexes.",
+          "seed_problems": [
+            "Rank Transform of an Array",
+            "Count of Smaller Numbers After Self",
+            "My Calendar III",
+            "Rectangle Area II"
+          ]
+        },
+        {
+          "id": "sparse-table",
+          "title": "Sparse table",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Store the minimum of every block whose length is a power of two; two overlapping blocks answer any range.",
+          "seed_problems": [
+            "Range Minimum Query",
+            "Lowest common ancestor with an Euler tour",
+            "Longest common prefix of two suffixes",
+            "Shortest subarray with a given GCD"
+          ]
+        },
+        {
+          "id": "sqrt-decomposition",
+          "title": "Square-root decomposition",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Cut the list into blocks of about the square root of n and keep one total per block.",
+          "seed_problems": [
+            "Range Sum Query - Mutable",
+            "Count of values below x in a range",
+            "Jump game with updates (Holes)"
+          ]
+        },
+        {
+          "id": "mos-algorithm",
+          "title": "Mo's algorithm",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Sort the range questions so that one window can slide from each question to the next with little movement.",
+          "seed_problems": [
+            "DQUERY, distinct values in a range",
+            "Powerful array",
+            "XOR and Favorite Number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strings",
+      "title": "Strings",
+      "kind": "group",
+      "summary": "Search inside text: borders, prefixes, palindromes, hashes and structures that hold every substring.",
+      "overview": "A text of n letters has about n^2 / 2 substrings, so comparing them one by one is too slow. Every pattern here avoids comparing a letter twice. KMP and the Z-function reuse what a partial match already proved. Hashing turns a substring into one number. Suffix arrays and automata prepare the whole text once, and then answer many questions about it.",
+      "choose": [
+        [
+          "Find or check a palindrome in a short text",
+          "string-patterns"
+        ],
+        [
+          "Find one word in a text, in guaranteed linear time",
+          "kmp"
+        ],
+        [
+          "How long does the text at each position match its own beginning?",
+          "z-function"
+        ],
+        [
+          "Compare many substrings quickly",
+          "rolling-hash"
+        ],
+        [
+          "All palindromes of a long text",
+          "manacher"
+        ],
+        [
+          "Find many words in one pass",
+          "aho-corasick"
+        ],
+        [
+          "Sort all endings of a text, or search it many times",
+          "suffix-array"
+        ],
+        [
+          "Count or test all different substrings",
+          "suffix-automaton"
+        ],
+        [
+          "The smallest rotation of a circular text",
+          "minimal-rotation"
+        ]
+      ],
+      "children": [
+        {
           "id": "string-patterns",
           "title": "String patterns",
           "kind": "pattern",
@@ -215,6 +365,282 @@
             "Find the Index of the First Occurrence in a String"
           ],
           "level": 2
+        },
+        {
+          "id": "kmp",
+          "title": "KMP",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "When a match breaks, fall back to the longest beginning that is also an ending of what matched; never re-read the text.",
+          "seed_problems": [
+            "Find the Index of the First Occurrence in a String",
+            "Repeated Substring Pattern",
+            "Shortest Palindrome",
+            "Longest Happy Prefix"
+          ]
+        },
+        {
+          "id": "z-function",
+          "title": "Z-function",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "For each position, how many letters match the beginning of the text; copy known answers from inside a match.",
+          "seed_problems": [
+            "Find the Index of the First Occurrence in a String",
+            "Sum of Scores of Built Strings",
+            "Longest Happy Prefix",
+            "Smallest period of a text"
+          ]
+        },
+        {
+          "id": "rolling-hash",
+          "title": "Rolling hash",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Turn a window of text into one number and update it in constant time when the window slides (Rabin-Karp).",
+          "seed_problems": [
+            "Repeated DNA Sequences",
+            "Longest Duplicate Substring",
+            "Find the Index of the First Occurrence in a String",
+            "Distinct Echo Substrings"
+          ]
+        },
+        {
+          "id": "manacher",
+          "title": "Manacher's algorithm",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Find the longest palindrome around every centre in linear time by mirroring the answers inside a large palindrome.",
+          "seed_problems": [
+            "Longest Palindromic Substring",
+            "Palindromic Substrings",
+            "Shortest Palindrome",
+            "Maximum Product of the Length of Two Palindromic Substrings"
+          ]
+        },
+        {
+          "id": "aho-corasick",
+          "title": "Aho-Corasick",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Put all words into a trie and link each node to its longest ending that is also in the trie; one pass finds every word.",
+          "seed_problems": [
+            "Stream of Characters",
+            "Multi-Search from a list of words",
+            "Count texts without forbidden words"
+          ]
+        },
+        {
+          "id": "suffix-array",
+          "title": "Suffix array",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Sort all endings of a text; every substring then sits at the front of some neighbours in that order.",
+          "seed_problems": [
+            "Longest Duplicate Substring",
+            "Number of distinct substrings",
+            "Last Substring in Lexicographical Order",
+            "Longest common substring of two texts"
+          ]
+        },
+        {
+          "id": "suffix-automaton",
+          "title": "Suffix automaton",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "The smallest machine that accepts every substring of a text, built one letter at a time.",
+          "seed_problems": [
+            "Number of distinct substrings",
+            "Longest common substring",
+            "Occurrences of every substring length"
+          ]
+        },
+        {
+          "id": "minimal-rotation",
+          "title": "Minimal rotation",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Race two start positions against each other; when one loses, a whole block of starts is ruled out.",
+          "seed_problems": [
+            "Orderly Queue",
+            "Lexicographically Smallest String After Applying Operations",
+            "Compare two necklaces"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sorting",
+      "title": "Sorting",
+      "kind": "group",
+      "summary": "Put items in order: the simple ways, the fast ways, and the ways that never compare two items.",
+      "overview": "Sorting is often the first step that makes a hard problem easy. The simple sorts take O(n^2) time and are fine for a few items. Merge, quick and heap sort take O(n log n), and no sort that only compares items can beat that in general. Counting, radix and bucket sort go below it by using what they know about the values.",
+      "choose": [
+        [
+          "The list is tiny, or you are learning how sorting works",
+          "bubble-sort"
+        ],
+        [
+          "The list is almost sorted already",
+          "insertion-sort"
+        ],
+        [
+          "A write to memory is expensive",
+          "selection-sort"
+        ],
+        [
+          "You need a guaranteed time and a stable order",
+          "merge-sort"
+        ],
+        [
+          "You sort in memory and want it fast in practice",
+          "quick-sort"
+        ],
+        [
+          "You need a guaranteed time and no extra memory",
+          "heap-sort"
+        ],
+        [
+          "The values are small whole numbers",
+          "counting-sort"
+        ],
+        [
+          "The values are long numbers or fixed-length keys",
+          "radix-sort"
+        ],
+        [
+          "The values are spread evenly over a known range",
+          "bucket-sort"
+        ],
+        [
+          "You want short code, no recursion and no extra memory",
+          "shell-sort"
+        ]
+      ],
+      "children": [
+        {
+          "id": "bubble-sort",
+          "title": "Bubble sort",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "Swap neighbours that are in the wrong order; each pass moves the largest remaining item to the end.",
+          "seed_problems": [
+            "Sort an Array",
+            "Minimum Adjacent Swaps to sort",
+            "Move Zeroes"
+          ]
+        },
+        {
+          "id": "insertion-sort",
+          "title": "Insertion sort",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "Grow a sorted part from the left; slide each new item back to its place, like cards in a hand.",
+          "seed_problems": [
+            "Insertion Sort List",
+            "Sort a nearly sorted (K-sorted) array",
+            "Merge Sorted Array"
+          ]
+        },
+        {
+          "id": "selection-sort",
+          "title": "Selection sort",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "Find the smallest remaining item and swap it to the front; at most n - 1 swaps in total.",
+          "seed_problems": [
+            "Kth Largest Element in an Array",
+            "Minimum Swaps to Sort",
+            "Cycle sort"
+          ]
+        },
+        {
+          "id": "merge-sort",
+          "title": "Merge sort",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "Split in half, sort both halves, then merge two sorted lists by always taking the smaller front item.",
+          "seed_problems": [
+            "Sort List",
+            "Reverse Pairs",
+            "Count of Smaller Numbers After Self",
+            "Merge Sorted Array"
+          ]
+        },
+        {
+          "id": "quick-sort",
+          "title": "Quicksort",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "Pick a pivot, move smaller items to its left and larger to its right, then sort both sides the same way.",
+          "seed_problems": [
+            "Sort an Array",
+            "Sort Colors",
+            "Kth Largest Element in an Array",
+            "Partition Array According to Given Pivot"
+          ]
+        },
+        {
+          "id": "heap-sort",
+          "title": "Heapsort",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Build a max-heap inside the array, then swap the largest item to the end again and again.",
+          "seed_problems": [
+            "Sort an Array",
+            "Kth Largest Element in an Array",
+            "Last Stone Weight"
+          ]
+        },
+        {
+          "id": "counting-sort",
+          "title": "Counting sort",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Count how often each value occurs, then write the values out in order; no item is ever compared.",
+          "seed_problems": [
+            "Sort Colors",
+            "H-Index",
+            "Height Checker",
+            "Relative Sort Array"
+          ]
+        },
+        {
+          "id": "radix-sort",
+          "title": "Radix sort",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Sort by the last digit, then the next, and so on; a stable pass for each digit leaves the list sorted.",
+          "seed_problems": [
+            "Maximum Gap",
+            "Sort an Array",
+            "Suffix array construction"
+          ]
+        },
+        {
+          "id": "bucket-sort",
+          "title": "Bucket sort",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Drop each value into the bucket of its range, sort the small buckets, and join them.",
+          "seed_problems": [
+            "Top K Frequent Elements",
+            "Maximum Gap",
+            "Sort Characters By Frequency",
+            "Contains Duplicate III"
+          ]
+        },
+        {
+          "id": "shell-sort",
+          "title": "Shell sort",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Insertion sort over long gaps first, then shorter ones; items travel far in one jump.",
+          "seed_problems": [
+            "Sort an Array",
+            "Sorting on small devices",
+            "Comb sort"
+          ]
         }
       ]
     },
@@ -236,6 +662,22 @@
         [
           "Sort first, then sweep",
           "sorting-based"
+        ],
+        [
+          "You need only the k-th smallest or largest item",
+          "quickselect"
+        ],
+        [
+          "Values rise to one peak and then fall",
+          "ternary-search"
+        ],
+        [
+          "The sorted list is very long or has no known end",
+          "exponential-search"
+        ],
+        [
+          "Sorted numbers that are evenly spread",
+          "interpolation-search"
         ]
       ],
       "children": [
@@ -306,6 +748,55 @@
               ],
               "level": 1
             }
+          ]
+        },
+        {
+          "id": "quickselect",
+          "title": "Quickselect",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "Partition around a pivot like quicksort, but continue only on the side that holds the k-th item.",
+          "seed_problems": [
+            "Kth Largest Element in an Array",
+            "K Closest Points to Origin",
+            "Top K Frequent Elements",
+            "Wiggle Sort II"
+          ]
+        },
+        {
+          "id": "ternary-search",
+          "title": "Ternary search",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Compare two inner points to find the peak of values that rise and then fall; a third is dropped each round.",
+          "seed_problems": [
+            "Peak Index in a Mountain Array",
+            "Find in Mountain Array",
+            "Minimise the largest distance to moving points"
+          ]
+        },
+        {
+          "id": "exponential-search",
+          "title": "Exponential search",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Double a bound until it passes the target, then binary search inside the last step.",
+          "seed_problems": [
+            "Search in a Sorted Array of Unknown Size",
+            "First Bad Version",
+            "Intersection of a short and a long sorted list"
+          ]
+        },
+        {
+          "id": "interpolation-search",
+          "title": "Interpolation search",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Guess the position from the value, like opening a dictionary near the back for a word with W.",
+          "seed_problems": [
+            "Binary Search",
+            "Search in a phone book",
+            "Looking up a timestamp in a sorted log"
           ]
         }
       ]
@@ -493,6 +984,165 @@
       ]
     },
     {
+      "id": "structures",
+      "title": "Core structures",
+      "kind": "group",
+      "summary": "The building blocks inside other patterns: lists, hash tables, heaps, caches and small sketches of big data.",
+      "overview": "Most languages give you these structures ready to use. Knowing what happens inside tells you what each operation costs, and when a structure stops working well. The second half combines them: a cache is a hash table plus a list, and a sketch gives up a little accuracy to save a lot of memory.",
+      "choose": [
+        [
+          "Remove an item from the middle in constant time",
+          "doubly-linked-list"
+        ],
+        [
+          "A queue with a fixed size",
+          "circular-buffer"
+        ],
+        [
+          "Look up a value by its key",
+          "hash-table"
+        ],
+        [
+          "Always get the smallest item next",
+          "binary-heap"
+        ],
+        [
+          "Keep what was used most recently",
+          "lru-cache"
+        ],
+        [
+          "Keep what is used most often",
+          "lfu-cache"
+        ],
+        [
+          "A sorted list with fast search and simple code",
+          "skip-list"
+        ],
+        [
+          "Test membership with very little memory",
+          "bloom-filter"
+        ],
+        [
+          "Count events in a huge stream",
+          "count-min-sketch"
+        ]
+      ],
+      "children": [
+        {
+          "id": "doubly-linked-list",
+          "title": "Doubly linked list",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "Each node knows its neighbour on both sides, so a node you hold can be removed or moved in constant time.",
+          "seed_problems": [
+            "LRU Cache",
+            "Design Browser History",
+            "Design Linked List",
+            "Flatten a Multilevel Doubly Linked List"
+          ]
+        },
+        {
+          "id": "circular-buffer",
+          "title": "Circular buffer",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "A queue in a fixed array: two indexes run around in a circle, and nothing is ever shifted.",
+          "seed_problems": [
+            "Design Circular Queue",
+            "Design Circular Deque",
+            "Moving Average from Data Stream",
+            "Design Hit Counter"
+          ]
+        },
+        {
+          "id": "hash-table",
+          "title": "Hash table",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "Compute the place of a key from the key itself; keys that share a place go into a small list there.",
+          "seed_problems": [
+            "Design HashMap",
+            "Design HashSet",
+            "Two Sum",
+            "Insert Delete GetRandom O(1)"
+          ]
+        },
+        {
+          "id": "binary-heap",
+          "title": "Binary heap",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "A tree inside an array where every parent is smaller than its children, so the smallest item is always on top.",
+          "seed_problems": [
+            "Kth Largest Element in a Stream",
+            "Last Stone Weight",
+            "Merge k Sorted Lists",
+            "Task Scheduler"
+          ]
+        },
+        {
+          "id": "lru-cache",
+          "title": "LRU cache",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "A hash map finds an entry, a linked list keeps the order of use, and the least recently used entry leaves first.",
+          "seed_problems": [
+            "LRU Cache",
+            "Design Browser History",
+            "All O`one Data Structure"
+          ]
+        },
+        {
+          "id": "lfu-cache",
+          "title": "LFU cache",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Count how often each entry is used and drop the one with the lowest count; ties go to the least recently used.",
+          "seed_problems": [
+            "LFU Cache",
+            "All O`one Data Structure",
+            "Maximum Frequency Stack"
+          ]
+        },
+        {
+          "id": "skip-list",
+          "title": "Skip list",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "A sorted linked list with express lanes above it; chance decides how high each item reaches.",
+          "seed_problems": [
+            "Design Skiplist",
+            "Sorted sets in Redis",
+            "Sliding window median"
+          ]
+        },
+        {
+          "id": "bloom-filter",
+          "title": "Bloom filter",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "A few bits per item answer 'definitely not here' or 'probably here', without storing the items.",
+          "seed_problems": [
+            "Checking whether a user name can be taken",
+            "Web crawler: was this page visited?",
+            "Skipping files in a database"
+          ]
+        },
+        {
+          "id": "count-min-sketch",
+          "title": "Count-min sketch",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Count events of a huge stream in a small table; the smallest of a key's counters is the best estimate.",
+          "seed_problems": [
+            "Top k words in a stream",
+            "Detect addresses that send too many requests",
+            "Top K Frequent Elements"
+          ]
+        }
+      ]
+    },
+    {
       "id": "trees",
       "title": "Trees",
       "kind": "group",
@@ -522,6 +1172,18 @@
         [
           "Prefix lookups, or range queries with updates",
           "special-trees"
+        ],
+        [
+          "Keys arrive in any order and search must stay fast",
+          "balanced-trees"
+        ],
+        [
+          "Many questions about ancestors, subtrees or paths",
+          "tree-queries"
+        ],
+        [
+          "Visit a tree without a stack or recursion",
+          "morris-traversal"
         ]
       ],
       "children": [
@@ -599,6 +1261,18 @@
             [
               "Range sums or minimums while values change",
               "segment-fenwick"
+            ],
+            [
+              "Change a whole range and ask about ranges",
+              "lazy-segment-tree"
+            ],
+            [
+              "Ask about an old version of the array",
+              "persistent-segment-tree"
+            ],
+            [
+              "Range minimum and nearest smaller values in one tree",
+              "cartesian-tree"
             ]
           ],
           "children": [
@@ -625,7 +1299,226 @@
                 "Range Minimum Query"
               ],
               "level": 2
+            },
+            {
+              "id": "lazy-segment-tree",
+              "title": "Lazy segment tree",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Add to a whole range by leaving a note at a few nodes; pass the note down only when someone looks below.",
+              "seed_problems": [
+                "Falling Squares",
+                "My Calendar III",
+                "Handling Sum Queries After Update",
+                "Range Module"
+              ]
+            },
+            {
+              "id": "persistent-segment-tree",
+              "title": "Persistent segment tree",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Keep every old version of an array: an update copies one path and shares the rest of the tree.",
+              "seed_problems": [
+                "K-th smallest number in a range",
+                "Snapshot Array",
+                "Undo in an editor"
+              ]
+            },
+            {
+              "id": "cartesian-tree",
+              "title": "Cartesian tree",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "The minimum of an array is the root and both sides repeat the rule; a stack builds it in one pass.",
+              "seed_problems": [
+                "Maximum Binary Tree",
+                "Largest Rectangle in Histogram",
+                "Range minimum query",
+                "Sum of Subarray Minimums"
+              ]
             }
+          ]
+        },
+        {
+          "id": "balanced-trees",
+          "title": "Balanced trees",
+          "kind": "group",
+          "summary": "Search trees that keep themselves low, so that no order of inserts can make them slow.",
+          "overview": "A plain search tree becomes a long chain when the keys arrive in order. Every tree here prevents that in its own way: AVL trees compare heights, red-black trees use colours, treaps use chance, splay trees move what was used to the top, and B-trees split nodes that are too full.",
+          "choose": [
+            [
+              "Many lookups, few changes",
+              "avl-tree"
+            ],
+            [
+              "Lookups and changes in balance, as in most libraries",
+              "red-black-tree"
+            ],
+            [
+              "Short code, or you must split and join trees",
+              "treap"
+            ],
+            [
+              "The same few keys are used again and again",
+              "splay-tree"
+            ],
+            [
+              "The data lives on a disk",
+              "b-tree"
+            ]
+          ],
+          "children": [
+            {
+              "id": "avl-tree",
+              "title": "AVL tree",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "A search tree that compares the heights of both sides after every insert and rotates where they differ by two.",
+              "seed_problems": [
+                "Balance a Binary Search Tree",
+                "Balanced Binary Tree",
+                "Count of Smaller Numbers After Self"
+              ]
+            },
+            {
+              "id": "red-black-tree",
+              "title": "Red-black tree",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Colour rules keep the longest path at most twice as long as the shortest; used in most standard libraries.",
+              "seed_problems": [
+                "My Calendar I",
+                "Contains Duplicate III",
+                "Implement a sorted map"
+              ]
+            },
+            {
+              "id": "treap",
+              "title": "Treap",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "A search tree by key and a heap by random priority; chance alone keeps it balanced.",
+              "seed_problems": [
+                "Count of Smaller Numbers After Self",
+                "Text editor with cut and paste",
+                "K-th smallest of a changing set"
+              ]
+            },
+            {
+              "id": "splay-tree",
+              "title": "Splay tree",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Every key you touch is rotated to the root, so keys that are used often stay near the top.",
+              "seed_problems": [
+                "Cache of recently used keys",
+                "Reverse and move ranges of a sequence",
+                "Contains Duplicate III"
+              ]
+            },
+            {
+              "id": "b-tree",
+              "title": "B-tree",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Wide nodes with many keys keep the tree very low; a node that is too full splits and sends its middle key up.",
+              "seed_problems": [
+                "Database index",
+                "File system directory",
+                "2-3 tree"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tree-queries",
+          "title": "Queries on trees",
+          "kind": "group",
+          "summary": "Prepare a fixed tree once, then answer many questions about ancestors, subtrees and paths.",
+          "overview": "Walking up or down the tree for every question costs O(n) on a deep tree. These patterns prepare something once: jumps of length 1, 2, 4, 8, an order in which every subtree is a range, heavy chains, or a second tree of low depth.",
+          "choose": [
+            [
+              "The k-th ancestor or the lowest common ancestor, many times",
+              "binary-lifting"
+            ],
+            [
+              "Questions about whole subtrees",
+              "euler-tour"
+            ],
+            [
+              "Questions about the path between two nodes, with updates",
+              "heavy-light"
+            ],
+            [
+              "Count or optimise over all paths",
+              "centroid-decomposition"
+            ]
+          ],
+          "children": [
+            {
+              "id": "binary-lifting",
+              "title": "Binary lifting",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Store the ancestor 1, 2, 4, 8, ... steps up for every node; any distance is a sum of such jumps.",
+              "seed_problems": [
+                "Kth Ancestor of a Tree Node",
+                "Lowest common ancestor, many queries",
+                "Maximize Value of Function in a Ball Passing Game",
+                "Minimum Edge Weight Equilibrium Queries in a Tree"
+              ]
+            },
+            {
+              "id": "euler-tour",
+              "title": "Euler tour",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Number the nodes in depth-first order; every subtree becomes one range of an array.",
+              "seed_problems": [
+                "Subtree queries with updates",
+                "Height of Binary Tree After Subtree Removal Queries",
+                "Is one node an ancestor of another?",
+                "Lowest common ancestor by range minimum"
+              ]
+            },
+            {
+              "id": "heavy-light",
+              "title": "Heavy-light decomposition",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Follow the largest child to cut the tree into chains; any path crosses only about log n of them.",
+              "seed_problems": [
+                "Query on a tree (QTREE)",
+                "Path sum with updates",
+                "Lowest common ancestor"
+              ]
+            },
+            {
+              "id": "centroid-decomposition",
+              "title": "Centroid decomposition",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Remove the node that leaves only halves, solve all paths through it, and repeat in each part.",
+              "seed_problems": [
+                "Count pairs of nodes at distance at most k",
+                "Race",
+                "Xenia and Tree",
+                "Minimum Height Trees"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "morris-traversal",
+          "title": "Morris traversal",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Visit a binary tree in order with constant memory by borrowing empty right pointers as a way back.",
+          "seed_problems": [
+            "Binary Tree Inorder Traversal",
+            "Recover Binary Search Tree",
+            "Kth Smallest Element in a BST"
           ]
         }
       ]
@@ -656,6 +1549,14 @@
         [
           "Connect everything at minimum total cost",
           "minimum-spanning-tree"
+        ],
+        [
+          "Cycles, two sides, strong groups, bridges",
+          "graph-structure"
+        ],
+        [
+          "Capacities, or pairs between two groups",
+          "flow-matching"
         ]
       ],
       "children": [
@@ -690,6 +1591,30 @@
             [
               "Some weights are negative",
               "bellman-ford"
+            ],
+            [
+              "Distances between all pairs in a small graph",
+              "floyd-warshall"
+            ],
+            [
+              "Every edge costs 0 or 1",
+              "zero-one-bfs"
+            ],
+            [
+              "One target, and you can estimate the remaining distance",
+              "a-star"
+            ],
+            [
+              "Start and target are known, all steps cost the same",
+              "bidirectional-search"
+            ],
+            [
+              "The graph has no cycles",
+              "dag-shortest-path"
+            ],
+            [
+              "All pairs in a large sparse graph with negative edges",
+              "johnson"
             ]
           ],
           "children": [
@@ -727,6 +1652,80 @@
                 "Negative cycle detection"
               ],
               "level": 2
+            },
+            {
+              "id": "floyd-warshall",
+              "title": "Floyd-Warshall",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Distances between all pairs: allow one more middle node at a time and see which routes get shorter.",
+              "seed_problems": [
+                "Find the City With the Smallest Number of Neighbors at a Threshold Distance",
+                "Course Schedule IV",
+                "Evaluate Division",
+                "Minimum Cost to Convert String I"
+              ]
+            },
+            {
+              "id": "zero-one-bfs",
+              "title": "0-1 BFS",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "When edges cost 0 or 1, a double-ended queue replaces the heap: free steps go to the front, others to the back.",
+              "seed_problems": [
+                "Minimum Obstacle Removal to Reach Corner",
+                "Minimum Cost to Make at Least One Valid Path in a Grid",
+                "Shortest path with few edge flips"
+              ]
+            },
+            {
+              "id": "a-star",
+              "title": "A* search",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Dijkstra with a sense of direction: rank nodes by the way walked plus an estimate of the way left.",
+              "seed_problems": [
+                "Sliding Puzzle",
+                "Shortest Path in Binary Matrix",
+                "Route planning on a map"
+              ]
+            },
+            {
+              "id": "bidirectional-search",
+              "title": "Bidirectional search",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Search from the start and from the target at once; two small circles replace one very large one.",
+              "seed_problems": [
+                "Word Ladder",
+                "Open the Lock",
+                "Minimum Genetic Mutation"
+              ]
+            },
+            {
+              "id": "dag-shortest-path",
+              "title": "Shortest path in a DAG",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Without cycles, visit the nodes in topological order and every distance is final when you reach it.",
+              "seed_problems": [
+                "Parallel Courses III",
+                "Longest Increasing Path in a Matrix",
+                "All Paths From Source to Target",
+                "Critical path of a project"
+              ]
+            },
+            {
+              "id": "johnson",
+              "title": "Johnson's algorithm",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Shift all edge weights so that none is negative, without changing any shortest path; then run Dijkstra from every node.",
+              "seed_problems": [
+                "All pairs in a sparse graph with negative edges",
+                "Minimum-cost flow",
+                "Find the City With the Smallest Number of Neighbors at a Threshold Distance"
+              ]
             }
           ]
         },
@@ -764,6 +1763,209 @@
             "Connecting Cities With Minimum Cost"
           ],
           "level": 2
+        },
+        {
+          "id": "graph-structure",
+          "title": "Structure of a graph",
+          "kind": "group",
+          "summary": "What a graph looks like inside: cycles, sides, strong groups and the edges that hold it together.",
+          "overview": "These patterns answer questions about the graph itself, not about a path between two nodes. Almost all of them are one depth-first search that writes down a little more: a colour, an entry number, or the oldest node that can be reached.",
+          "choose": [
+            [
+              "Does the graph contain a cycle?",
+              "cycle-detection"
+            ],
+            [
+              "Can the nodes be split into two groups without inner edges?",
+              "bipartite-check"
+            ],
+            [
+              "Which nodes can all reach each other?",
+              "strongly-connected"
+            ],
+            [
+              "Which single edge or node breaks the network?",
+              "bridges"
+            ],
+            [
+              "Use every edge exactly once",
+              "euler-path"
+            ],
+            [
+              "Yes or no choices with rules between two of them",
+              "two-sat"
+            ]
+          ],
+          "children": [
+            {
+              "id": "cycle-detection",
+              "title": "Cycle detection",
+              "kind": "pattern",
+              "level": 1,
+              "summary": "Colour nodes white, grey and black during a depth-first search; an edge to a grey node closes a cycle.",
+              "seed_problems": [
+                "Course Schedule",
+                "Find Eventual Safe States",
+                "Graph Valid Tree",
+                "Redundant Connection"
+              ]
+            },
+            {
+              "id": "bipartite-check",
+              "title": "Bipartite check",
+              "kind": "pattern",
+              "level": 1,
+              "summary": "Give neighbours opposite colours; if two neighbours end up with the same colour, two groups are impossible.",
+              "seed_problems": [
+                "Is Graph Bipartite?",
+                "Possible Bipartition",
+                "Divide Nodes Into the Maximum Number of Groups",
+                "Maximum matching"
+              ]
+            },
+            {
+              "id": "strongly-connected",
+              "title": "Strongly connected components",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Find groups of nodes that can all reach each other with one search that remembers the oldest reachable node.",
+              "seed_problems": [
+                "Strongly connected components",
+                "2-SAT",
+                "Minimum edges to make a graph strongly connected"
+              ]
+            },
+            {
+              "id": "bridges",
+              "title": "Bridges and articulation points",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Find the edges and nodes whose loss splits the network, with one depth-first search.",
+              "seed_problems": [
+                "Critical Connections in a Network",
+                "Minimum Number of Days to Disconnect Island",
+                "Strong orientation"
+              ]
+            },
+            {
+              "id": "euler-path",
+              "title": "Euler path",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Use every edge exactly once: walk until you are stuck, then insert the missing loops on the way back.",
+              "seed_problems": [
+                "Reconstruct Itinerary",
+                "Valid Arrangement of Pairs",
+                "Cracking the Safe",
+                "Seven Bridges of Königsberg"
+              ]
+            },
+            {
+              "id": "two-sat",
+              "title": "2-SAT",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Rules that each join two yes-or-no choices become arrows; strong groups decide whether all can hold.",
+              "seed_problems": [
+                "2-SAT",
+                "Giant Pizza",
+                "Placing labels on a map"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "flow-matching",
+          "title": "Flow and matching",
+          "kind": "group",
+          "summary": "Send as much as possible through a network, and pair things up in the best way.",
+          "overview": "A flow network has a source, a sink and a capacity on every edge. The key idea is the residual graph: an edge that carries flow can also give it back. Matching people to jobs and cutting a network at its weakest place are the same problem in other clothes.",
+          "choose": [
+            [
+              "How much can flow from A to B?",
+              "max-flow"
+            ],
+            [
+              "The cheapest set of edges that separates A from B",
+              "min-cut"
+            ],
+            [
+              "Pair up as many items of two groups as possible",
+              "bipartite-matching"
+            ],
+            [
+              "Send an amount at the lowest cost",
+              "min-cost-flow"
+            ],
+            [
+              "Assign n workers to n jobs at the lowest cost",
+              "hungarian"
+            ]
+          ],
+          "children": [
+            {
+              "id": "max-flow",
+              "title": "Maximum flow",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Send flow along any path with room left; an edge that carries flow may also give it back.",
+              "seed_problems": [
+                "Maximum flow",
+                "Maximum Students Taking Exam",
+                "Number of paths without a common edge",
+                "Maximum matching"
+              ]
+            },
+            {
+              "id": "min-cut",
+              "title": "Minimum cut",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "The cheapest edges that separate source and sink cost exactly as much as the maximum flow.",
+              "seed_problems": [
+                "Minimum cut between two nodes",
+                "Splitting a picture into front and back",
+                "Project selection"
+              ]
+            },
+            {
+              "id": "bipartite-matching",
+              "title": "Bipartite matching",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Pair people and jobs: if a job is taken, ask its owner to move to another one.",
+              "seed_problems": [
+                "Maximum Students Taking Exam",
+                "Maximum Number of Accepted Invitations",
+                "Domino covering of a board",
+                "Smallest set of nodes that touches all edges"
+              ]
+            },
+            {
+              "id": "min-cost-flow",
+              "title": "Minimum-cost flow",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Send flow along the cheapest path again and again; reverse edges give the money back.",
+              "seed_problems": [
+                "Minimum cost assignment",
+                "Minimum Cost to Connect Two Groups of Points",
+                "Transport problem"
+              ]
+            },
+            {
+              "id": "hungarian",
+              "title": "Hungarian algorithm",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Assign n workers to n jobs at the lowest cost by shifting rows and columns until zeros give the answer.",
+              "seed_problems": [
+                "Maximum Compatibility Score Sum",
+                "Campus Bikes II",
+                "Minimum XOR Sum of Two Arrays"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -781,6 +1983,18 @@
         [
           "Split in halves, solve each, combine",
           "divide-and-conquer"
+        ],
+        [
+          "About 40 items, too many for 2^n",
+          "meet-in-the-middle"
+        ],
+        [
+          "Search for the best solution and skip hopeless parts",
+          "branch-and-bound"
+        ],
+        [
+          "A very wide or endless tree, and little memory",
+          "iterative-deepening"
         ]
       ],
       "children": [
@@ -854,6 +2068,43 @@
             "Count of inversions"
           ],
           "level": 1
+        },
+        {
+          "id": "meet-in-the-middle",
+          "title": "Meet in the middle",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Split 40 items into two halves of 20, list the sums of each half, and match them.",
+          "seed_problems": [
+            "Partition Array Into Two Arrays to Minimize Sum Difference",
+            "Closest Subsequence Sum",
+            "4Sum II",
+            "Split Array With Same Average"
+          ]
+        },
+        {
+          "id": "branch-and-bound",
+          "title": "Branch and bound",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Search all choices, but drop a branch when even its best possible result cannot beat what you already have.",
+          "seed_problems": [
+            "Travelling salesman with a lower bound",
+            "Tiling a Rectangle with the Fewest Squares",
+            "Minimum Number of Work Sessions to Finish the Tasks"
+          ]
+        },
+        {
+          "id": "iterative-deepening",
+          "title": "Iterative deepening",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Depth-first search with a limit of 0, 1, 2, ...: finds the shortest solution with very little memory.",
+          "seed_problems": [
+            "Sliding Puzzle",
+            "15-puzzle",
+            "Rubik's Cube"
+          ]
         }
       ]
     },
@@ -891,6 +2142,42 @@
         [
           "You are in one of a few modes each day",
           "dp-state-machine"
+        ],
+        [
+          "Text that reads the same from both sides",
+          "dp-palindromes"
+        ],
+        [
+          "The answer of a tree node depends on its children",
+          "dp-tree"
+        ],
+        [
+          "The answer is wanted for every node as the root",
+          "dp-rerooting"
+        ],
+        [
+          "At most about 20 items, and the state is which ones are used",
+          "dp-bitmask"
+        ],
+        [
+          "Count numbers up to N with a rule for their digits",
+          "dp-digit"
+        ],
+        [
+          "Chances and expected values",
+          "dp-probability"
+        ],
+        [
+          "Two players who both play perfectly",
+          "dp-game"
+        ],
+        [
+          "Sum over all subsets of a set, for every set",
+          "dp-subset-sums"
+        ],
+        [
+          "The DP is right but too slow",
+          "dp-speedups"
         ]
       ],
       "children": [
@@ -945,6 +2232,10 @@
             [
               "Each item any number of times",
               "knapsack-unbounded"
+            ],
+            [
+              "Each item exists a limited number of times",
+              "knapsack-bounded"
             ]
           ],
           "children": [
@@ -971,6 +2262,18 @@
                 "Combination Sum IV"
               ],
               "level": 2
+            },
+            {
+              "id": "knapsack-bounded",
+              "title": "Bounded knapsack",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Each item exists a limited number of times: pack the copies into bundles of 1, 2, 4, ... and solve a 0/1 knapsack.",
+              "seed_problems": [
+                "Number of Ways to Earn Points",
+                "Count of Sub-Multisets With Bounded Sum",
+                "Notes in a cash machine"
+              ]
             }
           ]
         },
@@ -1009,21 +2312,248 @@
             "Best Time to Buy and Sell Stock III"
           ],
           "level": 2
+        },
+        {
+          "id": "dp-speedups",
+          "title": "Faster transitions",
+          "kind": "group",
+          "summary": "Ways to skip most of the choices when a DP is right but too slow.",
+          "overview": "The recurrence is correct, but each state tries every earlier state. These patterns use a property of the cost to look at only a few of them: lines whose minimum changes in order, or a best split that only moves to the right.",
+          "choose": [
+            [
+              "The choice looks like slope times x plus a constant",
+              "convex-hull-trick"
+            ],
+            [
+              "Split a list into k groups, and the best split moves to the right",
+              "dp-divide-conquer"
+            ],
+            [
+              "Interval DP that tries every split point",
+              "dp-knuth"
+            ]
+          ],
+          "children": [
+            {
+              "id": "convex-hull-trick",
+              "title": "Convex hull trick",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "When each choice is a line, keep only the lines that are lowest somewhere and walk along them.",
+              "seed_problems": [
+                "Minimum Cost to Divide Array Into Subarrays",
+                "Commando",
+                "Frog 3"
+              ]
+            },
+            {
+              "id": "dp-divide-conquer",
+              "title": "Divide and conquer DP",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "If the best cut only moves to the right, solve the middle first and let it limit both halves.",
+              "seed_problems": [
+                "Ciel and Gondolas",
+                "Split Array Largest Sum",
+                "Guardians of the Lunatics"
+              ]
+            },
+            {
+              "id": "dp-knuth",
+              "title": "Knuth optimisation",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "In many interval DPs the best split lies between the best splits of the two shorter intervals.",
+              "seed_problems": [
+                "Optimal binary search tree",
+                "Merge neighbouring piles",
+                "Minimum Cost to Merge Stones",
+                "Cutting Sticks"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dp-palindromes",
+          "title": "Palindrome DP",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Solve every part of the text from short to long; equal ends add two to the answer of the inside.",
+          "seed_problems": [
+            "Longest Palindromic Subsequence",
+            "Minimum Insertion Steps to Make a String Palindrome",
+            "Palindrome Partitioning II",
+            "Palindromic Substrings"
+          ]
+        },
+        {
+          "id": "dp-tree",
+          "title": "Tree DP",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Every node reports a few numbers to its parent, one for each choice, and the root combines them.",
+          "seed_problems": [
+            "House Robber III",
+            "Binary Tree Maximum Path Sum",
+            "Binary Tree Cameras",
+            "Diameter of Binary Tree"
+          ]
+        },
+        {
+          "id": "dp-rerooting",
+          "title": "Rerooting",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Solve the tree for one root, then move the root along each edge and repair the answer in constant time.",
+          "seed_problems": [
+            "Sum of Distances in Tree",
+            "Count Number of Possible Root Nodes",
+            "Minimum Edge Reversals So Every Node Is Reachable",
+            "Minimum Height Trees"
+          ]
+        },
+        {
+          "id": "dp-bitmask",
+          "title": "Bitmask DP",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "When order does not matter, remember only which items are used; a number's bits hold the set.",
+          "seed_problems": [
+            "Find the Shortest Superstring",
+            "Partition to K Equal Sum Subsets",
+            "Shortest Path Visiting All Nodes",
+            "Minimum Number of Work Sessions to Finish the Tasks"
+          ]
+        },
+        {
+          "id": "dp-digit",
+          "title": "Digit DP",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Count the numbers up to N that obey a rule by choosing digits from left to right and noting whether you still follow N.",
+          "seed_problems": [
+            "Numbers At Most N Given Digit Set",
+            "Count Special Integers",
+            "Number of Digit One",
+            "Count of Integers"
+          ]
+        },
+        {
+          "id": "dp-probability",
+          "title": "Probability DP",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Carry a chance for every state from step to step; chances that meet in one state are added.",
+          "seed_problems": [
+            "Knight Probability in Chessboard",
+            "New 21 Game",
+            "Soup Servings",
+            "Number of Dice Rolls With Target Sum"
+          ]
+        },
+        {
+          "id": "dp-game",
+          "title": "Game DP",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Both players play perfectly: the value of a position is your best move minus what the opponent gets after it.",
+          "seed_problems": [
+            "Predict the Winner",
+            "Stone Game III",
+            "Stone Game II",
+            "Can I Win"
+          ]
+        },
+        {
+          "id": "dp-subset-sums",
+          "title": "Sum over subsets",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "For every set, add up the values of all its subsets by handling one bit at a time.",
+          "seed_problems": [
+            "Compatible Numbers",
+            "Triplets with Bitwise AND Equal To Zero",
+            "Maximum AND Sum of Array"
+          ]
         }
       ]
     },
     {
-      "id": "greedy",
+      "id": "greedy-methods",
       "title": "Greedy",
-      "kind": "pattern",
-      "summary": "Take the locally best choice when an exchange argument proves it never hurts.",
-      "seed_problems": [
-        "Jump Game",
-        "Gas Station",
-        "Activity selection (Non-overlapping Intervals)",
-        "Assign Cookies"
+      "kind": "group",
+      "summary": "Take the best choice now, never undo it, and know why that is allowed.",
+      "overview": "A greedy algorithm is short and fast, but it is only right when an exchange argument holds: any best solution can be changed step by step into the greedy one without getting worse. Sort by the right key, and one pass is enough.",
+      "choose": [
+        [
+          "The general idea: sort, choose, never look back",
+          "greedy"
+        ],
+        [
+          "The shortest code for frequent and rare letters",
+          "huffman"
+        ],
+        [
+          "Fill a bag, and items may be cut",
+          "fractional-knapsack"
+        ],
+        [
+          "Jobs with deadlines and rewards",
+          "job-scheduling"
+        ]
       ],
-      "level": 1
+      "children": [
+        {
+          "id": "greedy",
+          "title": "Greedy",
+          "kind": "pattern",
+          "summary": "Take the locally best choice when an exchange argument proves it never hurts.",
+          "seed_problems": [
+            "Jump Game",
+            "Gas Station",
+            "Activity selection (Non-overlapping Intervals)",
+            "Assign Cookies"
+          ],
+          "level": 1
+        },
+        {
+          "id": "huffman",
+          "title": "Huffman coding",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Join the two rarest symbols again and again; frequent letters end up with short codes.",
+          "seed_problems": [
+            "Minimum Cost to Connect Sticks",
+            "ZIP, PNG and JPEG",
+            "Optimal merge of sorted files"
+          ]
+        },
+        {
+          "id": "fractional-knapsack",
+          "title": "Fractional knapsack",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "If items may be cut, take them by value per weight and cut the last one to fit.",
+          "seed_problems": [
+            "Maximum Units on a Truck",
+            "Maximum Bags With Full Capacity of Rocks",
+            "Upper bound for branch and bound"
+          ]
+        },
+        {
+          "id": "job-scheduling",
+          "title": "Jobs with deadlines",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Go through the jobs by deadline, take each one, and drop the least valuable when there are too many.",
+          "seed_problems": [
+            "Course Schedule III",
+            "Job Sequencing Problem",
+            "Furthest Building You Can Reach",
+            "Minimum Number of Refueling Stops"
+          ]
+        }
+      ]
     },
     {
       "id": "bits-maths",
@@ -1043,6 +2573,30 @@
         [
           "GCD, primes, large powers, 'mod 1e9+7'",
           "number-theory"
+        ],
+        [
+          "Remainders, primes and factors",
+          "number-tools"
+        ],
+        [
+          "How many ways are there?",
+          "counting-maths"
+        ],
+        [
+          "A recurrence with a huge n",
+          "matrix-power"
+        ],
+        [
+          "Several linear equations",
+          "gaussian-elimination"
+        ],
+        [
+          "Multiply very long numbers or polynomials",
+          "fft"
+        ],
+        [
+          "A game made of independent piles",
+          "sprague-grundy"
         ]
       ],
       "children": [
@@ -1082,6 +2636,383 @@
             "CountDiv (Codility)"
           ],
           "level": 2
+        },
+        {
+          "id": "number-tools",
+          "title": "Remainders and primes",
+          "kind": "group",
+          "summary": "Calculate with huge numbers by keeping only remainders, and take numbers apart into primes.",
+          "overview": "Many answers are asked modulo a prime, because the true number is far too large. Adding and multiplying remainders is easy; powers, division and equations need a method. The same tools test and factor large numbers.",
+          "choose": [
+            [
+              "The greatest common divisor, or a·x + b·y = c",
+              "euclid"
+            ],
+            [
+              "A power with a huge exponent",
+              "fast-power"
+            ],
+            [
+              "Divide under a modulus",
+              "modular-inverse"
+            ],
+            [
+              "One number, several remainders",
+              "chinese-remainder"
+            ],
+            [
+              "Is this large number prime?",
+              "miller-rabin"
+            ],
+            [
+              "Find a factor of a large number",
+              "pollard-rho"
+            ],
+            [
+              "All primes up to n",
+              "number-theory"
+            ]
+          ],
+          "children": [
+            {
+              "id": "euclid",
+              "title": "Euclid's algorithm",
+              "kind": "pattern",
+              "level": 1,
+              "summary": "Replace the larger number by its remainder until nothing is left; going back gives x and y with a·x + b·y = gcd.",
+              "seed_problems": [
+                "Water and Jug Problem",
+                "Greatest Common Divisor of Strings",
+                "X of a Kind in a Deck of Cards",
+                "Check If It Is a Good Array"
+              ]
+            },
+            {
+              "id": "fast-power",
+              "title": "Fast power",
+              "kind": "pattern",
+              "level": 1,
+              "summary": "Square again and again and multiply the squares that the exponent's bits ask for.",
+              "seed_problems": [
+                "Pow(x, n)",
+                "Count Good Numbers",
+                "Super Pow"
+              ]
+            },
+            {
+              "id": "modular-inverse",
+              "title": "Modular inverse",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "To divide by a under a modulus, multiply by the number that turns a into 1.",
+              "seed_problems": [
+                "Combinations modulo a prime",
+                "Fancy Sequence",
+                "Count Anagrams"
+              ]
+            },
+            {
+              "id": "chinese-remainder",
+              "title": "Chinese remainder theorem",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Find the number with given remainders by joining the conditions one after the other.",
+              "seed_problems": [
+                "When do the cycles meet?",
+                "Combinations modulo a product of primes",
+                "Prison Cells After N Days"
+              ]
+            },
+            {
+              "id": "miller-rabin",
+              "title": "Miller-Rabin test",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Test whether a large number is prime by squaring: a prime only reaches 1 through 1 or -1.",
+              "seed_problems": [
+                "Prime test for large numbers",
+                "Factor a number with 18 digits",
+                "Prime Palindrome"
+              ]
+            },
+            {
+              "id": "pollard-rho",
+              "title": "Pollard's rho",
+              "kind": "pattern",
+              "level": 3,
+              "summary": "Find a factor of a large number by letting two walkers chase each other through random-looking remainders.",
+              "seed_problems": [
+                "Factor a number with 18 digits",
+                "Closest Divisors",
+                "Largest Component Size by Common Factor"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "counting-maths",
+          "title": "Counting",
+          "kind": "group",
+          "summary": "Count arrangements with a formula instead of listing them.",
+          "overview": "When only the number of possibilities is asked, listing them is a waste. Binomial coefficients count selections, inclusion-exclusion corrects double counting, and Catalan numbers count nested structures.",
+          "choose": [
+            [
+              "Choose k of n, modulo a prime",
+              "counting-mod"
+            ],
+            [
+              "At least one of several conditions holds",
+              "inclusion-exclusion"
+            ],
+            [
+              "Brackets, binary trees, paths under a diagonal",
+              "catalan"
+            ]
+          ],
+          "children": [
+            {
+              "id": "counting-mod",
+              "title": "Combinations modulo p",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Prepare factorials and their inverses once; every 'n choose k' is then two multiplications.",
+              "seed_problems": [
+                "Unique Paths",
+                "Number of Ways to Reach a Position After Exactly k Steps",
+                "Count Ways to Build Rooms in an Ant Colony",
+                "Number of Ways to Reorder Array to Get Same BST"
+              ]
+            },
+            {
+              "id": "inclusion-exclusion",
+              "title": "Inclusion-exclusion",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Add the single groups, subtract the pairs, add the triples: every item is counted exactly once.",
+              "seed_problems": [
+                "Ugly Number III",
+                "Kth Smallest Amount With Single Denomination Combination",
+                "Permutations without fixed points",
+                "Numbers without a common divisor with n"
+              ]
+            },
+            {
+              "id": "catalan",
+              "title": "Catalan numbers",
+              "kind": "pattern",
+              "level": 2,
+              "summary": "Cut a nested structure at its first part: the ways inside times the ways after it, added over all sizes.",
+              "seed_problems": [
+                "Unique Binary Search Trees",
+                "Handshakes That Don't Cross",
+                "Generate Parentheses",
+                "Minimum Score Triangulation of Polygon"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "matrix-power",
+          "title": "Matrix power",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Write one step of a recurrence as a matrix and square it: the n-th value takes only log n multiplications.",
+          "seed_problems": [
+            "Climbing Stairs",
+            "Count Vowels Permutation",
+            "Student Attendance Record II",
+            "String Transformation"
+          ]
+        },
+        {
+          "id": "gaussian-elimination",
+          "title": "Gaussian elimination",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Solve linear equations by clearing one column after the other until each row names one unknown.",
+          "seed_problems": [
+            "Expected steps of a random walk with cycles",
+            "Lights Out",
+            "Maximum XOR of a subset",
+            "Evaluate Division"
+          ]
+        },
+        {
+          "id": "fft",
+          "title": "Fast Fourier transform",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Multiply long polynomials by going to their values at special points, multiplying there, and going back.",
+          "seed_problems": [
+            "Multiply Strings",
+            "Count pairs for every sum",
+            "Pattern matching with wildcards"
+          ]
+        },
+        {
+          "id": "sprague-grundy",
+          "title": "Sprague-Grundy",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Give every position a number, the smallest one its moves do not reach; XOR joins independent games.",
+          "seed_problems": [
+            "Nim Game",
+            "Stone Game IV",
+            "Flip Game II",
+            "Nim"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geometry",
+      "title": "Geometry",
+      "kind": "group",
+      "summary": "Points, lines and areas with whole numbers: almost everything rests on one small test.",
+      "overview": "Geometry code goes wrong through rounding and special cases. The orientation test avoids both: it uses only multiplication and subtraction and tells whether three points turn left, turn right or lie on a line. The other patterns are built on it, or on sorting the points and moving across the plane.",
+      "choose": [
+        [
+          "On which side of a line is a point?",
+          "orientation-test"
+        ],
+        [
+          "Do two segments cross?",
+          "line-intersection"
+        ],
+        [
+          "The outline around a set of points",
+          "convex-hull"
+        ],
+        [
+          "Is a point inside a shape?",
+          "point-in-polygon"
+        ],
+        [
+          "The two points nearest to each other",
+          "closest-pair"
+        ],
+        [
+          "Things that start and end along an axis",
+          "sweep-line"
+        ]
+      ],
+      "children": [
+        {
+          "id": "orientation-test",
+          "title": "Orientation test",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "One small product tells whether a point lies left of a line, right of it, or on it.",
+          "seed_problems": [
+            "Check If It Is a Straight Line",
+            "Convex Polygon",
+            "Largest Triangle Area",
+            "Valid Boomerang"
+          ]
+        },
+        {
+          "id": "line-intersection",
+          "title": "Segment intersection",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Two segments cross when each one separates the end points of the other.",
+          "seed_problems": [
+            "Self Crossing",
+            "Crossing point of two segments",
+            "Clear line of sight"
+          ]
+        },
+        {
+          "id": "convex-hull",
+          "title": "Convex hull",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Sort the points and walk along them; whenever the path turns right, the middle point is not on the outline.",
+          "seed_problems": [
+            "Erect the Fence",
+            "Two points that are farthest apart",
+            "Maximum Number of Darts Inside of a Circular Dartboard"
+          ]
+        },
+        {
+          "id": "point-in-polygon",
+          "title": "Point in polygon",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Send a ray from the point to the right and count the edges it crosses: an odd number means inside.",
+          "seed_problems": [
+            "Click on a map",
+            "Points in a convex shape, many questions",
+            "Number of Enclaves"
+          ]
+        },
+        {
+          "id": "closest-pair",
+          "title": "Closest pair of points",
+          "kind": "pattern",
+          "level": 3,
+          "summary": "Solve the left and right half, then check only a narrow strip around the middle.",
+          "seed_problems": [
+            "Closest pair of points",
+            "Smallest flight distance on a map",
+            "K Closest Points to Origin"
+          ]
+        },
+        {
+          "id": "sweep-line",
+          "title": "Sweep line",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Move a line across the plane and stop only where something starts or ends.",
+          "seed_problems": [
+            "Meeting Rooms II",
+            "The Skyline Problem",
+            "Rectangle Area II",
+            "Describe the Painting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "randomised",
+      "title": "Randomised",
+      "kind": "group",
+      "summary": "Use chance on purpose: fair samples, fair orders, and speed that no input can spoil.",
+      "overview": "A random choice can be simpler and safer than a clever one. The difficult part is being fair: every result must be equally likely. Several patterns in other branches also use chance, such as quicksort, treaps and skip lists.",
+      "choose": [
+        [
+          "Pick k items from a stream of unknown length",
+          "reservoir-sampling"
+        ],
+        [
+          "Put items in a random order",
+          "shuffle"
+        ]
+      ],
+      "children": [
+        {
+          "id": "reservoir-sampling",
+          "title": "Reservoir sampling",
+          "kind": "pattern",
+          "level": 2,
+          "summary": "Keep k random items from a stream of unknown length: the i-th item gets in with the chance k / i.",
+          "seed_problems": [
+            "Linked List Random Node",
+            "Random Pick Index",
+            "Random lines of a huge file"
+          ]
+        },
+        {
+          "id": "shuffle",
+          "title": "Fair shuffle",
+          "kind": "pattern",
+          "level": 1,
+          "summary": "Go from the end to the start and swap each place with a random one at or before it.",
+          "seed_problems": [
+            "Shuffle an Array",
+            "Random Flip Matrix",
+            "Random Pick with Blacklist"
+          ]
         }
       ]
     }

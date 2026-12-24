@@ -1,0 +1,213 @@
+{
+  "id": "mos-algorithm",
+  "title": "Mo's algorithm",
+  "path": [
+    "dsa",
+    "linear-data",
+    "mos-algorithm"
+  ],
+  "summary": "Sort the range questions so that one window can slide from each question to the next with little movement.",
+  "core_problem": {
+    "what_it_solves": "You have many questions about ranges, such as \"how many different values are in a[l..r]?\", and all of them are known in advance. The answer of a range can not be combined from two halves, so a segment tree does not help. But if you know the answer for one range, the answer for a range that is one longer or shorter is easy. So answer the questions in an order in which the window moves little.",
+    "signals": [
+      "many range questions that are all given at the start",
+      "count distinct values or frequencies in a range",
+      "adding or removing one item at the border is easy",
+      "no updates between the questions"
+    ],
+    "brute_force": "Walk through the range of every question: O(n * q)."
+  },
+  "general_solution": {
+    "idea": "Keep one window and the counts inside it. To get to the next question, move its two ends one step at a time, adding and removing items. In the given order the ends could run across the whole list every time. So sort the questions by the block of l, with blocks of about sqrt(n) items, and inside a block by r. Then l moves only a little for each question, and r walks forward once per block.",
+    "state": [
+      {
+        "name": "lo, hi",
+        "meaning": "the window whose counts are known"
+      },
+      {
+        "name": "count",
+        "meaning": "how often each value occurs in the window"
+      },
+      {
+        "name": "distinct",
+        "meaning": "the answer for the window"
+      }
+    ],
+    "steps": [
+      "Sort the questions by the block of l, then by r.",
+      "Start with an empty window.",
+      "Grow the window to the new l and r, then shrink it.",
+      "Write the answer to the question's original place."
+    ],
+    "template": {
+      "language": "python",
+      "code": "def distinct_in_ranges(a, queries):\n    size = max(1, int(len(a) ** 0.5))\n    order = sorted(range(len(queries)), key=lambda q: (queries[q][0] // size, queries[q][1]))\n    count, distinct, lo, hi = {}, 0, 0, -1        # empty window\n    out = [0] * len(queries)\n    for q in order:\n        l, r = queries[q]\n        while hi < r or lo > l:                   # grow\n            if hi < r:\n                hi += 1; x = a[hi]\n            else:\n                lo -= 1; x = a[lo]\n            count[x] = count.get(x, 0) + 1\n            distinct += count[x] == 1\n        while hi > r or lo < l:                   # shrink\n            if hi > r:\n                x = a[hi]; hi -= 1\n            else:\n                x = a[lo]; lo += 1\n            count[x] -= 1\n            distinct -= count[x] == 0\n        out[q] = distinct\n    return out\n",
+      "sample_call": "distinct_in_ranges([1, 2, 1, 3, 2, 3], [[3, 5], [0, 2], [1, 4]])",
+      "expected": [
+        2,
+        2,
+        3
+      ]
+    },
+    "complexity": {
+      "time": "O((n + q) * sqrt(n))",
+      "space": "O(n + q)",
+      "why": "For each question l moves at most about sqrt(n) steps. For each of the sqrt(n) blocks r walks over the list at most once, n * sqrt(n) steps in total. The counts and the answers need O(n + q)."
+    },
+    "pitfalls": [
+      "Shrinking before growing: the window can become negative for a moment. Grow first.",
+      "Answers in the wrong order: store each one at the index of its question.",
+      "Updates between the questions: the plain version needs a list that does not change."
+    ],
+    "animation": {
+      "kind": "array",
+      "input": [
+        1,
+        2,
+        1,
+        3,
+        2,
+        3
+      ],
+      "steps": [
+        {
+          "note": "Three questions. Three to five, zero to two, and one to four. We sort them, so the window moves as little as possible.",
+          "queue": [
+            "0-2",
+            "1-4",
+            "3-5"
+          ]
+        },
+        {
+          "note": "First, zero to two. Two ones and one two. So there are two different numbers.",
+          "window": [
+            0,
+            2
+          ],
+          "queue": [
+            "1-4",
+            "3-5"
+          ],
+          "map": {
+            "1": 2,
+            "2": 1
+          },
+          "vars": {
+            "distinct": 2
+          },
+          "highlight": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Next is one to four. Grow on the right first. The three is new. The two is not.",
+          "window": [
+            0,
+            4
+          ],
+          "map": {
+            "1": 2,
+            "2": 2,
+            "3": 1
+          },
+          "vars": {
+            "distinct": 3
+          },
+          "highlight": [
+            3,
+            4
+          ]
+        },
+        {
+          "note": "Then drop one item on the left. There is still another one inside, so we stay at three different numbers.",
+          "window": [
+            1,
+            4
+          ],
+          "queue": [
+            "3-5"
+          ],
+          "map": {
+            "1": 1,
+            "2": 2,
+            "3": 1
+          },
+          "highlight": [
+            0
+          ]
+        },
+        {
+          "note": "Last, three to five. Add a three on the right. Nothing new.",
+          "window": [
+            1,
+            5
+          ],
+          "queue": [],
+          "map": {
+            "1": 1,
+            "2": 2,
+            "3": 2
+          },
+          "highlight": [
+            5
+          ]
+        },
+        {
+          "note": "Drop two items on the left. No ones are left, so only two different numbers remain.",
+          "window": [
+            3,
+            5
+          ],
+          "map": {
+            "2": 1,
+            "3": 2
+          },
+          "vars": {
+            "distinct": 2
+          },
+          "highlight": [
+            1,
+            2
+          ]
+        },
+        {
+          "note": "Write the answers back in the order of the questions. Two, two, three.",
+          "window": null,
+          "output": [
+            2,
+            2,
+            3
+          ]
+        }
+      ],
+      "names": {
+        "map": "Counts",
+        "queue": "Questions"
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "DQUERY, distinct values in a range",
+      "source": "SPOJ DQUERY",
+      "how": "The pattern itself."
+    },
+    {
+      "name": "Powerful array",
+      "source": "Codeforces 86D",
+      "how": "Keep the sum of count * count * value while the window moves."
+    },
+    {
+      "name": "XOR and Favorite Number",
+      "source": "Codeforces 617E",
+      "how": "Count pairs of prefix XORs inside the window."
+    }
+  ],
+  "related": [
+    "sqrt-decomposition",
+    "sliding-window-variable",
+    "hashing"
+  ]
+}

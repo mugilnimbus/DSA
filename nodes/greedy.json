@@ -3,6 +3,7 @@
   "title": "Greedy",
   "path": [
     "dsa",
+    "greedy-methods",
     "greedy"
   ],
   "summary": "Take the locally best choice at each step and never undo it; an exchange argument shows the local best is part of a global best.",
