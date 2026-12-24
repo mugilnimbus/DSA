@@ -18,11 +18,12 @@ You need [uv](https://docs.astral.sh/uv/) and Python 3.11 or later. The site its
 
 | Part | Path | Holds |
 |---|---|---|
-| Site | `index.html`, `js/app.js`, `css/app.css` | Tree view, routing, page template, search |
+| Site | `index.html`, `js/app.js`, `css/app.css` | Routing, page template, search |
+| Home map | `js/map.js` | One line per branch of the tree, one stop per pattern, filter, card, links to related patterns |
 | Video player | `js/reel.js` | One voice track, captions word by word, the picture in time with the voice |
 | Drawings | `js/anim.js` | 8 kinds: array, bits, grid, tree, graph, linked-list, dp, intervals |
 | UI kit | `css/tokens.css`, `css/kit.css`, `js/kit.js` | Shared kit files, copied unchanged |
-| Tree | `data/tree.json` | Every node: id, title, summary, kind (`group` or `pattern`), branch overviews, seed problems |
+| Tree | `data/tree.json` | Every node: id, title, summary, kind (`group` or `pattern`), level (1 core, 2 useful, 3 advanced), branch overviews, seed problems |
 | Pattern pages | `nodes/<id>.json` | Page content, one file per pattern |
 | Page contract | `schema/node.schema.json` | JSON Schema that every page file must meet |
 | Script | `data/narration.txt` | What the voice says, one line per picture |

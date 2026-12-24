@@ -1,5 +1,5 @@
-/* DSA Explorer app: data loading, routing, the home tree, and node pages.
-   Routes: #/ (home tree) and #/n/<id> (node page).
+/* DSA Explorer app: data loading, routing and pattern pages. The home map is js/map.js.
+   Routes: #/ (home map) and #/n/<id> (node page).
    Over http(s) the data comes from data/tree.json, nodes/index.json and nodes/<id>.json.
    Opened as a file (file://), browsers block fetch, so it loads data.js instead (written by pipeline/bundle.py). */
 (function () {
@@ -78,193 +78,26 @@
     });
   }
 
-  /* ================================================================ home: the inverted tree */
-  const NODE_W = 136, NODE_H = 46, GAP_X = 30, LEVEL_H = 110, TOP = 40;
-  const SLOT = NODE_W + GAP_X, INDENT = 18, TRUNK = 8, STACK_H = NODE_H + 12;
+  /* ================================================================ home: the metro map (js/map.js) */
   const store = {
     get(k, d) { try { return JSON.parse(sessionStorage.getItem('dsa.' + k)) ?? d; } catch { return d; } },
     set(k, v) { try { sessionStorage.setItem('dsa.' + k, JSON.stringify(v)); } catch { /* private mode */ } },
   };
+  const seen = new Set((() => { try { return JSON.parse(localStorage.getItem('dsa.seen')) || []; } catch { return []; } })());
+  function markSeen(id) { seen.add(id); try { localStorage.setItem('dsa.seen', JSON.stringify([...seen])); } catch { /* private mode */ } }
 
-  function wrapLabel(text) {
-    const words = text.split(" "); const lines = [""]; const MAX = 16;
-    words.forEach(w => { const cur = lines[lines.length - 1]; if ((cur + ' ' + w).trim().length > MAX && cur) lines.push(w); else lines[lines.length - 1] = (cur + ' ' + w).trim(); });
-    if (lines.length > 2) { lines[1] = lines.slice(1).join(' '); lines.length = 2; if (lines[1].length > MAX) lines[1] = lines[1].slice(0, MAX - 1) + '…'; }
-    return lines;
-  }
-
-  function countPatterns(node) { return (node.kind === 'pattern' ? 1 : 0) + (node.children || []).reduce((s, c) => s + countPatterns(c), 0); }
+  function countPatterns(node) { return (node.kind === 'pattern' && D.written.has(node.id) ? 1 : 0) + (node.children || []).reduce((s, c) => s + countPatterns(c), 0); }
 
   function renderHome() {
     view.className = 'view home';
-    view.innerHTML = `
-      <section class="tree-wrap" aria-label="Map of data structures and algorithms">
-        <div class="tree-tools">
-          <div class="row" style="--gap:4px">
-            <button class="btn icon sm" data-t="in" aria-label="Zoom in" data-hint="Zoom in. Also: scroll or pinch.">+</button>
-            <button class="btn icon sm" data-t="out" aria-label="Zoom out" data-hint="Zoom out.">−</button>
-            <button class="btn sm" data-t="fit" data-hint="Fit the whole visible tree on screen.">Fit</button>
-            <button class="btn sm" data-t="all" data-hint="Open every branch.">Expand all</button>
-            <button class="btn sm ghost" data-t="none" data-hint="Close every branch except the first level.">Collapse</button>
-          </div>
-          <p class="small muted tree-help">Click a name to read it · <b>+</b> opens a branch · drag to move</p>
-        </div>
-        <svg class="tree-svg" role="tree" aria-label="DSA tree"><g class="tree-cam"><g class="tree-links"></g><g class="tree-nodes"></g></g></svg>
-        ${D.leaves.every(id => D.written.has(id)) ? '' : '<div class="tree-legend small muted"><span><span class="mark idle"></span> not written yet</span></div>'}
-      </section>
+    view.innerHTML = `<div id="map"></div>
       <section class="home-howto main-inner narrow">
         <div class="part"><h2>Where does a problem belong?</h2>
           <p class="muted">${esc(D.tree.overview)}</p>
           <div class="choose">${D.tree.choose.map(([sig, id]) => `<a class="choose-row" href="${href(id)}"><span>${esc(sig)}</span><span class="choose-to">${esc(title(id))} →</span></a>`).join('')}</div>
         </div>
       </section>`;
-    TreeView($('.tree-wrap'));
-  }
-
-  function TreeView(wrap) {
-    const svg = $('.tree-svg', wrap), cam = $('.tree-cam', svg), gLinks = $('.tree-links', svg), gNodes = $('.tree-nodes', svg);
-    const expanded = new Set(store.get('expanded', [D.tree.id, ...D.tree.children.map(c => c.id)]));
-    let cam0 = store.get('cam', null);
-    let pos = {};
-    let T = { x: 0, y: 0, k: 1 };
-
-    /* Branches spread sideways; below the first level, children with nothing open under them
-       stack in one column, so a fully open tree stays a few screens wide instead of forty. */
-    const visibleKids = n => (expanded.has(n.id) ? n.children || [] : []);
-    function layout() {
-      pos = {};
-      (function place(node, slot, y, depth) {
-        const kids = visibleKids(node);
-        if (!kids.length) { pos[node.id] = { x: slot * SLOT, y, depth, w: NODE_W }; return 1; }
-        const stackable = depth >= 1 ? kids.filter(k => !visibleKids(k).length) : [];
-        const spread = kids.filter(k => !stackable.includes(k));
-        let cursor = slot; const centres = [];
-        if (stackable.length) {
-          stackable.forEach((k, i) => { pos[k.id] = { x: cursor * SLOT + INDENT, y: y + LEVEL_H + i * STACK_H, depth: depth + 1, w: NODE_W - INDENT, stacked: true }; });
-          centres.push(cursor * SLOT + NODE_W / 2); cursor++;
-        }
-        spread.forEach(k => { cursor += place(k, cursor, y + LEVEL_H, depth + 1); centres.push(pos[k.id].x + pos[k.id].w / 2); });
-        const mid = (Math.min(...centres) + Math.max(...centres)) / 2;
-        pos[node.id] = { x: mid - NODE_W / 2, y, depth, w: NODE_W, column: stackable.length ? slot * SLOT : null, stackIds: stackable.map(k => k.id) };
-        return cursor - slot;
-      })(D.tree, 0, TOP, 0);
-    }
-
-    function draw() {
-      layout();
-      let links = '', nodes = '';
-      (function walk(node) {
-        const p = pos[node.id];
-        const kids = visibleKids(node);
-        const d = `tl d${Math.min(p.depth, 3)}`;
-        const x1 = p.x + NODE_W / 2, y1 = p.y + NODE_H + 10;
-        if (p.stackIds && p.stackIds.length) {
-          // one curve down to the top of the column's trunk, then a short elbow into each stacked child
-          const tx = p.column + TRUNK, ty = p.y + LEVEL_H - 14, my = (y1 + ty) / 2;
-          const lastY = pos[p.stackIds[p.stackIds.length - 1]].y + NODE_H / 2;
-          links += `<path class="${d}" d="M${x1},${y1} C${x1},${my} ${tx},${my} ${tx},${ty} V${lastY - 8}"/>`;
-          p.stackIds.forEach(id => { const c = pos[id]; links += `<path class="${d}" d="M${tx},${c.y + NODE_H / 2 - 8} Q${tx},${c.y + NODE_H / 2} ${tx + 8},${c.y + NODE_H / 2} H${c.x}"/>`; });
-        }
-        kids.forEach(k => {
-          const c = pos[k.id];
-          if (!c.stacked) {
-            const x2 = c.x + c.w / 2, y2 = c.y, my = (y1 + y2) / 2;
-            links += `<path class="${d}" d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"/>`;
-          }
-          walk(k);
-        });
-        const hasKids = (node.children || []).length > 0;
-        const isPattern = node.kind === 'pattern';
-        const written = isPattern && D.written.has(node.id);
-        const lines = wrapLabel(node.title);
-        const isRoot = node.id === D.tree.id;
-        const ty = lines.length === 1 ? NODE_H / 2 + 5 : NODE_H / 2 - 3;
-        const tgx = p.stacked ? p.w + 12 : p.w / 2, tgy = p.stacked ? NODE_H / 2 : NODE_H + 10;
-        nodes += `<g class="tn ${isPattern ? 'pattern' : 'group'}${isRoot ? ' root' : ''}" transform="translate(${p.x},${p.y})">
-          <g class="tn-open" tabindex="0" role="link" aria-label="Open ${esc(node.title)}" data-open-id="${node.id}" data-hint="${esc(node.summary)}">
-            <rect width="${p.w}" height="${NODE_H}" rx="10"/>
-            ${isPattern ? `<circle class="tn-mark ${written ? 'ok' : 'idle'}" cx="${p.w - 11}" cy="11" r="4"/>` : ''}
-            ${lines.map((l, i) => `<text x="${p.w / 2}" y="${ty + i * 16}">${esc(l)}</text>`).join('')}
-          </g>
-          ${hasKids && !isRoot ? `<g class="tn-toggle" tabindex="0" role="button" aria-expanded="${expanded.has(node.id)}" aria-label="${expanded.has(node.id) ? 'Close' : 'Open'} branch ${esc(node.title)}" data-toggle-id="${node.id}" data-hint="${expanded.has(node.id) ? 'Close this branch' : `Open this branch: ${countPatterns(node) - (isPattern ? 1 : 0)} pattern${countPatterns(node) - (isPattern ? 1 : 0) === 1 ? '' : 's'}`}">
-            <circle cx="${tgx}" cy="${tgy}" r="10"/><text x="${tgx}" y="${tgy + 4.5}">${expanded.has(node.id) ? '−' : '+'}</text></g>` : ''}
-        </g>`;
-      })(D.tree);
-      gLinks.innerHTML = links; gNodes.innerHTML = nodes;
-      store.set('expanded', [...expanded]);
-    }
-
-    function apply() { cam.setAttribute('transform', `translate(${T.x},${T.y}) scale(${T.k})`); store.set('cam', T); }
-    function bounds() {
-      const xs = Object.values(pos).map(p => p.x), ys = Object.values(pos).map(p => p.y);
-      return { x0: Math.min(...xs) - 20, x1: Math.max(...xs) + NODE_W + 20, y0: 0, y1: Math.max(...ys) + NODE_H + 40 };
-    }
-    function fit() {
-      const r = svg.getBoundingClientRect(), b = bounds();
-      const k = Math.max(0.3, Math.min(1.15, r.width / (b.x1 - b.x0), r.height / (b.y1 - b.y0)));
-      T = { k, x: (r.width - (b.x1 - b.x0) * k) / 2 - b.x0 * k, y: 56 };
-      if (k < 0.6) {
-        // Too small to read: keep a readable zoom and centre the root at the top; the person drags to explore.
-        const root = pos[D.tree.id], kk = 0.8;
-        T = { k: kk, x: r.width / 2 - (root.x + NODE_W / 2) * kk, y: 56 };
-      }
-      apply();
-    }
-    function zoomAt(f, cx, cy) {
-      const k = Math.max(0.2, Math.min(2.5, T.k * f));
-      T.x = cx - ((cx - T.x) * k) / T.k; T.y = cy - ((cy - T.y) * k) / T.k; T.k = k; apply();
-    }
-    function toggle(id) {
-      const before = pos[id];
-      expanded.has(id) ? expanded.delete(id) : expanded.add(id);
-      draw();
-      const after = pos[id];
-      T.x += (before.x - after.x) * T.k; T.y += (before.y - after.y) * T.k; apply();
-    }
-
-    /* pan, zoom, pinch */
-    const ptrs = new Map(); let moved = 0, pinch0 = null;
-    svg.addEventListener('pointerdown', e => {
-      if (e.button !== 0) return;
-      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0;
-      if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), k: T.k }; }
-    });
-    window.addEventListener('pointermove', e => {
-      if (!ptrs.has(e.pointerId)) return;
-      const last = ptrs.get(e.pointerId); const dx = e.clientX - last.x, dy = e.clientY - last.y;
-      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (ptrs.size === 2 && pinch0) {
-        const [a, b] = [...ptrs.values()]; const r = svg.getBoundingClientRect();
-        zoomAt((pinch0.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch0.d) / T.k, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
-      } else if (ptrs.size === 1) {
-        moved += Math.abs(dx) + Math.abs(dy);
-        if (moved > 4) { svg.classList.add('dragging'); T.x += dx; T.y += dy; apply(); }
-      }
-    });
-    const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null; if (!ptrs.size) setTimeout(() => svg.classList.remove('dragging'), 0); };
-    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-    svg.addEventListener('wheel', e => { e.preventDefault(); const r = svg.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-
-    function activate(t) {
-      const tg = t.closest('[data-toggle-id]'); if (tg) { toggle(tg.dataset.toggleId); const again = gNodes.querySelector(`[data-toggle-id="${tg.dataset.toggleId}"]`); if (again) again.focus(); return true; }
-      const op = t.closest('[data-open-id]'); if (op) { location.hash = href(op.dataset.openId); return true; }
-      return false;
-    }
-    svg.addEventListener('click', e => { if (moved > 4) return; activate(e.target); });
-    svg.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && activate(e.target)) e.preventDefault(); });
-
-    wrap.querySelector('.tree-tools').addEventListener('click', e => {
-      const b = e.target.closest('[data-t]'); if (!b) return;
-      const r = svg.getBoundingClientRect();
-      if (b.dataset.t === 'in') zoomAt(1.25, r.width / 2, r.height / 2);
-      if (b.dataset.t === 'out') zoomAt(0.8, r.width / 2, r.height / 2);
-      if (b.dataset.t === 'fit') fit();
-      if (b.dataset.t === 'all') { D.byId.forEach(({ node }) => { if (node.children) expanded.add(node.id); }); draw(); fit(); }
-      if (b.dataset.t === 'none') { expanded.clear(); [D.tree, ...D.tree.children].forEach(n => expanded.add(n.id)); draw(); fit(); }
-    });
-
-    draw();
-    if (cam0 && cam0.k >= 0.6) { T = cam0; apply(); } else requestAnimationFrame(fit);
+    DsaMap.mount($('#map'), { tree: D.tree, written: D.written, seen, store, href, load: loadNode, seconds: id => (D.narration[id] || {}).seconds, watch: id => Reel.open(id, reels) });
   }
 
   /* ================================================================ node pages */
@@ -357,6 +190,7 @@
   function renderPattern(entry, d) {
     const n = entry.node, cp = d.core_problem, gs = d.general_solution, t = gs.template, cx = gs.complexity;
     const told = D.narration[n.id];
+    markSeen(n.id);
     view.className = 'view';
     view.innerHTML = `<div class="main-inner narrow">
       <header class="doc-head">${crumbs(n.id)}<h1>${esc(d.title)}</h1>

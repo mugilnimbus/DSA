@@ -8,7 +8,7 @@ DSA Explorer is a map of 52 data structure and algorithm patterns. Each one has 
 
 It runs in the browser, on a phone or a computer. There is nothing to install and no account.
 
-![The home page: a tree that starts at DSA and splits into ten branches, from linear data to bits and maths](docs/images/home.jpg)
+![The home page: a metro map. Each topic is a coloured line, each pattern is a stop, and dashed links join related patterns](docs/images/home.jpg)
 
 ## What you get for each pattern
 
@@ -40,9 +40,18 @@ Each video follows the same order: the question, the slow way, the trick, how it
 
 ## How to use it
 
-1. Click **+** on the tree to open a branch. To jump straight to a pattern, press **Ctrl K** and type its name.
-2. Click a pattern to open its page.
-3. Click **Watch the explanation**.
+The home page is a metro map. Each topic is a line, and each pattern is a stop.
+
+1. Choose a stop. A card says what the pattern does, and dashed links show the related patterns.
+2. Click **Watch** for the video, or **Read the page** for the explanation and the code.
+
+| To find a pattern | Do this |
+|---|---|
+| By name or by problem | Type in the filter, for example `cycle` or `coins` |
+| By level | Choose **Core**, **Useful** or **Advanced**. Core patterns come first for a beginner |
+| From any page | Press **Ctrl K** |
+
+A filled stop is a page you have opened. Only your browser keeps this list.
 
 | In the video | Touch or mouse | Key |
 |---|---|---|

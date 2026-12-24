@@ -5,240 +5,1084 @@
   "summary": "All of data structures and algorithms, sorted by the shape of the input and the question asked.",
   "overview": "Place a problem in two questions. First, what is the input: a sequence (branches 1 to 4), a hierarchy (5), connections between things (6), or all possibilities (7 and 8)? Second, what is the question: a range or window, the order of things, the next bigger item, a path, a count of ways, or the best choice? Most hard problems combine two leaves: 'subarray sum equals k' is prefix sums plus hashing, 'shortest path with k stops' is BFS plus dynamic programming.",
   "choose": [
-    ["The input is an array or a string", "linear-data"],
-    ["The input is sorted, or the answer is monotonic", "ordered-search"],
-    ["You need the most recent, the next bigger, or the smallest item so far", "stacks-queues"],
-    ["The input is a linked list", "linked-lists"],
-    ["The input is a hierarchy with one root", "trees"],
-    ["The input is things and the connections between them", "graphs"],
-    ["You must generate or try every possibility", "recursion-search"],
-    ["You count ways or find a best cost, and choices overlap", "dynamic-programming"],
-    ["A locally best choice is provably safe", "greedy"],
-    ["The answer is about bits, divisibility or primes", "bits-maths"]
+    [
+      "The input is an array or a string",
+      "linear-data"
+    ],
+    [
+      "The input is sorted, or the answer is monotonic",
+      "ordered-search"
+    ],
+    [
+      "You need the most recent, the next bigger, or the smallest item so far",
+      "stacks-queues"
+    ],
+    [
+      "The input is a linked list",
+      "linked-lists"
+    ],
+    [
+      "The input is a hierarchy with one root",
+      "trees"
+    ],
+    [
+      "The input is things and the connections between them",
+      "graphs"
+    ],
+    [
+      "You must generate or try every possibility",
+      "recursion-search"
+    ],
+    [
+      "You count ways or find a best cost, and choices overlap",
+      "dynamic-programming"
+    ],
+    [
+      "A locally best choice is provably safe",
+      "greedy"
+    ],
+    [
+      "The answer is about bits, divisibility or primes",
+      "bits-maths"
+    ]
   ],
   "children": [
     {
-      "id": "linear-data", "title": "Linear data", "kind": "group",
+      "id": "linear-data",
+      "title": "Linear data",
+      "kind": "group",
       "summary": "Arrays and strings: pairs, windows, running totals and in-place tricks.",
       "overview": "The input is one sequence. Most questions are about a pair of items, a contiguous range, or where each value belongs. The usual goal is to replace an O(n^2) scan of all pairs or all ranges with one O(n) pass that keeps a little extra state.",
       "choose": [
-        ["Sorted input, find a pair or triple", "two-pointers"],
-        ["Best or longest contiguous range", "sliding-window"],
-        ["Sum of a range, many times, or 'sums to k'", "prefix-sums"],
-        ["'Have I seen this value before?'", "hashing"],
-        ["Largest sum of a contiguous subarray", "kadane"],
-        ["Values are 1..n and you need the missing or repeated one", "in-place-index-tricks"],
-        ["Palindromes or finding a pattern in a text", "string-patterns"]
+        [
+          "Sorted input, find a pair or triple",
+          "two-pointers"
+        ],
+        [
+          "Best or longest contiguous range",
+          "sliding-window"
+        ],
+        [
+          "Sum of a range, many times, or 'sums to k'",
+          "prefix-sums"
+        ],
+        [
+          "'Have I seen this value before?'",
+          "hashing"
+        ],
+        [
+          "Largest sum of a contiguous subarray",
+          "kadane"
+        ],
+        [
+          "Values are 1..n and you need the missing or repeated one",
+          "in-place-index-tricks"
+        ],
+        [
+          "Palindromes or finding a pattern in a text",
+          "string-patterns"
+        ]
       ],
       "children": [
-        {"id": "two-pointers", "title": "Two pointers", "kind": "pattern", "summary": "Two indexes move toward each other (or the same way) so each pair is ruled out without being tried.", "seed_problems": ["Pair sum in a sorted array", "3Sum", "Container With Most Water", "Remove Duplicates from Sorted Array"]},
         {
-          "id": "sliding-window", "title": "Sliding window", "kind": "group",
+          "id": "two-pointers",
+          "title": "Two pointers",
+          "kind": "pattern",
+          "summary": "Two indexes move toward each other (or the same way) so each pair is ruled out without being tried.",
+          "seed_problems": [
+            "Pair sum in a sorted array",
+            "3Sum",
+            "Container With Most Water",
+            "Remove Duplicates from Sorted Array"
+          ],
+          "level": 1
+        },
+        {
+          "id": "sliding-window",
+          "title": "Sliding window",
+          "kind": "group",
           "summary": "A contiguous range that slides along the array while its total is updated, not recomputed.",
           "overview": "A window is a contiguous range [left, right]. Instead of recomputing the window's sum or counts from scratch, add the item that enters and remove the item that leaves. The window either keeps a fixed size k, or grows and shrinks until a condition holds.",
-          "choose": [["The window size k is given", "sliding-window-fixed"], ["Find the longest or shortest window that satisfies a condition", "sliding-window-variable"]],
+          "choose": [
+            [
+              "The window size k is given",
+              "sliding-window-fixed"
+            ],
+            [
+              "Find the longest or shortest window that satisfies a condition",
+              "sliding-window-variable"
+            ]
+          ],
           "children": [
-            {"id": "sliding-window-fixed", "title": "Sliding window (fixed size)", "kind": "pattern", "summary": "A window of exactly k items slides by one; add the new item, remove the old one.", "seed_problems": ["Maximum sum of k consecutive elements", "Find All Anagrams in a String", "Maximum Average Subarray I"]},
-            {"id": "sliding-window-variable", "title": "Sliding window (variable size)", "kind": "pattern", "summary": "Grow the right end; shrink the left end while the window is invalid; record the best window.", "seed_problems": ["Longest Substring Without Repeating Characters", "Minimum Window Substring", "Minimum Size Subarray Sum"]}
+            {
+              "id": "sliding-window-fixed",
+              "title": "Sliding window (fixed size)",
+              "kind": "pattern",
+              "summary": "A window of exactly k items slides by one; add the new item, remove the old one.",
+              "seed_problems": [
+                "Maximum sum of k consecutive elements",
+                "Find All Anagrams in a String",
+                "Maximum Average Subarray I"
+              ],
+              "level": 1
+            },
+            {
+              "id": "sliding-window-variable",
+              "title": "Sliding window (variable size)",
+              "kind": "pattern",
+              "summary": "Grow the right end; shrink the left end while the window is invalid; record the best window.",
+              "seed_problems": [
+                "Longest Substring Without Repeating Characters",
+                "Minimum Window Substring",
+                "Minimum Size Subarray Sum"
+              ],
+              "level": 1
+            }
           ]
         },
         {
-          "id": "prefix-sums", "title": "Prefix sums", "kind": "pattern",
+          "id": "prefix-sums",
+          "title": "Prefix sums",
+          "kind": "pattern",
           "summary": "Store running totals once so any range sum is one subtraction.",
-          "seed_problems": ["Range Sum Query - Immutable", "Subarray Sum Equals K", "Find Pivot Index", "PassingCars (Codility)"],
+          "seed_problems": [
+            "Range Sum Query - Immutable",
+            "Subarray Sum Equals K",
+            "Find Pivot Index",
+            "PassingCars (Codility)"
+          ],
           "children": [
-            {"id": "difference-array", "title": "Difference array", "kind": "pattern", "summary": "Record +x at the start and -x after the end of each range update; one prefix sum applies them all.", "seed_problems": ["Range Addition", "Corporate Flight Bookings", "Car Pooling"]}
-          ]
+            {
+              "id": "difference-array",
+              "title": "Difference array",
+              "kind": "pattern",
+              "summary": "Record +x at the start and -x after the end of each range update; one prefix sum applies them all.",
+              "seed_problems": [
+                "Range Addition",
+                "Corporate Flight Bookings",
+                "Car Pooling"
+              ],
+              "level": 2
+            }
+          ],
+          "level": 1
         },
-        {"id": "hashing", "title": "Hashing", "kind": "pattern", "summary": "A hash map or set answers 'have I seen this?' in O(1), turning pair searches into one pass.", "seed_problems": ["Two Sum", "Group Anagrams", "Longest Consecutive Sequence"]},
-        {"id": "kadane", "title": "Kadane's algorithm", "kind": "pattern", "summary": "Keep the best sum of a subarray ending here; restart when the running sum hurts.", "seed_problems": ["Maximum Subarray", "Best Time to Buy and Sell Stock", "Maximum Product Subarray"]},
-        {"id": "in-place-index-tricks", "title": "In-place index tricks", "kind": "pattern", "summary": "When values are 1..n, use each value as an index: swap it home or mark its slot.", "seed_problems": ["Missing Number", "Find All Duplicates in an Array", "First Missing Positive", "Rotate Array"]},
-        {"id": "string-patterns", "title": "String patterns", "kind": "pattern", "summary": "Expand from each centre for palindromes; reuse matched prefixes (KMP) to search a pattern in O(n + m).", "seed_problems": ["Longest Palindromic Substring", "Palindromic Substrings", "Find the Index of the First Occurrence in a String"]}
+        {
+          "id": "hashing",
+          "title": "Hashing",
+          "kind": "pattern",
+          "summary": "A hash map or set answers 'have I seen this?' in O(1), turning pair searches into one pass.",
+          "seed_problems": [
+            "Two Sum",
+            "Group Anagrams",
+            "Longest Consecutive Sequence"
+          ],
+          "level": 1
+        },
+        {
+          "id": "kadane",
+          "title": "Kadane's algorithm",
+          "kind": "pattern",
+          "summary": "Keep the best sum of a subarray ending here; restart when the running sum hurts.",
+          "seed_problems": [
+            "Maximum Subarray",
+            "Best Time to Buy and Sell Stock",
+            "Maximum Product Subarray"
+          ],
+          "level": 1
+        },
+        {
+          "id": "in-place-index-tricks",
+          "title": "In-place index tricks",
+          "kind": "pattern",
+          "summary": "When values are 1..n, use each value as an index: swap it home or mark its slot.",
+          "seed_problems": [
+            "Missing Number",
+            "Find All Duplicates in an Array",
+            "First Missing Positive",
+            "Rotate Array"
+          ],
+          "level": 2
+        },
+        {
+          "id": "string-patterns",
+          "title": "String patterns",
+          "kind": "pattern",
+          "summary": "Expand from each centre for palindromes; reuse matched prefixes (KMP) to search a pattern in O(n + m).",
+          "seed_problems": [
+            "Longest Palindromic Substring",
+            "Palindromic Substrings",
+            "Find the Index of the First Occurrence in a String"
+          ],
+          "level": 2
+        }
       ]
     },
     {
-      "id": "ordered-search", "title": "Ordered search", "kind": "group",
+      "id": "ordered-search",
+      "title": "Ordered search",
+      "kind": "group",
       "summary": "Sorted data or a monotonic yes/no answer lets you halve the search space or sweep in order.",
       "overview": "Order is information. In a sorted array, one comparison rules out half the remaining items. When a yes/no test is monotonic (false, false, ..., true, true), you can binary search the answer itself. Sorting first often turns a messy problem into a single left-to-right sweep.",
       "choose": [
-        ["Find a position in sorted (or rotated sorted) data", "binary-search-index"],
-        ["'Smallest value that works' or 'minimise the maximum'", "binary-search-answer"],
-        ["Sort first, then sweep", "sorting-based"]
+        [
+          "Find a position in sorted (or rotated sorted) data",
+          "binary-search-index"
+        ],
+        [
+          "'Smallest value that works' or 'minimise the maximum'",
+          "binary-search-answer"
+        ],
+        [
+          "Sort first, then sweep",
+          "sorting-based"
+        ]
       ],
       "children": [
-        {"id": "binary-search-index", "title": "Binary search on index", "kind": "pattern", "summary": "Keep a range [lo, hi] that must contain the answer and halve it each step.", "seed_problems": ["Binary Search", "Find First and Last Position of Element in Sorted Array", "Search in Rotated Sorted Array", "Find Peak Element"]},
-        {"id": "binary-search-answer", "title": "Binary search on answer", "kind": "pattern", "summary": "Guess an answer, test it with a feasibility check, and halve the range of possible answers.", "seed_problems": ["Capacity To Ship Packages Within D Days", "Koko Eating Bananas", "Split Array Largest Sum"]},
         {
-          "id": "sorting-based", "title": "Sorting-based", "kind": "group",
+          "id": "binary-search-index",
+          "title": "Binary search on index",
+          "kind": "pattern",
+          "summary": "Keep a range [lo, hi] that must contain the answer and halve it each step.",
+          "seed_problems": [
+            "Binary Search",
+            "Find First and Last Position of Element in Sorted Array",
+            "Search in Rotated Sorted Array",
+            "Find Peak Element"
+          ],
+          "level": 1
+        },
+        {
+          "id": "binary-search-answer",
+          "title": "Binary search on answer",
+          "kind": "pattern",
+          "summary": "Guess an answer, test it with a feasibility check, and halve the range of possible answers.",
+          "seed_problems": [
+            "Capacity To Ship Packages Within D Days",
+            "Koko Eating Bananas",
+            "Split Array Largest Sum"
+          ],
+          "level": 1
+        },
+        {
+          "id": "sorting-based",
+          "title": "Sorting-based",
+          "kind": "group",
           "summary": "Sort by the right key, then one sweep decides everything.",
           "overview": "Sorting costs O(n log n) once and puts related items next to each other. After that, a single pass can merge, count or compare neighbours. The hard part is choosing the sort key.",
-          "choose": [["Ranges that may overlap", "intervals"], ["The order itself is the answer, under a custom rule", "custom-sort"]],
+          "choose": [
+            [
+              "Ranges that may overlap",
+              "intervals"
+            ],
+            [
+              "The order itself is the answer, under a custom rule",
+              "custom-sort"
+            ]
+          ],
           "children": [
-            {"id": "intervals", "title": "Intervals", "kind": "pattern", "summary": "Sort intervals by start; each one either overlaps the last kept interval or starts a new one.", "seed_problems": ["Merge Intervals", "Insert Interval", "Meeting Rooms II", "Non-overlapping Intervals"]},
-            {"id": "custom-sort", "title": "Custom sort order", "kind": "pattern", "summary": "Define how two items compare, and let the sort build the answer.", "seed_problems": ["Largest Number", "Sort Characters By Frequency", "Reorder Data in Log Files"]}
+            {
+              "id": "intervals",
+              "title": "Intervals",
+              "kind": "pattern",
+              "summary": "Sort intervals by start; each one either overlaps the last kept interval or starts a new one.",
+              "seed_problems": [
+                "Merge Intervals",
+                "Insert Interval",
+                "Meeting Rooms II",
+                "Non-overlapping Intervals"
+              ],
+              "level": 1
+            },
+            {
+              "id": "custom-sort",
+              "title": "Custom sort order",
+              "kind": "pattern",
+              "summary": "Define how two items compare, and let the sort build the answer.",
+              "seed_problems": [
+                "Largest Number",
+                "Sort Characters By Frequency",
+                "Reorder Data in Log Files"
+              ],
+              "level": 1
+            }
           ]
         }
       ]
     },
     {
-      "id": "stacks-queues", "title": "Stacks and queues", "kind": "group",
+      "id": "stacks-queues",
+      "title": "Stacks and queues",
+      "kind": "group",
       "summary": "Keep exactly the items that can still matter, in the order you will need them.",
       "overview": "A stack gives back the most recent item, a queue the oldest, a heap the smallest. The patterns here decide which items to keep: a monotonic stack drops items that can never be an answer again, a heap of size k keeps only the k best.",
       "choose": [
-        ["Nested structure: brackets, expressions, undo", "plain-stack"],
-        ["The next greater or smaller element", "monotonic-stack"],
-        ["The maximum of every sliding window", "monotonic-deque"],
-        ["The smallest or largest item, again and again", "heap"]
+        [
+          "Nested structure: brackets, expressions, undo",
+          "plain-stack"
+        ],
+        [
+          "The next greater or smaller element",
+          "monotonic-stack"
+        ],
+        [
+          "The maximum of every sliding window",
+          "monotonic-deque"
+        ],
+        [
+          "The smallest or largest item, again and again",
+          "heap"
+        ]
       ],
       "children": [
-        {"id": "plain-stack", "title": "Plain stack", "kind": "pattern", "summary": "Push what is open, pop when it closes; the top is always the most recent unfinished item.", "seed_problems": ["Valid Parentheses", "Evaluate Reverse Polish Notation", "Min Stack", "Decode String"]},
-        {"id": "monotonic-stack", "title": "Monotonic stack", "kind": "pattern", "summary": "Keep a stack of decreasing values; each pop has just found its next greater element.", "seed_problems": ["Next Greater Element I", "Daily Temperatures", "Largest Rectangle in Histogram"]},
-        {"id": "monotonic-deque", "title": "Monotonic deque", "kind": "pattern", "summary": "A deque of indexes with decreasing values; the front is the window maximum.", "seed_problems": ["Sliding Window Maximum", "Shortest Subarray with Sum at Least K"]},
         {
-          "id": "heap", "title": "Heap / priority queue", "kind": "group",
+          "id": "plain-stack",
+          "title": "Plain stack",
+          "kind": "pattern",
+          "summary": "Push what is open, pop when it closes; the top is always the most recent unfinished item.",
+          "seed_problems": [
+            "Valid Parentheses",
+            "Evaluate Reverse Polish Notation",
+            "Min Stack",
+            "Decode String"
+          ],
+          "level": 1
+        },
+        {
+          "id": "monotonic-stack",
+          "title": "Monotonic stack",
+          "kind": "pattern",
+          "summary": "Keep a stack of decreasing values; each pop has just found its next greater element.",
+          "seed_problems": [
+            "Next Greater Element I",
+            "Daily Temperatures",
+            "Largest Rectangle in Histogram"
+          ],
+          "level": 1
+        },
+        {
+          "id": "monotonic-deque",
+          "title": "Monotonic deque",
+          "kind": "pattern",
+          "summary": "A deque of indexes with decreasing values; the front is the window maximum.",
+          "seed_problems": [
+            "Sliding Window Maximum",
+            "Shortest Subarray with Sum at Least K"
+          ],
+          "level": 2
+        },
+        {
+          "id": "heap",
+          "title": "Heap / priority queue",
+          "kind": "group",
           "summary": "Get the smallest (or largest) item in O(log n), while items keep arriving.",
           "overview": "A binary heap keeps its smallest item at the top. Push and pop cost O(log n); reading the top costs O(1). Use it when you repeatedly need 'the best item so far' and the set keeps changing.",
-          "choose": [["The k largest or most frequent", "top-k"], ["Merge many sorted sources", "k-way-merge"], ["A running median, or balancing two halves", "two-heaps"]],
+          "choose": [
+            [
+              "The k largest or most frequent",
+              "top-k"
+            ],
+            [
+              "Merge many sorted sources",
+              "k-way-merge"
+            ],
+            [
+              "A running median, or balancing two halves",
+              "two-heaps"
+            ]
+          ],
           "children": [
-            {"id": "top-k", "title": "Top k", "kind": "pattern", "summary": "A min-heap of size k: push each item, pop when the heap exceeds k; the heap ends with the k largest.", "seed_problems": ["Kth Largest Element in an Array", "Top K Frequent Elements", "K Closest Points to Origin"]},
-            {"id": "k-way-merge", "title": "K-way merge", "kind": "pattern", "summary": "Keep the head of each sorted list in a min-heap; pop the smallest, push its successor.", "seed_problems": ["Merge k Sorted Lists", "Kth Smallest Element in a Sorted Matrix", "Find K Pairs with Smallest Sums"]},
-            {"id": "two-heaps", "title": "Two heaps", "kind": "pattern", "summary": "A max-heap for the lower half and a min-heap for the upper half; their tops give the median.", "seed_problems": ["Find Median from Data Stream", "Sliding Window Median", "IPO"]}
+            {
+              "id": "top-k",
+              "title": "Top k",
+              "kind": "pattern",
+              "summary": "A min-heap of size k: push each item, pop when the heap exceeds k; the heap ends with the k largest.",
+              "seed_problems": [
+                "Kth Largest Element in an Array",
+                "Top K Frequent Elements",
+                "K Closest Points to Origin"
+              ],
+              "level": 1
+            },
+            {
+              "id": "k-way-merge",
+              "title": "K-way merge",
+              "kind": "pattern",
+              "summary": "Keep the head of each sorted list in a min-heap; pop the smallest, push its successor.",
+              "seed_problems": [
+                "Merge k Sorted Lists",
+                "Kth Smallest Element in a Sorted Matrix",
+                "Find K Pairs with Smallest Sums"
+              ],
+              "level": 2
+            },
+            {
+              "id": "two-heaps",
+              "title": "Two heaps",
+              "kind": "pattern",
+              "summary": "A max-heap for the lower half and a min-heap for the upper half; their tops give the median.",
+              "seed_problems": [
+                "Find Median from Data Stream",
+                "Sliding Window Median",
+                "IPO"
+              ],
+              "level": 2
+            }
           ]
         }
       ]
     },
     {
-      "id": "linked-lists", "title": "Linked lists", "kind": "group",
+      "id": "linked-lists",
+      "title": "Linked lists",
+      "kind": "group",
       "summary": "Rewire next pointers in place, with two pointers or a dummy head.",
       "overview": "A linked list has no indexes, only next pointers. Problems are about walking it with more than one pointer, and rewiring pointers without losing the rest of the list. A dummy head node removes special cases at the front.",
-      "choose": [["Cycle, middle node, or k-th from the end", "fast-slow-pointers"], ["Reverse all or part of the list", "list-reversal"], ["Build a new list from pieces", "dummy-head-merge"]],
+      "choose": [
+        [
+          "Cycle, middle node, or k-th from the end",
+          "fast-slow-pointers"
+        ],
+        [
+          "Reverse all or part of the list",
+          "list-reversal"
+        ],
+        [
+          "Build a new list from pieces",
+          "dummy-head-merge"
+        ]
+      ],
       "children": [
-        {"id": "fast-slow-pointers", "title": "Fast and slow pointers", "kind": "pattern", "summary": "One pointer moves two steps, the other one; they meet in a cycle, and the slow one ends in the middle.", "seed_problems": ["Linked List Cycle", "Middle of the Linked List", "Palindrome Linked List", "Linked List Cycle II"]},
-        {"id": "list-reversal", "title": "List reversal", "kind": "pattern", "summary": "Walk with prev, cur and next; point cur back at prev, then step forward.", "seed_problems": ["Reverse Linked List", "Reverse Linked List II", "Reverse Nodes in k-Group"]},
-        {"id": "dummy-head-merge", "title": "Merge with a dummy head", "kind": "pattern", "summary": "Start from a dummy node and append to a tail pointer, so the first node is not a special case.", "seed_problems": ["Merge Two Sorted Lists", "Remove Nth Node From End of List", "Partition List"]}
+        {
+          "id": "fast-slow-pointers",
+          "title": "Fast and slow pointers",
+          "kind": "pattern",
+          "summary": "One pointer moves two steps, the other one; they meet in a cycle, and the slow one ends in the middle.",
+          "seed_problems": [
+            "Linked List Cycle",
+            "Middle of the Linked List",
+            "Palindrome Linked List",
+            "Linked List Cycle II"
+          ],
+          "level": 1
+        },
+        {
+          "id": "list-reversal",
+          "title": "List reversal",
+          "kind": "pattern",
+          "summary": "Walk with prev, cur and next; point cur back at prev, then step forward.",
+          "seed_problems": [
+            "Reverse Linked List",
+            "Reverse Linked List II",
+            "Reverse Nodes in k-Group"
+          ],
+          "level": 1
+        },
+        {
+          "id": "dummy-head-merge",
+          "title": "Merge with a dummy head",
+          "kind": "pattern",
+          "summary": "Start from a dummy node and append to a tail pointer, so the first node is not a special case.",
+          "seed_problems": [
+            "Merge Two Sorted Lists",
+            "Remove Nth Node From End of List",
+            "Partition List"
+          ],
+          "level": 1
+        }
       ]
     },
     {
-      "id": "trees", "title": "Trees", "kind": "group",
+      "id": "trees",
+      "title": "Trees",
+      "kind": "group",
       "summary": "One root, each node with children: recurse into subtrees or sweep level by level.",
       "overview": "Most tree problems are solved by asking each child for an answer and combining them (depth-first), or by visiting the tree one level at a time (breadth-first). A binary search tree adds order: everything left is smaller, everything right is larger.",
       "choose": [
-        ["A property of each subtree: depth, sum, balance", "tree-dfs"],
-        ["Level by level, or the nearest node", "tree-bfs"],
-        ["Sorted order, search or insert", "bst"],
-        ["The meeting point of two nodes", "lowest-common-ancestor"],
-        ["Build a tree from traversals, or serialise it", "tree-construction"],
-        ["Prefix lookups, or range queries with updates", "special-trees"]
+        [
+          "A property of each subtree: depth, sum, balance",
+          "tree-dfs"
+        ],
+        [
+          "Level by level, or the nearest node",
+          "tree-bfs"
+        ],
+        [
+          "Sorted order, search or insert",
+          "bst"
+        ],
+        [
+          "The meeting point of two nodes",
+          "lowest-common-ancestor"
+        ],
+        [
+          "Build a tree from traversals, or serialise it",
+          "tree-construction"
+        ],
+        [
+          "Prefix lookups, or range queries with updates",
+          "special-trees"
+        ]
       ],
       "children": [
-        {"id": "tree-dfs", "title": "Tree DFS (recursion)", "kind": "pattern", "summary": "Each call returns an answer for its subtree; the parent combines its children's answers.", "seed_problems": ["Maximum Depth of Binary Tree", "Path Sum", "Diameter of Binary Tree", "Balanced Binary Tree"]},
-        {"id": "tree-bfs", "title": "Tree BFS (level order)", "kind": "pattern", "summary": "A queue holds one level; pop it all, push the children, and the queue now holds the next level.", "seed_problems": ["Binary Tree Level Order Traversal", "Binary Tree Right Side View", "Minimum Depth of Binary Tree"]},
-        {"id": "bst", "title": "Binary search tree", "kind": "pattern", "summary": "Left subtree smaller, right subtree larger: go one way at each node; in-order visits values sorted.", "seed_problems": ["Validate Binary Search Tree", "Kth Smallest Element in a BST", "Insert into a Binary Search Tree", "Delete Node in a BST"]},
-        {"id": "lowest-common-ancestor", "title": "Lowest common ancestor", "kind": "pattern", "summary": "The lowest node where the two targets fall on different sides, or that is one of them.", "seed_problems": ["Lowest Common Ancestor of a Binary Tree", "Lowest Common Ancestor of a Binary Search Tree"]},
-        {"id": "tree-construction", "title": "Tree construction", "kind": "pattern", "summary": "Preorder gives the root, inorder splits the rest into left and right subtrees; recurse.", "seed_problems": ["Construct Binary Tree from Preorder and Inorder Traversal", "Serialize and Deserialize Binary Tree"]},
         {
-          "id": "special-trees", "title": "Special trees", "kind": "group",
+          "id": "tree-dfs",
+          "title": "Tree DFS (recursion)",
+          "kind": "pattern",
+          "summary": "Each call returns an answer for its subtree; the parent combines its children's answers.",
+          "seed_problems": [
+            "Maximum Depth of Binary Tree",
+            "Path Sum",
+            "Diameter of Binary Tree",
+            "Balanced Binary Tree"
+          ],
+          "level": 1
+        },
+        {
+          "id": "tree-bfs",
+          "title": "Tree BFS (level order)",
+          "kind": "pattern",
+          "summary": "A queue holds one level; pop it all, push the children, and the queue now holds the next level.",
+          "seed_problems": [
+            "Binary Tree Level Order Traversal",
+            "Binary Tree Right Side View",
+            "Minimum Depth of Binary Tree"
+          ],
+          "level": 1
+        },
+        {
+          "id": "bst",
+          "title": "Binary search tree",
+          "kind": "pattern",
+          "summary": "Left subtree smaller, right subtree larger: go one way at each node; in-order visits values sorted.",
+          "seed_problems": [
+            "Validate Binary Search Tree",
+            "Kth Smallest Element in a BST",
+            "Insert into a Binary Search Tree",
+            "Delete Node in a BST"
+          ],
+          "level": 1
+        },
+        {
+          "id": "lowest-common-ancestor",
+          "title": "Lowest common ancestor",
+          "kind": "pattern",
+          "summary": "The lowest node where the two targets fall on different sides, or that is one of them.",
+          "seed_problems": [
+            "Lowest Common Ancestor of a Binary Tree",
+            "Lowest Common Ancestor of a Binary Search Tree"
+          ],
+          "level": 2
+        },
+        {
+          "id": "tree-construction",
+          "title": "Tree construction",
+          "kind": "pattern",
+          "summary": "Preorder gives the root, inorder splits the rest into left and right subtrees; recurse.",
+          "seed_problems": [
+            "Construct Binary Tree from Preorder and Inorder Traversal",
+            "Serialize and Deserialize Binary Tree"
+          ],
+          "level": 2
+        },
+        {
+          "id": "special-trees",
+          "title": "Special trees",
+          "kind": "group",
           "summary": "Trees built for one job: prefixes of words, or sums over ranges that change.",
           "overview": "Some trees exist to answer one kind of query fast. A trie stores words by their letters, so a prefix is one path. A segment tree or Fenwick tree stores sums of ranges, so a range query and a point update both cost O(log n).",
-          "choose": [["Words and prefixes", "trie"], ["Range sums or minimums while values change", "segment-fenwick"]],
+          "choose": [
+            [
+              "Words and prefixes",
+              "trie"
+            ],
+            [
+              "Range sums or minimums while values change",
+              "segment-fenwick"
+            ]
+          ],
           "children": [
-            {"id": "trie", "title": "Trie (prefix tree)", "kind": "pattern", "summary": "Each edge is a letter; a word is a path from the root, and shared prefixes share nodes.", "seed_problems": ["Implement Trie (Prefix Tree)", "Word Search II", "Design Add and Search Words Data Structure"]},
-            {"id": "segment-fenwick", "title": "Segment tree / Fenwick tree", "kind": "pattern", "summary": "Store sums of power-of-two ranges; any range query or point update touches O(log n) of them.", "seed_problems": ["Range Sum Query - Mutable", "Count of Smaller Numbers After Self", "Range Minimum Query"]}
+            {
+              "id": "trie",
+              "title": "Trie (prefix tree)",
+              "kind": "pattern",
+              "summary": "Each edge is a letter; a word is a path from the root, and shared prefixes share nodes.",
+              "seed_problems": [
+                "Implement Trie (Prefix Tree)",
+                "Word Search II",
+                "Design Add and Search Words Data Structure"
+              ],
+              "level": 2
+            },
+            {
+              "id": "segment-fenwick",
+              "title": "Segment tree / Fenwick tree",
+              "kind": "pattern",
+              "summary": "Store sums of power-of-two ranges; any range query or point update touches O(log n) of them.",
+              "seed_problems": [
+                "Range Sum Query - Mutable",
+                "Count of Smaller Numbers After Self",
+                "Range Minimum Query"
+              ],
+              "level": 2
+            }
           ]
         }
       ]
     },
     {
-      "id": "graphs", "title": "Graphs", "kind": "group",
+      "id": "graphs",
+      "title": "Graphs",
+      "kind": "group",
       "summary": "Things and the connections between them: traverse, find paths, order, or group.",
       "overview": "A graph is nodes and edges, stored as an adjacency list. A grid is a graph too: each cell connects to its neighbours. Choose by the question: reach everything (traversal), the cheapest route (shortest path), an order that respects dependencies (topological sort), or which things are connected (Union-Find, spanning tree).",
       "choose": [
-        ["Islands, regions, reach everything", "graph-traversal"],
-        ["Shortest route between nodes", "shortest-path"],
-        ["An order that respects dependencies", "topological-sort"],
-        ["'Are these connected?' as edges arrive", "union-find"],
-        ["Connect everything at minimum total cost", "minimum-spanning-tree"]
+        [
+          "Islands, regions, reach everything",
+          "graph-traversal"
+        ],
+        [
+          "Shortest route between nodes",
+          "shortest-path"
+        ],
+        [
+          "An order that respects dependencies",
+          "topological-sort"
+        ],
+        [
+          "'Are these connected?' as edges arrive",
+          "union-find"
+        ],
+        [
+          "Connect everything at minimum total cost",
+          "minimum-spanning-tree"
+        ]
       ],
       "children": [
-        {"id": "graph-traversal", "title": "Graph traversal (DFS / BFS)", "kind": "pattern", "summary": "Visit every reachable node once, marking it so it is never visited twice.", "seed_problems": ["Number of Islands", "Flood Fill", "Clone Graph", "Max Area of Island"]},
         {
-          "id": "shortest-path", "title": "Shortest path", "kind": "group",
+          "id": "graph-traversal",
+          "title": "Graph traversal (DFS / BFS)",
+          "kind": "pattern",
+          "summary": "Visit every reachable node once, marking it so it is never visited twice.",
+          "seed_problems": [
+            "Number of Islands",
+            "Flood Fill",
+            "Clone Graph",
+            "Max Area of Island"
+          ],
+          "level": 1
+        },
+        {
+          "id": "shortest-path",
+          "title": "Shortest path",
+          "kind": "group",
           "summary": "The cheapest route; the edge weights decide the algorithm.",
           "overview": "With no weights, BFS finds the fewest edges. With non-negative weights, Dijkstra always expands the closest unfinished node. With negative weights, Bellman-Ford relaxes every edge n - 1 times.",
-          "choose": [["All edges cost the same", "bfs-shortest-path"], ["Weights are zero or positive", "dijkstra"], ["Some weights are negative", "bellman-ford"]],
+          "choose": [
+            [
+              "All edges cost the same",
+              "bfs-shortest-path"
+            ],
+            [
+              "Weights are zero or positive",
+              "dijkstra"
+            ],
+            [
+              "Some weights are negative",
+              "bellman-ford"
+            ]
+          ],
           "children": [
-            {"id": "bfs-shortest-path", "title": "BFS shortest path (unweighted)", "kind": "pattern", "summary": "BFS reaches nodes in order of distance, so the first visit is the shortest.", "seed_problems": ["Word Ladder", "Rotting Oranges", "Shortest Path in Binary Matrix"]},
-            {"id": "dijkstra", "title": "Dijkstra", "kind": "pattern", "summary": "Pop the closest node from a min-heap; its distance is final; relax its edges.", "seed_problems": ["Network Delay Time", "Path With Minimum Effort", "Cheapest Flights Within K Stops"]},
-            {"id": "bellman-ford", "title": "Bellman-Ford", "kind": "pattern", "summary": "Relax every edge n - 1 times; a further improvement means a negative cycle.", "seed_problems": ["Cheapest Flights Within K Stops", "Negative cycle detection"]}
+            {
+              "id": "bfs-shortest-path",
+              "title": "BFS shortest path (unweighted)",
+              "kind": "pattern",
+              "summary": "BFS reaches nodes in order of distance, so the first visit is the shortest.",
+              "seed_problems": [
+                "Word Ladder",
+                "Rotting Oranges",
+                "Shortest Path in Binary Matrix"
+              ],
+              "level": 1
+            },
+            {
+              "id": "dijkstra",
+              "title": "Dijkstra",
+              "kind": "pattern",
+              "summary": "Pop the closest node from a min-heap; its distance is final; relax its edges.",
+              "seed_problems": [
+                "Network Delay Time",
+                "Path With Minimum Effort",
+                "Cheapest Flights Within K Stops"
+              ],
+              "level": 1
+            },
+            {
+              "id": "bellman-ford",
+              "title": "Bellman-Ford",
+              "kind": "pattern",
+              "summary": "Relax every edge n - 1 times; a further improvement means a negative cycle.",
+              "seed_problems": [
+                "Cheapest Flights Within K Stops",
+                "Negative cycle detection"
+              ],
+              "level": 2
+            }
           ]
         },
-        {"id": "topological-sort", "title": "Topological sort", "kind": "pattern", "summary": "Repeatedly take a node with no remaining prerequisites (in-degree 0) and remove its edges.", "seed_problems": ["Course Schedule", "Course Schedule II", "Alien Dictionary"]},
-        {"id": "union-find", "title": "Union-Find", "kind": "pattern", "summary": "Each set has a root; find follows parents to it, union links two roots.", "seed_problems": ["Number of Provinces", "Redundant Connection", "Accounts Merge"]},
-        {"id": "minimum-spanning-tree", "title": "Minimum spanning tree", "kind": "pattern", "summary": "Take the cheapest edge that joins two separate groups (Kruskal), until all nodes are connected.", "seed_problems": ["Min Cost to Connect All Points", "Connecting Cities With Minimum Cost"]}
+        {
+          "id": "topological-sort",
+          "title": "Topological sort",
+          "kind": "pattern",
+          "summary": "Repeatedly take a node with no remaining prerequisites (in-degree 0) and remove its edges.",
+          "seed_problems": [
+            "Course Schedule",
+            "Course Schedule II",
+            "Alien Dictionary"
+          ],
+          "level": 1
+        },
+        {
+          "id": "union-find",
+          "title": "Union-Find",
+          "kind": "pattern",
+          "summary": "Each set has a root; find follows parents to it, union links two roots.",
+          "seed_problems": [
+            "Number of Provinces",
+            "Redundant Connection",
+            "Accounts Merge"
+          ],
+          "level": 1
+        },
+        {
+          "id": "minimum-spanning-tree",
+          "title": "Minimum spanning tree",
+          "kind": "pattern",
+          "summary": "Take the cheapest edge that joins two separate groups (Kruskal), until all nodes are connected.",
+          "seed_problems": [
+            "Min Cost to Connect All Points",
+            "Connecting Cities With Minimum Cost"
+          ],
+          "level": 2
+        }
       ]
     },
     {
-      "id": "recursion-search", "title": "Recursion and search", "kind": "group",
+      "id": "recursion-search",
+      "title": "Recursion and search",
+      "kind": "group",
       "summary": "Try every possibility with choose, recurse, un-choose; or split, solve, combine.",
       "overview": "Backtracking builds candidates one choice at a time and undoes each choice after exploring it, pruning branches that cannot succeed. Divide and conquer splits the input in parts, solves each part, and combines the answers.",
-      "choose": [["Generate every subset, ordering or valid arrangement", "backtracking"], ["Split in halves, solve each, combine", "divide-and-conquer"]],
+      "choose": [
+        [
+          "Generate every subset, ordering or valid arrangement",
+          "backtracking"
+        ],
+        [
+          "Split in halves, solve each, combine",
+          "divide-and-conquer"
+        ]
+      ],
       "children": [
         {
-          "id": "backtracking", "title": "Backtracking", "kind": "group",
+          "id": "backtracking",
+          "title": "Backtracking",
+          "kind": "group",
           "summary": "Choose, recurse, un-choose: walk the tree of all partial answers.",
           "overview": "Every backtracking problem is a walk over a tree of partial answers. At each level you make one choice, recurse, then undo the choice. What differs is what a choice is: include an item or not (subsets), which unused item goes next (permutations), or which value fits the rules (constraints).",
-          "choose": [["Which items to include", "backtracking-subsets"], ["In what order", "backtracking-permutations"], ["A placement that obeys rules", "backtracking-constraints"]],
+          "choose": [
+            [
+              "Which items to include",
+              "backtracking-subsets"
+            ],
+            [
+              "In what order",
+              "backtracking-permutations"
+            ],
+            [
+              "A placement that obeys rules",
+              "backtracking-constraints"
+            ]
+          ],
           "children": [
-            {"id": "backtracking-subsets", "title": "Subsets and combinations", "kind": "pattern", "summary": "For each item, either take it or skip it; a start index stops repeats.", "seed_problems": ["Subsets", "Combination Sum", "Subsets II"]},
-            {"id": "backtracking-permutations", "title": "Permutations", "kind": "pattern", "summary": "At each position, try every unused item, then mark it free again.", "seed_problems": ["Permutations", "Letter Combinations of a Phone Number", "Permutations II"]},
-            {"id": "backtracking-constraints", "title": "Constraint search", "kind": "pattern", "summary": "Place one piece at a time, check the rules, and undo when a later piece cannot fit.", "seed_problems": ["N-Queens", "Sudoku Solver", "Word Search"]}
+            {
+              "id": "backtracking-subsets",
+              "title": "Subsets and combinations",
+              "kind": "pattern",
+              "summary": "For each item, either take it or skip it; a start index stops repeats.",
+              "seed_problems": [
+                "Subsets",
+                "Combination Sum",
+                "Subsets II"
+              ],
+              "level": 1
+            },
+            {
+              "id": "backtracking-permutations",
+              "title": "Permutations",
+              "kind": "pattern",
+              "summary": "At each position, try every unused item, then mark it free again.",
+              "seed_problems": [
+                "Permutations",
+                "Letter Combinations of a Phone Number",
+                "Permutations II"
+              ],
+              "level": 1
+            },
+            {
+              "id": "backtracking-constraints",
+              "title": "Constraint search",
+              "kind": "pattern",
+              "summary": "Place one piece at a time, check the rules, and undo when a later piece cannot fit.",
+              "seed_problems": [
+                "N-Queens",
+                "Sudoku Solver",
+                "Word Search"
+              ],
+              "level": 1
+            }
           ]
         },
-        {"id": "divide-and-conquer", "title": "Divide and conquer", "kind": "pattern", "summary": "Split the input, solve each half recursively, and combine the two answers.", "seed_problems": ["Sort an Array (merge sort)", "Kth Largest Element (quickselect)", "Count of inversions"]}
+        {
+          "id": "divide-and-conquer",
+          "title": "Divide and conquer",
+          "kind": "pattern",
+          "summary": "Split the input, solve each half recursively, and combine the two answers.",
+          "seed_problems": [
+            "Sort an Array (merge sort)",
+            "Kth Largest Element (quickselect)",
+            "Count of inversions"
+          ],
+          "level": 1
+        }
       ]
     },
     {
-      "id": "dynamic-programming", "title": "Dynamic programming", "kind": "group",
+      "id": "dynamic-programming",
+      "title": "Dynamic programming",
+      "kind": "group",
       "summary": "Define a state, write how it follows from smaller states, and fill a table once.",
       "overview": "When the same sub-question is asked many times, answer it once and store it. Every DP has a state (what dp[i] means), a recurrence (how dp[i] follows from smaller states), base cases, and an order to fill the table. The branches differ in what the state indexes: a position, a grid cell, two string positions, a capacity, or an interval.",
       "choose": [
-        ["The answer at position i uses the last few positions", "dp-1d"],
-        ["Paths through a grid", "dp-grid"],
-        ["Compare or align two strings", "dp-two-strings"],
-        ["Choose items under a capacity", "knapsack"],
-        ["Longest increasing (or similar) subsequence", "dp-subsequences"],
-        ["Best way to split or merge a range", "dp-intervals"],
-        ["You are in one of a few modes each day", "dp-state-machine"]
+        [
+          "The answer at position i uses the last few positions",
+          "dp-1d"
+        ],
+        [
+          "Paths through a grid",
+          "dp-grid"
+        ],
+        [
+          "Compare or align two strings",
+          "dp-two-strings"
+        ],
+        [
+          "Choose items under a capacity",
+          "knapsack"
+        ],
+        [
+          "Longest increasing (or similar) subsequence",
+          "dp-subsequences"
+        ],
+        [
+          "Best way to split or merge a range",
+          "dp-intervals"
+        ],
+        [
+          "You are in one of a few modes each day",
+          "dp-state-machine"
+        ]
       ],
       "children": [
-        {"id": "dp-1d", "title": "1-D DP", "kind": "pattern", "summary": "dp[i] is built from dp[i-1] and dp[i-2] (or a few earlier entries).", "seed_problems": ["Climbing Stairs", "House Robber", "Decode Ways", "Min Cost Climbing Stairs"]},
-        {"id": "dp-grid", "title": "2-D grid DP", "kind": "pattern", "summary": "dp[r][c] comes from the cell above and the cell to the left.", "seed_problems": ["Unique Paths", "Minimum Path Sum", "Unique Paths II"]},
-        {"id": "dp-two-strings", "title": "Two strings", "kind": "pattern", "summary": "dp[i][j] answers the question for the first i letters of one string and the first j of the other.", "seed_problems": ["Longest Common Subsequence", "Edit Distance", "Distinct Subsequences"]},
         {
-          "id": "knapsack", "title": "Knapsack", "kind": "group",
+          "id": "dp-1d",
+          "title": "1-D DP",
+          "kind": "pattern",
+          "summary": "dp[i] is built from dp[i-1] and dp[i-2] (or a few earlier entries).",
+          "seed_problems": [
+            "Climbing Stairs",
+            "House Robber",
+            "Decode Ways",
+            "Min Cost Climbing Stairs"
+          ],
+          "level": 1
+        },
+        {
+          "id": "dp-grid",
+          "title": "2-D grid DP",
+          "kind": "pattern",
+          "summary": "dp[r][c] comes from the cell above and the cell to the left.",
+          "seed_problems": [
+            "Unique Paths",
+            "Minimum Path Sum",
+            "Unique Paths II"
+          ],
+          "level": 1
+        },
+        {
+          "id": "dp-two-strings",
+          "title": "Two strings",
+          "kind": "pattern",
+          "summary": "dp[i][j] answers the question for the first i letters of one string and the first j of the other.",
+          "seed_problems": [
+            "Longest Common Subsequence",
+            "Edit Distance",
+            "Distinct Subsequences"
+          ],
+          "level": 1
+        },
+        {
+          "id": "knapsack",
+          "title": "Knapsack",
+          "kind": "group",
           "summary": "Choose items to fit a capacity: dp over capacity, item by item.",
           "overview": "dp[c] is the best result using capacity c. Process items one by one. If each item can be used once, loop capacity downwards so an item is not reused; if items are unlimited, loop upwards.",
-          "choose": [["Each item at most once", "knapsack-01"], ["Each item any number of times", "knapsack-unbounded"]],
+          "choose": [
+            [
+              "Each item at most once",
+              "knapsack-01"
+            ],
+            [
+              "Each item any number of times",
+              "knapsack-unbounded"
+            ]
+          ],
           "children": [
-            {"id": "knapsack-01", "title": "0/1 knapsack", "kind": "pattern", "summary": "For each item, update dp[c] from dp[c - weight] with c going down, so the item is used once.", "seed_problems": ["Partition Equal Subset Sum", "Target Sum", "Subset sum"]},
-            {"id": "knapsack-unbounded", "title": "Unbounded knapsack", "kind": "pattern", "summary": "Update dp[c] from dp[c - weight] with c going up, so an item can be reused.", "seed_problems": ["Coin Change", "Coin Change II", "Combination Sum IV"]}
+            {
+              "id": "knapsack-01",
+              "title": "0/1 knapsack",
+              "kind": "pattern",
+              "summary": "For each item, update dp[c] from dp[c - weight] with c going down, so the item is used once.",
+              "seed_problems": [
+                "Partition Equal Subset Sum",
+                "Target Sum",
+                "Subset sum"
+              ],
+              "level": 1
+            },
+            {
+              "id": "knapsack-unbounded",
+              "title": "Unbounded knapsack",
+              "kind": "pattern",
+              "summary": "Update dp[c] from dp[c - weight] with c going up, so an item can be reused.",
+              "seed_problems": [
+                "Coin Change",
+                "Coin Change II",
+                "Combination Sum IV"
+              ],
+              "level": 2
+            }
           ]
         },
-        {"id": "dp-subsequences", "title": "Subsequences (LIS)", "kind": "pattern", "summary": "Keep the smallest possible tail of an increasing run of each length; binary search where each value goes.", "seed_problems": ["Longest Increasing Subsequence", "Russian Doll Envelopes", "Number of Longest Increasing Subsequence"]},
-        {"id": "dp-intervals", "title": "Interval DP", "kind": "pattern", "summary": "dp[i][j] is the best for the range i..j, trying every split point k inside it.", "seed_problems": ["Burst Balloons", "Matrix chain multiplication", "Minimum Cost Tree From Leaf Values"]},
-        {"id": "dp-state-machine", "title": "State machine DP", "kind": "pattern", "summary": "Track the best value for each mode (holding, not holding, cooling) and move between modes each day.", "seed_problems": ["Best Time to Buy and Sell Stock with Cooldown", "Best Time to Buy and Sell Stock with Transaction Fee", "Best Time to Buy and Sell Stock III"]}
+        {
+          "id": "dp-subsequences",
+          "title": "Subsequences (LIS)",
+          "kind": "pattern",
+          "summary": "Keep the smallest possible tail of an increasing run of each length; binary search where each value goes.",
+          "seed_problems": [
+            "Longest Increasing Subsequence",
+            "Russian Doll Envelopes",
+            "Number of Longest Increasing Subsequence"
+          ],
+          "level": 2
+        },
+        {
+          "id": "dp-intervals",
+          "title": "Interval DP",
+          "kind": "pattern",
+          "summary": "dp[i][j] is the best for the range i..j, trying every split point k inside it.",
+          "seed_problems": [
+            "Burst Balloons",
+            "Matrix chain multiplication",
+            "Minimum Cost Tree From Leaf Values"
+          ],
+          "level": 2
+        },
+        {
+          "id": "dp-state-machine",
+          "title": "State machine DP",
+          "kind": "pattern",
+          "summary": "Track the best value for each mode (holding, not holding, cooling) and move between modes each day.",
+          "seed_problems": [
+            "Best Time to Buy and Sell Stock with Cooldown",
+            "Best Time to Buy and Sell Stock with Transaction Fee",
+            "Best Time to Buy and Sell Stock III"
+          ],
+          "level": 2
+        }
       ]
     },
-    {"id": "greedy", "title": "Greedy", "kind": "pattern", "summary": "Take the locally best choice when an exchange argument proves it never hurts.", "seed_problems": ["Jump Game", "Gas Station", "Activity selection (Non-overlapping Intervals)", "Assign Cookies"]},
     {
-      "id": "bits-maths", "title": "Bits and maths", "kind": "group",
+      "id": "greedy",
+      "title": "Greedy",
+      "kind": "pattern",
+      "summary": "Take the locally best choice when an exchange argument proves it never hurts.",
+      "seed_problems": [
+        "Jump Game",
+        "Gas Station",
+        "Activity selection (Non-overlapping Intervals)",
+        "Assign Cookies"
+      ],
+      "level": 1
+    },
+    {
+      "id": "bits-maths",
+      "title": "Bits and maths",
+      "kind": "group",
       "summary": "Bit operations, divisibility and primes: answers computed, not searched.",
       "overview": "Some problems have a closed-form answer. XOR cancels pairs, a bitmask encodes a subset in one integer, and number theory gives GCD, primes and powers modulo m quickly.",
-      "choose": [["Find the one value without a pair", "xor-tricks"], ["Subsets of a small set, or counting bits", "bitmasks"], ["GCD, primes, large powers, 'mod 1e9+7'", "number-theory"]],
+      "choose": [
+        [
+          "Find the one value without a pair",
+          "xor-tricks"
+        ],
+        [
+          "Subsets of a small set, or counting bits",
+          "bitmasks"
+        ],
+        [
+          "GCD, primes, large powers, 'mod 1e9+7'",
+          "number-theory"
+        ]
+      ],
       "children": [
-        {"id": "xor-tricks", "title": "XOR tricks", "kind": "pattern", "summary": "x ^ x = 0 and x ^ 0 = x, so XOR of everything cancels every pair.", "seed_problems": ["Single Number", "Missing Number", "Single Number III"]},
-        {"id": "bitmasks", "title": "Bitmasks", "kind": "pattern", "summary": "Bit i of an integer says whether item i is in the set; loop over 0..2^n - 1 for every subset.", "seed_problems": ["Subsets (bitmask)", "Counting Bits", "Number of 1 Bits"]},
-        {"id": "number-theory", "title": "Number theory", "kind": "pattern", "summary": "Euclid for GCD, the sieve for primes, squaring for fast powers, and mod at every step.", "seed_problems": ["GCD of two numbers", "Count Primes", "Pow(x, n)", "CountDiv (Codility)"]}
+        {
+          "id": "xor-tricks",
+          "title": "XOR tricks",
+          "kind": "pattern",
+          "summary": "x ^ x = 0 and x ^ 0 = x, so XOR of everything cancels every pair.",
+          "seed_problems": [
+            "Single Number",
+            "Missing Number",
+            "Single Number III"
+          ],
+          "level": 1
+        },
+        {
+          "id": "bitmasks",
+          "title": "Bitmasks",
+          "kind": "pattern",
+          "summary": "Bit i of an integer says whether item i is in the set; loop over 0..2^n - 1 for every subset.",
+          "seed_problems": [
+            "Subsets (bitmask)",
+            "Counting Bits",
+            "Number of 1 Bits"
+          ],
+          "level": 2
+        },
+        {
+          "id": "number-theory",
+          "title": "Number theory",
+          "kind": "pattern",
+          "summary": "Euclid for GCD, the sieve for primes, squaring for fast powers, and mod at every step.",
+          "seed_problems": [
+            "GCD of two numbers",
+            "Count Primes",
+            "Pow(x, n)",
+            "CountDiv (Codility)"
+          ],
+          "level": 2
+        }
       ]
     }
   ]
