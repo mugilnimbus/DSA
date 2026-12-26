@@ -1,14 +1,14 @@
 {
   "id": "tree-bfs",
-  "title": "Tree BFS (level order)",
+  "title": "Breadth-first search in a tree (level by level)",
   "path": [
     "dsa",
     "trees",
     "tree-bfs"
   ],
-  "summary": "A queue holds one level; pop it all, push the children, and the queue now holds the next level.",
+  "summary": "Take a family photo: first row, second row, third row. Everybody who is called brings their children to the end of the line.",
   "core_problem": {
-    "what_it_solves": "You need to look at a tree one level at a time: list the values of each level, find the first or last node of each level, or find the node nearest to the root that meets a condition. Depth-first recursion visits nodes in the wrong order for this, going deep into one branch before it sees the rest of the level. Breadth-first search with a queue visits every node of depth d before any node of depth d + 1.",
+    "what_it_solves": "You want to go through a tree row by row: first the top, then everybody one level below, then the next level. Going down one branch after the other mixes the rows. A queue keeps them apart. Whoever is called leaves at the front, and their children line up at the back. So the whole second row is called before the third one begins.",
     "signals": [
       "level by level, or level order",
       "the left-most or right-most node of each level",
@@ -16,10 +16,24 @@
       "an answer per level: averages, maximums, zigzag order",
       "connect each node to the next node on the same level"
     ],
-    "brute_force": "Compute the depth of every node with DFS, then group nodes by depth: it works, but needs a second pass and a map of depth to nodes, and it cannot stop early at the nearest match."
+    "brute_force": "Go through the whole tree once for every row and pick out who belongs there.",
+    "used_in": [
+      {
+        "where": "Families and companies",
+        "how": "List everybody by generation or by level."
+      },
+      {
+        "where": "Shortest way",
+        "how": "The first match found is the one closest to the top."
+      },
+      {
+        "where": "Drawing",
+        "how": "Placing a tree on the screen, one row below the other."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Put the root in a queue. At the start of each round, the queue holds exactly one level, so record its length. Pop that many nodes, handle each one, and push its children to the back. When the round ends, the queue holds exactly the next level. Because nodes leave in the order they arrived, no node of a deeper level is handled before the current level is finished.",
+    "idea": "Put the top into a queue. Look how many are in the queue now: that is exactly one row. Call that many from the front, one after the other, and let each one put their children at the back. After that, exactly the next row is standing in the queue. Repeat until the queue is empty.",
     "state": [
       {
         "name": "queue",
@@ -44,18 +58,18 @@
     "template": {
       "language": "python",
       "code": "from collections import deque\n\nclass TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\ndef build_tree(values):\n    \"\"\"Build a tree from a level-order list with None for gaps.\"\"\"\n    if not values or values[0] is None:\n        return None\n    root = TreeNode(values[0])\n    queue, i = deque([root]), 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if i < len(values) and values[i] is not None:\n            node.left = TreeNode(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = TreeNode(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\ndef level_order(values):\n    root = build_tree(values)\n    if root is None:\n        return []\n    result, queue = [], deque([root])\n    while queue:\n        level = []\n        for _ in range(len(queue)):      # exactly the current level\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        result.append(level)\n    return result",
-      "sample_call": "level_order([3, 9, 20, None, None, 15, 7])",
+      "sample_call": "level_order([\"Rosa\", \"Paul\", \"Lena\", None, None, \"Tim\", \"Mia\"])",
       "expected": [
         [
-          3
+          "Rosa"
         ],
         [
-          9,
-          20
+          "Paul",
+          "Lena"
         ],
         [
-          15,
-          7
+          "Tim",
+          "Mia"
         ]
       ]
     },
@@ -74,24 +88,24 @@
       "kind": "tree",
       "caption": "Level order of the tree [3, 9, 20, null, null, 15, 7]. Node ids are positions in that list.",
       "input": [
-        3,
-        9,
-        20,
+        "Rosa",
+        "Paul",
+        "Lena",
         null,
         null,
-        15,
-        7
+        "Tim",
+        "Mia"
       ],
       "steps": [
         {
           "queue": [
-            3
+            "Rosa"
           ],
           "output": [],
           "pointers": {
             "root": 0
           },
-          "note": "Put the root, 3, in the queue. The queue now holds level 0."
+          "note": "Rosa is the grandmother. Paul and Lena are her children, and Lena has two of her own, Tim and Mia. At first, only Rosa is in the line."
         },
         {
           "highlight": [
@@ -101,15 +115,15 @@
             0
           ],
           "queue": [
-            9,
-            20
+            "Paul",
+            "Lena"
           ],
           "vars": {
             "size": 1
           },
           "output": [
             [
-              3
+              "Rosa"
             ]
           ],
           "edges": [
@@ -123,7 +137,7 @@
             ]
           ],
           "pointers": {},
-          "note": "Level 0 has size 1. Pop 3, record it, and push its children 9 and 20."
+          "note": "Rosa is called. She is the first row. Her children go to the line. Paul, and Lena. Now the whole second row is waiting."
         },
         {
           "highlight": [
@@ -134,17 +148,17 @@
             1
           ],
           "queue": [
-            20
+            "Lena"
           ],
           "vars": {
             "size": 2
           },
           "output": [
             [
-              3
+              "Rosa"
             ]
           ],
-          "note": "Level 1 has size 2. Pop 9: it has no children, so nothing is pushed."
+          "note": "Paul is called. He has no children, so nobody is added."
         },
         {
           "highlight": [
@@ -156,19 +170,19 @@
             2
           ],
           "queue": [
-            15,
-            7
+            "Tim",
+            "Mia"
           ],
           "vars": {
             "size": 2
           },
           "output": [
             [
-              3
+              "Rosa"
             ],
             [
-              9,
-              20
+              "Paul",
+              "Lena"
             ]
           ],
           "edges": [
@@ -181,7 +195,7 @@
               6
             ]
           ],
-          "note": "Pop 20 and push 15 and 7. Level 1 is done: [9, 20]. The queue holds exactly level 2."
+          "note": "Lena is called. She sends Tim and Mia. The second row is done. And look who is in the line now. Exactly the third row."
         },
         {
           "highlight": [
@@ -194,12 +208,12 @@
             5
           ],
           "queue": [
-            7
+            "Mia"
           ],
           "vars": {
             "size": 2
           },
-          "note": "Level 2 has size 2. Pop 15, a leaf."
+          "note": "Tim is called."
         },
         {
           "highlight": [
@@ -218,18 +232,18 @@
           },
           "output": [
             [
-              3
+              "Rosa"
             ],
             [
-              9,
-              20
+              "Paul",
+              "Lena"
             ],
             [
-              15,
-              7
+              "Tim",
+              "Mia"
             ]
           ],
-          "note": "Pop 7. Level 2 is done and the queue is empty, so every level is collected."
+          "note": "And Mia. The line is empty, so everybody is in the photo. Row by row."
         }
       ],
       "names": {

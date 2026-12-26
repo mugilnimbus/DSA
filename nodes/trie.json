@@ -7,9 +7,9 @@
     "special-trees",
     "trie"
   ],
-  "summary": "Each edge is a letter; a word is a path from the root, and words that share a beginning share the nodes on that path.",
+  "summary": "Words that begin the same way share the same branch. Two letters lead straight to every word that starts with them.",
   "core_problem": {
-    "what_it_solves": "You have many strings and you keep asking whether one of them is stored, or which stored strings start with a given prefix: autocomplete, a spell checker, a word game on a letter board. A plain list costs O(total characters) per query because every query scans every word, and a hash set is worse still: it answers 'is this exact word here' quickly but cannot answer 'what starts with ca'. The key observation is that two words with the same beginning follow the same path out of the root, so the shared letters should be stored once. A trie turns the common part of the strings into common nodes, and a query then costs only the length of the thing being looked up, not the number of words stored.",
+    "what_it_solves": "You type two letters, and your phone must show every word that begins with them. Reading the whole dictionary after every letter is too slow. A trie stores words as a tree of letters: each step down is one letter, and words with the same beginning share the same steps. So you walk down the letters that were typed, and everything below that point is an answer.",
     "signals": [
       "design a structure that adds words and answers whether a word was added",
       "autocomplete and search suggestions over a fixed word list",
@@ -18,10 +18,24 @@
       "many strings share long beginnings",
       "the same word set is queried many times"
     ],
-    "brute_force": "Keep the words in a list and scan all of them for every query, comparing letter by letter: O(total characters stored) per query, so O(n · L) for a batch. A hash set fixes exact lookups but is useless for prefix questions, so you would still have to scan the whole set."
+    "brute_force": "Compare the typed letters with the beginning of every word: with half a million words, that is half a million checks after every letter.",
+    "used_in": [
+      {
+        "where": "Suggestions",
+        "how": "A keyboard or a search box finds the words that begin with what you typed so far."
+      },
+      {
+        "where": "Spell checkers",
+        "how": "They walk through the letters of a word. If there is no way down, the word is not known."
+      },
+      {
+        "where": "Network routing",
+        "how": "The Linux kernel keeps its table of network routes in a trie and finds the longest beginning that fits an address."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Each node holds a map from one character to its child nodes and a flag saying whether a stored word ends here. Inserting a word walks from the root one character at a time: if the current node has no child for that character, create one, then move down. The walk never creates a node twice for the same prefix, so 'cat' and 'car' reuse the nodes for 'c' and 'ca' and only branch at the last letter. A word is not stored as a string at all: it is the is_end flag on the node the walk finishes on. Searching is the same walk - a missing character means the word is not stored, and finishing on a node with is_end set means it is - so the cost of a query is the length of the word, not the size of the dictionary.",
+    "idea": "Start with one empty point, the root. To add a word, walk down letter by letter. If a letter has no step yet, create it. At the last letter, make a mark: a word ends here. To find a word, walk down in the same way. If a step is missing, the word is not there. If all steps exist, the mark tells you whether it is a whole word or only the beginning of one.",
     "state": [
       {
         "name": "root",
@@ -116,7 +130,7 @@
       },
       "steps": [
         {
-          "note": "The trie starts as one node, the root, which stands for the empty prefix.",
+          "note": "Let's grow one. At first, there is only an empty root.",
           "labels": {
             "0": "''"
           },
@@ -131,7 +145,7 @@
           ]
         },
         {
-          "note": "Inserting 'cat': the root has no child 'c', so node 1 is created and the walk moves down to it.",
+          "note": "The first word is cat. There is no C yet, so we add one.",
           "labels": {
             "0": "''",
             "1": "c"
@@ -154,7 +168,7 @@
           ]
         },
         {
-          "note": "The letters 'a' and 't' are new as well, so nodes 2 and 3 are created; node 3 gets is_end = True, which is what stores the word 'cat'.",
+          "note": "Then an A, and a T. At the end we make a mark. Here, a word is complete.",
           "labels": {
             "0": "''",
             "1": "c",
@@ -189,7 +203,7 @@
           ]
         },
         {
-          "note": "Inserting 'car' walks through the existing nodes 1 and 2 for 'c' and 'ca'; only 'r' is new, so the count grows by one to 5.",
+          "note": "Next is car. The C is already there. The A as well. Only the R is new. That is the whole trick. The two words share their beginning.",
           "labels": {
             "0": "''",
             "1": "c",
@@ -226,7 +240,7 @@
           ]
         },
         {
-          "note": "Inserting 'bat' shares no prefix with 'cat', so it adds three new nodes: 5, 6 and 7.",
+          "note": "Now bat. It begins with another letter, so it gets a branch of its own.",
           "labels": {
             "0": "''",
             "1": "c",
@@ -269,7 +283,7 @@
           ]
         },
         {
-          "note": "All three words are stored: 7 letter nodes plus the root. Keeping the words as separate strings would need 9 letter nodes, so the shared 'c' and 'ca' saved 2.",
+          "note": "Now type C, A. Two steps down, and we are at the right place. Everything below it is an answer. Cat, and car. And bat was never touched.",
           "labels": {
             "0": "''",
             "1": "c",

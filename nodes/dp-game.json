@@ -1,24 +1,38 @@
 {
   "id": "dp-game",
-  "title": "Game DP",
+  "title": "Game DP (think like your opponent)",
   "path": [
     "dsa",
     "dynamic-programming",
     "dp-game"
   ],
-  "summary": "Both players play perfectly: the value of a position is your best move minus what the opponent gets after it.",
+  "summary": "After your move, turn the board around: now your opponent has the best move. What is good for them is bad for you.",
   "core_problem": {
-    "what_it_solves": "Two players take turns, for example each takes a number from the left or the right end of a row. Both want to win and make no mistakes. Who wins, and by how much? Taking the larger number at once can be a mistake, because it opens a better one for the opponent. Trying all games costs 2^n.",
+    "what_it_solves": "Two players take turns, both play perfectly. Who wins, and by how much? A greedy move can be wrong, because it may open up the big prize for the other one. So judge each position by the lead that the player whose turn it is can get. After your move, it is the other one's turn, and their lead counts against you. Calculate this for all small positions first, then for larger ones.",
     "signals": [
       "two players take turns and both play optimally",
       "can the first player win?",
       "take from the ends of a row",
       "the largest difference between the scores"
     ],
-    "brute_force": "Follow every possible game: O(2^n)."
+    "brute_force": "Play through every game: 1,073,741,824 ways to play with 31 numbers.",
+    "used_in": [
+      {
+        "where": "Games",
+        "how": "Chess and Go programs also judge a position by the best reply."
+      },
+      {
+        "where": "Negotiations and auctions",
+        "how": "What will the other side do if I do this?"
+      },
+      {
+        "where": "Security",
+        "how": "The best defence against the best attack."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Use one number per position: how many points the player whose turn it is will finish ahead. After my move it is the opponent's turn, and the opponent will be ahead by the value of the new position. So my result is what I take minus that value. I choose the best move. For a row, d[i][j] = max(a[i] - d[i+1][j], a[j] - d[i][j-1]). The first player wins if the value of the whole row is positive.",
+    "idea": "d[i][j] is the lead of the player whose turn it is, if only the numbers from i to j are left. With a single number, the lead is this number. Otherwise there are two moves: take the left one and get a[i] - d[i+1][j], or take the right one and get a[j] - d[i][j-1]. The minus is there because afterwards the other one leads. Take the larger one. The answer is the lead for the whole row.",
     "state": [
       {
         "name": "d",
@@ -66,7 +80,7 @@
       },
       "steps": [
         {
-          "note": "The row is three, nine, one, two. If only one number is left, you get it. That is your lead.",
+          "note": "We calculate the lead of the player whose turn it is. We begin with just one coin. You take it, and that's your lead. Three, nine, one, two.",
           "dp": [
             [
               3,
@@ -95,7 +109,7 @@
           ]
         },
         {
-          "note": "With three and nine left, take the nine. I get the three. You are six ahead.",
+          "note": "Now two coins. With three and nine, you take the nine, and I get the three. So you're six ahead.",
           "dp": [
             [
               3,
@@ -138,7 +152,7 @@
           ]
         },
         {
-          "note": "Three, nine and one. Take the three, and I am eight ahead in the rest. Take the one, and I am six ahead. Both are bad. Minus five.",
+          "note": "Three, nine, one. If you take the three, I'm eight ahead with the rest. If you take the one, I'm six ahead. Both ways, you lose by five. A terrible position!",
           "dp": [
             [
               3,
@@ -181,7 +195,7 @@
           ]
         },
         {
-          "note": "Nine, one and two. Take the nine, and I am only one ahead in the rest. That gives eight.",
+          "note": "Nine, one, two. You take the nine. Then I'm only one ahead with the rest. So nine minus one. Eight.",
           "dp": [
             [
               3,
@@ -224,7 +238,7 @@
           ]
         },
         {
-          "note": "Now the whole row. If you take the three, I am eight ahead. Three minus eight is minus five.",
+          "note": "And now all four. If you take the three, I get the nine, one, two. There I'm eight ahead. Three minus eight. You lose by five.",
           "cell": [
             0,
             3
@@ -237,7 +251,7 @@
           ]
         },
         {
-          "note": "But if you take the two, I get the row that is bad for whoever is on turn. Two minus minus five is seven.",
+          "note": "But if you take the two, I get three, nine, one. The terrible position! Whatever I do, I lose by five there. So two plus five. You win by seven.",
           "dp": [
             [
               3,
@@ -276,7 +290,7 @@
           ]
         },
         {
-          "note": "So you win by seven points. By taking the small number first.",
+          "note": "Let's check. You take the two. I take the three or the one, and then you get the nine. In the end, eleven to four. By taking the small coin first!",
           "cell": [
             0,
             3

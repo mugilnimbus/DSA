@@ -1,24 +1,38 @@
 {
   "id": "convex-hull",
-  "title": "Convex hull",
+  "title": "Convex hull (the rubber band)",
   "path": [
     "dsa",
     "geometry",
     "convex-hull"
   ],
-  "summary": "Sort the points and walk along them; whenever the path turns right, the middle point is not on the outline.",
+  "summary": "Put a rubber band around all the nails and let go. The nails it touches are the outline.",
   "core_problem": {
-    "what_it_solves": "You look for the outline around a set of points, like a rubber band around nails. It answers questions such as: which points lie outside, how long is the shortest fence, which two points are farthest apart? Testing for every pair whether all other points lie on one side takes O(n^3).",
+    "what_it_solves": "Many points, and you want the smallest outline without dents that holds them all. You see it at once, but how does a computer find it? Sort the points from left to right and walk along the lower edge. At each new point, check whether the way turns left. If it turns right, the point in the middle lies further inside, so throw it away. Do the same for the upper edge on the way back.",
     "signals": [
       "the shortest fence around all points",
       "the outer points of a cloud",
       "the two points that are farthest apart",
       "simplify a shape before further tests"
     ],
-    "brute_force": "For every pair of points, check whether all others lie on one side: O(n^3)."
+    "brute_force": "For each pair of points, check all the others: 498,501,000 tests for 1,000 points.",
+    "used_in": [
+      {
+        "where": "Animals",
+        "how": "How large is the territory of an animal with a transmitter?"
+      },
+      {
+        "where": "Games",
+        "how": "A simple shape around a complicated thing, to check quickly whether two collide."
+      },
+      {
+        "where": "Pictures",
+        "how": "The outline of a hand or a leaf."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Sort the points by x, then by y. The lower edge goes from the leftmost to the rightmost point and only turns left. Add the points one after the other. If the last three do not turn left, the middle one lies above the edge: remove it, and test again. Do the same from right to left for the upper edge. Together both edges form the hull. This method is called Andrew's monotone chain.",
+    "idea": "Sort the points by x. Keep a chain. For each new point, look at the last two of the chain: if the way over them to the new point does not turn left, remove the last one, and check again. Then add the new point. This gives the lower edge. Do the same from right to left for the upper edge, and join both.",
     "state": [
       {
         "name": "chain",
@@ -103,7 +117,7 @@
       ],
       "steps": [
         {
-          "note": "We start at the left, and look for the lower edge. The first two points.",
+          "note": "Seven points. We sort them from left to right, and look for the lower edge first. We begin with the first two.",
           "highlight": [
             0,
             1
@@ -116,7 +130,7 @@
           ]
         },
         {
-          "note": "The third one makes us turn right. So the point in the middle does not belong to the lower edge. Remove it.",
+          "note": "The third point makes us turn right. Then the point in the middle can't be on the lower edge. We remove it.",
           "highlight": [
             2
           ],
@@ -137,7 +151,7 @@
           ]
         },
         {
-          "note": "The next one is even lower. Another right turn. This one goes too.",
+          "note": "The next one is even further down. Another right turn. So this one is also removed.",
           "highlight": [
             3
           ],
@@ -159,7 +173,7 @@
           ]
         },
         {
-          "note": "The two after that only stay for a moment. On the way to the last point, both of them would mean a right turn. So they are out again.",
+          "note": "The next two only stay for a moment. On the way to the last point, both would mean a right turn. So they go as well. The lower edge is finished.",
           "highlight": [
             6
           ],
@@ -187,7 +201,7 @@
           ]
         },
         {
-          "note": "That was the lower edge. Now back from right to left, with the same rule. First to the top.",
+          "note": "Now back, from right to left, with the same rule. First up to the highest point.",
           "highlight": [
             5
           ],
@@ -218,7 +232,7 @@
           ]
         },
         {
-          "note": "The points in between fall out again. Then we get to the point at the top left.",
+          "note": "The two in between fall away again. Then we reach the point at the top left.",
           "highlight": [
             1
           ],
@@ -252,7 +266,7 @@
           ]
         },
         {
-          "note": "And back to the start. Five points are on the outline, two are inside.",
+          "note": "And back to the beginning. Five points hold the rubber band. Two are inside.",
           "done": [
             0,
             3,

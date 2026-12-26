@@ -7,19 +7,33 @@
     "tree-queries",
     "euler-tour"
   ],
-  "summary": "Number the nodes in depth-first order; every subtree becomes one range of an array.",
+  "summary": "Everybody gets a stamp when you come in and another when you leave. Whoever was stamped in between belongs to that branch.",
   "core_problem": {
-    "what_it_solves": "You ask for the sum of a whole subtree, or change values and ask again. Walking through the subtree each time costs O(n). Depth-first search visits a subtree completely before it leaves it. So if you write the nodes down in the order of their first visit, each subtree is one block without gaps. Questions about subtrees become questions about ranges.",
+    "what_it_solves": "How big is a folder with everything inside, or what does a whole department earn? In a tree, you would have to walk through the entire branch for each question. The Euler tour turns the tree into a simple list: walk through it once, always down first, and number everybody in the order you meet them. Then each branch is one connected piece of the list. And for pieces of a list, there are fast tools.",
     "signals": [
       "sum, minimum or count over a whole subtree, many times",
       "is node a an ancestor of node b?",
       "update nodes and ask about subtrees",
       "turn a tree problem into an array problem"
     ],
-    "brute_force": "Walk through the subtree for each question: O(n) per question."
+    "brute_force": "Walk through the whole branch for each question: up to a million visits.",
+    "used_in": [
+      {
+        "where": "Folder sizes",
+        "how": "How much space do a folder and all folders inside it need?"
+      },
+      {
+        "where": "Shops and categories",
+        "how": "Databases store trees of categories with two numbers for each entry, called nested sets."
+      },
+      {
+        "where": "Departments",
+        "how": "Sums over a boss and everyone below."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Let the search count. When it enters a node, store the counter as start[v] and write the node's value into the array. When it leaves the node, everything between start[v] and the current counter belongs to v's subtree. On the flat array use the tool that fits: prefix sums when values are fixed, a Fenwick or segment tree when they change.",
+    "idea": "Do a depth-first search from the top. When you enter a node, note its position in the list and add its value. When you leave it, note the position after the last one added. Everything between these two numbers is exactly its branch. With prefix sums, the sum of any branch is one subtraction. If values change, use a Fenwick tree instead of prefix sums.",
     "state": [
       {
         "name": "flat",
@@ -69,7 +83,7 @@
       ],
       "steps": [
         {
-          "note": "Walk through the tree, always going down first. Seven is the first one on our list.",
+          "note": "The numbers are what each one earns. We walk through the tree, always down first. The top one is first. Seven.",
           "pointers": {
             "at": 0
           },
@@ -84,7 +98,7 @@
           }
         },
         {
-          "note": "Then the left side. Two, one, three. Each node notes its position.",
+          "note": "Then to the left. The two. Below it the one, and then the three. Each one is added to the end of our list.",
           "pointers": {
             "at": 4
           },
@@ -113,7 +127,7 @@
           }
         },
         {
-          "note": "We leave node two. Everything from position one to three belongs to it.",
+          "note": "Now we leave the two again. Its branch is finished. Everything from place one to place three belongs to it.",
           "pointers": {
             "at": 1
           },
@@ -128,7 +142,7 @@
           }
         },
         {
-          "note": "Then the right side. Five and four, at positions four and five.",
+          "note": "Then to the right. The five, and below it the four. They get the places four and five.",
           "pointers": {
             "at": 2
           },
@@ -162,7 +176,7 @@
           }
         },
         {
-          "note": "Now the question. The sum below node two is the sum from position one to three. Two, one, three. That is six.",
+          "note": "What does the branch of the two earn? It's just this piece of the list. Two, one, three. That's six.",
           "pointers": {
             "at": null
           },
@@ -176,7 +190,7 @@
           ]
         },
         {
-          "note": "And below node five, positions four to five. Five plus four is nine. The tree became a list.",
+          "note": "And the branch of the five? The last two places. Nine. The tree has become a simple list.",
           "done": [
             2,
             6

@@ -6,19 +6,33 @@
     "strings",
     "suffix-automaton"
   ],
-  "summary": "The smallest machine that accepts every substring of a text, built one letter at a time.",
+  "summary": "A map of roads where every walk from the start spells a piece of the text, and every piece is on the map exactly once.",
   "core_problem": {
-    "what_it_solves": "You want to know which substrings a text has: test a word, count the different ones, or find the longest part shared with another text. The text has up to n^2 / 2 different substrings, so you can not list them. A suffix automaton stores all of them in at most 2n states. Every path from the start spells a substring, and every substring is such a path.",
+    "what_it_solves": "How many different pieces does a text contain? A text with 100,000 letters has more than 5 billion pieces, too many to write down. But they can be drawn as a small map: circles, and arrows with letters. Every walk from the start spells one piece, and every piece has exactly one walk. The surprise: this map never needs more than about twice as many circles as the text has letters.",
     "signals": [
       "count the different substrings of a long text",
       "is this word a substring? asked many times, letter by letter",
       "longest common substring in linear time",
       "how often does each substring occur?"
     ],
-    "brute_force": "Put all substrings into a set: O(n^2) entries, and O(n^3) letters in total."
+    "brute_force": "Write down every piece: a text of 100,000 letters has 5,000,050,000 of them.",
+    "used_in": [
+      {
+        "where": "Counting pieces",
+        "how": "How varied is a text? Count its different pieces."
+      },
+      {
+        "where": "Two texts",
+        "how": "Finding the longest piece that occurs in both."
+      },
+      {
+        "where": "Searching",
+        "how": "Whether a piece occurs in the text takes only as many steps as the piece has letters."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "A state groups the substrings that end at exactly the same places in the text. It stores the length of its longest one and a link to the state for the next shorter ending that also occurs elsewhere. Adding a letter creates one new state. Walk along the links and add the letter wherever it is missing. If it already exists but leads to a state that is too long, split that state: make a copy (clone) with the shorter length.",
+    "idea": "Build the map letter by letter. A new letter gets a new state, and all endings of the text so far get an arrow with this letter to it. If an ending already has such an arrow, look at the state it leads to. If this state also stands for longer pieces that do not end here, it must be split: a copy takes over the short pieces. Each state has a link to the state of its next shorter endings. The state stands for (its length - the length of its link) different pieces, so adding these up counts all pieces.",
     "state": [
       {
         "name": "next",
@@ -77,7 +91,7 @@
       },
       "steps": [
         {
-          "note": "We build it for the text a b b, one letter at a time. At the start there is just state zero, the empty text.",
+          "note": "We draw the map for the text a, b, b. Letter by letter. At first there's only the start.",
           "labels": {
             "0": "start"
           },
@@ -86,7 +100,7 @@
           ]
         },
         {
-          "note": "Add an a. A new state, one, and an arrow to it. The machine knows one piece.",
+          "note": "The first letter, a. One new circle, and one street. Now you can spell a.",
           "graph": {
             "nodes": [
               0,
@@ -126,7 +140,7 @@
           }
         },
         {
-          "note": "Add a b. State two follows after a. But b alone is a piece too, so the start gets an arrow as well.",
+          "note": "Now a b. From one, a street leads to a new circle. That spells a, b. And from the start, too. That spells just b. Both end in the same circle, because they end at the same place in the text.",
           "graph": {
             "nodes": [
               0,
@@ -186,7 +200,7 @@
           }
         },
         {
-          "note": "Add another b. State three follows state two.",
+          "note": "The second b. A new circle, and a street from two to three. Now you can spell a, b, b. And b, b.",
           "graph": {
             "nodes": [
               0,
@@ -253,7 +267,7 @@
           }
         },
         {
-          "note": "Now there is a problem. The single b occurs in two places, but a b in only one. State two can not stand for both.",
+          "note": "But something is wrong. The piece b now occurs twice in the text. A, b only once. So they can't share the same circle any more. Because what they stand for is different.",
           "highlight": [
             2
           ],
@@ -265,7 +279,7 @@
           ]
         },
         {
-          "note": "So we split it. State four now stands for the single b, and keeps the same way forward.",
+          "note": "So we split the circle. The short b gets its own circle, number four. From there, another b also leads to three.",
           "graph": {
             "nodes": [
               0,
@@ -347,7 +361,7 @@
           }
         },
         {
-          "note": "Count the paths from the start. a, a b, a b b, b, and b b. Five different pieces, in five small states.",
+          "note": "Done. Now count the walks from the start. A. A, b. A, b, b. B. And b, b. Five different pieces, and each has exactly one walk.",
           "done": [
             0,
             1,

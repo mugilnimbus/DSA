@@ -6,19 +6,33 @@
     "geometry",
     "closest-pair"
   ],
-  "summary": "Solve the left and right half, then check only a narrow strip around the middle.",
+  "summary": "Draw a border through the country. Whoever has a close neighbour on the other side must live right at the border.",
   "core_problem": {
-    "what_it_solves": "Which two of n points are nearest to each other? Comparing all pairs takes n^2 / 2 distances: for a million points that is 500 billion. Splitting the points into a left and a right half solves most pairs. What is left are pairs across the middle, and only those that are very near to it matter.",
+    "what_it_solves": "Many points: which two are closest to each other? Comparing each with each takes far too long. So divide them in the middle, and solve both halves on their own. Then only pairs across the middle are missing. But they can only be better if both points lie very close to the border. In this narrow strip, each point only has to look at a few neighbours.",
     "signals": [
       "the two nearest points",
       "are any two objects too near to each other?",
       "n up to 10^5 or 10^6",
       "a distance problem that can be split by x"
     ],
-    "brute_force": "Compute the distance of every pair: O(n^2)."
+    "brute_force": "Compare each with each: 4,999,950,000 distances for 100,000 points.",
+    "used_in": [
+      {
+        "where": "Air traffic",
+        "how": "Which two planes are closest to each other?"
+      },
+      {
+        "where": "Data",
+        "how": "Which two entries are most alike?"
+      },
+      {
+        "where": "Games and models",
+        "how": "Which two parts will collide first?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Sort the points by x and split them in the middle. Let d be the better result of both halves. A pair across the middle can only be better if both points are less than d away from the middle line. Sort the points of this strip by y. For each one, only the next few are less than d higher: in a box of width 2d and height d there is room for at most eight points with distance d on each side. So the strip takes linear time.",
+    "idea": "Sort the points by x, and divide them in the middle. Solve both halves in the same way; three points or fewer are compared directly. Take the smaller of the two distances, d. Now look only at the points that are less than d away from the border. Sort them by height, and compare each one with the next ones until the difference in height reaches d.",
     "state": [
       {
         "name": "d",
@@ -82,7 +96,7 @@
       ],
       "steps": [
         {
-          "note": "Six points, sorted from left to right. We cut them in the middle, three on each side.",
+          "note": "Six points. We sort them from left to right, and draw a border through the middle. Three on each side.",
           "sweep": 3.5,
           "highlight": [
             0,
@@ -91,7 +105,7 @@
           ]
         },
         {
-          "note": "On the left, the closest two are here. The distance is about two point two.",
+          "note": "On the left, there are only three points. We compare them directly. The closest two are about two point two apart.",
           "edges": [
             [
               1,
@@ -107,7 +121,7 @@
           }
         },
         {
-          "note": "On the right, the shortest distance is about three point two. That is not better.",
+          "note": "On the right, it's about three point two. That's not better. So our best is two point two.",
           "edges": [
             [
               3,
@@ -120,7 +134,7 @@
           ]
         },
         {
-          "note": "But we have not compared left with right yet. A better pair must be close to the line, on both sides. Everyone else is too far away.",
+          "note": "But we haven't compared left with right yet. A better pair must be close to the border, closer than two point two. Everyone else is out.",
           "highlight": [
             2,
             3
@@ -133,7 +147,7 @@
           ]
         },
         {
-          "note": "Only two points are left. Their distance is about one point four. That is the best.",
+          "note": "Only two are left. Their distance is about one point four. That's the best!",
           "edges": [
             [
               2,
@@ -150,7 +164,7 @@
           "output": 1.4142
         },
         {
-          "note": "If there are many points in the strip, sort them by height. Then each one only has to look at a few neighbours.",
+          "note": "And if there are many points in the strip? Then we sort them by height. Each one only has to look at the few that are close above it. The rest is too far away.",
           "edges": [
             [
               2,

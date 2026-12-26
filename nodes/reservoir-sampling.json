@@ -1,24 +1,38 @@
 {
   "id": "reservoir-sampling",
-  "title": "Reservoir sampling",
+  "title": "Reservoir sampling (fair, without knowing how many)",
   "path": [
     "dsa",
     "randomised",
     "reservoir-sampling"
   ],
-  "summary": "Keep k random items from a stream of unknown length: the i-th item gets in with the chance k / i.",
+  "summary": "A bench with two seats. Everyone who comes draws a number, and the more people have already come, the harder it gets to win a seat.",
   "core_problem": {
-    "what_it_solves": "Items arrive one after the other, and you do not know how many will come. At any moment you want a fair random sample of k items, for example 100 lines of a huge log file. Storing everything and choosing at the end may need too much memory. The sample must be fair at every moment, with one pass and only k places.",
+    "what_it_solves": "You want to choose a few things at random from a long stream, but nobody knows how many will come, and you cannot store them all. How do you give everyone the same chance? Keep the first ones. For each later one, draw a random number up to its position. If the number belongs to a place, it takes this place. So late ones have smaller chances to get in, but early ones could be pushed out more often. In the end, all chances are equal.",
     "signals": [
       "a random item from a stream or a linked list of unknown length",
       "the data does not fit into memory",
       "read the data only once",
       "every item must have the same chance"
     ],
-    "brute_force": "Store all items and pick k at the end: O(n) memory."
+    "brute_force": "Store everything first: 1,000,000,000 entries for a sample of two.",
+    "used_in": [
+      {
+        "where": "Large streams",
+        "how": "A random sample of all requests, without storing them."
+      },
+      {
+        "where": "Files that are too large",
+        "how": "Choosing some random lines while reading once."
+      },
+      {
+        "where": "Surveys",
+        "how": "Choosing people at an entrance when nobody knows how many will come."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "The first k items fill the places. For the i-th item after that, draw a random number from 0 to i - 1. If it is one of the k places, the new item replaces the one there; otherwise it is dropped. So it gets in with the chance k / i. Why it is fair: before item i, each earlier item is in with the chance k / (i-1). It is pushed out with the chance 1 / i. So it stays with k / (i-1) · (i-1) / i = k / i, the same as for the new one.",
+    "idea": "Put the first k items into the sample. For the item number i (counted from 0), draw a whole number j from 0 to i. If j is smaller than k, the item takes place j. Otherwise it is forgotten. At every moment, each item seen so far is in the sample with the same chance: k divided by the number of items so far.",
     "state": [
       {
         "name": "sample",
@@ -66,7 +80,7 @@
       ],
       "steps": [
         {
-          "note": "A and B come first. They get the two places.",
+          "note": "A and B come first. They get the two seats.",
           "highlight": [
             0,
             1
@@ -77,7 +91,7 @@
           ]
         },
         {
-          "note": "Then C. We draw a number from zero to two. It is a one. So C takes place one, and B is out.",
+          "note": "Then C comes. We draw a number from zero to two. It's a one. So C takes seat number one, and B is out.",
           "highlight": [
             2
           ],
@@ -91,7 +105,7 @@
           }
         },
         {
-          "note": "D comes. The range is now zero to three, and we draw a three. There is no such place. D goes home.",
+          "note": "D comes. Now we draw from zero to three. It's a three. There's no such seat. So D goes home.",
           "highlight": [
             3
           ],
@@ -115,7 +129,7 @@
           }
         },
         {
-          "note": "F draws a four. Nothing changes.",
+          "note": "F draws a four. There, nothing changes. At the end, E and C are on the bench.",
           "highlight": [
             5
           ],
@@ -129,7 +143,7 @@
           ]
         },
         {
-          "note": "Is it fair? F had two chances out of six to get in. And everyone else is still in with two out of six as well, because every new name could push them out.",
+          "note": "Is that fair? F had two chances out of six. And E? Two out of five to get in, and five out of six to stay. Multiplied, that's also two out of six. It's the same for everyone!",
           "done": [
             4,
             2

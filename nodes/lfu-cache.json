@@ -1,24 +1,38 @@
 {
   "id": "lfu-cache",
-  "title": "LFU cache",
+  "title": "LFU cache (keep what is used most)",
   "path": [
     "dsa",
     "structures",
     "lfu-cache"
   ],
-  "summary": "Count how often each entry is used and drop the one with the lowest count; ties go to the least recently used.",
+  "summary": "Every use lifts a thing one stair higher. When space is needed, the oldest one on the lowest stair must go.",
   "core_problem": {
-    "what_it_solves": "An LRU cache forgets a page that was used a hundred times as soon as a few new pages come in. If some entries are popular for a long time, how often they are used says more than when. An LFU cache (least frequently used) counts the uses. The hard part is to find the entry with the lowest count in constant time, while the counts keep changing.",
+    "what_it_solves": "A small, fast memory is full, and something must be thrown out. LRU throws out what was not used for the longest time. But then one single long walk through new things pushes out your favourites. LFU counts instead: what is used often stays. The difficulty is to find the entry with the lowest count at once, without looking through all of them.",
     "signals": [
       "remove the least frequently used entry",
       "some items stay popular for a long time",
       "a tie must go to the least recently used one",
       "get and put in O(1), with counts"
     ],
-    "brute_force": "Search all entries for the lowest count whenever one must leave: O(capacity). A heap needs O(log k), and old counts inside it must be handled."
+    "brute_force": "Count every use and search all counters for the smallest: a million looks to make room once.",
+    "used_in": [
+      {
+        "where": "Keeping favourites",
+        "how": "Files, pages or songs that are used again and again stay close by."
+      },
+      {
+        "where": "Redis",
+        "how": "The database Redis offers an LFU mode, with approximate counters."
+      },
+      {
+        "where": "Protection from one-time visitors",
+        "how": "Things that are used only once do not push out the important ones."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Group the entries by their count. Each group keeps the order of use. A hit takes the entry out of group c and puts it at the end of group c + 1. Remember the lowest count that exists. A new entry has count 1, so the lowest count becomes 1. If the lowest group gets empty through a hit, the entry just moved to c + 1, so that is the new lowest count. No search is ever needed.",
+    "idea": "Keep a group for each count: all entries used once, all used twice, and so on, each group in the order of use. When an entry is used, move it from its group to the next one. Remember the lowest count that exists. If space is needed, take the oldest entry of that group. A new entry always has the count 1, so the lowest count is then 1 again. Each request takes only a few steps.",
     "state": [
       {
         "name": "count",
@@ -74,7 +88,7 @@
       ],
       "steps": [
         {
-          "note": "Pages A and B come in. Both were used once, so both are in group one.",
+          "note": "There's room for three. A and B come in. Both have been used once. So both are standing on the lowest stair.",
           "pointers": {
             "now": 1
           },
@@ -90,7 +104,7 @@
           }
         },
         {
-          "note": "Page A again, a hit. It moves up to group two.",
+          "note": "A again. It's already there, that's a hit. So it goes up one stair.",
           "pointers": {
             "now": 2
           },
@@ -104,7 +118,7 @@
           "output": "hit"
         },
         {
-          "note": "C comes in. It starts in group one, behind B. The cache is full now.",
+          "note": "C is new. It begins at the bottom, behind B. Now everything is full.",
           "pointers": {
             "now": 3
           },
@@ -118,7 +132,7 @@
           "output": "miss"
         },
         {
-          "note": "Page D needs room. The lowest group is group one. B is the oldest there, so B leaves.",
+          "note": "D needs room. We only look at the lowest stair. B has been there the longest, so B goes. D stands behind C.",
           "pointers": {
             "now": 4
           },
@@ -131,7 +145,7 @@
           }
         },
         {
-          "note": "Page A is asked for again. It is still here, because we counted. Now it has three uses.",
+          "note": "A again. It's still there! Because it was used more often. It goes up to stair three.",
           "pointers": {
             "now": 5
           },
@@ -145,7 +159,7 @@
           "output": "hit"
         },
         {
-          "note": "And we never searched for the lowest count. A new page always makes it one again.",
+          "note": "And we never had to search. If something new comes in, it stands on stair one. So we know at once which one is the lowest.",
           "pointers": {
             "now": null
           },

@@ -1,14 +1,14 @@
 {
   "id": "xor-tricks",
-  "title": "XOR tricks",
+  "title": "XOR (everything that comes twice disappears)",
   "path": [
     "dsa",
     "bits-maths",
     "xor-tricks"
   ],
-  "summary": "x ^ x = 0 and x ^ 0 = x, so XORing a whole array cancels every pair and leaves only the value that appears an odd number of times.",
+  "summary": "Turn a coin over twice, and it lies there as before. So everything that comes twice cancels itself out.",
   "core_problem": {
-    "what_it_solves": "You are handed a multiset where every value appears exactly twice except one, or where one value from 0..n is missing, or where two values appear once and the rest appear twice. Counting values in a hash map solves it but costs O(n) extra space, and sorting costs O(n log n) and destroys the input. XOR is its own inverse: x ^ x = 0 and x ^ 0 = x, and it is commutative and associative, so the order of the array does not matter at all. Folding every element into one running integer cancels each pair automatically and leaves only the odd one out, in a single pass with one integer of extra space.",
+    "what_it_solves": "XOR is one of the simplest things a computer can do with two numbers: it compares them bit by bit and writes a 1 where they are different. This has a magical effect: use the same number twice, and it is as if nothing had happened. So if every number in a list comes twice and only one is alone, put all of them together, and exactly the lonely one is left.",
     "signals": [
       "every element appears twice except one, or three times",
       "find the missing value in 0..n, or the duplicate in 1..n",
@@ -17,10 +17,24 @@
       "two values occur once and all others occur twice",
       "compute a sum or a difference without using + or -"
     ],
-    "brute_force": "Count values in a hash map: O(n) time but O(n) space. Sort and scan neighbours: O(n log n) time and the original order is lost. Compare every value with every other value to find the one without a partner: O(n^2)."
+    "brute_force": "Compare each number with all the others: for a million numbers, almost 500 billion comparisons.",
+    "used_in": [
+      {
+        "where": "Hard disks",
+        "how": "With one extra disk, a RAID system can calculate everything that was on a broken disk."
+      },
+      {
+        "where": "Secret messages",
+        "how": "Many ciphers mix the text with a secret key by XOR. Mixing it a second time brings the text back."
+      },
+      {
+        "where": "Checking data",
+        "how": "A simple check number shows whether a bit was changed on the way."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep one integer x, start it at 0, and fold the array into it with x ^= v. Because XOR is commutative and associative, the result is the XOR of all elements in any order; a value that occurs twice contributes v ^ v = 0 and vanishes, and 0 is the identity, so only values with an odd count survive. The same identity works on indexes: XOR the indexes 0..n-1 with the values and every present value cancels its own index, leaving the missing value together with the index n that has no value. When two different values are the odd ones, XORing everything gives a ^ b, and the lowest set bit of that (x & -x) is a bit where a and b differ, so splitting the array on that bit puts one odd value in each group.",
+    "idea": "Begin with 0 and XOR every number of the list into it. The order does not matter. Each number that comes twice switches the same bits on and off again, so it leaves nothing behind. What is left is the number that comes only once. You need no extra memory at all, just one number.",
     "state": [
       {
         "name": "x",
@@ -71,7 +85,7 @@
       ],
       "steps": [
         {
-          "note": "x starts at 0 because x ^ 0 = x, so the running value is just the XOR of everything seen so far.",
+          "note": "Take three coins. The first one is worth four, the second two, the third one. All of them show zero. So together, they show zero.",
           "pointers": {
             "i": 0
           },
@@ -80,7 +94,7 @@
           }
         },
         {
-          "note": "x = 0 ^ 4 = 4; nothing has cancelled yet.",
+          "note": "The first number is four. Turn over the coin that's worth four.",
           "pointers": {
             "i": 0
           },
@@ -93,7 +107,7 @@
           "output": null
         },
         {
-          "note": "x = 4 ^ 1 = 5: bits 100 and 001 do not overlap, so both are kept.",
+          "note": "One. Turn over the coin for one. Now they show four and one, so five.",
           "pointers": {
             "i": 1
           },
@@ -107,7 +121,7 @@
           "output": null
         },
         {
-          "note": "x = 5 ^ 2 = 7: 101 ^ 010 = 111, all three bits set.",
+          "note": "Two. Turn over the middle one. Four, two, and one. That makes seven.",
           "pointers": {
             "i": 2
           },
@@ -122,7 +136,7 @@
           "output": null
         },
         {
-          "note": "x = 7 ^ 1 = 6: the second 1 cancels the first 1, leaving 110.",
+          "note": "One again. Turn the coin for one again. It's back to zero. The two ones have disappeared!",
           "pointers": {
             "i": 3
           },
@@ -136,7 +150,7 @@
           "output": null
         },
         {
-          "note": "x = 6 ^ 2 = 4: the second 2 cancels the first 2.",
+          "note": "Two again. The middle coin goes back to zero. And the twos are gone.",
           "pointers": {
             "i": 4
           },
@@ -150,7 +164,7 @@
           "output": null
         },
         {
-          "note": "Every value appeared twice and cancelled itself; only 4 = 100 is left.",
+          "note": "What's left? Only the coin for four. So four is the number that was alone.",
           "done": [
             0,
             1,

@@ -6,19 +6,33 @@
     "sorting",
     "insertion-sort"
   ],
-  "summary": "Grow a sorted part from the left; slide each new item back to its place, like cards in a hand.",
+  "summary": "Sort like a hand of cards: pick up the next card and push it into its place among the cards you already hold.",
   "core_problem": {
-    "what_it_solves": "You want to sort a small list, or a list that is almost in order. General fast sorts do the same amount of work whether the list is nearly sorted or not. Insertion sort keeps the left part sorted and puts each new item into it. When the item is already close to its place, that takes only a step or two.",
+    "what_it_solves": "You already know this method from playing cards. The cards in your hand are always sorted. You pick up a new one, move the bigger cards a little to the right, and put it into the gap. For a short list, or one that is almost sorted, hardly anything is faster. For a long, mixed list it is slow, because many cards have to move for each new one.",
     "signals": [
       "the list is almost sorted",
       "each item is at most k places away from its final place",
       "items arrive one at a time and the list must stay sorted",
       "a small list, about 20 items or fewer"
     ],
-    "brute_force": "Sorting again from the start after every new item costs O(n log n) for each item. Bubble sort needs up to n passes, O(n^2), even when only one item is far out of place."
+    "brute_force": "Try every order of the cards: 13 cards have 6,227,020,800.",
+    "used_in": [
+      {
+        "where": "Inside fast methods",
+        "how": "The sorting built into Python uses it for short pieces, because nothing beats it there."
+      },
+      {
+        "where": "Almost sorted lists",
+        "how": "When only a few entries are in the wrong place, nearly nothing has to move."
+      },
+      {
+        "where": "Live lists",
+        "how": "Entries arrive one by one, and the list must be sorted at any time."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "The items a[0..i-1] are already sorted. Take x = a[i] out, which leaves a gap. Every sorted item larger than x moves one place right, and the gap moves left. When the item before the gap is not larger than x, x goes into the gap. Now a[0..i] is sorted, and the next item can be taken.",
+    "idea": "The left part of the list is your hand, and it is always sorted. At first, it is just one card. Take the next card out. Go from right to left through the hand, and move every bigger card one place to the right. When a card is not bigger, stop, and put the new card into the gap. Repeat until no card is left.",
     "state": [
       {
         "name": "i",
@@ -73,14 +87,14 @@
       ],
       "steps": [
         {
-          "note": "The first card alone is a sorted hand. That is our start.",
+          "note": "Five cards on the table. The first one alone is your hand. One card is always sorted.",
           "window": [
             0,
             0
           ]
         },
         {
-          "note": "Take out the three. Seven is bigger, so seven moves right.",
+          "note": "Take the three. The seven is bigger, so it moves to the right.",
           "pointers": {
             "x": 1
           },
@@ -93,7 +107,7 @@
           }
         },
         {
-          "note": "The three drops into the gap. Two cards are sorted.",
+          "note": "And the three goes into the gap. Two cards are sorted.",
           "array": [
             3,
             7,
@@ -113,7 +127,7 @@
           ]
         },
         {
-          "note": "Next is five. It goes past seven, and stops behind three.",
+          "note": "Next, the five. The seven moves over. The three doesn't, because it's smaller. So the five goes in between.",
           "array": [
             3,
             5,
@@ -136,7 +150,7 @@
           }
         },
         {
-          "note": "Now the one. Everything is bigger, so seven, five and three all move right.",
+          "note": "Now the one. It's smaller than everything. So the seven moves. The five. And the three.",
           "pointers": {
             "x": 3
           },
@@ -151,7 +165,7 @@
           }
         },
         {
-          "note": "The one lands at the very front.",
+          "note": "And the one lands at the very front.",
           "array": [
             1,
             3,
@@ -171,7 +185,7 @@
           ]
         },
         {
-          "note": "Last, the six. It only has to pass seven. One step, and the hand is sorted.",
+          "note": "Last, the six. Only the seven has to move. One step, and the six is in its place. Done.",
           "array": [
             1,
             3,

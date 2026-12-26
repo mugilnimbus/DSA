@@ -6,16 +6,30 @@
     "structures",
     "bloom-filter"
   ],
-  "summary": "A few bits per item answer 'definitely not here' or 'probably here', without storing the items.",
+  "summary": "A row of switches that can say \"certainly not here\" or \"probably here\", without storing a single name.",
   "core_problem": {
-    "what_it_solves": "Before an expensive lookup, on a disk or over a network, you want to know whether the item can exist at all. Keeping all keys in memory takes too much space. A Bloom filter stores no keys. It sets a few bits for each one. If one of a key's bits is not set, that key was certainly never added.",
+    "what_it_solves": "Before a slow search on a disk or in a network, you want to know whether the thing can be there at all. Keeping all names in fast memory takes too much room. A Bloom filter keeps no names. It has a row of switches, and every name turns on a few of them. If one of its switches is off, the name was certainly never added. If all are on, it is probably there, but other names may have turned them on. So a \"no\" is always right, and a \"yes\" has to be checked.",
     "signals": [
       "skip expensive lookups for items that do not exist",
       "a set too large to keep in memory",
       "a small number of false alarms is acceptable",
       "have we visited this address before?"
     ],
-    "brute_force": "Keep every key in a hash set: exact, but it needs the memory of all keys."
+    "brute_force": "Keep every name in memory. A billion names of 20 letters need about 20 gigabytes. A Bloom filter with one percent false alarms needs about 1.2.",
+    "used_in": [
+      {
+        "where": "Large databases",
+        "how": "Google's Bigtable and Apache Cassandra ask a Bloom filter first, so they do not read files that can not contain the row."
+      },
+      {
+        "where": "Web caches",
+        "how": "The content network Akamai uses one to store a page on disk only when it is asked for a second time."
+      },
+      {
+        "where": "Weak passwords",
+        "how": "A list of known bad passwords fits into little memory. A \"no\" means that the password is certainly not on the list."
+      }
+    ]
   },
   "general_solution": {
     "idea": "Start with m bits, all 0. To add a key, compute k hash values and set those bits to 1. To test a key, look at its k bits. If one of them is 0, the key was never added, because adding it would have set the bit. If all are 1, it was probably added, but other keys may have set those bits. With about 10 bits per key and 7 hash functions, about 1 of 100 absent keys gives a false alarm.",
@@ -74,7 +88,7 @@
       },
       "steps": [
         {
-          "note": "Ten switches, all off. A fixed formula gives each number two of them. Such a formula is called a hash function.",
+          "note": "Here are ten switches, all off. To keep it simple, we add numbers. A fixed formula tells us which two switches belong to a number. Such a formula is called a hash function.",
           "dp": [
             0,
             0,
@@ -173,7 +187,7 @@
           }
         },
         {
-          "note": "Was five added? Its switches are six and seven. They are off. So no, for certain.",
+          "note": "Now we ask, was five added? Its switches are six and seven. They are off. So no. And that is certain, because five would have turned them on.",
           "cell": [
             6
           ],
@@ -188,7 +202,7 @@
           "output": "no"
         },
         {
-          "note": "Was four added? Switches three and zero are both on. So probably yes.",
+          "note": "Was four added? Switches three and zero are both on. So, probably yes.",
           "cell": [
             3
           ],
@@ -203,7 +217,7 @@
           "output": "probably yes"
         },
         {
-          "note": "Was three added? Its switches are zero and three. Both are on, but only because of the four. A false alarm.",
+          "note": "Was three added? Its switches are zero and three. Both are on. But they were turned on by the four. That is a false alarm.",
           "cell": [
             0
           ],
@@ -218,7 +232,7 @@
           "output": "probably yes"
         },
         {
-          "note": "So a no is always true, and a yes needs a second look. With more switches per number, false alarms become rare.",
+          "note": "So a no is always true, and a yes needs a second look. With more switches for each name, false alarms become rare.",
           "cell": [
             0
           ],

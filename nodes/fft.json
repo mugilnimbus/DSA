@@ -6,19 +6,33 @@
     "bits-maths",
     "fft"
   ],
-  "summary": "Multiply long polynomials by going to their values at special points, multiplying there, and going back.",
+  "summary": "A prism splits white light into its colours. There, each colour can be treated on its own, and then they are joined again.",
   "core_problem": {
-    "what_it_solves": "Multiplying two polynomials, or two numbers with a million digits, takes n^2 steps when every part is multiplied by every other one. A polynomial is also fixed by its values at enough points, and values are easy to multiply: one multiplication per point. The question is only how to get to the values and back quickly.",
+    "what_it_solves": "Multiplying two long numbers or mixing two sounds means combining everything with everything. That takes far too long. The Fourier transform goes another way: it takes the numbers apart into frequencies, like a prism does with light. There, the task is easy, one small multiplication for each. Then it goes back. The trick is that the way there and back is very fast, because each half of the work can be used twice.",
     "signals": [
       "multiply very long numbers or polynomials",
       "for every sum s, count the pairs with x + y = s",
       "c[k] = sum of a[i] · b[k-i]",
       "compare a pattern with every place of a text, with a count of matches"
     ],
-    "brute_force": "Multiply every coefficient by every other one: O(n^2)."
+    "brute_force": "Everything with everything: 1,000,000,000,000 multiplications for a million by a million.",
+    "used_in": [
+      {
+        "where": "Music and pictures",
+        "how": "Recognising songs and compressing sound start with the frequencies in it."
+      },
+      {
+        "where": "Radio",
+        "how": "Wi-Fi and mobile phones send on many frequencies at once."
+      },
+      {
+        "where": "Huge numbers",
+        "how": "Multiplying numbers with millions of digits."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Split a polynomial into its even and odd coefficients: A(x) = E(x²) + x·O(x²). For x and -x the square is the same, so one computation of E and O serves two points. Take as points the complex numbers that lie evenly on a circle (1, i, -1, -i for four points). Their squares are again such a set, half as large. So the problem halves on every level. Going back is the same algorithm with the points in the other direction, divided by n.",
+    "idea": "To multiply two rows of numbers, treat them as curves. Calculate the values of both curves at special points on a circle, multiply the values point by point, and go back. Calculating the values is fast: split a row into its even and odd places, transform both halves, and join them. Each pair of half results gives two values, once with plus and once with minus.",
     "state": [
       {
         "name": "a",
@@ -77,7 +91,7 @@
       },
       "steps": [
         {
-          "note": "Our example is small. The curve one plus two x, times the curve three plus four x. How high are they at a few points? At one, the first is three.",
+          "note": "A tiny example. One plus two x, times three plus four x. Instead of multiplying everything, we look at the values at some points. For x equal to one, the first one is three.",
           "dp": [
             [
               3,
@@ -108,7 +122,7 @@
           }
         },
         {
-          "note": "At minus one, it is minus one. Only the part with x changes its sign. So one calculation helps with two points. That saves half of the work.",
+          "note": "And for minus one? Only the part with the x changes its sign. Minus one. So one calculation helps for two points. That's the whole secret of the speed.",
           "dp": [
             [
               3,
@@ -141,7 +155,7 @@
           ]
         },
         {
-          "note": "The other two points are special numbers, called i and minus i. Their square is minus one. Again, one calculation helps with both.",
+          "note": "The other two points are special numbers. They're called i, and minus i. Their square is minus one. Again, one calculation is enough for both.",
           "dp": [
             [
               3,
@@ -174,7 +188,7 @@
           ]
         },
         {
-          "note": "The same for the second curve.",
+          "note": "The same for the second one. Seven, minus one, and the two special ones.",
           "dp": [
             [
               3,
@@ -215,7 +229,7 @@
           ]
         },
         {
-          "note": "Now the multiplication is easy. One for each point. Three times seven is twenty one.",
+          "note": "Now we're behind the prism, and it's easy. One multiplication for each point. Three times seven is twenty one.",
           "dp": [
             [
               3,
@@ -252,7 +266,7 @@
           ]
         },
         {
-          "note": "From these four values, the same method takes us back. Three, ten and eight. That is three plus ten x plus eight x squared.",
+          "note": "And then back again, in the same way. Three, ten, and eight. That's the result. Three, plus ten x, plus eight x squared.",
           "cell": [
             2,
             0

@@ -1,25 +1,39 @@
 {
   "id": "modular-inverse",
-  "title": "Modular inverse",
+  "title": "Modular inverse (undo a multiplication)",
   "path": [
     "dsa",
     "bits-maths",
     "number-tools",
     "modular-inverse"
   ],
-  "summary": "To divide by a under a modulus, multiply by the number that turns a into 1.",
+  "summary": "One card trick mixes up all the cards, and a second one puts every card back in its place. The inverse is this second trick.",
   "core_problem": {
-    "what_it_solves": "The answer is wanted modulo m, and the formula contains a division. Remainders can be added and multiplied, but not divided: 20 / 4 is 5, while the remainders modulo 7 are 6 and 4. Dividing by a means multiplying by its inverse: the number x with a·x = 1 modulo m. It exists exactly when a and m have no common divisor.",
+    "what_it_solves": "Computers often calculate with remainders, as on a clock. Adding and multiplying work as usual, but how do you divide? 4 / 3 would not be a whole number. The way out: find a number that undoes the multiplication by 3. Modulo 7 this is 5, because 3 times 5 is 15, and that leaves 1. So instead of dividing by 3, multiply by 5.",
     "signals": [
       "a fraction in a formula, and the answer modulo a prime",
       "binomial coefficients modulo 10^9 + 7",
       "undo a multiplication in a hash",
       "solve a·x = b modulo m"
     ],
-    "brute_force": "Try every x from 1 to m - 1 until a·x leaves the remainder 1: O(m)."
+    "brute_force": "Try every number: up to 1,000,000,006 tries for the modulus 1,000,000,007.",
+    "used_in": [
+      {
+        "where": "Secret keys",
+        "how": "In RSA, the private key is the inverse of the public one."
+      },
+      {
+        "where": "Counting",
+        "how": "\"How many ways\" modulo a prime needs divisions."
+      },
+      {
+        "where": "Checking digits",
+        "how": "Codes on discs and in QR codes correct errors with such divisions."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Euclid's extended algorithm finds x and y with a·x + m·y = 1. Modulo m the second part disappears, so a·x = 1, and x is the inverse. If m is prime, there is a shorter way: by Fermat's little theorem a^(m-1) = 1, so a^(m-2) is the inverse, computed with fast power.",
+    "idea": "Use Euclid's algorithm on a and m, and keep track of how each rest is made from a. At the end the rest is 1, and you know a number x with a times x leaving 1. If the last rest is larger than 1, a and m share a divisor, and there is no inverse. If m is a prime, there is a second way: a to the power of m - 2.",
     "state": [
       {
         "name": "a, m",
@@ -67,7 +81,7 @@
       },
       "steps": [
         {
-          "note": "We multiply three by one, two, three, and so on. And we only keep the remainder after dividing by seven.",
+          "note": "We calculate with remainders after dividing by seven. And we multiply every number by three. One times three is three.",
           "dp": [
             3,
             null,
@@ -81,7 +95,7 @@
           ]
         },
         {
-          "note": "Three times two is six. Three times three is nine, that leaves two. Then five, one and four.",
+          "note": "Two times three is six. Three times three is nine, that leaves two. Then five, one, and four. All the numbers are there, just mixed up.",
           "dp": [
             3,
             6,
@@ -92,7 +106,7 @@
           ]
         },
         {
-          "note": "At five, there is a one. Three times five is fifteen, and that leaves one. So five is the inverse of three.",
+          "note": "And at five, there's a one! Five times three is fifteen, and that leaves one. So five undoes the three. It is the inverse.",
           "cell": [
             4
           ],
@@ -101,7 +115,7 @@
           }
         },
         {
-          "note": "Now four divided by three. We calculate four times five. Twenty, and that leaves six.",
+          "note": "Now we can divide. Four divided by three? We take four times five instead. Twenty. That leaves six.",
           "cell": [
             4
           ],
@@ -110,7 +124,7 @@
           }
         },
         {
-          "note": "Check it. Six times three is eighteen. That leaves four. It works.",
+          "note": "Let's check. Six times three is eighteen, and that leaves four. It works! Without a single fraction.",
           "cell": [
             5
           ],
@@ -119,7 +133,7 @@
           }
         },
         {
-          "note": "For large numbers, there is a shortcut. Seven is prime. So multiply three by itself, seven minus two times. Two hundred and forty three leaves five.",
+          "note": "And there's a shortcut. Seven is a prime. So multiply three by itself, seven minus two times. Two hundred forty three. That leaves five, too.",
           "cell": [
             4
           ],

@@ -1,25 +1,39 @@
 {
   "id": "treap",
-  "title": "Treap",
+  "title": "Treap (a tree balanced by chance)",
   "path": [
     "dsa",
     "trees",
     "balanced-trees",
     "treap"
   ],
-  "summary": "A search tree by key and a heap by random priority; chance alone keeps it balanced.",
+  "summary": "Everybody draws a random number, and the higher number stands above. Chance alone keeps the tree flat.",
   "core_problem": {
-    "what_it_solves": "AVL and red-black trees need many cases in the code. You want a balanced search tree that you can write in a few lines, and that can also be cut in two and joined again. If keys are inserted in random order, a plain search tree is low on average. A treap gives every key a random priority and always looks as if the keys had arrived in the order of their priorities.",
+    "what_it_solves": "If entries arrive in sorted order, a simple search tree becomes a chain. If they arrive in random order, it stays flat almost always. So a treap plays a trick: it gives each entry a random number, the priority, and builds the tree as if the entries had arrived in the order of these numbers. From left to right the entries are sorted, from top to bottom the priorities fall.",
     "signals": [
       "a balanced search tree with short code",
       "split a sequence at a position and join the parts",
       "insert or reverse a range in the middle of a list",
       "the k-th item of a set that changes"
     ],
-    "brute_force": "A plain search tree depends on the order of the inserts: O(n) per operation for sorted keys."
+    "brute_force": "A simple search tree with sorted entries: a chain with a million levels.",
+    "used_in": [
+      {
+        "where": "Cutting and joining",
+        "how": "A treap can be cut into two parts and joined again very easily."
+      },
+      {
+        "where": "Little code",
+        "how": "It is much shorter than an AVL tree or a red-black tree."
+      },
+      {
+        "where": "Lists that change a lot",
+        "how": "Texts or lists in which whole parts are moved around."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Every node has a key and a random priority. By key it is a search tree: smaller left, larger right. By priority it is a heap: a parent has a higher priority than its children. Insert at the bottom as usual. While the new node has a higher priority than its parent, rotate it up. For given priorities there is only one possible shape, so the order of the inserts no longer matters.",
+    "idea": "Insert as in a normal search tree. Then compare the priority of the new entry with that of its parent. If it is higher, rotate the new entry up, and check again. Stop when the parent has a higher priority or the entry is at the top. The order from left to right never changes by a rotation. Because the priorities are random, no unlucky order of the entries can hurt you; on average the depth is only a few times log n.",
     "state": [
       {
         "name": "key",
@@ -65,16 +79,16 @@
       ],
       "steps": [
         {
-          "note": "Number one gets the priority forty. It is alone, so it is at the top.",
+          "note": "One, two, three, four arrive. The worst order. The one draws forty. It's alone, so it's at the top.",
           "tree": [
             1
           ],
           "labels": {
-            "0": "p 40"
+            "0": "40"
           }
         },
         {
-          "note": "Number two goes to the right. But its priority is seventy, which is higher than forty.",
+          "note": "The two is bigger, so it goes to the right. But it drew seventy. That's more than forty.",
           "tree": [
             1,
             null,
@@ -84,12 +98,12 @@
             2
           ],
           "labels": {
-            "0": "p 40",
-            "2": "p 70"
+            "0": "40",
+            "2": "70"
           }
         },
         {
-          "note": "So it moves up. Two is at the top now, and one hangs on its left.",
+          "note": "So it moves up. The two is at the top now, and the one hangs on its left.",
           "tree": [
             2,
             1
@@ -98,12 +112,12 @@
             0
           ],
           "labels": {
-            "0": "p 70",
-            "1": "p 40"
+            "0": "70",
+            "1": "40"
           }
         },
         {
-          "note": "Number three has priority twenty. It goes to the right, and stays at the bottom.",
+          "note": "The three drew only twenty. It goes to the right, and stays below.",
           "tree": [
             2,
             1,
@@ -113,13 +127,13 @@
             2
           ],
           "labels": {
-            "0": "p 70",
-            "1": "p 40",
-            "2": "p 20"
+            "0": "70",
+            "1": "40",
+            "2": "20"
           }
         },
         {
-          "note": "Number four lands below three. Its priority is ninety, the highest of all.",
+          "note": "The four lands below the three. But it drew ninety. The highest number of all!",
           "tree": [
             2,
             1,
@@ -133,14 +147,14 @@
             6
           ],
           "labels": {
-            "0": "p 70",
-            "1": "p 40",
-            "2": "p 20",
-            "6": "p 90"
+            "0": "70",
+            "1": "40",
+            "2": "20",
+            "6": "90"
           }
         },
         {
-          "note": "It moves up past three.",
+          "note": "It moves up, past the three.",
           "tree": [
             2,
             1,
@@ -153,14 +167,14 @@
             2
           ],
           "labels": {
-            "0": "p 70",
-            "1": "p 40",
-            "2": "p 90",
-            "5": "p 20"
+            "0": "70",
+            "1": "40",
+            "2": "90",
+            "5": "20"
           }
         },
         {
-          "note": "And then past two. Now it is at the top.",
+          "note": "And past the two. Now the four is at the top. The three hangs to the right of the two.",
           "tree": [
             4,
             2,
@@ -172,14 +186,14 @@
             0
           ],
           "labels": {
-            "0": "p 90",
-            "1": "p 70",
-            "3": "p 40",
-            "4": "p 20"
+            "0": "90",
+            "1": "70",
+            "3": "40",
+            "4": "20"
           }
         },
         {
-          "note": "From left to right, the numbers are sorted. From top to bottom, the priorities fall. Both orders at once.",
+          "note": "From left to right, it's sorted. One, two, three, four. From top to bottom, the lots get smaller. Both at the same time.",
           "done": [
             0,
             1,

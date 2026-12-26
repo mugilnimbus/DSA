@@ -6,9 +6,9 @@
     "sorting",
     "merge-sort"
   ],
-  "summary": "Split in half, sort both halves, then merge two sorted lists by always taking the smaller front item.",
+  "summary": "Two lanes become one: always let the smaller one of the two in front go first. Two sorted rows become one sorted row.",
   "core_problem": {
-    "what_it_solves": "You need a sort that is fast on every input and keeps equal items in their old order. The simple sorts take O(n^2) time. Merging two lists that are already sorted is cheap: the smallest item is always at one of the two fronts. Merge sort creates sorted halves by calling itself, until the pieces have one item.",
+    "what_it_solves": "Joining two rows that are already sorted is very easy: compare only the two in front, and take the smaller one. Merge sort uses exactly this. It cuts the list in half until each piece has only one number, because one number is always sorted. Then it joins the pieces to bigger and bigger ones. It always needs about the same number of steps, no matter how mixed the list is.",
     "signals": [
       "guaranteed O(n log n) time, also in the worst case",
       "equal items must keep their order (a stable sort)",
@@ -16,10 +16,24 @@
       "count inversions, or pairs i < j with a[i] > a[j]",
       "the data is too large for memory and must be merged from files"
     ],
-    "brute_force": "Insertion sort takes O(n^2): a million items need about 250 billion shifts on average."
+    "brute_force": "Compare each number with every other one: a million numbers need almost 500 billion comparisons.",
+    "used_in": [
+      {
+        "where": "More data than memory",
+        "how": "Sort it in pieces, store the pieces, then join them, looking only at the fronts."
+      },
+      {
+        "where": "Lists with equal entries",
+        "how": "Equal entries keep their old order. Emails sorted by date stay so within one sender."
+      },
+      {
+        "where": "Built into languages",
+        "how": "The sorting in Python and Java, for lists of objects, joins sorted pieces too."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "A list of one item is sorted. Split a longer list in the middle, sort each half in the same way, and merge. The merge keeps one index in each half and copies the smaller of the two front items. Each level of splitting copies all n items once, and halving gives about log n levels, so the total is n log n on every input.",
+    "idea": "Cut the list into two halves, and sort each half in the same way. A piece with one number is already sorted. Then join both halves: compare the two numbers in front, write down the smaller one, and move on in that half. If both are equal, take the one from the left, so that equal entries keep their order. When one half is empty, copy the rest of the other. Each level costs n steps, and there are about log n levels.",
     "state": [
       {
         "name": "left, right",
@@ -79,14 +93,14 @@
       ],
       "steps": [
         {
-          "note": "Split the list in half, and in half again, until every piece is a single number. One number is always sorted.",
+          "note": "But where do we get sorted rows from? We cut the list in half, again and again, until each piece is a single number. And one number alone is always sorted.",
           "window": [
             0,
             3
           ]
         },
         {
-          "note": "Now join neighbours in pairs. Two and six, five and eight, one and seven, three and four.",
+          "note": "Now two become one. Two and six. Five and eight. One and seven. Three and four.",
           "array": [
             2,
             6,
@@ -106,7 +120,7 @@
           ]
         },
         {
-          "note": "Join the pairs into fours. Now we have two sorted halves.",
+          "note": "And then rows of four. On the left two, five, six, eight. On the right one, three, four, seven. Both are sorted.",
           "array": [
             2,
             5,
@@ -123,7 +137,7 @@
           ]
         },
         {
-          "note": "The last merge. Compare the two fronts, two and one. One is smaller, so it goes out first.",
+          "note": "The last time. We only look at the two in front. Two, and one. One is smaller, so take it.",
           "pointers": {
             "i": 0,
             "j": 4
@@ -144,7 +158,7 @@
           ]
         },
         {
-          "note": "Two against three. Take the two.",
+          "note": "Two, and three. We take the two.",
           "pointers": {
             "i": 0,
             "j": 5
@@ -165,7 +179,7 @@
           ]
         },
         {
-          "note": "Five against three, then five against four. Both come from the right side.",
+          "note": "Five, and three. The three goes. Then the four goes as well, it's also smaller than five.",
           "pointers": {
             "i": 1,
             "j": 6
@@ -190,7 +204,7 @@
           ]
         },
         {
-          "note": "Then five and six from the left, and seven from the right.",
+          "note": "Five and seven, so the five. Then the six. Then seven and eight. The seven.",
           "pointers": {
             "i": 2,
             "j": 7
@@ -219,7 +233,7 @@
           ]
         },
         {
-          "note": "The right side is empty. Whatever is left, here the eight, just follows. Sorted.",
+          "note": "The right lane is empty. So the rest simply follows. The eight. Everything is sorted.",
           "array": [
             1,
             2,

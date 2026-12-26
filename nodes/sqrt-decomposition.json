@@ -1,24 +1,38 @@
 {
   "id": "sqrt-decomposition",
-  "title": "Square-root decomposition",
+  "title": "Square-root decomposition (blocks with totals)",
   "path": [
     "dsa",
     "linear-data",
     "sqrt-decomposition"
   ],
-  "summary": "Cut the list into blocks of about the square root of n and keep one total per block.",
+  "summary": "Every wagon of a train has a sign with the number of its passengers. To count, read the signs, and count heads only at the two ends.",
   "core_problem": {
-    "what_it_solves": "You need the sum of a range many times, and values change in between. Prefix sums answer a range at once, but one change rewrites up to n of them. Cut the list into blocks of about the square root of n items and store the total of each block. A question then reads few totals and few single items, and a change touches one item and one total.",
+    "what_it_solves": "You want to know the sum of any part of a list, and the numbers change all the time. Cut the list into blocks and write the total of each block on a sign. For a question, use the signs of all blocks that lie completely inside, and add single numbers only at the two ends. If a number changes, only one sign has to be changed. The best block length is about the square root of the length of the list.",
     "signals": [
       "range questions mixed with updates",
       "a segment tree works but is long to write",
       "n and q up to about 10^5",
       "the block summary is unusual, such as a sorted copy of the block"
     ],
-    "brute_force": "Add up the range for each question, O(n), or rebuild all prefix sums after each change, also O(n)."
+    "brute_force": "Add up all numbers of the range: up to a million additions for one question.",
+    "used_in": [
+      {
+        "where": "Sums that change",
+        "how": "Sales per day, visitors per hour: any period, always up to date."
+      },
+      {
+        "where": "Easy to build",
+        "how": "A segment tree is faster, but this needs only a few lines."
+      },
+      {
+        "where": "Other questions",
+        "how": "It also works for the smallest number, or for counting values."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "With block size s there are n / s blocks. A range covers some whole blocks in the middle, whose totals are stored, and at most two partial blocks at the ends, which are read item by item. The work is about n / s + 2s, and that is smallest when s is about the square root of n.",
+    "idea": "With n numbers, take blocks with about √n numbers and store the total of each block. For a sum from x to y, go from left to right: if a whole block fits, take its total and jump over it, otherwise add one single number. To change a number, correct it and the total of its block by the difference. Both need at most a few times √n steps.",
     "state": [
       {
         "name": "size",
@@ -70,7 +84,7 @@
       ],
       "steps": [
         {
-          "note": "Nine numbers, so blocks of three. Their totals are eight, fifteen and thirteen.",
+          "note": "Nine rows, and how many people sit in each. We make three wagons with three rows. Their signs say eight, fifteen, and thirteen.",
           "window": [
             0,
             2
@@ -90,7 +104,7 @@
           ]
         },
         {
-          "note": "We want the sum from position one to position seven.",
+          "note": "How many are there from row one to row seven? We count the rows from zero.",
           "window": [
             1,
             7
@@ -101,7 +115,7 @@
           }
         },
         {
-          "note": "The first block is only partly inside. So we add its numbers one by one. One plus four is five.",
+          "note": "Only a part of the first wagon belongs to it. So here, we count single rows. One plus four is five.",
           "highlight": [
             1,
             2
@@ -111,7 +125,7 @@
           }
         },
         {
-          "note": "The middle block is completely inside. We take its total, fifteen, and jump. That makes twenty.",
+          "note": "The second wagon belongs to it completely. We just read the sign. Fifteen! Together, twenty. We didn't look at a single row.",
           "highlight": [
             3,
             4,
@@ -125,7 +139,7 @@
           }
         },
         {
-          "note": "The last block is partly inside again. Two plus six. The sum is twenty eight.",
+          "note": "From the last wagon, again only a part. Two plus six. That makes twenty eight.",
           "highlight": [
             6,
             7
@@ -138,7 +152,7 @@
           ]
         },
         {
-          "note": "Now a change. The five becomes an eight. We fix that number, and one total. Fifteen becomes eighteen.",
+          "note": "Now three people get on in row four. Five becomes eight. We only have to change one sign. From fifteen to eighteen.",
           "array": [
             3,
             1,
@@ -172,7 +186,7 @@
           "vars": {}
         },
         {
-          "note": "The same question now gives thirty one. And nothing else had to change.",
+          "note": "The same question again. Five, plus eighteen, plus eight. Thirty one. Everything's right, right away.",
           "window": [
             1,
             7

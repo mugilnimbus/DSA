@@ -1,10 +1,14 @@
 {
   "id": "two-pointers",
   "title": "Two pointers",
-  "path": ["dsa", "linear-data", "two-pointers"],
-  "summary": "Two indexes move toward each other (or the same way) so each pair is ruled out without being tried.",
+  "path": [
+    "dsa",
+    "linear-data",
+    "two-pointers"
+  ],
+  "summary": "Two people walk towards each other along a sorted shelf. Too expensive? The right one steps back. Too cheap? The left one steps on.",
   "core_problem": {
-    "what_it_solves": "You need a pair (or a triple) of items in a sequence that meets a condition, such as a sum equal to a target, or you must rearrange an array in place. Checking every pair costs O(n^2). When the array is sorted, or when the items can be processed from both ends, one comparison tells you which end can never be part of the answer, so you can drop it and move on.",
+    "what_it_solves": "You have a sorted row of values and look for two of them that fit together, such as two prices that add up to your voucher. Trying every pair takes far too long. Start with the cheapest and the most expensive one instead. If the sum is too high, the expensive one can not fit with anything that is left, so drop it. If the sum is too low, drop the cheap one. Each look removes one value for good.",
     "signals": [
       "the array is sorted, or sorting it first is allowed",
       "find a pair or triple whose sum equals, is closest to, or is below a target",
@@ -12,14 +16,37 @@
       "remove or move items in place with O(1) extra space",
       "the answer depends on two positions, and moving one of them changes the value in a known direction"
     ],
-    "brute_force": "Try every pair (i, j) with two nested loops and check the condition: O(n^2) time. For triples, three loops: O(n^3)."
+    "brute_force": "Try every pair: with 1,000 products, that is 499,500 pairs.",
+    "used_in": [
+      {
+        "where": "Money",
+        "how": "Two amounts that add up to a given sum."
+      },
+      {
+        "where": "Joining sorted lists",
+        "how": "Merge sort walks through two sorted lists with one pointer in each of them."
+      },
+      {
+        "where": "Text",
+        "how": "Is a word the same when it is read backwards? One pointer starts at each end."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Put left at the first index and right at the last. In a sorted array, nums[left] + nums[right] is the smallest sum that uses nums[right] and the largest sum that uses nums[left]. If the sum is too big, nums[right] cannot be in any answer with an index at or after left, so right moves one step left. If it is too small, nums[left] cannot be in any answer, so left moves one step right. Each step rules out one item for good, so the two indexes meet after at most n steps.",
+    "idea": "The values must be sorted. Put one pointer on the smallest value and one on the largest. Add both. If the sum is right, you are done. If it is too large, even the smallest partner was too much for the right value, so the right pointer steps to the left. If it is too small, even the largest partner was not enough for the left value, so the left pointer steps to the right. When the pointers meet, every pair was tried or ruled out.",
     "state": [
-      {"name": "left", "meaning": "index of the smallest item still possible"},
-      {"name": "right", "meaning": "index of the largest item still possible"},
-      {"name": "total", "meaning": "nums[left] + nums[right], compared with the target"}
+      {
+        "name": "left",
+        "meaning": "index of the smallest item still possible"
+      },
+      {
+        "name": "right",
+        "meaning": "index of the largest item still possible"
+      },
+      {
+        "name": "total",
+        "meaning": "nums[left] + nums[right], compared with the target"
+      }
     ],
     "steps": [
       "Sort the array if it is not sorted already",
@@ -33,7 +60,10 @@
       "language": "python",
       "code": "def pair_sum_sorted(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        total = nums[left] + nums[right]\n        if total == target:\n            return [left, right]\n        if total < target:\n            left += 1      # nums[left] is too small for any partner\n        else:\n            right -= 1     # nums[right] is too big for any partner\n    return []",
       "sample_call": "pair_sum_sorted([1, 3, 4, 6, 8, 11], 10)",
-      "expected": [2, 3]
+      "expected": [
+        2,
+        3
+      ]
     },
     "complexity": {
       "time": "O(n)",
@@ -49,24 +79,139 @@
     "animation": {
       "kind": "array",
       "caption": "Find two values in [1, 3, 4, 6, 8, 11] that add up to 10.",
-      "input": [1, 3, 4, 6, 8, 11],
+      "input": [
+        1,
+        3,
+        4,
+        6,
+        8,
+        11
+      ],
       "steps": [
-        {"pointers": {"left": 0, "right": 5}, "vars": {"target": 10}, "note": "Start with left at the smallest value and right at the largest."},
-        {"highlight": [0, 5], "vars": {"target": 10, "total": 12}, "note": "1 + 11 = 12 is larger than 10, so 11 is too big for any partner: move right left."},
-        {"pointers": {"left": 0, "right": 4}, "highlight": [0, 4], "vars": {"target": 10, "total": 9}, "note": "1 + 8 = 9 is smaller than 10, so 1 is too small for any partner: move left right."},
-        {"pointers": {"left": 1, "right": 4}, "highlight": [1, 4], "vars": {"target": 10, "total": 11}, "note": "3 + 8 = 11 is larger than 10: move right left."},
-        {"pointers": {"left": 1, "right": 3}, "highlight": [1, 3], "vars": {"target": 10, "total": 9}, "note": "3 + 6 = 9 is smaller than 10: move left right."},
-        {"pointers": {"left": 2, "right": 3}, "done": [2, 3], "vars": {"target": 10, "total": 10}, "output": [2, 3], "note": "4 + 6 = 10: found the pair at indexes 2 and 3 after 5 checks instead of 15."}
+        {
+          "pointers": {
+            "left": 0,
+            "right": 5
+          },
+          "vars": {
+            "target": 10
+          },
+          "note": "Six things, sorted by price. The left person stands at one dollar. The right one at eleven."
+        },
+        {
+          "highlight": [
+            0,
+            5
+          ],
+          "vars": {
+            "target": 10,
+            "total": 12
+          },
+          "note": "One plus eleven is twelve. Too much. And one dollar was the cheapest partner there is. So eleven fits with nothing. It is out."
+        },
+        {
+          "pointers": {
+            "left": 0,
+            "right": 4
+          },
+          "highlight": [
+            0,
+            4
+          ],
+          "vars": {
+            "target": 10,
+            "total": 9
+          },
+          "note": "One plus eight is nine. Too little. And eight was the most expensive partner left. So the one dollar thing is out."
+        },
+        {
+          "pointers": {
+            "left": 1,
+            "right": 4
+          },
+          "highlight": [
+            1,
+            4
+          ],
+          "vars": {
+            "target": 10,
+            "total": 11
+          },
+          "note": "Three plus eight is eleven. Too much again. The right person steps back."
+        },
+        {
+          "pointers": {
+            "left": 1,
+            "right": 3
+          },
+          "highlight": [
+            1,
+            3
+          ],
+          "vars": {
+            "target": 10,
+            "total": 9
+          },
+          "note": "Three plus six is nine. Too little. The left person goes on."
+        },
+        {
+          "pointers": {
+            "left": 2,
+            "right": 3
+          },
+          "done": [
+            2,
+            3
+          ],
+          "vars": {
+            "target": 10,
+            "total": 10
+          },
+          "output": [
+            2,
+            3
+          ],
+          "note": "Four plus six is ten. That's it. Five looks, instead of fifteen pairs."
+        }
       ]
     }
   },
   "problems": [
-    {"name": "Two Sum II - Input Array Is Sorted", "source": "LeetCode 167", "how": "exactly the template: move the pointer whose value makes the sum wrong"},
-    {"name": "3Sum", "source": "LeetCode 15", "how": "sort, fix the first value with a loop, then run two pointers on the rest for the target -first, skipping duplicates"},
-    {"name": "Container With Most Water", "source": "LeetCode 11", "how": "start at both ends and always move the shorter wall, since the shorter wall limits every narrower container"},
-    {"name": "Remove Duplicates from Sorted Array", "source": "LeetCode 26", "how": "same-direction pointers: read scans every item, write marks where the next new value goes"},
-    {"name": "Valid Palindrome", "source": "LeetCode 125", "how": "compare characters from both ends and move both inward, skipping non-letters"},
-    {"name": "Squares of a Sorted Array", "source": "LeetCode 977", "how": "the largest square is at one of the two ends, so fill the result from the back"}
+    {
+      "name": "Two Sum II - Input Array Is Sorted",
+      "source": "LeetCode 167",
+      "how": "exactly the template: move the pointer whose value makes the sum wrong"
+    },
+    {
+      "name": "3Sum",
+      "source": "LeetCode 15",
+      "how": "sort, fix the first value with a loop, then run two pointers on the rest for the target -first, skipping duplicates"
+    },
+    {
+      "name": "Container With Most Water",
+      "source": "LeetCode 11",
+      "how": "start at both ends and always move the shorter wall, since the shorter wall limits every narrower container"
+    },
+    {
+      "name": "Remove Duplicates from Sorted Array",
+      "source": "LeetCode 26",
+      "how": "same-direction pointers: read scans every item, write marks where the next new value goes"
+    },
+    {
+      "name": "Valid Palindrome",
+      "source": "LeetCode 125",
+      "how": "compare characters from both ends and move both inward, skipping non-letters"
+    },
+    {
+      "name": "Squares of a Sorted Array",
+      "source": "LeetCode 977",
+      "how": "the largest square is at one of the two ends, so fill the result from the back"
+    }
   ],
-  "related": ["hashing", "sliding-window-variable", "binary-search-index", "fast-slow-pointers"]
+  "related": [
+    "hashing",
+    "sliding-window-variable",
+    "binary-search-index",
+    "fast-slow-pointers"
+  ]
 }

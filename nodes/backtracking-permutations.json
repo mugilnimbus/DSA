@@ -1,15 +1,15 @@
 {
   "id": "backtracking-permutations",
-  "title": "Permutations",
+  "title": "Permutations (every order)",
   "path": [
     "dsa",
     "recursion-search",
     "backtracking",
     "backtracking-permutations"
   ],
-  "summary": "Fill one slot at a time with an item that is still free, then mark it free again before trying the next item.",
+  "summary": "Fill one seat after the other. When all seats are full, let the last one stand up, and try somebody else.",
   "core_problem": {
-    "what_it_solves": "You must list, count, or search every ordering of n items: an arrangement where each item takes one slot and no item is reused. Writing the orderings by hand, or shuffling repeatedly and checking, is slow and can repeat or miss orders. The key observation is that a partial arrangement is a prefix: once the first k slots are filled, the remaining slots can only hold the items still free. So the search tree has exactly n! leaves, and choosing an item is just marking it used while undoing the choice is marking it free again.",
+    "what_it_solves": "You want every possible order of a few things: every way to seat three people, or every route through a few places. Fill the first place, then the second, and so on, each time with somebody who is still standing. When all are seated, one order is complete. Then let the last one stand up again and try somebody else. This way, no order is missed and none comes twice.",
     "signals": [
       "return all permutations, or all orderings, of the input",
       "the answer is an arrangement where every item is used exactly once",
@@ -18,10 +18,24 @@
       "assign items to slots (seats, workers, queues) with no repeats",
       "the input has duplicates and only distinct orderings are wanted"
     ],
-    "brute_force": "Enumerate orderings with nested loops over every item, or shuffle the list again and again and keep the ones that pass the check: O(n * n!) time. For n = 10 that is 3,628,800 orderings, and shuffling gives them in random order and can repeat one."
+    "brute_force": "Seat people at random and hope that every order comes up.",
+    "used_in": [
+      {
+        "where": "Short routes",
+        "how": "Every order of a few stops, to find the shortest way."
+      },
+      {
+        "where": "Word games",
+        "how": "All words that can be made from the same letters."
+      },
+      {
+        "where": "Testing",
+        "how": "Do things still work if they happen in another order?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep one boolean array used[i] and one list path holding the arrangement built so far. The recursion depth is the slot being filled: at depth d, path has d items and the loop tries every index i with used[i] false. Taking nums[i] sets used[i] = true and appends the value; the two lines after the recursive call undo exactly that change with path.pop() and used[i] = false. Because the undo happens on the way back up, every level sees the same starting state, so each loop really does try every free item. When len(path) == n the arrangement is complete and a copy is stored, since path keeps changing afterwards.",
+    "idea": "Keep a list of who is seated and a note for everybody whether they are free. If all seats are filled, write down a copy of the order. Otherwise try each free person for the next seat: seat them, mark them as taken, go on with the next seat, and then undo both. With n people there are n · (n - 1) · … · 1 orders, written n!. That grows extremely fast.",
     "state": [
       {
         "name": "used",
@@ -51,37 +65,37 @@
     "template": {
       "language": "python",
       "code": "def permute(nums):\n    n = len(nums)\n    used = [False] * n        # used[i]: nums[i] is already in the current path\n    path = []\n    out = []\n\n    def dfs():\n        if len(path) == n:    # every slot is filled: one complete ordering\n            out.append(path[:])   # copy it; path keeps changing\n            return\n        for i in range(n):\n            if used[i]:\n                continue\n            used[i] = True     # choose nums[i] for this slot\n            path.append(nums[i])\n            dfs()\n            path.pop()         # undo the choice ...\n            used[i] = False    # ... and free the item for the next branch\n\n    dfs()\n    return out",
-      "sample_call": "permute([1, 2, 3])",
+      "sample_call": "permute([\"Ana\", \"Ben\", \"Cem\"])",
       "expected": [
         [
-          1,
-          2,
-          3
+          "Ana",
+          "Ben",
+          "Cem"
         ],
         [
-          1,
-          3,
-          2
+          "Ana",
+          "Cem",
+          "Ben"
         ],
         [
-          2,
-          1,
-          3
+          "Ben",
+          "Ana",
+          "Cem"
         ],
         [
-          2,
-          3,
-          1
+          "Ben",
+          "Cem",
+          "Ana"
         ],
         [
-          3,
-          1,
-          2
+          "Cem",
+          "Ana",
+          "Ben"
         ],
         [
-          3,
-          2,
-          1
+          "Cem",
+          "Ben",
+          "Ana"
         ]
       ]
     },
@@ -99,33 +113,33 @@
     "animation": {
       "kind": "array",
       "input": [
-        1,
-        2,
-        3
+        "Ana",
+        "Ben",
+        "Cem"
       ],
       "steps": [
         {
-          "note": "Nothing is placed yet: the stack is empty and all three items are free.",
+          "note": "Three seats, and three people. Ana, Ben, and Cem. All of them are standing.",
           "stack": [],
           "map": {
-            "1 used": false,
-            "2 used": false,
-            "3 used": false
+            "Ana sits": false,
+            "Ben sits": false,
+            "Cem sits": false
           },
           "output": []
         },
         {
-          "note": "Slot 0 takes 1: used[0] becomes true and the stack is [1].",
+          "note": "Ana takes the first seat.",
           "highlight": [
             0
           ],
           "stack": [
-            1
+            "Ana"
           ],
           "map": {
-            "1 used": true,
-            "2 used": false,
-            "3 used": false
+            "Ana sits": true,
+            "Ben sits": false,
+            "Cem sits": false
           },
           "done": [
             0
@@ -133,18 +147,18 @@
           "output": []
         },
         {
-          "note": "Slot 1 skips the used 1 and takes the next free item, 2: the stack is [1, 2].",
+          "note": "For the second, we try the next free one. That's Ben.",
           "highlight": [
             1
           ],
           "stack": [
-            1,
-            2
+            "Ana",
+            "Ben"
           ],
           "map": {
-            "1 used": true,
-            "2 used": true,
-            "3 used": false
+            "Ana sits": true,
+            "Ben sits": true,
+            "Cem sits": false
           },
           "done": [
             0,
@@ -153,7 +167,7 @@
           "output": []
         },
         {
-          "note": "Slot 2 takes the last free item 3, the stack is full, so a copy [1, 2, 3] goes into the output.",
+          "note": "Only Cem is left. All seats are full, so that's our first order.",
           "highlight": [
             2
           ],
@@ -163,168 +177,168 @@
             2
           ],
           "stack": [
-            1,
+            "Ana",
+            "Ben",
+            "Cem"
+          ],
+          "map": {
+            "Ana sits": true,
+            "Ben sits": true,
+            "Cem sits": true
+          },
+          "output": [
+            [
+              "Ana",
+              "Ben",
+              "Cem"
+            ]
+          ]
+        },
+        {
+          "note": "Now go back. Cem stands up. Is there anybody else for the third seat? No.",
+          "stack": [
+            "Ana",
+            "Ben"
+          ],
+          "map": {
+            "Ana sits": true,
+            "Ben sits": true,
+            "Cem sits": false
+          },
+          "done": [
+            0,
+            1
+          ],
+          "output": [
+            [
+              "Ana",
+              "Ben",
+              "Cem"
+            ]
+          ]
+        },
+        {
+          "note": "So Ben stands up, too. And now Cem takes the second seat.",
+          "highlight": [
+            2
+          ],
+          "stack": [
+            "Ana",
+            "Cem"
+          ],
+          "map": {
+            "Ana sits": true,
+            "Ben sits": false,
+            "Cem sits": true
+          },
+          "done": [
+            0,
+            2
+          ],
+          "output": [
+            [
+              "Ana",
+              "Ben",
+              "Cem"
+            ]
+          ]
+        },
+        {
+          "note": "Ben gets the third. The second order.",
+          "highlight": [
+            1
+          ],
+          "done": [
+            0,
             2,
-            3
-          ],
-          "map": {
-            "1 used": true,
-            "2 used": true,
-            "3 used": true
-          },
-          "output": [
-            [
-              1,
-              2,
-              3
-            ]
-          ]
-        },
-        {
-          "note": "The loop at slot 2 is finished: 3 is popped and marked free again, control returns to slot 1.",
-          "stack": [
-            1,
-            2
-          ],
-          "map": {
-            "1 used": true,
-            "2 used": true,
-            "3 used": false
-          },
-          "done": [
-            0,
-            1
-          ],
-          "output": [
-            [
-              1,
-              2,
-              3
-            ]
-          ]
-        },
-        {
-          "note": "Slot 1 tries its next free item, 3, so the stack becomes [1, 3].",
-          "highlight": [
-            2
-          ],
-          "stack": [
-            1,
-            3
-          ],
-          "map": {
-            "1 used": true,
-            "2 used": false,
-            "3 used": true
-          },
-          "done": [
-            0,
-            2
-          ],
-          "output": [
-            [
-              1,
-              2,
-              3
-            ]
-          ]
-        },
-        {
-          "note": "Slot 2 takes the only free item left, 2, and records [1, 3, 2].",
-          "highlight": [
-            1
-          ],
-          "done": [
-            0,
-            2,
             1
           ],
           "stack": [
-            1,
-            3,
-            2
+            "Ana",
+            "Cem",
+            "Ben"
           ],
           "map": {
-            "1 used": true,
-            "2 used": true,
-            "3 used": true
+            "Ana sits": true,
+            "Ben sits": true,
+            "Cem sits": true
           },
           "output": [
             [
-              1,
-              2,
-              3
+              "Ana",
+              "Ben",
+              "Cem"
             ],
             [
-              1,
-              3,
-              2
+              "Ana",
+              "Cem",
+              "Ben"
             ]
           ]
         },
         {
-          "note": "Both branches under 1 are done, so 1 is popped too: the stack is empty and every item is free again.",
+          "note": "Everything that begins with Ana is done. So all stand up.",
           "stack": [],
           "map": {
-            "1 used": false,
-            "2 used": false,
-            "3 used": false
+            "Ana sits": false,
+            "Ben sits": false,
+            "Cem sits": false
           },
           "output": [
             [
-              1,
-              2,
-              3
+              "Ana",
+              "Ben",
+              "Cem"
             ],
             [
-              1,
-              3,
-              2
+              "Ana",
+              "Cem",
+              "Ben"
             ]
           ]
         },
         {
-          "note": "Slot 0 now skips the used 1 and takes 2: the stack is [2].",
+          "note": "Now Ben takes the first seat.",
           "highlight": [
             1
           ],
           "stack": [
-            2
+            "Ben"
           ],
           "map": {
-            "1 used": false,
-            "2 used": true,
-            "3 used": false
+            "Ana sits": false,
+            "Ben sits": true,
+            "Cem sits": false
           },
           "done": [
             1
           ],
           "output": [
             [
-              1,
-              2,
-              3
+              "Ana",
+              "Ben",
+              "Cem"
             ],
             [
-              1,
-              3,
-              2
+              "Ana",
+              "Cem",
+              "Ben"
             ]
           ]
         },
         {
-          "note": "Slot 1 takes the free 1, giving [2, 1].",
+          "note": "Ana the second.",
           "highlight": [
             0
           ],
           "stack": [
-            2,
-            1
+            "Ben",
+            "Ana"
           ],
           "map": {
-            "1 used": true,
-            "2 used": true,
-            "3 used": false
+            "Ana sits": true,
+            "Ben sits": true,
+            "Cem sits": false
           },
           "done": [
             1,
@@ -332,19 +346,19 @@
           ],
           "output": [
             [
-              1,
-              2,
-              3
+              "Ana",
+              "Ben",
+              "Cem"
             ],
             [
-              1,
-              3,
-              2
+              "Ana",
+              "Cem",
+              "Ben"
             ]
           ]
         },
         {
-          "note": "Slot 2 takes 3 and records [2, 1, 3]; the same walk then starts with 3 and finds the last two orderings.",
+          "note": "And Cem the third. That's order number three.",
           "highlight": [
             2
           ],
@@ -354,71 +368,71 @@
             2
           ],
           "stack": [
-            2,
-            1,
-            3
+            "Ben",
+            "Ana",
+            "Cem"
           ],
           "map": {
-            "1 used": true,
-            "2 used": true,
-            "3 used": true
+            "Ana sits": true,
+            "Ben sits": true,
+            "Cem sits": true
           },
           "output": [
             [
-              1,
-              2,
-              3
+              "Ana",
+              "Ben",
+              "Cem"
             ],
             [
-              1,
-              3,
-              2
+              "Ana",
+              "Cem",
+              "Ben"
             ],
             [
-              2,
-              1,
-              3
+              "Ben",
+              "Ana",
+              "Cem"
             ]
           ]
         },
         {
-          "note": "The walk ends with the stack empty and all items free; the output holds all 3! = 6 orderings in lexicographic order.",
+          "note": "And so on. Two with Ben in front, and two with Cem. In the end, there are six. Three for the first seat, times two, times one.",
           "stack": [],
           "map": {
-            "1 used": false,
-            "2 used": false,
-            "3 used": false
+            "Ana sits": false,
+            "Ben sits": false,
+            "Cem sits": false
           },
           "output": [
             [
-              1,
-              2,
-              3
+              "Ana",
+              "Ben",
+              "Cem"
             ],
             [
-              1,
-              3,
-              2
+              "Ana",
+              "Cem",
+              "Ben"
             ],
             [
-              2,
-              1,
-              3
+              "Ben",
+              "Ana",
+              "Cem"
             ],
             [
-              2,
-              3,
-              1
+              "Ben",
+              "Cem",
+              "Ana"
             ],
             [
-              3,
-              1,
-              2
+              "Cem",
+              "Ana",
+              "Ben"
             ],
             [
-              3,
-              2,
-              1
+              "Cem",
+              "Ben",
+              "Ana"
             ]
           ]
         }

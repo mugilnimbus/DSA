@@ -1,26 +1,37 @@
 {
   "id": "binary-search-answer",
-  "title": "Binary search on answer",
+  "title": "Binary search on the answer",
   "path": [
     "dsa",
     "ordered-search",
     "binary-search-answer"
   ],
-  "summary": "Guess a value in a range, test it with a cheap yes/no check, and halve the range until only the best value is left.",
+  "summary": "Guess the answer, and only ask: would that be enough? Every reply throws away half of all possible answers.",
   "core_problem": {
-    "what_it_solves": "The question asks for a number, not a position: the smallest speed that finishes in time, the largest gap you can force, the fewest days a capacity can handle. The range of possible answers can be huge (1 to max(piles), or 1 to the total sum), so trying every candidate is slow. The trick is that the check is monotone: if a value works, every value beyond it in the same direction works too. That makes the set of working values one solid block, and the boundary between \"works\" and \"fails\" is exactly what binary search finds in log steps.",
+    "what_it_solves": "Sometimes it is hard to calculate the best answer, but easy to check one. How many pages must you read each evening to finish in time? You can not see it directly. But for any number you can quickly test whether it is enough. And if five pages are enough, six are enough as well. So the answers begin with \"no\" and at some point change to \"yes\" for good. Guess in the middle, test, and throw away half.",
     "signals": [
-      "find the minimum value that still satisfies the condition, or the maximum that still fails",
-      "the answer is a number you can bound, like 1..max(piles) or 0..sum",
-      "the statement says \"at most D days\", \"within K hours\", \"minimum capacity\"",
-      "you can test a candidate answer in O(n) but the candidate range is much larger than n",
-      "the check is monotone: if x works, every larger (or smaller) x works too",
-      "the input can be sorted first, and the condition compares a threshold against each item"
+      "\"The smallest number that is enough\" or \"the largest that still fits\"",
+      "It is easy to check one guess",
+      "If a value works, every larger one works too (or every smaller one)"
     ],
-    "brute_force": "Loop over every candidate answer from lo to hi and run the O(n) feasibility check on each: O((hi - lo) * n). For Koko that is speeds 1..11 tested one by one; for a large sum the range can be millions wide."
+    "brute_force": "Test 1, then 2, then 3: with a million possible answers, up to a million tests.",
+    "used_in": [
+      {
+        "where": "Picture files",
+        "how": "Image tools find the best quality that still fits into a given file size."
+      },
+      {
+        "where": "Planning",
+        "how": "The smallest number of trucks, machines or workers that still meets a deadline."
+      },
+      {
+        "where": "Engineering",
+        "how": "The smallest size of a part that still carries the load."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Stop searching the array and search the answer line instead. Pick a range [lo, hi] that is guaranteed to contain the answer, then repeatedly test the middle value mid = (lo + hi) // 2 with a feasibility check that costs O(n). The check is monotone, so its result splits the line into a block of values that work and a block that do not, with the boundary in one place. If mid works, mid is a valid answer and the best possible one is at mid or below, so hi = mid; if mid fails, mid and everything below it fail, so lo = mid + 1. Each test throws away half of the remaining values, so after about log2(hi - lo) tests lo and hi meet on the answer.",
+    "idea": "Write down the smallest and the largest possible answer. Test the one in the middle. If it is enough, the answer is this one or a smaller one. If it is not enough, the answer is larger. Either way, about half of the possible answers are gone. When only one is left, that is the answer. This needs one condition: once a value is enough, every larger one is enough too.",
     "state": [
       {
         "name": "lo",
@@ -59,10 +70,9 @@
       "why": "each of the about log2(hi - lo) rounds runs one O(n) feasibility check, and only three integers are stored"
     },
     "pitfalls": [
-      "use ceil division (p + speed - 1) // speed in the check; plain p // speed undercounts the hours and returns a value that is too small",
-      "in the minimum form update with hi = mid, not hi = mid - 1, or the true answer is discarded; pair it with lo < hi and lo = mid + 1 so the loop still ends",
-      "the range must really contain the answer: hi = max(piles) for a speed, hi = sum for a rate, hi = max row sum when splitting; a too-small hi silently returns a wrong value",
-      "the check must be monotone; if feasibility can flip from yes to no and back, binary search is invalid and you need DP or greedy instead"
+      "Using it when the replies change more than once between \"no\" and \"yes\": then half of the range can not be thrown away.",
+      "Starting with a largest value that is itself not enough.",
+      "Leaving out the middle value when it was enough: it may be the answer."
     ],
     "animation": {
       "kind": "array",
@@ -74,7 +84,7 @@
       ],
       "steps": [
         {
-          "note": "The answer is a speed, so the search runs over numbers, not indexes: lo = 1 (the slowest possible) and hi = max(piles) = 11.",
+          "note": "One page is the smallest answer. Eleven is the largest one we need, because then every subject takes just one evening. So the answer is somewhere between.",
           "vars": {
             "lo": 1,
             "hi": 11
@@ -82,7 +92,7 @@
           "output": null
         },
         {
-          "note": "mid = (1 + 11) // 2 = 6. At speed 6 the hours are 1 + 1 + 2 + 2 = 6, which fits in h = 8, so 6 works and hi drops to 6.",
+          "note": "We test the middle. Six pages. The subjects take one, one, two, and two evenings. Together six. That's enough. So everything above six is gone.",
           "vars": {
             "lo": 1,
             "hi": 6,
@@ -102,7 +112,7 @@
           }
         },
         {
-          "note": "mid = (1 + 6) // 2 = 3. The hours are 1 + 2 + 3 + 4 = 10, which is more than 8, so speed 3 fails and lo jumps to mid + 1 = 4.",
+          "note": "The middle again. Three pages. One, two, three, and four evenings. That makes ten. Too much time. So three is not enough, and one and two aren't either.",
           "vars": {
             "lo": 4,
             "hi": 6,
@@ -122,7 +132,7 @@
           }
         },
         {
-          "note": "mid = (4 + 6) // 2 = 5. The hours are 1 + 2 + 2 + 3 = 8, exactly h, so 5 works and hi becomes 5.",
+          "note": "Now five pages. One, two, two, and three. That's eight. Just enough. So six is out.",
           "vars": {
             "lo": 4,
             "hi": 5,
@@ -142,7 +152,7 @@
           }
         },
         {
-          "note": "mid = (4 + 5) // 2 = 4. The hours are again 1 + 2 + 2 + 3 = 8, so 4 works and hi becomes 4.",
+          "note": "And four pages? One, two, two, and three. Also eight, also enough. So five is out.",
           "vars": {
             "lo": 4,
             "hi": 4,
@@ -162,7 +172,7 @@
           }
         },
         {
-          "note": "lo == hi == 4, so the loop stops: 4 is the smallest speed that finishes all four piles in 8 hours.",
+          "note": "Only four is left. Four pages each evening. And we made just four tests.",
           "vars": {
             "lo": 4,
             "hi": 4

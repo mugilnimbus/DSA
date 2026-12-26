@@ -1,46 +1,52 @@
 {
   "id": "string-patterns",
-  "title": "String patterns",
+  "title": "Palindromes (grow from the middle)",
   "path": [
     "dsa",
     "strings",
     "string-patterns"
   ],
-  "summary": "Expand from each centre for palindromes; reuse matched prefixes (KMP) to search a pattern in O(n + m).",
+  "summary": "Put a mirror on every letter and let it grow to both sides, as long as both sides are the same.",
   "core_problem": {
-    "what_it_solves": "You are asked about a string: its longest or most frequent palindrome, or where a pattern occurs inside it. Testing every substring and re-checking it costs O(n^2) or O(n*m). Palindromes are symmetric, so a pair of pointers growing outward from a centre confirms or kills a whole substring with one comparison per character; and a pattern search can reuse the part of the pattern already matched instead of restarting at the beginning.",
+    "what_it_solves": "A palindrome is the same forwards and backwards, like \"level\". You look for the longest one inside a longer text. Checking every piece of the text, letter by letter, takes far too long. But every palindrome has a middle. So start at each possible middle and grow outwards, as long as the two outer letters are equal. The first difference stops you at once.",
     "signals": [
-      "find the longest palindromic substring, or count palindromic substrings",
-      "a substring must read the same forwards and backwards",
-      "find the first index where a pattern occurs in a text",
-      "the search must run in linear time, so restarting the comparison is not allowed",
-      "at most one character may be removed or changed to make a palindrome"
+      "You look for something that is the same from both sides",
+      "You need the longest, or the number of, palindromes in a text",
+      "The text has at most a few thousand letters"
     ],
-    "brute_force": "Take every substring and test it: O(n^2) substrings, O(n) each, so O(n^3). Naive string search compares the pattern at every start position and restarts after a mismatch: O(n * m)."
+    "brute_force": "Check every piece: a text of 1,000 letters has 500,500 pieces, and each one has to be compared letter by letter.",
+    "used_in": [
+      {
+        "where": "Biology",
+        "how": "The enzymes that cut DNA often look for places that read the same on both strands, a relative of the palindrome."
+      },
+      {
+        "where": "Word games",
+        "how": "Finding words and sentences such as \"never odd or even\"."
+      },
+      {
+        "where": "Practice",
+        "how": "A classic task in job interviews for programmers."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "For palindromes, each of the 2n - 1 centres (one per character, one per gap) grows two indexes outward while the characters match; the first mismatch stops that centre, and the longest run seen is the answer. Because a palindrome is decided only by its middle, no substring is ever re-checked from scratch. For searching, the KMP failure table stores, for each prefix of the pattern, how long its longest proper prefix that is also a suffix is. On a mismatch the text pointer stays put and the pattern pointer jumps into that table, so no text character is ever compared twice.",
+    "idea": "A palindrome can have its middle on a letter, as in \"bab\", or between two letters, as in \"abba\". A text of n letters has 2n - 1 such middles. From each one, move one pointer to the left and one to the right while the letters are equal. When they differ or the text ends, you have the largest palindrome with this middle. Keep the longest one.",
     "state": [
       {
+        "name": "left, right",
+        "meaning": "the two ends of the mirror; they move apart while their letters are equal"
+      },
+      {
         "name": "best",
-        "meaning": "the longest palindromic slice found so far, as s[l:r]"
-      },
-      {
-        "name": "l, r",
-        "meaning": "the two indexes growing outward from the current centre"
-      },
-      {
-        "name": "fail",
-        "meaning": "fail[i] = length of the longest proper prefix of pattern[:i] that is also a suffix"
+        "meaning": "the longest palindrome found so far"
       }
     ],
     "steps": [
-      "Loop over each centre index c in the string",
-      "Try both centres: (c, c) for odd length and (c, c + 1) for even length",
-      "Grow l and r outward while the characters match",
-      "When they stop matching, the slice s[l+1:r] is the palindrome for that centre",
-      "Keep it only if it is longer than best",
-      "For search, build the failure table from the pattern, then walk text and pattern pointers together"
+      "Take the next middle: a letter, or a gap between two letters.",
+      "While the letters at left and right are equal, move left and right one step outwards.",
+      "If the piece between them is longer than the best one, remember it.",
+      "Go on with the next middle until all were tried."
     ],
     "template": {
       "language": "python",
@@ -54,17 +60,16 @@
       "why": "there are 2n - 1 centres and each can grow up to n steps; only a few integer indexes are stored. KMP search is O(n + m) with an O(m) failure table"
     },
     "pitfalls": [
-      "forget the even centre (c, c + 1): a string like \"cbbd\" has no odd-length answer",
-      "after the while loop l and r point one step too far out, so the slice is s[l+1:r], not s[l:r]",
-      "in KMP, do not advance the text pointer when the pattern pointer falls back, or you skip characters",
-      "comparing with == on the whole substring is O(n) per test; grow the two indexes instead"
+      "Forgetting the middles between two letters: then \"abba\" is never found.",
+      "Leaving the text: check that left and right are still inside before you compare.",
+      "For very long texts, use Manacher's algorithm. It needs only one pass."
     ],
     "animation": {
       "kind": "array",
       "input": "babad",
       "steps": [
         {
-          "note": "Centre at index 0 ('b'): the single character is a palindrome, so best = \"b\".",
+          "note": "Our text is b, a, b, a, d. The mirror stands on the first letter. On its left, there is nothing. So we have only b.",
           "pointers": {
             "left": 0,
             "right": 0
@@ -77,7 +82,7 @@
           }
         },
         {
-          "note": "Centre at index 1 ('a'): s[1] matches itself, then s[0] = 'b' equals s[2] = 'b', so the run is length 3 and best becomes \"bab\".",
+          "note": "Now it stands on the a. On the left a b, on the right a b. The same. So we have found a mirror with three letters.",
           "pointers": {
             "left": 0,
             "right": 2
@@ -96,7 +101,7 @@
           }
         },
         {
-          "note": "Centre at index 2 ('b'): s[2] and s[3] match, then s[0] = 'b' vs s[4] = 'd' fails, giving length 3 - not longer than \"bab\", so best is unchanged.",
+          "note": "On the next b. Left and right is an a. That fits. One step further is b on the left, and d on the right. Different. Stop. Three letters again, not better.",
           "pointers": {
             "left": 0,
             "right": 4
@@ -114,7 +119,7 @@
           }
         },
         {
-          "note": "The gap centre (2, 3) compares s[2] = 'b' with s[3] = 'a' and fails at once, so nothing is added.",
+          "note": "The middle can also be between two letters, as in Anna. Here, that is b and a. Different. Nothing.",
           "pointers": {
             "left": 2,
             "right": 3
@@ -132,7 +137,7 @@
           }
         },
         {
-          "note": "Centre at index 3 ('a') stops right after the single character: s[2] = 'b' vs s[4] = 'd' does not match.",
+          "note": "On the last a. Left a b, right a d. Different.",
           "pointers": {
             "left": 2,
             "right": 4
@@ -150,7 +155,7 @@
           }
         },
         {
-          "note": "The last centre is index 4 ('d'), a length-1 palindrome; the scan over all 2n - 1 centres is finished.",
+          "note": "And on the d, there is nothing on the right. So that is only one letter.",
           "pointers": {
             "left": 4,
             "right": 4
@@ -167,7 +172,7 @@
           }
         },
         {
-          "note": "Return \"bab\": no substring was ever copied and re-checked in full, only the two indexes were moved.",
+          "note": "The longest mirror is b, a, b.",
           "done": [
             0,
             2

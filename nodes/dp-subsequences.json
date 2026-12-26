@@ -1,14 +1,14 @@
 {
   "id": "dp-subsequences",
-  "title": "Subsequences (LIS)",
+  "title": "Longest rising row",
   "path": [
     "dsa",
     "dynamic-programming",
     "dp-subsequences"
   ],
-  "summary": "Keep the smallest possible tail of an increasing run of each length; binary search where each value goes.",
+  "summary": "Play patience: put each card on the first pile where it fits. The number of piles is the answer.",
   "core_problem": {
-    "what_it_solves": "You must pick some items from a sequence, keeping their order but not their positions, to get the longest increasing run, or to count how many longest runs there are. Trying every subset costs 2^n, and the usual table dp[i] = 1 + best dp[j] over earlier j with nums[j] < nums[i] costs O(n^2), which is too slow once n reaches 10^5. The key observation is that among all increasing runs of the same length, only the smallest last value can matter: a smaller tail leaves more room for later values, so a bigger tail is never useful. Keeping exactly one tail per length gives a sorted list that you can binary search, which turns the O(n^2) table into O(n log n).",
+    "what_it_solves": "From a row of numbers, choose as many as possible that rise from left to right; you may skip numbers, but not change their order. There is a surprising way to find out how many: a card game. Each card goes on the first pile from the left whose top card is not smaller. If there is none, it starts a new pile. At the end, the number of piles is exactly the length of the longest rising row.",
     "signals": [
       "longest increasing (or decreasing) subsequence, not a contiguous one",
       "the picked items keep their order but gaps are allowed",
@@ -17,10 +17,24 @@
       "the best run ending at item i depends only on earlier, smaller items",
       "n is around 10^5, so an O(n^2) table is too slow"
     ],
-    "brute_force": "Try every subset: 2^n. The standard table dp[i] = 1 + max(dp[j]) for j < i with nums[j] < nums[i] is O(n^2) time and O(n) space - fine up to a few thousand items, too slow at 10^5."
+    "brute_force": "Try every selection: 50 numbers have more than a quadrillion.",
+    "used_in": [
+      {
+        "where": "Websites",
+        "how": "The framework Vue 3 uses it when a list changes its order: what already rises stays, and only the rest is moved."
+      },
+      {
+        "where": "Comparing files",
+        "how": "One of the methods in Git is even called \"patience\", like the card game."
+      },
+      {
+        "where": "Biology",
+        "how": "Programs that compare long DNA use it to find matching parts in the same order."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep a list tails where tails[k] is the smallest value that can end an increasing run of length k + 1 seen so far. A longer run always ends in a bigger value, so tails is sorted and bisect finds the slot for a new value x in O(log n): the first position whose tail is >= x. If x is larger than every tail it extends the longest run and the list grows by one; otherwise it overwrites that slot, so the same length is still available but now ends in a smaller value and every later value has more room. Overwriting loses nothing, because the run that used the old bigger tail had the same length, and length is all the answer needs. At the end, len(tails) is the length of the longest increasing subsequence.",
+    "idea": "Only the top cards of the piles matter. The top of pile number k is the smallest number with which a rising row of length k can end. These tops always rise from left to right, so binary search finds the right pile quickly. A card that is larger than all tops makes the longest row one longer. Otherwise it makes a top smaller, and a small top is good, because more cards can follow it.",
     "state": [
       {
         "name": "tails",
@@ -74,7 +88,7 @@
       ],
       "steps": [
         {
-          "note": "10 is the first value, so it becomes the tail of the only run length seen so far: tails = [10].",
+          "note": "Let's play. The first card is the ten. It starts the first pile.",
           "pointers": {
             "i": 0
           },
@@ -95,7 +109,7 @@
           }
         },
         {
-          "note": "9 is smaller than 10, so bisect_left returns index 0 and replaces 10: a length-1 run can now end at 9.",
+          "note": "Nine is smaller than ten. So it goes on top.",
           "pointers": {
             "i": 1
           },
@@ -116,7 +130,7 @@
           }
         },
         {
-          "note": "2 replaces 9 at index 0; the length-1 tail keeps getting smaller, which only helps later values.",
+          "note": "Two is smaller than nine. Again on top. A small top is good, because many cards can still follow it.",
           "pointers": {
             "i": 2
           },
@@ -137,7 +151,7 @@
           }
         },
         {
-          "note": "5 is bigger than every tail, so pos = 1 = len(tails) and it is appended: tails = [2, 5], answer 2.",
+          "note": "Five is larger than the two. It doesn't fit on it. So it starts a new pile.",
           "pointers": {
             "i": 3
           },
@@ -159,7 +173,7 @@
           }
         },
         {
-          "note": "3 is smaller than 5, so it overwrites index 1: length 2 now ends at 3 instead of 5.",
+          "note": "Three. On the two, it doesn't fit. But it fits on the five.",
           "pointers": {
             "i": 4
           },
@@ -181,7 +195,7 @@
           }
         },
         {
-          "note": "7 is bigger than all tails, so it extends the run to length 3: tails = [2, 3, 7].",
+          "note": "Seven is larger than two, and larger than three. The third pile.",
           "pointers": {
             "i": 5
           },
@@ -204,7 +218,7 @@
           }
         },
         {
-          "note": "101 extends the run again, giving length 4: tails = [2, 3, 7, 101].",
+          "note": "A hundred one. Larger than all the tops. The fourth pile.",
           "pointers": {
             "i": 6
           },
@@ -228,7 +242,7 @@
           }
         },
         {
-          "note": "18 replaces 101 at index 3; the length stays 4, and the answer is len(tails) = 4 after 8 binary searches.",
+          "note": "And eighteen fits on the hundred one. We have four piles. So the longest rising row has four books. Only the other four must be moved.",
           "pointers": {
             "i": 7
           },

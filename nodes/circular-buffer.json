@@ -1,24 +1,38 @@
 {
   "id": "circular-buffer",
-  "title": "Circular buffer",
+  "title": "Circular buffer (a ring of places)",
   "path": [
     "dsa",
     "structures",
     "circular-buffer"
   ],
-  "summary": "A queue in a fixed array: two indexes run around in a circle, and nothing is ever shifted.",
+  "summary": "The chairs stay where they are. Only the waiter walks around the round table, and after the last chair comes the first one again.",
   "core_problem": {
-    "what_it_solves": "You need a first-in, first-out queue with a fixed maximum size: the last 100 log lines, or sound samples between two devices. Removing the first item of an array shifts all others. Instead of moving the items, move the index of the front. Places that were freed at the start are used again, because the index jumps from the last place to the first.",
+    "what_it_solves": "Things arrive and leave in the same order, all day long: sound, key presses, messages. If everything moved up each time, that would be a lot of work. In a circular buffer nothing moves. There is a fixed row of places, and only a marker for the front moves on. When the end is reached, it begins at the first place again, because that one is free by now.",
     "signals": [
       "a queue with a fixed capacity",
       "keep only the last k items",
       "a producer and a consumer that work at different speeds",
       "no memory may be allocated while it runs"
     ],
-    "brute_force": "A list whose first item is removed each time shifts all remaining items: O(n) per removal."
+    "brute_force": "Take out the first and move all the others up: 999,999 moves with a million entries.",
+    "used_in": [
+      {
+        "where": "Sound and video",
+        "how": "Data arrives in bursts and is played evenly. In between, it waits in a ring."
+      },
+      {
+        "where": "Keyboards and networks",
+        "how": "Key presses and packets wait until somebody has time for them."
+      },
+      {
+        "where": "Dashcams",
+        "how": "A camera that always keeps the last minutes overwrites the oldest place in the ring."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep the index of the front and the number of items. The next free place is (front + size) % capacity. Removing an item moves front one place, also with % capacity, and leaves the array as it is. The remainder turns the array into a ring: after the last place comes place 0.",
+    "idea": "Keep a list with a fixed length, the position of the front, and the number of entries. A new entry goes to the place (front + number) mod length, and the number grows by one. To take one out, read the place at the front, move the front one on, also mod length, and lower the number. \"mod\" is the remainder after dividing, so after the last place comes 0 again. If the number equals the length, the ring is full; if it is 0, it is empty.",
     "state": [
       {
         "name": "buf",
@@ -74,7 +88,7 @@
       ],
       "steps": [
         {
-          "note": "Four places, all empty. The front is at zero.",
+          "note": "Four places. All of them are empty. A small sign shows the front. It stands at place zero.",
           "pointers": {
             "front": 0
           },
@@ -83,7 +97,7 @@
           }
         },
         {
-          "note": "One, two and three come in. Each one goes right behind the last.",
+          "note": "One arrives, then two, then three. Each one sits down right behind the last.",
           "array": [
             1,
             2,
@@ -100,7 +114,7 @@
           }
         },
         {
-          "note": "Take one out. We read the one, and only the front moves on.",
+          "note": "Now one is taken out, at the front. Nobody moves up. Only the sign moves on by one place.",
           "array": [
             null,
             2,
@@ -119,7 +133,7 @@
           "output": 1
         },
         {
-          "note": "Take another one. Two goes out. The three is the oldest now.",
+          "note": "And another. Two goes out, the sign moves on. The three is now at the front.",
           "array": [
             null,
             null,
@@ -138,7 +152,7 @@
           "output": 2
         },
         {
-          "note": "Four comes in. It goes into the last place.",
+          "note": "Four arrives. It takes the last place.",
           "array": [
             null,
             null,
@@ -153,7 +167,7 @@
           }
         },
         {
-          "note": "Five comes in. The place after the last one is the first one. So we go around.",
+          "note": "Five arrives. But there's no place behind the last one! So we begin at the front again. Place zero is free by now.",
           "array": [
             5,
             null,
@@ -168,7 +182,7 @@
           }
         },
         {
-          "note": "The order is still right. Three goes out next, then four, then five.",
+          "note": "The next one out is three. Then it will be four's turn, and after that, five's. The order is always right.",
           "array": [
             5,
             null,

@@ -1,42 +1,49 @@
 {
   "id": "greedy",
-  "title": "Greedy",
+  "title": "Greedy (always the best next step)",
   "path": [
     "dsa",
     "greedy-methods",
     "greedy"
   ],
-  "summary": "Take the locally best choice at each step and never undo it; an exchange argument shows the local best is part of a global best.",
+  "summary": "Shine a light ahead: how far can you see from everywhere you can already be? Only when the light ends, take the next jump.",
   "core_problem": {
-    "what_it_solves": "You must pick a set of items - intervals, cookies, stations, jumps - so that some total is as large or as small as possible. Trying every subset costs 2^n, and trying every order costs n!. The way out is that many of these problems have an exchange structure: once you sort the items by the key the choice depends on, the first item still compatible with what you have taken is always part of some optimal answer. So you commit to it immediately, never look back, and one pass gives the optimum.",
+    "what_it_solves": "A greedy method takes the best step at each moment and never takes it back. That is very fast, but it is only right for some problems, and you have to give a reason why. Here it works: an electric car wants to stop as rarely as possible. Do not decide at once where to stop. First look at all stations you can reach, and find out how far you could get from each of them.",
     "signals": [
-      "count the maximum number of items you can keep, or the minimum you must remove",
-      "intervals or ranges that must not overlap, or must be covered",
-      "the items can be sorted, and the best choice depends only on an end or a size",
-      "a running total that must never go negative (gas, fuel, water)",
-      "the answer is 'as many as possible' or 'as few as possible' with no weights that trade off against each other",
-      "choosing early never blocks a better choice later"
+      "Always taking the best next step seems right, and you can say why",
+      "As few steps, stops or rooms as possible",
+      "Sorting first and then going through once"
     ],
-    "brute_force": "Try every subset, or every order of the items, and keep the best: O(2^n) subsets or O(n!) orders. Even a DP over 'how many taken so far' is O(n^2) where a single sorted pass suffices."
-  },
-  "general_solution": {
-    "idea": "Sort the items by the key the greedy criterion uses - the end of an interval, the size of a cookie, the deadline of a task - then walk them once. Keep one scalar that records the best state reachable so far: in Jump Game II that is farthest, the furthest index any jump inside the current window reaches, and current_end, the last index covered by the jumps spent. When the scan reaches an index past current_end the window is exhausted, so you spend one more jump and push current_end out to farthest. Each committed choice is safe by an exchange argument: if some optimal answer used a different item here, swapping in the one you took cannot make it worse. Nothing is ever undone, so the whole run is one pass.",
-    "state": [
+    "brute_force": "Try every choice of stops: with 30 stations on the way there are more than a billion.",
+    "used_in": [
       {
-        "name": "i",
-        "meaning": "index currently being scanned"
+        "where": "Trips",
+        "how": "As few charging stops, or fuel stops, as possible."
       },
       {
-        "name": "farthest",
-        "meaning": "furthest index reachable from inside the current window"
+        "where": "Compressing files",
+        "how": "Huffman always joins the two rarest letters."
+      },
+      {
+        "where": "Maps and cables",
+        "how": "Dijkstra always takes the nearest place, Kruskal the cheapest cable. Both are greedy."
+      }
+    ]
+  },
+  "general_solution": {
+    "idea": "Go through the stations from left to right and keep two numbers: how far you can get with the jumps you have already made, and how far you could get with one more. At each station, make the second number larger if possible. When you arrive at the end of the first range, one more jump is needed, and the range moves to the second number. As the farthest range is always at least as good as any other choice, no plan can need fewer jumps.",
+    "state": [
+      {
+        "name": "jumps",
+        "meaning": "the number of trips between two stops"
       },
       {
         "name": "current_end",
-        "meaning": "last index covered by the jumps spent so far"
+        "meaning": "the last station you can reach with these jumps"
       },
       {
-        "name": "jumps",
-        "meaning": "number of jumps committed"
+        "name": "farthest",
+        "meaning": "the last station you could reach with one jump more"
       }
     ],
     "steps": [
@@ -76,7 +83,7 @@
       ],
       "steps": [
         {
-          "note": "Start at index 0: only index 0 is covered, so the window is [0, 0] and no jump has been spent.",
+          "note": "The stations have the numbers zero to six. We stand at zero. No trip yet.",
           "pointers": {
             "i": 0
           },
@@ -92,7 +99,7 @@
           ]
         },
         {
-          "note": "nums[0] = 2 reaches index 2, so one jump now covers indexes 1 and 2 and the window end moves to 2.",
+          "note": "From here, you get two further. So the first trip brings us to station one or two. We leave it open which one.",
           "pointers": {
             "i": 0
           },
@@ -108,7 +115,7 @@
           ]
         },
         {
-          "note": "nums[1] = 3 reaches index 4, so farthest becomes 4, but index 1 is still inside the window so no jump is spent.",
+          "note": "Look at station one. It gives three. One plus three, so from here, you'd get to four.",
           "pointers": {
             "i": 1
           },
@@ -124,7 +131,7 @@
           ]
         },
         {
-          "note": "Index 2 is the last index of the window: spend a second jump and push the window end out to 4.",
+          "note": "Station two only gives one. That's three, not better. And here's the end of the light. So we need a second trip. The light now reaches four.",
           "pointers": {
             "i": 2
           },
@@ -140,7 +147,7 @@
           ]
         },
         {
-          "note": "nums[3] = 1 only reaches index 4, so farthest stays 4 and the window does not grow.",
+          "note": "Station three gives one. That's four again. Nothing new.",
           "pointers": {
             "i": 3
           },
@@ -156,7 +163,7 @@
           ]
         },
         {
-          "note": "nums[4] = 4 jumps past the end (index 6), so the third jump finishes the run.",
+          "note": "Station four gives four. That would be eight, far behind the end. So one third trip, and we're there.",
           "pointers": {
             "i": 4
           },
@@ -172,7 +179,7 @@
           ]
         },
         {
-          "note": "The answer is 3 jumps: 0 -> 1 -> 4 -> past the end, found in one pass with no backtracking.",
+          "note": "Three trips. From zero to one, then to four, and then to the end. And we looked at each station only once.",
           "done": [
             0,
             1,

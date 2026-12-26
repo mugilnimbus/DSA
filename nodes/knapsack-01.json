@@ -1,15 +1,15 @@
 {
   "id": "knapsack-01",
-  "title": "0/1 knapsack",
+  "title": "Packing a bag (0/1 knapsack)",
   "path": [
     "dsa",
     "dynamic-programming",
     "knapsack",
     "knapsack-01"
   ],
-  "summary": "For each item, update dp[c] from dp[c - weight] with c going down, so each item is used at most once.",
+  "summary": "Don't pack just one suitcase. Imagine a small one for every weight, and ask for each thing: with it, or without it?",
   "core_problem": {
-    "what_it_solves": "You have n items, each with a weight and a value, and one capacity W, and you must pick each item either once or not at all to get the best total value (or to hit an exact weight). Trying every subset costs 2^n, which dies quickly once n is around 30. The key observation is that after you have looked at the first i items, the only thing worth remembering about a partial choice is how much capacity is left: all subsets that use the same weight are interchangeable, so they collapse into one number. That turns the exponential set of subsets into W + 1 states, each filled once per item.",
+    "what_it_solves": "Your suitcase may only weigh so much, and everything you could take has a weight and a value. What do you pack? The obvious idea, always the best value per kilo first, can fail, because it may leave a gap. Instead, find the best packing for every smaller suitcase too. Then each new thing is one simple question per suitcase: is it better without it, or with it plus the best packing for the weight that is left?",
     "signals": [
       "each item may be taken once or left out",
       "a capacity, weight limit, budget or bag size must not be exceeded",
@@ -18,10 +18,24 @@
       "words like subset sum, partition, or 'can we fill the bag exactly'",
       "n is small enough for O(n * W) but far too big for 2^n"
     ],
-    "brute_force": "Enumerate all 2^n subsets (or recurse take/skip on every item) and check the weight limit: O(n * 2^n) time, because the same remaining capacity is reached by many different subsets and is solved again each time."
+    "brute_force": "Try every selection: 40 things have more than a trillion.",
+    "used_in": [
+      {
+        "where": "Limited money or time",
+        "how": "Which projects do you choose, if the budget is not enough for all?"
+      },
+      {
+        "where": "Cutting material",
+        "how": "Which pieces fit best on one board?"
+      },
+      {
+        "where": "Secret codes",
+        "how": "One of the first public-key ciphers, from 1978, was built on this problem. It was broken later."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep one array dp indexed by capacity: dp[c] is the best value achievable with total weight at most c using the items seen so far. Start with dp[0..W] = 0, since nothing chosen means nothing gained. For each item (weight w, value v) sweep c from W down to w and set dp[c] = max(dp[c], dp[c - w] + v). Going downward is the whole trick: dp[c - w] is read before this item has touched it, so it still holds the best value using only earlier items, and the new item can therefore be added at most once. If you swept upward instead, dp[c - w] would already contain the current item and you would be packing unlimited copies of it. Correctness is an induction over items: after processing i items, dp[c] is exactly the optimum for capacity c among those i items.",
+    "idea": "Keep a row with the best value for each weight from 0 to the limit. Take the things one after the other. For each weight there are two possibilities: without the thing, the old value stays; with it, take the best value for the weight that is left, and add the value of the thing. The larger one wins. Go from the largest weight to the smallest. Then the smaller entries still know nothing about the new thing, and it can not be packed twice.",
     "state": [
       {
         "name": "dp[c]",
@@ -79,7 +93,7 @@
       },
       "steps": [
         {
-          "note": "Base row: dp[c] = 0 for every capacity 0 to 5, because with no items the best value is 0.",
+          "note": "Six suitcases. We haven't looked at any thing yet. So each one is worth zero.",
           "dp": [
             0,
             0,
@@ -96,7 +110,7 @@
           }
         },
         {
-          "note": "Item 1 (w = 1, v = 6) is scanned from c = 5 down to 1; each cell reads dp[c - 1] from the row before this item, so every capacity from 1 up now holds 6.",
+          "note": "The camera. One kilo, worth six. It fits into each suitcase, except the one with zero kilos. So they are all worth six.",
           "dp": [
             0,
             6,
@@ -118,7 +132,7 @@
           }
         },
         {
-          "note": "Item 2 (w = 2, v = 10) starts at c = 5: dp[5] = max(6, dp[3] + 10) = 16, using dp[3] = 6 from the previous item.",
+          "note": "The jacket. Two kilos, worth ten. We start with the largest suitcase. Without it, six. With it, three kilos are left. And the best for three kilos is six. Together, sixteen!",
           "dp": [
             0,
             6,
@@ -140,7 +154,7 @@
           }
         },
         {
-          "note": "c = 4: dp[4] = max(6, dp[2] + 10) = 16.",
+          "note": "Four kilos. With the jacket, two are left, and they're worth six. Sixteen again.",
           "dp": [
             0,
             6,
@@ -162,7 +176,7 @@
           }
         },
         {
-          "note": "c = 3: dp[3] = max(6, dp[1] + 10) = 16.",
+          "note": "Three kilos. One is left, also worth six. Sixteen.",
           "dp": [
             0,
             6,
@@ -184,7 +198,7 @@
           }
         },
         {
-          "note": "c = 2: dp[2] = max(6, dp[0] + 10) = 10; the sweep stops here because c must stay at least w = 2.",
+          "note": "Two kilos. Then only the jacket fits. Ten. That's better than the camera with six.",
           "dp": [
             0,
             6,
@@ -206,7 +220,7 @@
           }
         },
         {
-          "note": "Item 3 (w = 3, v = 12) at c = 5: dp[5] = max(16, dp[2] + 12) = 22, and dp[2] = 10 already includes item 2 but not item 3.",
+          "note": "Now the laptop. Three kilos, worth twelve. In the largest suitcase, two kilos are left. The best for two is ten. Ten plus twelve is twenty two. Better than sixteen!",
           "dp": [
             0,
             6,
@@ -228,7 +242,7 @@
           }
         },
         {
-          "note": "c = 4: dp[4] = max(16, dp[1] + 12) = 18.",
+          "note": "Four kilos. One is left, worth six. That makes eighteen. Also better.",
           "dp": [
             0,
             6,
@@ -250,7 +264,7 @@
           }
         },
         {
-          "note": "c = 3: dp[3] = max(16, dp[0] + 12) = 16, so this cell does not change: taking item 3 alone is worse.",
+          "note": "Three kilos. With the laptop, only twelve. Without it, sixteen. So here, it's better to leave it out.",
           "dp": [
             0,
             6,
@@ -272,7 +286,7 @@
           }
         },
         {
-          "note": "The answer is dp[5] = 22 (items of weight 2 and 3), reached with 3 * 5 table updates instead of 2^3 subsets.",
+          "note": "All things are done. The suitcase with five kilos is worth twenty two. The jacket, and the laptop.",
           "dp": [
             0,
             6,

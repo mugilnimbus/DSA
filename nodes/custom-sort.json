@@ -7,9 +7,9 @@
     "sorting-based",
     "custom-sort"
   ],
-  "summary": "Define how two items compare, and let the sort build the answer.",
+  "summary": "A sort only ever asks one question: which of you two comes first? Change the reply, and you change the whole order.",
   "core_problem": {
-    "what_it_solves": "The answer is not a count or a sum, it is an order: arrange the numbers so their concatenation is largest, list characters from most to least frequent, put letter logs before digit logs. The natural order (< and alphabetical) is the wrong order here, so hand-written rules get long and inconsistent fast. The key observation is that a sort never needs to understand the items, it only needs a rule that says which of two items comes first. Once that rule is a consistent total order, the built-in sort does the O(n log n) work and the ordering is the answer.",
+    "what_it_solves": "Sorting does not always mean from small to large. You may want photo 2 before photo 10, or the urgent orders before the old ones. You do not need a new sorting method for that. Every sort works by comparing two things at a time. So you only write the rule for two things, and the sort does the rest.",
     "signals": [
       "arrange the numbers so the concatenation is the largest or smallest possible",
       "return the items ordered by frequency, breaking ties alphabetically",
@@ -18,10 +18,24 @@
       "two items are 'equal' under the main rule and need a stated secondary rule",
       "equivalent items must end up adjacent"
     ],
-    "brute_force": "Compare every pair and bubble the item that should come first to the front: O(n^2) comparisons, and the hand-written rules usually disagree with each other once ties appear."
+    "brute_force": "Try every order of the cards: 15 cards can be laid in more than 1.3 trillion ways.",
+    "used_in": [
+      {
+        "where": "File names",
+        "how": "\"photo 2\" before \"photo 10\", although as plain text \"10\" comes first."
+      },
+      {
+        "where": "Shops",
+        "how": "Sort by price, then by stars if the price is the same."
+      },
+      {
+        "where": "Names in many languages",
+        "how": "Each language has its own order of letters."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Write one function that answers a single question: given two items a and b, which one goes first? Either return a negative, zero or positive number from a comparator, or better, turn each item into a key (a string, a count, a tuple) that the default sort can already compare. The sort then makes about n log n comparisons using only that rule, and the resulting list is the answer, so you just walk it once to build the output. Correctness depends on the rule being consistent: if 'bigger number first' and 'longer string first' are mixed, the rule is not transitive and the output depends on which sort runs. For Largest Number the rule is 'glue the two candidates together, the bigger concatenation goes first'; for frequency sorting the key is simply (-count, character).",
+    "idea": "Write a small rule that takes two things and says which one comes first. Give this rule to the sort. For the largest number, the rule is: put both cards together in both ways, and the order that gives the larger number wins. The rule must not contradict itself: if A comes before B, and B before C, then A must come before C.",
     "state": [
       {
         "name": "rule / key",
@@ -72,7 +86,7 @@
       ],
       "steps": [
         {
-          "note": "The sort will only ever ask the rule about two items at a time; it never looks at the numbers themselves.",
+          "note": "Five cards. Three, thirty, thirty four, five, and nine. Which row makes the largest number?",
           "pointers": {
             "i": 0,
             "j": 1
@@ -84,7 +98,7 @@
           "vars": {}
         },
         {
-          "note": "Rule on 3 and 30: '3'+'30' = '330' beats '30'+'3' = '303', so 3 stays ahead of 30.",
+          "note": "Take three and thirty. We put them together in both ways. Three hundred thirty, or three hundred three. The first is larger. So three goes before thirty.",
           "pointers": {
             "i": 0,
             "j": 1
@@ -100,7 +114,7 @@
           }
         },
         {
-          "note": "Rule on 30 and 34: '30'+'34' = '3034' is smaller than '34'+'30' = '3430', so 34 must come before 30.",
+          "note": "Thirty and thirty four. Three thousand thirty four, or three thousand four hundred thirty. The second is larger. So thirty four goes first.",
           "pointers": {
             "i": 1,
             "j": 2
@@ -116,7 +130,7 @@
           }
         },
         {
-          "note": "Rule on 5 and 9: '5'+'9' = '59' is smaller than '9'+'5' = '95', so 9 must come before 5.",
+          "note": "Five and nine. Fifty nine, or ninety five. So nine goes before five.",
           "pointers": {
             "i": 3,
             "j": 4
@@ -132,7 +146,7 @@
           }
         },
         {
-          "note": "Every decision was a local swap of two neighbours, so the list ends as 9, 5, 34, 3, 30.",
+          "note": "With this rule, the sort puts all cards in order. Nine, five, thirty four, three, thirty.",
           "array": [
             9,
             5,
@@ -151,7 +165,7 @@
           "vars": {}
         },
         {
-          "note": "Joining in this order gives '9534330'; the leading-zero strip only matters when the input is all zeros.",
+          "note": "And together they make nine million, five hundred thirty four thousand, three hundred thirty. No other row is larger.",
           "output": "9534330"
         }
       ]

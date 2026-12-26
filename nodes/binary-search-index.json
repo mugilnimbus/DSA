@@ -6,181 +6,201 @@
     "ordered-search",
     "binary-search-index"
   ],
-  "summary": "Keep a range [lo, hi] that must contain the answer and halve it each step.",
+  "summary": "Put it in order, look in the middle, and throw half away. That is how one person is found among eight billion with 33 questions.",
   "core_problem": {
-    "what_it_solves": "You must find something inside data that is already ordered: the index of a value, the first position where a condition turns true, or the boundary between two groups. Walking from the left costs O(n) per query, and with many queries or a very large array that cost dominates. The key observation is that one comparison at the middle index says which half of the range can never hold the answer: if nums[mid] is too small, every index up to mid is too small, and if nums[mid] is big enough, the answer is mid or earlier. Each comparison therefore deletes half of what is left, so 15 items settle in 4 steps and a million in about 20.",
-    "signals": [
-      "the array is sorted, or sorting it first is allowed",
-      "find the index of a target, or the first / last position where a condition becomes true",
-      "count how many items are less than or equal to x, or where a new value would be inserted",
-      "the data splits into a 'no' part followed by a 'yes' part and you need the boundary",
-      "the array is rotated, so it is sorted except for one break",
-      "n is large and the same question is asked many times"
+    "what_it_solves": "You want to find one thing in a long list. Checking the things one after the other can take as many looks as there are things. But if the list is in order, one look in the middle tells you which half can not contain it. You throw that half away and look in the middle of the rest. Fifteen names need at most 4 looks, a million need 20, and eight billion need 33.",
+    "used_in": [
+      {
+        "where": "A paper dictionary",
+        "how": "You open it somewhere in the middle, see whether your word comes before or after, and continue in that part."
+      },
+      {
+        "where": "Finding bugs",
+        "how": "The command git bisect tests the version in the middle, again and again, until it finds the change that broke the program."
+      },
+      {
+        "where": "Programming languages",
+        "how": "Python has the module bisect for it, and Java has Arrays.binarySearch."
+      }
     ],
-    "brute_force": "Scan left to right until the condition holds: O(n) per query, so O(n * q) for q queries. On a rotated array, or when you must find a boundary, the scan is still O(n) and cannot be beaten by looking at fewer items."
+    "signals": [
+      "The list is sorted, or you can sort it once and search it many times",
+      "You look for the first place where something changes from no to yes",
+      "One test tells you on which side the answer must be",
+      "The list is so long that looking at everything is too slow"
+    ],
+    "brute_force": "Look at one name after the other: O(n). For eight billion people and one question per second, that is more than 250 years."
   },
   "general_solution": {
-    "idea": "Two indexes describe the slice of the array that could still hold the answer: lo at the left edge and hi at the right edge. Each step looks at mid = (lo + hi) // 2 and asks one question about nums[mid], and the answer to that question decides which half survives. If nums[mid] is too small, indexes lo..mid are all too small, so lo jumps to mid + 1; if nums[mid] is big enough, mid itself is a valid answer but maybe not the first one, so it is recorded and hi drops to mid - 1. The recorded answer is never inside a range that gets thrown away, so when lo passes hi the loop has examined only about log2(n) items and the recorded index is the first one that satisfies the condition.",
+    "idea": "Remember two positions, low and high. The thing you look for can only be between them. Look at the middle position. If it is what you want, you are done. If your name comes later, everything up to the middle is out, so low jumps to the position after the middle. If your name comes earlier, high jumps to the position before the middle. Each look removes at least half of what is left. If low gets past high, nothing is left, and the name is not in the list.",
     "state": [
       {
-        "name": "lo",
-        "meaning": "left edge of the range that can still hold the answer"
+        "name": "low",
+        "meaning": "the first position where the name can still be"
       },
       {
-        "name": "hi",
-        "meaning": "right edge of that range; the loop runs while lo <= hi"
+        "name": "high",
+        "meaning": "the last position where the name can still be"
       },
       {
-        "name": "mid",
-        "meaning": "(lo + hi) // 2, the index tested in this step"
-      },
-      {
-        "name": "found",
-        "meaning": "the best index seen so far that satisfies the condition, -1 if none yet"
+        "name": "middle",
+        "meaning": "the position between them that is looked at now, rounded down"
       }
     ],
     "steps": [
-      "Set lo = 0 and hi = n - 1 (or hi = n for the half-open form)",
-      "While lo <= hi, compute mid = (lo + hi) // 2",
-      "If nums[mid] satisfies the condition, record found = mid and set hi = mid - 1",
-      "Otherwise set lo = mid + 1",
-      "Stop when lo passes hi; found is the first index that satisfies the condition, or -1",
-      "If the value may be absent, check nums[found] before returning it"
+      "Set low to the first position and high to the last one.",
+      "Compute the middle: low plus high, divided by two, rounded down.",
+      "If the wanted name is there, its position is the answer.",
+      "If the wanted name comes later, set low to middle + 1.",
+      "If it comes earlier, set high to middle - 1.",
+      "Go back to step 2 while low is not past high. After that, the name is not in the list."
     ],
     "template": {
       "language": "python",
-      "code": "def first_at_least(nums, target):\n    lo, hi = 0, len(nums) - 1      # the answer, if any, lies inside [lo, hi]\n    found = -1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] >= target:     # mid works, but an earlier index might too\n            found = mid\n            hi = mid - 1            # keep only the left half\n        else:\n            lo = mid + 1            # nums[mid] is too small: drop the left half\n    return found",
-      "sample_call": "first_at_least([-9, -4, 1, 3, 5, 7, 9, 12, 15, 18, 21, 25, 30, 36, 40], 15)",
-      "expected": 8
+      "code": "def find(names, wanted):\n    low, high = 0, len(names) - 1\n    while low <= high:                 # something is still left\n        middle = (low + high) // 2\n        if names[middle] == wanted:\n            return middle\n        if wanted > names[middle]:     # it comes later\n            low = middle + 1\n        else:                          # it comes earlier\n            high = middle - 1\n    return -1                          # it is not in the list\n\n\ndef first_at_least(values, limit):\n    low, high = 0, len(values)         # high is one past the end\n    while low < high:\n        middle = (low + high) // 2\n        if values[middle] < limit:\n            low = middle + 1\n        else:                          # it may be the first one: keep it\n            high = middle\n    return low\n",
+      "sample_call": "find([\"Ada\", \"Ben\", \"Cleo\", \"Dan\", \"Eva\", \"Finn\", \"Gus\", \"Hana\", \"Ian\", \"Kim\", \"Leo\", \"Mia\", \"Nora\", \"Sam\", \"Tom\"], \"Leo\")",
+      "expected": 10,
+      "walkthrough": [
+        {
+          "code": "while low <= high:",
+          "why": "As long as low is not past high, at least one position is left."
+        },
+        {
+          "code": "middle = (low + high) // 2",
+          "why": "// divides and rounds down, so the middle is always a real position."
+        },
+        {
+          "code": "low = middle + 1",
+          "why": "The middle was already checked, so the search continues one step behind it."
+        },
+        {
+          "code": "return -1",
+          "why": "Low is past high: every name was ruled out."
+        },
+        {
+          "code": "def first_at_least(values, limit):",
+          "why": "The second common form. It finds the first value that is not below a limit, and returns the length of the list if there is none."
+        }
+      ]
     },
     "complexity": {
       "time": "O(log n)",
       "space": "O(1)",
-      "why": "On the sample the candidate range holds 15, then 7, then 3, then 1 index, then 0, so the loop runs floor(log2 n) + 1 = 4 times; each step only reassigns lo, hi, mid and found, so no extra array is built"
+      "why": "n is the number of things in the list. Every look removes at least half of them, so doubling the list costs only one more look. Only three numbers are stored."
     },
     "pitfalls": [
-      "pair the loop condition with the range: hi = n - 1 goes with lo <= hi, and hi = n (half-open) goes with lo < hi; mixing them either skips the last index or loops forever",
-      "write hi = mid - 1 after a hit, not hi = mid: with hi = mid the range never shrinks when mid == lo and the loop spins",
-      "returning lo when the value is missing gives the insertion point, not a match: verify nums[lo] == target if the answer must be -1",
-      "(lo + hi) overflows fixed-size integers in C++ and Java; use lo + (hi - lo) // 2 there. Python integers do not overflow"
+      "The list must be in order. In an unsorted list, one look says nothing about the other names.",
+      "Writing low = middle instead of middle + 1 in find: with two names left, the search can stay on the same spot forever.",
+      "Mixing the two forms. In find, high is the last position, and the loop runs while low <= high. In first_at_least, high is one past the end, and the loop runs while low < high.",
+      "If a value appears several times, find may return any of them. Use first_at_least for the first one.",
+      "In languages with a size limit for numbers, low + high can get too large. Use low + (high - low) // 2 there."
     ],
     "animation": {
       "kind": "array",
       "input": [
-        -9,
-        -4,
-        1,
-        3,
-        5,
-        7,
-        9,
-        12,
-        15,
-        18,
-        21,
-        25,
-        30,
-        36,
-        40
+        "Ada",
+        "Ben",
+        "Cleo",
+        "Dan",
+        "Eva",
+        "Finn",
+        "Gus",
+        "Hana",
+        "Ian",
+        "Kim",
+        "Leo",
+        "Mia",
+        "Nora",
+        "Sam",
+        "Tom"
       ],
       "steps": [
         {
-          "note": "Start with the whole array as the candidate range: lo = 0 and hi = 14 cover all 15 values.",
           "pointers": {
-            "lo": 0,
-            "hi": 14
+            "low": 0,
+            "high": 14
           },
           "window": [
             0,
             14
           ],
           "vars": {
-            "target": 15,
-            "found": -1
-          }
+            "wanted": "Leo"
+          },
+          "note": "Let's try it with fifteen names, sorted by the alphabet. We look for Leo. Right now, he could be anywhere."
         },
         {
-          "note": "mid = (0 + 14) // 2 = 7 and nums[7] = 12 is below 15, so indexes 0..7 are all too small.",
           "pointers": {
-            "lo": 0,
-            "hi": 14
+            "low": 0,
+            "high": 14
           },
+          "window": [
+            0,
+            14
+          ],
           "highlight": [
             7
           ],
-          "window": [
-            0,
-            14
-          ],
           "vars": {
-            "target": 15,
-            "found": -1
-          }
+            "wanted": "Leo",
+            "middle": "(0 + 14) ÷ 2 = 7"
+          },
+          "note": "Look in the middle. Hana. Leo comes after Hana in the alphabet. So everybody up to Hana is out. One look, and eight names are gone."
         },
         {
-          "note": "lo moved to 8; mid = (8 + 14) // 2 = 11 and nums[11] = 25 is at least 15, so index 11 works and is recorded while hi drops to 10.",
           "pointers": {
-            "lo": 8,
-            "hi": 14
+            "low": 8,
+            "high": 14
           },
-          "highlight": [
-            11
-          ],
           "window": [
             8,
             14
           ],
+          "highlight": [
+            11
+          ],
           "vars": {
-            "target": 15,
-            "found": 11
-          }
+            "wanted": "Leo",
+            "middle": "(8 + 14) ÷ 2 = 11"
+          },
+          "note": "Seven names are left. The middle is Mia. Leo comes before Mia. So Mia and everybody after her are out."
         },
         {
-          "note": "mid = (8 + 10) // 2 = 9 and nums[9] = 18 is also at least 15, so found improves to 9 and hi drops to 8.",
           "pointers": {
-            "lo": 8,
-            "hi": 10
+            "low": 8,
+            "high": 10
           },
-          "highlight": [
-            9
-          ],
           "window": [
             8,
             10
           ],
-          "vars": {
-            "target": 15,
-            "found": 9
-          }
-        },
-        {
-          "note": "mid = (8 + 8) // 2 = 8 and nums[8] = 15 is exactly the target, so found becomes 8 and hi falls to 7.",
-          "pointers": {
-            "lo": 8,
-            "hi": 8
-          },
           "highlight": [
-            8
-          ],
-          "window": [
-            8,
-            8
+            9
           ],
           "vars": {
-            "target": 15,
-            "found": 8
-          }
+            "wanted": "Leo",
+            "middle": "(8 + 10) ÷ 2 = 9"
+          },
+          "note": "Three are left. The middle is Kim. Leo comes after Kim. So only one name remains."
         },
         {
-          "note": "lo = 8 is now past hi = 7, the range is empty and the loop stops after 4 comparisons: the first value at least 15 sits at index 8.",
           "pointers": {
-            "lo": 8,
-            "hi": 7
+            "low": 10,
+            "high": 10
           },
-          "done": [
-            8
+          "window": [
+            10,
+            10
           ],
-          "output": 8
+          "done": [
+            10
+          ],
+          "vars": {
+            "wanted": "Leo",
+            "middle": "(10 + 10) ÷ 2 = 10"
+          },
+          "output": 10,
+          "note": "And that is Leo. Four looks for fifteen names. If another name were here, we would know that Leo is not in the list at all."
         }
       ]
     }
@@ -189,32 +209,32 @@
     {
       "name": "Binary Search",
       "source": "LeetCode 704",
-      "how": "the template with the condition nums[mid] == target; a hit returns mid, a miss moves lo or hi"
+      "how": "This is find itself, with numbers instead of names."
     },
     {
       "name": "Search Insert Position",
       "source": "LeetCode 35",
-      "how": "run the loop for 'first index with value >= target'; when the value is absent, lo is the insertion index"
+      "how": "Use first_at_least: it returns the place where the value is or would go."
     },
     {
       "name": "Find First and Last Position of Element in Sorted Array",
       "source": "LeetCode 34",
-      "how": "run the search twice with '>=' and '<=' to get the left and right boundary of the block of equal values"
+      "how": "The first position is first_at_least(x). The last one is first_at_least(x + 1) minus one."
     },
     {
       "name": "Search in Rotated Sorted Array",
       "source": "LeetCode 33",
-      "how": "at mid, one half is sorted; test whether the target lies inside that sorted half and move lo or hi accordingly"
+      "how": "One half around the middle is always in order. Check whether the value lies in that half, and keep the right one."
     },
     {
       "name": "Find Peak Element",
       "source": "LeetCode 162",
-      "how": "compare nums[mid] with nums[mid + 1] and throw away the half that cannot contain a peak"
+      "how": "Compare the middle with its right neighbour and go towards the larger one. There must be a peak on that side."
     },
     {
       "name": "First Bad Version",
       "source": "LeetCode 278",
-      "how": "the array is the sequence of versions and the condition isBadVersion(mid) is monotone, so binary search finds the first true"
+      "how": "All good versions come before the bad ones. Search for the first bad one, as git bisect does."
     }
   ],
   "related": [

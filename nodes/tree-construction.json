@@ -1,26 +1,37 @@
 {
   "id": "tree-construction",
-  "title": "Tree construction",
+  "title": "Rebuild a tree from two lists",
   "path": [
     "dsa",
     "trees",
     "tree-construction"
   ],
-  "summary": "Preorder names the root, inorder says how to split the rest into left and right subtrees; recurse on each half.",
+  "summary": "Two witnesses. The first one tells you who is at the top. The second one tells you who stands to the left and who to the right.",
   "core_problem": {
-    "what_it_solves": "You are handed two traversal lists of the same tree and must rebuild the tree, or you must write a tree out as a flat list and read it back. Rebuilding by hand does not scale, and finding the root by scanning the inorder list for it costs O(n) per node, O(n^2) overall. The key observation is that a preorder list always starts with the root of the current piece, and the inorder list places that root exactly between its two subtrees: everything to its left belongs to the left subtree, everything to its right to the right subtree. Once that split is O(1), the same question is asked on two smaller pieces and each preorder value becomes a node exactly once.",
+    "what_it_solves": "A tree has been written down as a list, and now you want the tree back. One list is not enough, because many different trees give the same list. But two lists are. The first one always names the top before everything below it. The second one goes strictly from left to right. So the first tells you who is at the top, and the second tells you who belongs on which side. Then you do the same again for each side.",
     "signals": [
-      "rebuild a binary tree from two traversal lists",
-      "given preorder and inorder (or inorder and postorder), return the root",
-      "serialize a tree to a flat list or string and read it back",
-      "the traversal order tells you which value is the root and which values are its children",
-      "build a binary search tree from a traversal, where the order alone encodes the shape",
-      "two traversals do not always determine the tree: count how many trees match"
+      "You have two different walks through the same tree",
+      "All values are different",
+      "You must build a tree from a list"
     ],
-    "brute_force": "For every node, scan the inorder list to locate the root value and slice it into two halves: O(n) per node, so O(n^2) total, and each slice copies the list. Working from a single traversal leaves many candidate trees, so guessing the shape is not a fix."
+    "brute_force": "Search for the top in the second list from the beginning every time: O(n²) for a tree that is one long chain.",
+    "used_in": [
+      {
+        "where": "Saving and loading",
+        "how": "A tree has to be written as a list to be stored or sent, and then built again."
+      },
+      {
+        "where": "Formulas",
+        "how": "2 + 3 · 4 and its written forms describe the same tree of calculations."
+      },
+      {
+        "where": "Finding errors",
+        "how": "Two printed walks are enough to draw the tree that a program had in its memory."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep one read head into the preorder list and two bounds, lo and hi, into the inorder list. The value at the read head is the root of the current piece, and a hash map from value to inorder index gives its position mid in constant time. The inorder range splits at mid: grow(lo, mid) rebuilds the left subtree and grow(mid + 1, hi) the right one. Because the recursive calls happen in the order root, left, right, the read head walks the preorder list in exactly the order nodes are created, so no search into preorder is ever needed. Every value is consumed once and every lookup is O(1), so the whole tree appears in a single pass.",
+    "idea": "The first list goes \"top, left side, right side\" (preorder). So its first value is the top. Find this value in the second list, which goes \"left side, top, right side\" (inorder). Everything before it belongs to the left side, everything after it to the right side. The next value in the first list is the top of the left side. Repeat this for every part. A hash map with the place of each value in the second list makes every search a single look.",
     "state": [
       {
         "name": "pos",
@@ -85,7 +96,7 @@
       ],
       "steps": [
         {
-          "note": "The read head p sits on preorder[0] = 1: in preorder the first value is always the root of the current piece.",
+          "note": "The first list always names the top of a tree first, then everything below it. So the one is at the top.",
           "aux": {
             "name": "inorder",
             "values": [
@@ -109,7 +120,7 @@
           ]
         },
         {
-          "note": "1 is at inorder index 3, so the range splits into [4,2,5] for the left subtree and [6,3,7] for the right.",
+          "note": "Now look for the one in the second list. Four, two, and five stand on its left. Six, three, and seven on its right. So that's how the tree is divided.",
           "aux_highlight": [
             3
           ],
@@ -125,7 +136,7 @@
           ]
         },
         {
-          "note": "p moves to preorder[1] = 2, the root of the left half; 2 is at inorder index 1, so [4] is its left child.",
+          "note": "The next in the first list is two. It's the top of the left side. In the second list, four is on its left, and five on its right.",
           "aux_highlight": [
             1
           ],
@@ -144,7 +155,7 @@
           ]
         },
         {
-          "note": "p moves to preorder[2] = 4; its inorder range is empty on both sides, so 4 becomes a leaf under 2.",
+          "note": "Then the four. On the left of the two. Nothing else is there, so it ends here.",
           "aux_highlight": [
             0
           ],
@@ -164,7 +175,7 @@
           ]
         },
         {
-          "note": "p moves to preorder[3] = 5; 5 sits right of 2 in inorder, so it becomes 2's right child and the left half is finished.",
+          "note": "The five, on the right of the two. The left side is finished.",
           "aux_highlight": [
             2
           ],
@@ -185,7 +196,7 @@
           ]
         },
         {
-          "note": "The head jumps to preorder[4] = 3, the root of the right half; 3 is at inorder index 5, splitting [6] and [7].",
+          "note": "Next is three. That's the top of the right side. Six is on its left, and seven on its right.",
           "aux_highlight": [
             5
           ],
@@ -207,7 +218,7 @@
           ]
         },
         {
-          "note": "p moves to preorder[5] = 6; 6 is left of 3 in inorder, so it becomes 3's left child.",
+          "note": "The six goes to the left.",
           "aux_highlight": [
             4
           ],
@@ -230,7 +241,7 @@
           ]
         },
         {
-          "note": "p moves to preorder[6] = 7; 7 is right of 3 in inorder, so it becomes 3's right child.",
+          "note": "And the seven to the right.",
           "aux_highlight": [
             6
           ],
@@ -254,7 +265,7 @@
           ]
         },
         {
-          "note": "All 7 preorder values are consumed; the level-order walk of the rebuilt tree is [1, 2, 3, 4, 5, 6, 7].",
+          "note": "And there is the tree again. From two lists of numbers. And no other tree fits both of them.",
           "output": [
             1,
             2,

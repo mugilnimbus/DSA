@@ -1,25 +1,39 @@
 {
   "id": "fast-power",
-  "title": "Fast power",
+  "title": "Fast power (fold the paper)",
   "path": [
     "dsa",
     "bits-maths",
     "number-tools",
     "fast-power"
   ],
-  "summary": "Square again and again and multiply the squares that the exponent's bits ask for.",
+  "summary": "Fold a sheet of paper: 2 layers, 4, 8, 16. Each fold doubles everything, so a few folds make an enormous number.",
   "core_problem": {
-    "what_it_solves": "You need a^n modulo m with a huge n, for example 10^18. Multiplying n times is impossible. Squaring doubles the exponent: from a^1 to a^2, a^4, a^8. After 60 squarings you have passed 10^18. Every exponent is a sum of such powers of two.",
+    "what_it_solves": "Multiply a number by itself a billion times, and keep only the remainder. One after the other takes a billion steps. But if you square the result each time, you jump from 1 to 2 to 4 to 8 multiplications at once. After 30 squarings you are past a billion. Every exponent can be put together from such jumps, because every number is a sum of 1, 2, 4, 8 and so on.",
     "signals": [
       "a^n mod m with a very large n",
       "repeat an operation n times, and doing it twice can be combined",
       "an answer modulo 10^9 + 7",
       "the n-th step of a linear process"
     ],
-    "brute_force": "Multiply a into the result n times: O(n)."
+    "brute_force": "Multiply again and again: 999,999,999 multiplications for the exponent 1,000,000,000.",
+    "used_in": [
+      {
+        "where": "Safe websites",
+        "how": "Your browser calculates powers with exponents of hundreds of digits."
+      },
+      {
+        "where": "Testing for primes",
+        "how": "Such tests are built from powers with a remainder."
+      },
+      {
+        "where": "Jumping ahead",
+        "how": "The same trick works for tables: see matrix power."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Look at the bits of n from the lowest one. Keep a square that is a^1, a^2, a^4 and so on. If the current bit is 1, multiply the result by the square. Then square again and go to the next bit. Taking the remainder after each multiplication keeps the numbers small and does not change the answer. The same method works for everything that can be multiplied in groups: matrices, permutations, jumps in a tree.",
+    "idea": "Look at the exponent in binary. Its digits say which jumps are needed. Keep a result, starting with 1, and the current square, starting with the number itself. For each binary digit from the right: if it is 1, multiply the result by the current square. Then square the current one. Always keep only the remainder, so that the numbers stay small.",
     "state": [
       {
         "name": "result",
@@ -74,7 +88,7 @@
       },
       "steps": [
         {
-          "note": "Three. Squared is nine. Squared again is eighty one. And once more, sixty one. We only keep the last two digits.",
+          "note": "We want three, thirteen times multiplied, but only the last two digits. Squaring gives nine. Squared again, eighty one. And again, that ends with sixty one.",
           "dp": [
             [
               3,
@@ -97,7 +111,7 @@
           ]
         },
         {
-          "note": "Thirteen is one plus four plus eight. So we need three of these four numbers.",
+          "note": "Thirteen is one plus four plus eight. So we need the first, the third, and the fourth one. The second one isn't needed.",
           "dp": [
             [
               3,
@@ -137,7 +151,7 @@
           }
         },
         {
-          "note": "The first one is needed. Our result is three.",
+          "note": "The result starts with the first one. Three.",
           "dp": [
             [
               3,
@@ -170,7 +184,7 @@
           ]
         },
         {
-          "note": "The second one is not needed. The result stays.",
+          "note": "The second one isn't needed. The result stays.",
           "dp": [
             [
               3,
@@ -203,7 +217,7 @@
           ]
         },
         {
-          "note": "Then times eighty one. That is two hundred and forty three. We keep forty three.",
+          "note": "Then times eighty one. That's two hundred forty three. We keep forty three.",
           "dp": [
             [
               3,
@@ -240,7 +254,7 @@
           ]
         },
         {
-          "note": "And times sixty one. The last two digits are twenty three.",
+          "note": "And times sixty one. The last two digits are twenty three. Finished, with just a few multiplications.",
           "dp": [
             [
               3,

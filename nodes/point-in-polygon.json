@@ -1,24 +1,38 @@
 {
   "id": "point-in-polygon",
-  "title": "Point in polygon",
+  "title": "Point in polygon (inside or outside?)",
   "path": [
     "dsa",
     "geometry",
     "point-in-polygon"
   ],
-  "summary": "Send a ray from the point to the right and count the edges it crosses: an odd number means inside.",
+  "summary": "Walk straight out of a castle and count the walls you pass. An odd number means you started inside.",
   "core_problem": {
-    "what_it_solves": "Is a point inside a shape with many corners, for example a click inside a country on a map? The shape may have notches, so comparing with a box or testing one side is not enough. The ray method works for every shape whose edges do not cross.",
+    "what_it_solves": "Is a point inside a shape or outside? People see it at once, a computer only has a list of corners. The trick: go from the point straight to the right and count how many edges you cross. At the end, you are outside for sure. Each edge changes between inside and outside. So if the number is odd, you must have started inside; if it is even, outside.",
     "signals": [
       "is a click inside a shape?",
       "which area does a place belong to?",
       "a shape with notches, not only convex ones",
       "count how many points lie in a region"
     ],
-    "brute_force": "Cut the shape into triangles and test each one: correct, but cutting it is the harder problem."
+    "brute_force": "Colour in the whole shape first: 2,592,000 dots on a phone screen.",
+    "used_in": [
+      {
+        "where": "Maps",
+        "how": "Which country did you tap on?"
+      },
+      {
+        "where": "Zones",
+        "how": "Is the scooter in an area where parking is allowed?"
+      },
+      {
+        "where": "Drawing programs",
+        "how": "Which shape is under the mouse?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Walk from the point to the right, to infinity. Outside the shape you end up in any case. Each crossing of an edge changes between inside and outside. So after an odd number of crossings the start was inside, and after an even number outside. An edge counts if one end is above the ray and the other is not, and the crossing lies to the right of the point. The rule \"above / not above\" makes sure that a corner is counted once and not twice.",
+    "idea": "Go through all the edges of the shape. An edge matters only if one end is above the height of the point and the other is not. Calculate where it crosses this height. If this is to the right of the point, change the answer from false to true, or back. The answer begins with false.",
     "state": [
       {
         "name": "inside",
@@ -96,7 +110,7 @@
       ],
       "steps": [
         {
-          "note": "Here is the shape, with a notch at the top. Is the point P inside?",
+          "note": "Here's our shape, with a notch at the top. Is the point P inside? We walk from P, straight to the right.",
           "lines": [
             [
               0,
@@ -135,7 +149,7 @@
           }
         },
         {
-          "note": "We start at P, and go to the right. The first wall. Now we are outside, in the notch.",
+          "note": "The first wall. Now we're outside, in the notch.",
           "edges": [
             [
               5,
@@ -152,7 +166,7 @@
           }
         },
         {
-          "note": "The second wall. Inside again.",
+          "note": "The second wall. Now we're inside again.",
           "edges": [
             [
               5,
@@ -169,7 +183,7 @@
           }
         },
         {
-          "note": "And the third one. After that, there is nothing.",
+          "note": "And the third wall. After that, there's nothing more. So we're outside.",
           "edges": [
             [
               5,
@@ -186,7 +200,7 @@
           }
         },
         {
-          "note": "At the end, we are outside. Three changes, that is odd. So P must have been inside.",
+          "note": "Three walls. That's odd. So P must have been inside at the beginning.",
           "edges": [
             [
               5,
@@ -201,7 +215,7 @@
           ]
         },
         {
-          "note": "Now Q, in the notch. It passes only two walls. Even, so Q is outside.",
+          "note": "Now the point Q, in the notch. It passes only two walls. Even. So Q is outside.",
           "edges": [
             [
               7,

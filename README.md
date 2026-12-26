@@ -95,6 +95,7 @@ Found a mistake? Open an issue with the name of the pattern.
 | Page | For |
 |---|---|
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | People who want to change the site, add a page or record a video |
+| [docs/VIDEO_PLAYBOOK.md](docs/VIDEO_PLAYBOOK.md) | People who want to build a video |
 
 ## Credits
 

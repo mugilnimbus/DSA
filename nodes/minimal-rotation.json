@@ -6,18 +6,32 @@
     "strings",
     "minimal-rotation"
   ],
-  "summary": "Race two start positions against each other; when one loses, a whole block of starts is ruled out.",
+  "summary": "Two starts race around a necklace. The one that loses is out, and takes all the starts it has just passed with it.",
   "core_problem": {
-    "what_it_solves": "A text is written on a circle and you want the start that gives the alphabetically smallest reading. Two circular texts are equal exactly when their smallest rotations are equal. Comparing all n rotations costs O(n^2). But when one start loses after k equal letters, the k starts after it lose as well.",
+    "what_it_solves": "A necklace has no beginning. Two people can write down the same necklace and start at different pearls, so their texts look different. To compare them, agree on one start: the one that gives the smallest text in the alphabet. You could write down every rotation and compare. But two starts that race against each other find the best one in one or two rounds.",
     "signals": [
       "alphabetically smallest rotation of a string",
       "are two circular strings the same?",
       "a standard form for necklaces or closed shapes"
     ],
-    "brute_force": "Build all n rotations and take the smallest: O(n^2) time."
+    "brute_force": "Write down every rotation and compare: 100,000 letters give up to 10 billion comparisons.",
+    "used_in": [
+      {
+        "where": "Ring-shaped DNA",
+        "how": "The DNA of many bacteria is a ring. Two readings can start at different places."
+      },
+      {
+        "where": "Shapes",
+        "how": "Is this outline the same as that one, only turned?"
+      },
+      {
+        "where": "Molecules",
+        "how": "Rings of atoms are written down from an agreed start."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Let i and j be two candidate starts whose first k letters agree. Compare the next letters. If the letter after i is larger, i loses. But i + 1, ..., i + k lose too: each of them has a partner j + 1, ..., j + k that reads the same letters and then the smaller one. So i can jump by k + 1. Every comparison adds to k or to a jump, which gives linear time.",
+    "idea": "Let two starts i and j race: compare the letters at i + k and j + k, going around the ring. While they are equal, k grows. As soon as one letter is larger, its start loses. And not only this start: all k starts after it lose as well, because each of them has a better partner in the other row. So jump over all of them at once. When one start runs over the end, the other one is the winner.",
     "state": [
       {
         "name": "i, j",
@@ -56,7 +70,7 @@
       "input": "cabac",
       "steps": [
         {
-          "note": "Two starts, position zero and position one. c against a.",
+          "note": "Five pearls. C, a, b, a, c. The first race is between place zero and place one. C against a.",
           "pointers": {
             "i": 0,
             "j": 1
@@ -70,7 +84,7 @@
           }
         },
         {
-          "note": "c is larger, so position zero is out. The race goes on with positions one and two.",
+          "note": "C is larger, so place zero is out. Next, place one against place two. A against b.",
           "pointers": {
             "i": 1,
             "j": 2
@@ -81,7 +95,7 @@
           ]
         },
         {
-          "note": "a against b. Position two loses at once. Next comes position three.",
+          "note": "B is larger, so place two is out. Now place one against place three. Both have an a. A tie!",
           "pointers": {
             "i": 1,
             "j": 3
@@ -92,7 +106,7 @@
           ]
         },
         {
-          "note": "a against a. A tie. So we look one letter further.",
+          "note": "So we look one pearl further. After the first, there's a b. After the other, a c.",
           "vars": {
             "k": 1
           },
@@ -102,7 +116,7 @@
           ]
         },
         {
-          "note": "b against c. Position three loses. And position four, which we just read, can not win either.",
+          "note": "C is larger. So place three loses. And place four is out as well, all at once. Because it begins with this c.",
           "pointers": {
             "i": 1,
             "j": null
@@ -116,7 +130,7 @@
           ]
         },
         {
-          "note": "There is no other start left. So we begin at position one, and go around the circle.",
+          "note": "Only one start is left. Place one. From there around the ring, it's a, b, a, c, c. Both labs will write down the same thing.",
           "array": [
             "a",
             "b",

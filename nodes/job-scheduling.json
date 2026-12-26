@@ -6,19 +6,33 @@
     "greedy-methods",
     "job-scheduling"
   ],
-  "summary": "Go through the jobs by deadline, take each one, and drop the least valuable when there are too many.",
+  "summary": "A small boat: everybody may get in, but when it is too full, the one who pays the least must get out again.",
   "core_problem": {
-    "what_it_solves": "Every job takes one day, has a deadline and pays something if it is done in time. One job per day. Which jobs give the most money? Taking jobs strictly by deadline wastes days on badly paid jobs. Taking the best paid ones first needs care about which day to use.",
+    "what_it_solves": "Each job takes a day, has a deadline, and pays a certain amount. You cannot do them all. Which ones do you accept to earn the most? Take them in the order of their deadlines, and accept each one at first. As soon as there are more jobs than days until the deadline, give back the one that pays the least. You do not have to know in advance which ones are good, because an earlier decision may be corrected.",
     "signals": [
       "jobs or events with deadlines and rewards",
       "as many or as valuable tasks as possible before their deadline",
       "a choice that you may regret later",
       "each job takes one unit of time"
     ],
-    "brute_force": "Try all subsets of the jobs: O(2^n * n)."
+    "brute_force": "Try every selection: 1,048,576 for 20 jobs.",
+    "used_in": [
+      {
+        "where": "Freelancers and workshops",
+        "how": "Which orders do we accept?"
+      },
+      {
+        "where": "Machines",
+        "how": "Which tasks still make it before the deadline?"
+      },
+      {
+        "where": "Advertising",
+        "how": "Limited places, and every customer has a last date."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Sort by deadline. Take every job and put its pay into a min-heap. If the heap then holds more jobs than there are days until this deadline, one must go: remove the one that pays least. At every moment the heap holds the best selection among the jobs seen so far. This trick, take it now and undo the worst choice later, is called greedy with regret.",
+    "idea": "Sort the jobs by deadline. Go through them and put the pay of each one into a min-heap, in which the smallest is always on top. If there are now more jobs in the heap than days until this deadline, take the smallest one out. At the end, the heap contains exactly the jobs you do, and their sum is the most you can earn.",
     "state": [
       {
         "name": "heap",
@@ -68,7 +82,7 @@
       },
       "steps": [
         {
-          "note": "The jobs are sorted by deadline. The first one is due on day one, and pays nineteen. We take it.",
+          "note": "The jobs are sorted by their deadlines. The first one must be done on day one, and pays nineteen. We accept it.",
           "dp": [
             [
               1,
@@ -97,7 +111,7 @@
           }
         },
         {
-          "note": "The next one is also due on day one. Two jobs for one day. Cancel the nineteen.",
+          "note": "The next one also has to be done on day one. Two jobs, but only one day. So we give back the one that pays the least. The nineteen.",
           "cell": [
             1,
             1
@@ -113,7 +127,7 @@
           ]
         },
         {
-          "note": "Now the deadline is day two. One hundred. Two jobs, two days. That fits.",
+          "note": "Now a deadline on day two. A hundred dollars! Two jobs, two days. That fits.",
           "cell": [
             1,
             2
@@ -127,7 +141,7 @@
           }
         },
         {
-          "note": "Job four pays twenty seven. Three jobs for two days. The twenty five has to go.",
+          "note": "The next one pays twenty seven, also until day two. Three jobs, two days. So the twenty five has to go.",
           "cell": [
             1,
             3
@@ -144,7 +158,7 @@
           ]
         },
         {
-          "note": "The last one has time until day three. It only pays fifteen, but there is a free day.",
+          "note": "The last one has time until day three. It only pays fifteen, but there's still a free day. So we take it.",
           "cell": [
             1,
             4
@@ -159,7 +173,7 @@
           }
         },
         {
-          "note": "Three jobs, one hundred and forty two in total.",
+          "note": "Three jobs. Together, a hundred forty two dollars. More isn't possible.",
           "cell": [
             1,
             4

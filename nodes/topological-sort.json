@@ -6,9 +6,9 @@
     "graphs",
     "topological-sort"
   ],
-  "summary": "Repeatedly take a node with in-degree 0, put it in the answer, and delete its outgoing edges; if some node never reaches in-degree 0, the graph has a cycle.",
+  "summary": "Which work can start right now? Only the work that waits for nothing. Do it, cross it out, and ask again.",
   "core_problem": {
-    "what_it_solves": "You have items that must be done in some order: courses with prerequisites, build tasks, letters of an alphabet, jobs that read each other's output. The constraints form a directed graph and you need one order in which every edge points forward. Trying all permutations costs n! and even checking a single candidate order costs O(V + E). The key observation is that a node whose in-degree is 0 has no unfinished prerequisite, so it can be placed next; placing it deletes one edge and may free new nodes. If the graph has a cycle, the nodes on it never reach in-degree 0, and the produced order comes out short — which is exactly the cycle test.",
+    "what_it_solves": "Some things must be finished before others can begin: the walls before the roof, or one program before another that needs it. You want an order in which nothing begins too early. Do not try orders at random. Count for each task how many others it still waits for. Whatever waits for nothing can be done now. When it is done, everything that waited for it has one thing less to wait for.",
     "signals": [
       "prerequisites, dependencies, or 'must be finished before'",
       "find any valid order or sequence that satisfies the rules",
@@ -17,46 +17,56 @@
       "build order, compile order, event order, alphabet order",
       "counting how many things point into each node"
     ],
-    "brute_force": "Try all V! permutations and check each one against every edge: O(V! · (V + E)). Even backtracking over edges re-walks the same blocked nodes many times, because a node cannot be placed until all of its prerequisites are placed."
+    "brute_force": "Try every order of the tasks: 15 tasks have more than 1.3 trillion orders.",
+    "used_in": [
+      {
+        "where": "Installing software",
+        "how": "Package managers install what a program needs first, and the program afterwards."
+      },
+      {
+        "where": "Spreadsheets",
+        "how": "When one cell changes, the cells that depend on it are calculated in the right order."
+      },
+      {
+        "where": "Building programs",
+        "how": "Tools such as make find out which part must be built first."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Store the graph as adjacency lists plus one counter per node, indeg[v]: the number of edges still pointing into v. Every node with indeg 0 has no unfinished prerequisite, so it goes into a queue. Pop a node, append it to the answer, and for each edge leaving it decrement the target's counter; when a counter reaches 0 that node becomes ready and joins the queue. Each edge is removed exactly once and each node is queued exactly once, so the whole run is linear in the graph. A node is only popped after all of its prerequisites have been popped, so the answer respects every edge; if a cycle exists, its nodes never reach 0 and the answer is shorter than V.",
+    "idea": "For each task, count how many others must come before it. Put all tasks with the count zero into a queue. Take one out, write it into the order, and lower the count of every task that waited for it. If a count becomes zero, that task goes into the queue. If the queue is empty but some tasks are still left, they wait for each other in a circle, and no order is possible.",
     "state": [
       {
-        "name": "indeg",
-        "meaning": "per node, how many incoming edges are still unremoved; 0 means the node is ready"
+        "name": "waits",
+        "meaning": "for each task, how many others it still waits for"
       },
       {
-        "name": "queue",
-        "meaning": "nodes that are ready now (in-degree 0), taken front first"
+        "name": "ready",
+        "meaning": "a queue of the tasks that wait for nothing"
       },
       {
-        "name": "order",
-        "meaning": "the answer, appended at the moment a node becomes ready"
-      },
-      {
-        "name": "adj",
-        "meaning": "outgoing edges of each node, used to decrement indeg"
+        "name": "done",
+        "meaning": "the order that is being built"
       }
     ],
     "steps": [
-      "Build adj and indeg from the edge list: for [a, b], append b to adj[a] and add 1 to indeg[b]",
-      "Push every node with indeg 0 into the queue",
-      "While the queue is not empty, pop a node from the front and append it to order",
-      "For each neighbour of that node, decrement its indeg; if it hits 0, push it",
-      "Return order if it holds all V nodes, otherwise return [] to report a cycle"
+      "Count for each task how many others must come first.",
+      "Put every task with the count 0 into the queue.",
+      "Take one out, and write it into the order.",
+      "Lower the count of each task that waited for it, and put it into the queue when the count reaches 0.",
+      "If tasks are left at the end, they wait for each other in a circle."
     ],
     "template": {
       "language": "python",
-      "code": "from collections import deque\n\ndef topo_order(n, edges):\n    \"\"\"edges[i] = [a, b] means a must come before b.\n    Returns one valid order, or [] if the graph has a cycle.\"\"\"\n    adj = [[] for _ in range(n)]\n    indeg = [0] * n\n    for a, b in edges:\n        adj[a].append(b)\n        indeg[b] += 1                  # one more prerequisite for b\n\n    queue = deque(i for i in range(n) if indeg[i] == 0)   # nothing blocks it yet\n    order = []\n    while queue:\n        node = queue.popleft()          # safe to place now\n        order.append(node)\n        for nxt in adj[node]:\n            indeg[nxt] -= 1             # this edge is gone\n            if indeg[nxt] == 0:\n                queue.append(nxt)        # all its prerequisites are placed\n    return order if len(order) == n else []",
-      "sample_call": "topo_order(6, [[2, 0], [2, 3], [3, 1], [4, 0], [4, 1], [5, 2], [5, 4]])",
+      "code": "from collections import deque\n\ndef order(tasks, pairs):\n    \"\"\"pairs: (a, b) means a must be finished before b.\"\"\"\n    waits = {t: 0 for t in tasks}        # how many others it still waits for\n    after = {t: [] for t in tasks}       # who waits for it\n    for a, b in pairs:\n        after[a].append(b)\n        waits[b] += 1\n    ready = deque(t for t in tasks if waits[t] == 0)\n    done = []\n    while ready:\n        task = ready.popleft()\n        done.append(task)\n        for t in after[task]:\n            waits[t] -= 1                # one thing less to wait for\n            if waits[t] == 0:\n                ready.append(t)\n    return done if len(done) == len(tasks) else []   # [] = a circle\n",
+      "sample_call": "order([\"Kitchen\", \"Heating\", \"Walls\", \"Roof\", \"Pipes\", \"Base\"], [[\"Walls\", \"Kitchen\"], [\"Walls\", \"Roof\"], [\"Roof\", \"Heating\"], [\"Pipes\", \"Kitchen\"], [\"Pipes\", \"Heating\"], [\"Base\", \"Walls\"], [\"Base\", \"Pipes\"]])",
       "expected": [
-        5,
-        2,
-        4,
-        3,
-        0,
-        1
+        "Base",
+        "Walls",
+        "Pipes",
+        "Roof",
+        "Kitchen",
+        "Heating"
       ]
     },
     "complexity": {
@@ -74,269 +84,269 @@
       "kind": "graph",
       "input": {
         "nodes": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5
+          "Kitchen",
+          "Heating",
+          "Walls",
+          "Roof",
+          "Pipes",
+          "Base"
         ],
         "edges": [
           [
-            2,
-            0
+            "Walls",
+            "Kitchen"
           ],
           [
-            2,
-            3
+            "Walls",
+            "Roof"
           ],
           [
-            3,
-            1
+            "Roof",
+            "Heating"
           ],
           [
-            4,
-            0
+            "Pipes",
+            "Kitchen"
           ],
           [
-            4,
-            1
+            "Pipes",
+            "Heating"
           ],
           [
-            5,
-            2
+            "Base",
+            "Walls"
           ],
           [
-            5,
-            4
+            "Base",
+            "Pipes"
           ]
         ],
         "directed": true
       },
       "steps": [
         {
-          "note": "Count in-degrees first: only node 5 has in-degree 0, so it is the only node with no prerequisites and it is the only thing in the queue.",
+          "note": "Let's build a house. An arrow means, this has to be finished first. The number says how many things a task still waits for. Only the base waits for nothing.",
           "output": [],
           "labels": {
-            "0": 2,
-            "1": 2,
-            "2": 1,
-            "3": 1,
-            "4": 1,
-            "5": 0
+            "Kitchen": 2,
+            "Heating": 2,
+            "Walls": 1,
+            "Roof": 1,
+            "Pipes": 1,
+            "Base": 0
           },
           "queue": [
-            5
+            "Base"
           ],
           "visited": [],
           "highlight": [
-            5
+            "Base"
           ]
         },
         {
-          "note": "Pop 5 and append it to the order. Its edges 5→2 and 5→4 drop the in-degree of 2 and 4 from 1 to 0, so both become ready.",
+          "note": "So we build the base, and cross it out. The walls have one thing less to wait for. The pipes, too. Now both can start.",
           "output": [
-            5
+            "Base"
           ],
           "labels": {
-            "0": 2,
-            "1": 2,
-            "2": 0,
-            "3": 1,
-            "4": 0,
-            "5": 0
+            "Kitchen": 2,
+            "Heating": 2,
+            "Walls": 0,
+            "Roof": 1,
+            "Pipes": 0,
+            "Base": 0
           },
           "queue": [
-            2,
-            4
+            "Walls",
+            "Pipes"
           ],
           "visited": [
-            5
+            "Base"
           ],
           "highlight": [
-            5
+            "Base"
           ],
           "edges": [
             [
-              5,
-              2
+              "Base",
+              "Walls"
             ],
             [
-              5,
-              4
+              "Base",
+              "Pipes"
             ]
           ]
         },
         {
-          "note": "Pop 2. Edge 2→3 makes node 3 ready (in-degree 1 → 0), but edge 2→0 only takes node 0 from in-degree 2 to 1, so 0 stays blocked.",
+          "note": "We build the walls. Now the roof can start. The kitchen still has to wait for the pipes.",
           "output": [
-            5,
-            2
+            "Base",
+            "Walls"
           ],
           "labels": {
-            "0": 1,
-            "1": 2,
-            "2": 0,
-            "3": 0,
-            "4": 0,
-            "5": 0
+            "Kitchen": 1,
+            "Heating": 2,
+            "Walls": 0,
+            "Roof": 0,
+            "Pipes": 0,
+            "Base": 0
           },
           "queue": [
-            4,
-            3
+            "Pipes",
+            "Roof"
           ],
           "visited": [
-            5,
-            2
+            "Base",
+            "Walls"
           ],
           "highlight": [
-            2
+            "Walls"
           ],
           "edges": [
             [
-              2,
-              0
+              "Walls",
+              "Kitchen"
             ],
             [
-              2,
-              3
+              "Walls",
+              "Roof"
             ]
           ]
         },
         {
-          "note": "Pop 4. Edge 4→0 brings node 0 to in-degree 0 and it joins the queue; edge 4→1 leaves node 1 at in-degree 1 because 3→1 is still there.",
+          "note": "Then the pipes. Now the kitchen waits for nothing any more. And the heating only for the roof.",
           "output": [
-            5,
-            2,
-            4
+            "Base",
+            "Walls",
+            "Pipes"
           ],
           "labels": {
-            "0": 0,
-            "1": 1,
-            "2": 0,
-            "3": 0,
-            "4": 0,
-            "5": 0
+            "Kitchen": 0,
+            "Heating": 1,
+            "Walls": 0,
+            "Roof": 0,
+            "Pipes": 0,
+            "Base": 0
           },
           "queue": [
-            3,
-            0
+            "Roof",
+            "Kitchen"
           ],
           "visited": [
-            5,
-            2,
-            4
+            "Base",
+            "Walls",
+            "Pipes"
           ],
           "highlight": [
-            4
+            "Pipes"
           ],
           "edges": [
             [
-              4,
-              0
+              "Pipes",
+              "Kitchen"
             ],
             [
-              4,
-              1
+              "Pipes",
+              "Heating"
             ]
           ]
         },
         {
-          "note": "Pop 3. Its only edge 3→1 drops node 1 to in-degree 0, so 1 becomes ready behind node 0.",
+          "note": "The roof. After that, the heating is free as well.",
           "output": [
-            5,
-            2,
-            4,
-            3
+            "Base",
+            "Walls",
+            "Pipes",
+            "Roof"
           ],
           "labels": {
-            "0": 0,
-            "1": 0,
-            "2": 0,
-            "3": 0,
-            "4": 0,
-            "5": 0
+            "Kitchen": 0,
+            "Heating": 0,
+            "Walls": 0,
+            "Roof": 0,
+            "Pipes": 0,
+            "Base": 0
           },
           "queue": [
-            0,
-            1
+            "Kitchen",
+            "Heating"
           ],
           "visited": [
-            5,
-            2,
-            4,
-            3
+            "Base",
+            "Walls",
+            "Pipes",
+            "Roof"
           ],
           "highlight": [
-            3
+            "Roof"
           ],
           "edges": [
             [
-              3,
-              1
+              "Roof",
+              "Heating"
             ]
           ]
         },
         {
-          "note": "Pop 0. It has no outgoing edges, so nothing becomes ready and the queue shrinks to just node 1.",
+          "note": "The kitchen. Nothing else waits for it.",
           "output": [
-            5,
-            2,
-            4,
-            3,
-            0
+            "Base",
+            "Walls",
+            "Pipes",
+            "Roof",
+            "Kitchen"
           ],
           "labels": {
-            "0": 0,
-            "1": 0,
-            "2": 0,
-            "3": 0,
-            "4": 0,
-            "5": 0
+            "Kitchen": 0,
+            "Heating": 0,
+            "Walls": 0,
+            "Roof": 0,
+            "Pipes": 0,
+            "Base": 0
           },
           "queue": [
-            1
+            "Heating"
           ],
           "visited": [
-            5,
-            2,
-            4,
-            3,
-            0
+            "Base",
+            "Walls",
+            "Pipes",
+            "Roof",
+            "Kitchen"
           ],
           "highlight": [
-            0
+            "Kitchen"
           ]
         },
         {
-          "note": "Pop 1. The queue is empty and the order holds all 6 nodes, so there is no cycle: [5, 2, 4, 3, 0, 1].",
+          "note": "And last, the heating. The house is finished, and nothing was started too early.",
           "output": [
-            5,
-            2,
-            4,
-            3,
-            0,
-            1
+            "Base",
+            "Walls",
+            "Pipes",
+            "Roof",
+            "Kitchen",
+            "Heating"
           ],
           "labels": {
-            "0": 0,
-            "1": 0,
-            "2": 0,
-            "3": 0,
-            "4": 0,
-            "5": 0
+            "Kitchen": 0,
+            "Heating": 0,
+            "Walls": 0,
+            "Roof": 0,
+            "Pipes": 0,
+            "Base": 0
           },
           "queue": [],
           "visited": [
-            5,
-            2,
-            4,
-            3,
-            0,
-            1
+            "Base",
+            "Walls",
+            "Pipes",
+            "Roof",
+            "Kitchen",
+            "Heating"
           ],
           "highlight": [
-            1
+            "Heating"
           ]
         }
       ],

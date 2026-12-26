@@ -7,19 +7,33 @@
     "counting-maths",
     "inclusion-exclusion"
   ],
-  "summary": "Add the single groups, subtract the pairs, add the triples: every item is counted exactly once.",
+  "summary": "Lay carpets on top of one another: where two overlap, you have counted the floor twice, so take it away once.",
   "core_problem": {
-    "what_it_solves": "How many numbers up to 30 are divisible by 2, 3 or 5? Adding the three counts is too much, because 6 is divisible by 2 and by 3 and is counted twice. Testing every number works for 30, but not for 10^18. The overlaps, however, are easy to count: divisible by 2 and 3 means divisible by 6.",
+    "what_it_solves": "How many things belong to at least one of several groups? If you just add the groups, everything that belongs to two of them is counted twice. So subtract the overlaps of each pair. But then whatever belongs to three groups is gone completely, so add it again. This goes on with plus and minus, and at the end, everything is counted exactly once.",
     "signals": [
       "at least one of several conditions holds",
       "none of several conditions holds",
       "overlaps are easy to count, unions are not",
       "only a few conditions, up to about 20"
     ],
-    "brute_force": "Test every number from 1 to n against every condition: O(n * k)."
+    "brute_force": "Check every number: 1,000,000,000,000,000,000 for all numbers up to a quintillion.",
+    "used_in": [
+      {
+        "where": "Surveys",
+        "how": "How many people use at least one of these apps?"
+      },
+      {
+        "where": "Numbers",
+        "how": "How many numbers up to N can be divided by at least one of these?"
+      },
+      {
+        "where": "Chances",
+        "how": "How likely is it that at least one of several things happens?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "An item that belongs to exactly m groups is counted m times by the singles, minus once for each pair, plus once for each triple and so on. This sum with changing signs is always exactly 1. So go through all non-empty subsets of the conditions. Add the size of the overlap for an odd number of conditions, and subtract it for an even number. For \"none of them\", subtract the result from the total.",
+    "idea": "Go through every selection of the groups except the empty one. For each selection, count the things that belong to all of these groups at once; for divisors, this is n divided by their least common multiple. If the selection has an odd number of groups, add the count, otherwise subtract it. With k groups there are 2^k - 1 selections, so k must be small.",
     "state": [
       {
         "name": "mask",
@@ -71,7 +85,7 @@
       },
       "steps": [
         {
-          "note": "Fifteen numbers can be divided by two. Ten by three, and six by five. That adds up to thirty one. More than there are numbers.",
+          "note": "We take the numbers from one to thirty. Fifteen can be divided by two, ten by three, and six by five. Together thirty one. Far too many.",
           "dp": [
             [
               15,
@@ -111,7 +125,7 @@
           }
         },
         {
-          "note": "Six, for example, can be divided by two and by three. So we have counted it twice.",
+          "note": "The six, for example, can be divided by two and by three. So we've counted it twice. There are five such numbers. We take them away once.",
           "dp": [
             [
               15,
@@ -151,7 +165,7 @@
           }
         },
         {
-          "note": "The same for two and five, and for three and five. We subtract all the pairs. Twenty one is left.",
+          "note": "The same for two and five, that's three numbers. And for three and five, two. Twenty one is left.",
           "dp": [
             [
               15,
@@ -191,7 +205,7 @@
           }
         },
         {
-          "note": "But what about thirty? It can be divided by all three. We added it three times, and subtracted it three times. Now it is missing.",
+          "note": "But what about the thirty? It can be divided by all three. We've counted it three times, and taken it away three times. Now it's missing completely!",
           "cell": [
             1,
             6
@@ -224,7 +238,7 @@
           ]
         },
         {
-          "note": "So we add it again. Twenty two.",
+          "note": "So we add it again. Twenty two. Now each number is counted exactly once.",
           "dp": [
             [
               15,
@@ -255,7 +269,7 @@
           "output": 22
         },
         {
-          "note": "Singles plus, pairs minus, triples plus. With four conditions, the next one would be minus again.",
+          "note": "Single ones plus, pairs minus, triples plus. With four groups, it would be minus again. Always taking turns.",
           "cell": [
             1,
             0

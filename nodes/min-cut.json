@@ -1,25 +1,39 @@
 {
   "id": "min-cut",
-  "title": "Minimum cut",
+  "title": "Minimum cut (the bottleneck)",
   "path": [
     "dsa",
     "graphs",
     "flow-matching",
     "min-cut"
   ],
-  "summary": "The cheapest edges that separate source and sink cost exactly as much as the maximum flow.",
+  "summary": "Pour water in at the top. Where it cannot get any further, there lies the cheapest place to cut.",
   "core_problem": {
-    "what_it_solves": "You want to separate two points of a network as cheaply as possible: block roads, cut cables, or split a picture into front and back. Every edge has a price, and there are very many sets of edges. The maximum flow gives the answer. All flow must pass every cut, so no cut can be cheaper than the flow, and one cut is exactly as cheap.",
+    "what_it_solves": "Which roads must be blocked so that nothing gets from the source to the goal any more, at the lowest cost? You could try every selection, but there are far too many. A famous theorem helps: the cheapest cut costs exactly as much as the largest flow. So fill the network until nothing more fits. Then look how far you still get from the source. The full roads at this border are the cut.",
     "signals": [
       "separate two points at the lowest cost",
       "the weakest place of a network",
       "choose a side for every item; splitting certain pairs costs something",
       "projects with profits and required tools"
     ],
-    "brute_force": "Try every way to put the nodes on the two sides: 2^(V-2) splits."
+    "brute_force": "Try every selection of roads: 1,073,741,824 for only 30 roads.",
+    "used_in": [
+      {
+        "where": "Weak points",
+        "how": "What is the cheapest way to interrupt a supply, and what must be protected?"
+      },
+      {
+        "where": "Cutting out pictures",
+        "how": "A program separates the person in front from the background along the cheapest border."
+      },
+      {
+        "where": "Planning",
+        "how": "Choosing projects that need each other so that the profit is as large as possible."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Compute the maximum flow. Then start at the source and follow only edges with room left. The nodes you reach form one side and all others the other side. Every edge from the first side to the second is full, otherwise its end would have been reached. So the capacities of these edges add up to the flow, and they are a cheapest cut.",
+    "idea": "Calculate the maximum flow, always along a shortest way with room left. When no way is left, search from the source once more, using only roads that still have room. All nodes you reach are on the left side, all others on the right side. The roads from left to right are the cut. They are all full, and nothing flows back, so together they cost exactly as much as the flow.",
     "state": [
       {
         "name": "room",
@@ -126,14 +140,14 @@
       },
       "steps": [
         {
-          "note": "The numbers say how much each pipe can carry, and also what it costs to cut it.",
+          "note": "Water flows from zero to three. Each number says how much fits through. And it's also the price for blocking this pipe.",
           "highlight": [
             0,
             3
           ]
         },
         {
-          "note": "First, fill the network. Two units along the top, and three along the bottom.",
+          "note": "First, we fill the network. Two units go along the top, and three along the bottom. Two of the pipes are full now.",
           "edges": [
             [
               0,
@@ -164,7 +178,7 @@
           }
         },
         {
-          "note": "One more unit fits through the middle. The maximum is six.",
+          "note": "One more unit fits, through the pipe in the middle. Together, that's six. More is impossible.",
           "edges": [
             [
               0,
@@ -191,7 +205,7 @@
           }
         },
         {
-          "note": "Now start at the source again, and use only pipes that still have room. We get to one.",
+          "note": "Now we start at zero again. Where is there still some room? Only in the pipe to one. There are two units left.",
           "highlight": [
             0,
             1
@@ -204,7 +218,7 @@
           ]
         },
         {
-          "note": "From there, every pipe is full. So zero and one are the left side. Two and three are the right side.",
+          "note": "From one, everything is full. We can't get any further. So zero and one are on the left side, two and three on the right side.",
           "highlight": [
             0,
             1
@@ -215,7 +229,7 @@
           ]
         },
         {
-          "note": "The pipes from left to right are the cut. Three plus two plus one. That is six, exactly the flow.",
+          "note": "The pipes from the left side to the right side are our cut. Three, plus two, plus one. Six! Exactly as much as the flow.",
           "highlight": [
             0,
             1
@@ -241,7 +255,7 @@
           "output": 6
         },
         {
-          "note": "The last pipe on the right is full as well. But it is not in the cut, because both of its ends are on the same side.",
+          "note": "And the last pipe on the right? It's also full. But both of its ends are on the same side. So we don't need to cut it.",
           "done": [
             2,
             3

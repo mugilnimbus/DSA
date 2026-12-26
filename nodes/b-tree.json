@@ -7,19 +7,33 @@
     "balanced-trees",
     "b-tree"
   ],
-  "summary": "Wide nodes with many keys keep the tree very low; a node that is too full splits and sends its middle key up.",
+  "summary": "A signpost with hundreds of arrows. With so many directions at once, you reach one of a billion entries in four steps.",
   "core_problem": {
-    "what_it_solves": "The data is too large for memory and lives on a disk. Reading one block from a disk is slow, but a block holds hundreds of keys. A binary tree with a billion keys has about 30 levels, so a search needs about 30 reads. A B-tree fills each block with many sorted keys. With a few hundred children per node, the same billion keys need only four or five levels.",
+    "what_it_solves": "Databases keep far more entries than fit into memory, so they lie on a disk. Every look at the disk is slow, but it always brings a whole page of data at once. A B-tree uses that: each node holds hundreds of keys and has hundreds of children. So the tree is extremely flat. When a node is too full, it splits in the middle, and the middle key moves one level up. In this way all paths always have the same length.",
     "signals": [
       "an index of a database or a file system",
       "data on a disk that is read in blocks",
       "sorted keys with range reading",
       "as few reads as possible"
     ],
-    "brute_force": "A balanced binary tree on a disk: about log2(n) block reads per search, one for each level."
+    "brute_force": "A tree with two directions at each node: 30 looks at the disk to find one of a billion entries.",
+    "used_in": [
+      {
+        "where": "Databases",
+        "how": "PostgreSQL, MySQL and SQLite all find their rows with this kind of tree."
+      },
+      {
+        "where": "File systems",
+        "how": "The file systems of Windows, Mac and Linux use it to find files."
+      },
+      {
+        "where": "Sorted ranges",
+        "how": "\"All orders from May\" stand side by side."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "A node holds several sorted keys, and between them hang the children. A search picks the gap where the key belongs and goes down there. A new key goes into a leaf. If the leaf has too many keys, it splits into two halves, and the middle key moves up into the parent. The parent can overflow too. When the root splits, a new root is created. So the tree grows at the top and all leaves are always on the same level.",
+    "idea": "The keys in a node are sorted, and between them lie the children: everything smaller than the first key, everything between the first and the second, and so on. To search, find the right gap in the node and go down. To insert, go down to the lowest level and put the key into its place. If the node now has too many keys, cut it into two halves and send the middle key up to the parent. If the top node splits, a new top is made. So the tree grows at the top, not at the bottom.",
     "state": [
       {
         "name": "keys",
@@ -102,13 +116,13 @@
       },
       "steps": [
         {
-          "note": "In our small tree, a node can hold two keys. Ten and twenty fit into the first one.",
+          "note": "In our small example, there's room for just two numbers in a node. In real databases, it's hundreds. Ten and twenty fit in.",
           "highlight": [
             "10 20"
           ]
         },
         {
-          "note": "Thirty is one too many.",
+          "note": "Now the thirty. That's one too many.",
           "graph": {
             "nodes": [
               "10 20 30"
@@ -127,7 +141,7 @@
           ]
         },
         {
-          "note": "So the node splits. The middle key, twenty, moves up. Ten and thirty hang below it.",
+          "note": "So the node splits. The one in the middle, the twenty, moves up. It's now a signpost. Smaller ones to the left, bigger ones to the right.",
           "graph": {
             "nodes": [
               "20",
@@ -165,7 +179,7 @@
           ]
         },
         {
-          "note": "Forty joins thirty in the same node. Fifty would be too much there.",
+          "note": "Forty and fifty come in. They are bigger than twenty, so they go to the right. And there, it's too full again.",
           "graph": {
             "nodes": [
               "20",
@@ -203,7 +217,7 @@
           ]
         },
         {
-          "note": "Split again. Forty goes up, and joins twenty. Now the root has two keys and three children.",
+          "note": "It splits, and the forty moves up. Now the signpost has two numbers, and three directions.",
           "graph": {
             "nodes": [
               "20 40",
@@ -250,7 +264,7 @@
           ]
         },
         {
-          "note": "Sixty fits next to fifty. Seventy does not. So sixty goes up, and now the root is too full.",
+          "note": "Sixty and seventy. The same again, and the sixty moves up. But now the signpost at the top itself is too full!",
           "graph": {
             "nodes": [
               "20 40 60",
@@ -306,7 +320,7 @@
           ]
         },
         {
-          "note": "The root splits too, and forty becomes the new root. The tree grows at the top, so all leaves stay on the same level.",
+          "note": "So it splits, too. The forty becomes the new top. The tree grows at the top, not at the bottom. That's why all paths are always equally long.",
           "graph": {
             "nodes": [
               "40",

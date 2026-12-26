@@ -7,19 +7,33 @@
     "number-tools",
     "chinese-remainder"
   ],
-  "summary": "Find the number with given remainders by joining the conditions one after the other.",
+  "summary": "A combination lock: once the first wheel is right, only turn in steps that do not move it any more.",
   "core_problem": {
-    "what_it_solves": "You look for a number that leaves 2 when divided by 3, 3 when divided by 5, and 2 when divided by 7. In practice: when do several cycles of different length meet? Trying all numbers takes up to 3 · 5 · 7 steps, and with larger divisors the product explodes.",
+    "what_it_solves": "You do not know a number, only the remainders it leaves when you divide it by several others. Which number is it? You could try them all. But it is easier to fulfil one condition after the other. If you have a number that fits the first one, adding the first divisor does not change this. So walk in steps of this size until the second one fits as well, then in steps of both multiplied.",
     "signals": [
       "one number with several remainders",
       "cycles of different length that must meet at given places",
       "the modulus is a product of different primes",
       "combine results that were computed modulo several primes"
     ],
-    "brute_force": "Test every number up to the product of all divisors."
+    "brute_force": "Try every number: up to 971,230,541 for the divisors 997, 991 and 983.",
+    "used_in": [
+      {
+        "where": "Faster keys",
+        "how": "RSA programs calculate with two small numbers instead of one large one, and join the results."
+      },
+      {
+        "where": "Large results",
+        "how": "Calculate with several small remainders, and put the answer together at the end."
+      },
+      {
+        "where": "Cycles",
+        "how": "When do several rhythms meet at a given point?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "If the divisors have no common factor, there is exactly one solution below their product. Join the conditions one at a time. Suppose x fits all conditions so far and M is the product of their divisors. Adding M to x changes none of these remainders. So add the right number of times M until the next condition fits as well. That number follows from one modular inverse: k = (r - x) · M^-1 modulo m.",
+    "idea": "Keep a number x that fits all conditions so far, and a step M, the product of their divisors. Adding M does not change any remainder that is already right. For the next condition, calculate directly how many steps are needed, with the inverse of M. Add them to x, and multiply M by the new divisor. The divisors must not have common factors.",
     "state": [
       {
         "name": "x",
@@ -70,7 +84,7 @@
       },
       "steps": [
         {
-          "note": "The first condition. Two divided by three leaves two. So we start with two.",
+          "note": "We begin with two things. In threes, two are left over. So the first condition is right.",
           "dp": [
             [
               2,
@@ -102,7 +116,7 @@
           }
         },
         {
-          "note": "But divided by five, it leaves two and not three. We may add three, because that does not change the first remainder.",
+          "note": "In fives, two are left over, but it should be three. So we need more. If we always add three things, nothing changes for the threes.",
           "dp": [
             [
               2,
@@ -131,7 +145,7 @@
           ]
         },
         {
-          "note": "Five leaves zero. Eight leaves three. That fits.",
+          "note": "Five things? No. Eight? In fives, three are left over. That fits! And the first one is still right.",
           "dp": [
             [
               2,
@@ -166,7 +180,7 @@
           ]
         },
         {
-          "note": "Now we take steps of fifteen. Three times five. They change neither of the two remainders.",
+          "note": "Now we always go fifteen further. Three times five. That doesn't change either of the first two.",
           "cell": [
             2,
             0
@@ -182,7 +196,7 @@
           }
         },
         {
-          "note": "Eight divided by seven leaves one. We need two. So take one step, to twenty three.",
+          "note": "In sevens, eight leaves just one. It should be two. So we take one step.",
           "dp": [
             [
               2,
@@ -211,7 +225,7 @@
           ]
         },
         {
-          "note": "Twenty three divided by seven leaves two. All three conditions hold.",
+          "note": "Twenty three. In sevens, two are left over. All three are right!",
           "dp": [
             [
               2,
@@ -251,7 +265,7 @@
           "output": 23
         },
         {
-          "note": "The next solution is one hundred and five further. That is three times five times seven.",
+          "note": "The next solution comes only after three times five times seven. That's one hundred five. So below that, twenty three is the only one.",
           "cell": [
             3,
             2

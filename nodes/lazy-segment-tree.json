@@ -1,25 +1,39 @@
 {
   "id": "lazy-segment-tree",
-  "title": "Lazy segment tree",
+  "title": "Lazy segment tree (write a note, do it later)",
   "path": [
     "dsa",
     "trees",
     "special-trees",
     "lazy-segment-tree"
   ],
-  "summary": "Add to a whole range by leaving a note at a few nodes; pass the note down only when someone looks below.",
+  "summary": "Put one sticky note on the big box. Only when somebody opens it does the note move to the boxes inside.",
   "core_problem": {
-    "what_it_solves": "You change a whole range (\"add 5 to all items from l to r\") and ask for the sum of ranges, in any order. A plain segment tree would have to change every leaf of the range. But a node that lies completely inside the range can be updated at once: its sum grows by 5 times its length. The nodes below can wait. A note, the lazy value, remembers what they still have to receive.",
+    "what_it_solves": "You want to change a whole range at once, for example all prices from product 1 to 100,000, and also ask for sums at any time. Changing each one takes far too long. A segment tree already knows the sum for each block. So correct only the sums of a few big blocks, and leave a note there: \"5 more for everyone below\". The note is only passed down when somebody wants to look deeper.",
     "signals": [
       "change all items of a range, and ask about ranges",
       "add to a range, or set a range to one value",
       "n and q up to about 10^5",
       "a difference array is not enough because questions come in between"
     ],
-    "brute_force": "Change each item of the range one by one: O(n) per update."
+    "brute_force": "Change each number in the range: a million changes for one order.",
+    "used_in": [
+      {
+        "where": "Prices and accounts",
+        "how": "Add the same amount to a whole range, and ask for sums in between."
+      },
+      {
+        "where": "Bookings",
+        "how": "Mark all days from Monday to Friday as taken, and ask for the fullest day."
+      },
+      {
+        "where": "Programming contests",
+        "how": "The standard tool for changes and questions about ranges."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "An update goes down from the root. A node outside the range is left alone. A node completely inside gets its new sum and a note, and the walk stops there. Otherwise first hand the node's own note to both children, then go on with them. A question works the same way. So a note moves down only when someone needs to look below it, and each operation still touches only about 4 * log2(n) nodes.",
+    "idea": "Each node stores the sum of its block, and a note that has not yet reached its children. To add x to a range, go down only as far as blocks that lie completely inside it. There, add x times the length to the sum, and add x to the note. Before you go below a node with a note, pass it on: both children get the change and the note, and the node's own note is deleted. On the way back, add up the sums again.",
     "state": [
       {
         "name": "total",
@@ -67,7 +81,7 @@
       ],
       "steps": [
         {
-          "note": "The bottom row is our list, one, two, three, four. Each circle is called a node. Every node above holds the sum of its part.",
+          "note": "At the bottom are four numbers. One, two, three, four. Each circle above knows the sum of everything below it. At the top it's ten.",
           "tree": [
             10,
             3,
@@ -85,7 +99,7 @@
           ]
         },
         {
-          "note": "Add five to the first two items. One node covers exactly these two.",
+          "note": "Now the first two get five more. There's one circle that covers exactly these two. So we only go there.",
           "highlight": [
             1
           ],
@@ -100,7 +114,7 @@
           }
         },
         {
-          "note": "Its sum grows by five, two times. Three becomes thirteen. And we leave a note. Five more for everyone below.",
+          "note": "Two numbers, five each. That's ten more. So three becomes thirteen. And we leave a note. Five more for everyone below.",
           "tree": [
             10,
             13,
@@ -118,7 +132,7 @@
           }
         },
         {
-          "note": "The top becomes twenty. The bottom row is still old, and that is all right. Nobody has asked for it.",
+          "note": "At the top, thirteen plus seven is twenty. The bottom row is still old. But that doesn't matter, because nobody has asked for it.",
           "tree": [
             20,
             13,
@@ -135,7 +149,7 @@
           ]
         },
         {
-          "note": "Now a question. The sum of items one and two. We have to look below the note.",
+          "note": "Now somebody asks. What's the sum of the second and the third? For that, we must look below the note.",
           "highlight": [
             4,
             5
@@ -163,7 +177,7 @@
           }
         },
         {
-          "note": "So the note moves down first. The two numbers become six and seven.",
+          "note": "So the note moves down first. One becomes six, and two becomes seven. And the note is gone.",
           "tree": [
             20,
             13,
@@ -183,7 +197,7 @@
           }
         },
         {
-          "note": "Seven plus three is ten. Every number we read was correct.",
+          "note": "Seven plus three is ten. That's right! We only did the work at the moment when somebody looked.",
           "highlight": [
             4,
             5

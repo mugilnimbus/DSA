@@ -6,19 +6,33 @@
     "sorting",
     "selection-sort"
   ],
-  "summary": "Find the smallest remaining item and swap it to the front; at most n - 1 swaps in total.",
+  "summary": "Look for the smallest, put it in front with one single swap, and it never moves again.",
   "core_problem": {
-    "what_it_solves": "You want to sort a list with as few writes as possible. Bubble sort and insertion sort can move one item many times. Selection sort looks first and moves later: it scans the unsorted part for the smallest item, then puts it in its final place with one swap.",
+    "what_it_solves": "Selection sort does what you would do with heavy things: look first, and move as little as possible. It searches the whole list for the smallest number and swaps it to the front. Then it searches the rest for the next smallest. It looks at a lot of pairs, so it is slow for long lists. But it never needs more swaps than there are things.",
     "signals": [
       "swapping or writing an item is expensive, reading is cheap",
       "sort with at most n - 1 swaps",
       "repeatedly take the smallest or largest remaining item",
       "only the first few items in order are needed"
     ],
-    "brute_force": "Bubble sort makes up to about n^2 / 2 swaps, because items travel one place at a time."
+    "brute_force": "Swap neighbours again and again: 1,000 things in the opposite order need 499,500 swaps.",
+    "used_in": [
+      {
+        "where": "When moving is expensive",
+        "how": "Heavy crates, or a memory that wears out with every write."
+      },
+      {
+        "where": "Very small lists",
+        "how": "A few lines of code and no extra memory."
+      },
+      {
+        "where": "Finding the first few",
+        "how": "Stop after three rounds, and you have the three smallest."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Split the list into a sorted front and an unsorted rest. Scan the rest and remember the index of its smallest item. Swap that item with the first one of the rest. Nothing left behind is smaller, so the place is final, and the sorted front grows by one. The scans cost n^2 / 2 comparisons, but each place needs one swap at most.",
+    "idea": "For the first place, go through the whole list and remember where the smallest number is. At the end, swap it with the number that stands at the first place. Now this place is finished. Do the same for the second place with the rest of the list, and so on. When only one number is left, it must be the biggest, and it is already in the right place.",
     "state": [
       {
         "name": "i",
@@ -68,7 +82,7 @@
       ],
       "steps": [
         {
-          "note": "Which number belongs in the first place? Start with four as our best guess.",
+          "note": "Which number belongs in the first place? We put the finger on the four. That's the smallest so far.",
           "pointers": {
             "i": 0,
             "best": 0
@@ -78,7 +92,7 @@
           ]
         },
         {
-          "note": "Scan the rest. Two is smaller. Then one is smaller still. One is the smallest of all.",
+          "note": "Two is smaller. The finger jumps. Five isn't. But one is smaller again. And three isn't. So one is the smallest.",
           "pointers": {
             "i": 0,
             "best": 3
@@ -88,7 +102,7 @@
           ]
         },
         {
-          "note": "Swap one with four. One is home, and it never moves again.",
+          "note": "Now we swap once. The one goes to the front, and the four takes its place. The one never moves again.",
           "array": [
             1,
             2,
@@ -105,7 +119,7 @@
           ]
         },
         {
-          "note": "Now the second place. The smallest of the rest is two, and it is already there.",
+          "note": "The second place. The finger starts on the two. Nothing in the rest is smaller. So it is already right. No swap.",
           "pointers": {
             "i": 1,
             "best": 1
@@ -118,7 +132,7 @@
           ]
         },
         {
-          "note": "Third place. Five is standing there, but three is the smallest one left.",
+          "note": "The third place. The finger starts on the five. Four is smaller. And three is smaller still.",
           "pointers": {
             "i": 2,
             "best": 4
@@ -133,7 +147,7 @@
           ]
         },
         {
-          "note": "Swap them. Three is home.",
+          "note": "Swap them. The three is home.",
           "array": [
             1,
             2,
@@ -152,7 +166,7 @@
           ]
         },
         {
-          "note": "Four is already smaller than five, so we are done. Five numbers, and only two real swaps.",
+          "note": "Four and five are already right. Five numbers are sorted, and we swapped only twice.",
           "pointers": {
             "i": null,
             "best": null

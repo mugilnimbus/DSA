@@ -1,24 +1,38 @@
 {
   "id": "manacher",
-  "title": "Manacher's algorithm",
+  "title": "Longest palindrome (Manacher)",
   "path": [
     "dsa",
     "strings",
     "manacher"
   ],
-  "summary": "Find the longest palindrome around every centre in linear time by mirroring the answers inside a large palindrome.",
+  "summary": "A butterfly has the same pattern on both wings. So copy what you found on the left wing to the right one.",
   "core_problem": {
-    "what_it_solves": "You want the longest palindrome in a long text, or the number of all palindromes. Growing outward from each centre is simple, but on a text like aaaa it costs O(n^2). A palindrome is a mirror. If you are inside a large one, the left half has already told you what the right half looks like.",
+    "what_it_solves": "A palindrome reads the same forwards and backwards. Where is the longest one in a text? You can start at every letter and grow to both sides as long as the letters are equal. That works, but with many equal letters it becomes very slow. Manacher noticed: inside a large palindrome the right half is a mirror image of the left half. What you know on the left can be copied.",
     "signals": [
       "longest palindromic substring of a very long text",
       "count all palindromic substrings in linear time",
       "is text[l..r] a palindrome? asked many times",
       "growing from each centre is too slow"
     ],
-    "brute_force": "Grow from each of the 2n - 1 centres: O(n^2) in the worst case."
+    "brute_force": "Grow from every letter: with 100,000 equal letters, about 2.5 billion comparisons.",
+    "used_in": [
+      {
+        "where": "Puzzles with words",
+        "how": "\"A man, a plan, a canal: Panama.\""
+      },
+      {
+        "where": "Biology",
+        "how": "Close relatives of this method look for mirrored pieces in DNA."
+      },
+      {
+        "where": "Learning",
+        "how": "One of the finest examples of never calculating the same thing twice."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Remember the palindrome that reaches furthest right, with centre c and right end r. A position i inside it has a mirror position 2c - i on the other side, with the same surroundings. So its radius is at least min(radius[mirror], r - i). Only past r do letters have to be compared, and every success moves r. To treat even lengths the same way, put a separator between all letters.",
+    "idea": "For each centre, store how far its palindrome reaches. Keep the palindrome that reaches farthest to the right. If the next centre lies inside it, look at the mirrored place on the other side, and take over its number, but not beyond the edge. Only from there on compare further. To treat words with an even number of letters in the same way, the code puts a sign such as # between all letters.",
     "state": [
       {
         "name": "radius",
@@ -61,7 +75,7 @@
       "input": "xabacabay",
       "steps": [
         {
-          "note": "For each letter, we note how far its palindrome reaches. The first ones are short.",
+          "note": "For each letter, we write down how far we can go to both sides. For the first a, there's an x on the left, and a b on the right. Not equal. So zero.",
           "pointers": {
             "i": 1
           },
@@ -89,7 +103,7 @@
           ]
         },
         {
-          "note": "Around the first b, one step works. The letters x and c stop it.",
+          "note": "Around the b, one step works. A on both sides. One further, it's an x and a c. So the number is one. The next letter gets zero.",
           "pointers": {
             "i": 2
           },
@@ -117,7 +131,7 @@
           ]
         },
         {
-          "note": "Now the c in the middle. It grows three steps to each side. A big palindrome.",
+          "note": "Now the c in the middle. A and a. B and b. A and a. Three steps! That's our big butterfly.",
           "pointers": {
             "i": 4
           },
@@ -147,7 +161,7 @@
           ]
         },
         {
-          "note": "The next letter is inside that palindrome. Its mirror on the left has reach zero. So we copy zero.",
+          "note": "The next letter is on the right wing. Its mirror image is on the left, just as far from the middle. There stands a zero. So we copy the zero.",
           "pointers": {
             "i": 5,
             "mirror": 3
@@ -176,7 +190,7 @@
           ]
         },
         {
-          "note": "The second b mirrors the first one. So we copy its reach, one. That ends right at the border, so we try one step more. But c and y differ.",
+          "note": "The b on the right mirrors the b on the left. There stands a one. So we write one. We didn't compare a single letter.",
           "pointers": {
             "i": 6,
             "mirror": 2
@@ -205,7 +219,7 @@
           ]
         },
         {
-          "note": "The last two get zero. The winner is the c, with three letters on each side.",
+          "note": "The last two get a zero. The biggest number is the three. Three on the left, three on the right, and the middle. Seven letters. That's the longest palindrome.",
           "pointers": {
             "i": null,
             "mirror": null

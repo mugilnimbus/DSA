@@ -1,26 +1,42 @@
 {
   "id": "graph-traversal",
-  "title": "Graph traversal (DFS / BFS)",
+  "title": "Explore everything that is connected",
   "path": [
     "dsa",
     "graphs",
     "graph-traversal"
   ],
-  "summary": "Visit every reachable node once, marking it when it is pushed so no node is ever expanded twice.",
+  "summary": "A drop of ink spreads to everything it touches. When it stops, you have seen one whole island.",
   "core_problem": {
-    "what_it_solves": "A graph node can be reached from several other nodes, so a walk that does not remember where it has been can step back onto a cell it already handled and circle forever. Without a mark, a recursive flood fill on a grid with a cycle never terminates, and even when it stops it re-explores the same region once per path. The fix is tiny: keep one visited mark per node, set it the moment a node is pushed rather than when it is popped, and only expand unmarked neighbours. Once every reachable node is marked exactly once, the whole traversal costs time proportional to the nodes and edges.",
+    "what_it_solves": "You start somewhere and want to reach everything that is connected with it, and nothing twice. That is how a paint bucket fills an area, and how islands on a map are counted. Mark the start and put it in a line. Take the first one out of the line, and put every neighbour that is not marked yet into it. When the line is empty, one connected area is complete. If something is still unmarked, a new area begins there.",
     "signals": [
-      "count the connected groups or components",
-      "spread from one cell to its neighbours: flood fill, paint, rot, leak, surround",
-      "is this node reachable from that one, or is there a path between two nodes?",
-      "the input is a grid where '1' cells touch only up, down, left and right",
-      "the graph may contain cycles, so plain recursion can loop",
-      "the shortest number of steps between two nodes (BFS gives it for free)"
+      "What is connected with this?",
+      "How many separate groups are there?",
+      "Can I get from here to there?",
+      "A grid where neighbours touch"
     ],
-    "brute_force": "Walk the graph with no visited set: from each node follow every edge and recurse. On a grid with cycles this never stops; on a DAG it re-explores the same region once per distinct path, which is exponential in the number of edges. One boolean mark per node turns that into a single visit per node."
+    "brute_force": "Search again from every point: for a picture with 12 million points, in the worst case 144 trillion looks.",
+    "used_in": [
+      {
+        "where": "Drawing programs",
+        "how": "The paint bucket fills all neighbouring points of the same colour."
+      },
+      {
+        "where": "Medicine and maps",
+        "how": "Counting cells, islands or lakes in a picture."
+      },
+      {
+        "where": "Networks",
+        "how": "Which computers can be reached from this one?"
+      },
+      {
+        "where": "Memory",
+        "how": "Programs find out in this way which data is still in use. The rest is thrown away."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Build one way to list a node's neighbours - for a grid that is just four offsets, for an edge list it is a list of lists - and one table seen with a false entry per node. Scan the nodes in input order; the first time you meet an unmarked node that belongs to the answer you have found a new component, so raise the counter and start a traversal there. Push it, mark it seen at the same instant, then repeatedly take a node off the front (BFS, queue) or the top (DFS, stack) and push only its unmarked neighbours. Because a node is marked before it is ever expanded, several neighbours pointing at the same node cannot push it twice, so each node is expanded once and each edge is looked at a constant number of times.",
+    "idea": "Go through all points. If you find one that belongs to an area and is not marked, a new area begins: count one more. Mark it and put it into a queue. While the queue is not empty, take the front out and look at its neighbours. Mark each one that belongs to the area and is not marked yet, and put it into the queue. Mark it when it goes in, not when it comes out, so that nothing stands in the queue twice.",
     "state": [
       {
         "name": "seen",
@@ -100,7 +116,7 @@
       ],
       "steps": [
         {
-          "note": "Scan row 0 from the left. (0,0) is '1' and unvisited, so it starts a new island: count becomes 1 and (0,0) is marked and pushed.",
+          "note": "Here is a map. One means land, and dark is water. How many islands are there? We go through it from the top left. Right away, there is land. Our first island. We drop the ink.",
           "grid": [
             [
               "1",
@@ -155,7 +171,7 @@
           }
         },
         {
-          "note": "Pop (0,0). Its neighbours (1,0) and (0,1) are '1' and unvisited, so both are marked and pushed; (-1,0) and (0,-1) are off the grid.",
+          "note": "From there, it spreads. To the right is land, and below, too. Both are marked at once.",
           "visited": [
             [
               0,
@@ -192,7 +208,7 @@
           "output": null
         },
         {
-          "note": "Pop (1,0): (2,0) and (1,1) are '0', (0,0) is already seen and (1,-1) is off the grid, so nothing new is pushed.",
+          "note": "We look around the lower one. Only water, and land that we know already. Nothing new.",
           "visited": [
             [
               0,
@@ -225,7 +241,7 @@
           "output": null
         },
         {
-          "note": "Pop (0,1): (1,1) and (0,2) are '0' and (0,0) is seen. The queue is empty, so the first island is finished with 3 cells.",
+          "note": "The other one, the same. Nothing new. The ink stops. The first island is complete.",
           "visited": [
             [
               0,
@@ -253,7 +269,7 @@
           "output": null
         },
         {
-          "note": "The scan walks over the '0' cells (0,2), (0,3) and reaches (0,4), an unvisited '1': that is island 2, so count becomes 2.",
+          "note": "So we go on through the map. Water. Water. And here is land without ink. The second island.",
           "visited": [
             [
               0,
@@ -290,7 +306,7 @@
           "output": null
         },
         {
-          "note": "Pop (0,4). Only (1,4) is an unvisited '1', so it is marked and pushed; (0,3) is '0' and (-1,4), (0,5) are off the grid.",
+          "note": "The ink spreads down.",
           "visited": [
             [
               0,
@@ -331,7 +347,7 @@
           "output": null
         },
         {
-          "note": "Pop (1,4): (2,4) and (1,3) are '0' and (0,4) is seen, so the queue empties and island 2 is finished with 2 cells.",
+          "note": "And stops. The second island is done.",
           "visited": [
             [
               0,
@@ -367,7 +383,7 @@
           "output": null
         },
         {
-          "note": "The scan passes the '0' cells and finds (2,2), an unvisited '1': count becomes 3. Popping (2,2) pushes only (2,3), the single new '1' beside it.",
+          "note": "Further on, land without ink again. The third island. It spreads to the right.",
           "visited": [
             [
               0,
@@ -416,7 +432,7 @@
           "output": null
         },
         {
-          "note": "Pop (2,3): (3,3) is a new '1' and is pushed, while (1,3) and (2,4) are '0' and (2,2) is seen.",
+          "note": "And from there, down.",
           "visited": [
             [
               0,
@@ -469,7 +485,7 @@
           "output": null
         },
         {
-          "note": "Pop (3,3): (3,2) and (3,4) are '0', (2,3) is seen and (4,3) is off the grid, so island 3 is finished with 3 cells.",
+          "note": "Around it is only water. The ink stops.",
           "visited": [
             [
               0,
@@ -517,7 +533,7 @@
           "output": null
         },
         {
-          "note": "The rest of the grid is '0', so the scan ends with count = 3 and that is the answer.",
+          "note": "The rest of the map is water. So there are three islands. And every field was only looked at a few times.",
           "output": 3,
           "vars": {
             "count": 3

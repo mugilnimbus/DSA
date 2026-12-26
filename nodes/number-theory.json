@@ -1,14 +1,14 @@
 {
   "id": "number-theory",
-  "title": "Number theory",
+  "title": "Finding prime numbers (the sieve)",
   "path": [
     "dsa",
     "bits-maths",
     "number-theory"
   ],
-  "summary": "Euclid for GCD, the sieve for primes, squaring for fast powers, and mod at every step.",
+  "summary": "Let frogs jump along the numbers: one in steps of two, one in steps of three. Where no frog lands, there is a prime number.",
   "core_problem": {
-    "what_it_solves": "You are asked about the numbers themselves rather than their positions: count the primes below n, reduce a fraction, compute x to the power n, or return an answer modulo 1e9 + 7. The obvious ways scale with the size of the numbers, not with the number of items: trial-dividing every candidate costs O(n sqrt n) for all values up to n, and multiplying x by itself n times builds a number with about n log n bits before you ever take a remainder. The pattern rests on three facts about integers: a composite always has a factor at most its square root, gcd(a, b) = gcd(b, a mod b), and (a * b) mod m = ((a mod m) * (b mod m)) mod m. Those let you swap a big number for an equivalent but small one: a flag array indexed by value, a shrinking pair, or a remainder that never grows.",
+    "what_it_solves": "A prime number can only be divided by 1 and by itself: 2, 3, 5, 7, 11. To find all of them up to a limit, you could test each number by dividing it. But there is a way without a single division, more than 2,000 years old: write down all numbers, take the first one that is left, and cross out everything you reach by jumping in steps of its size. What is never crossed out is prime.",
     "signals": [
       "count the primes below n, or the number of divisors of a value",
       "return the answer modulo 1e9 + 7, or the result must fit in 32 bits",
@@ -17,10 +17,24 @@
       "compute a power, a factorial, or a product that would overflow",
       "the answer depends on factors and remainders, not on order"
     ],
-    "brute_force": "Test each candidate v by dividing by 2..v-1: O(n sqrt n) for all values up to n. Compute x^n with n multiplications and reduce only at the end: the intermediate integer grows to about n log n bits. Both costs follow the size of the numbers, so they blow up long before an array of the same length does."
+    "brute_force": "Divide each number by all smaller ones: up to a million, almost 500 billion divisions.",
+    "used_in": [
+      {
+        "where": "Secure websites",
+        "how": "The well-known RSA method builds its keys from two very large prime numbers."
+      },
+      {
+        "where": "Hash tables",
+        "how": "Some use a prime number of places, so that the entries spread better."
+      },
+      {
+        "where": "Mathematics",
+        "how": "Fast lists of primes are the start of many other calculations."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "A sieve is a boolean array indexed by value: for each p still marked prime, clear p*p, then p*p + p, p*p + 2p, and every later multiple up to n. A composite m always has a factor at most sqrt(m), so some p at most sqrt(m) clears it, and starting the inner loop at p*p skips multiples of p that a smaller factor already removed. Euclid's gcd replaces the pair (a, b) with (b, a mod b): every common divisor of a and b also divides a mod b, so the gcd never changes while the two numbers shrink, roughly halving every two steps. Binary exponentiation reads the exponent in binary, squaring the base and halving the exponent each round, so x^n costs about log n multiplications instead of n. Taking the remainder after every add or multiply keeps each intermediate value below the modulus, so arithmetic stays O(1) per operation no matter how large the numbers get.",
+    "idea": "This is the sieve of Eratosthenes. Make a list with one mark for each number, all on \"maybe prime\". Cross out 0 and 1. Take the next number p that is not crossed out: it is prime. Cross out p · p, then every p steps further. Smaller multiples of p are already gone, because they have a smaller factor. You can stop as soon as p · p is larger than the limit.",
     "state": [
       {
         "name": "is_prime",
@@ -89,7 +103,7 @@
       ],
       "steps": [
         {
-          "note": "Allocate is_prime with n + 1 = 11 slots, one per value 0..10; every slot starts as a candidate.",
+          "note": "We write down all the numbers up to ten. At first, each one could be a prime.",
           "aux": {
             "name": "is_prime",
             "values": [
@@ -111,7 +125,7 @@
           }
         },
         {
-          "note": "0 and 1 are not prime, so clear them before sieving; p starts at the first prime, 2.",
+          "note": "Zero and one don't count. We cross them out.",
           "pointers": {
             "p": 2
           },
@@ -141,7 +155,7 @@
           }
         },
         {
-          "note": "2 is still flagged, so cross out its multiples from p * p = 4: 4, 6, 8 and 10.",
+          "note": "Two is the first one left. It is prime. Its frog jumps to four. To six. To eight. And to ten. All of them are crossed out.",
           "pointers": {
             "p": 2
           },
@@ -173,7 +187,7 @@
           }
         },
         {
-          "note": "3 is still flagged and 3 * 3 = 9 <= 10, so cross out 9; 6 had already been removed by 2.",
+          "note": "The next one left is three. It is prime. Six is already gone, because the frog of two was there. So we can begin at three times three. That's nine.",
           "pointers": {
             "p": 3
           },
@@ -202,7 +216,7 @@
           }
         },
         {
-          "note": "4 is already crossed out, and 4 * 4 = 16 > 10, so the outer loop stops with p = 4.",
+          "note": "Four is crossed out already. And four times four is sixteen. That's behind the end of our list. So we can stop!",
           "pointers": {
             "p": 4
           },
@@ -231,7 +245,7 @@
           }
         },
         {
-          "note": "Only 2, 3, 5 and 7 are still flagged, so count_primes returns 4.",
+          "note": "Everything that is still there is prime. Two, three, five, and seven. And we didn't divide a single time.",
           "pointers": {
             "p": null
           },

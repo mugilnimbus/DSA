@@ -7,19 +7,33 @@
     "graph-structure",
     "strongly-connected"
   ],
-  "summary": "Find groups of nodes that can all reach each other with one search that remembers the oldest reachable node.",
+  "summary": "In a city full of one-way streets: from where can you get back home? Everybody who can reach everybody else belongs to one district.",
   "core_problem": {
-    "what_it_solves": "In a directed graph you want the groups in which every node can reach every other node. For pages and links, those are the parts where you can click around without getting stuck. Testing each pair takes a search per node. Tarjan's algorithm finds all groups in one depth-first search.",
+    "what_it_solves": "Arrows go in one direction only. You may get from here to there, but never back. A strong group is a set of places where you can get from each one to each other one. Finding these groups shows the big structure of a network: inside a group, everything is connected in circles; between the groups, there are only one-way roads. Tarjan's method finds all groups in a single search.",
     "signals": [
       "groups of nodes that can all reach each other",
       "shrink every cycle to one node to get a graph without cycles",
       "how many edges are missing until everything is connected?",
       "2-SAT"
     ],
-    "brute_force": "Run a search from every node and compare who reaches whom: O(V * (V + E))."
+    "brute_force": "Search from every place anew: 40,000,000,000 steps for 100,000 places and 300,000 arrows.",
+    "used_in": [
+      {
+        "where": "The web",
+        "how": "Which pages can all reach each other by clicking links?"
+      },
+      {
+        "where": "Programs",
+        "how": "Functions that call each other in circles belong together."
+      },
+      {
+        "where": "Traffic",
+        "how": "Can you get back from every place in a city with one-way streets?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Number the nodes in the order of their visit. Each node also gets a low value: the smallest number it can reach through its subtree and one edge back to a node that is still on the stack. If low is smaller than the own number, the node can go back to an older one and belongs to that one's group. If both are equal, the node is the first of its group, and all nodes above it on the stack form the group. Take them off the stack.",
+    "idea": "Search in depth and number the nodes in the order you find them. Put each one onto a pile. For each node, keep the smallest number it can get back to while it is still on the pile. If a node, after all its arrows are done, cannot get back to anything smaller than its own number, it is the first one of its group: take everything down to it off the pile, and that is one group.",
     "state": [
       {
         "name": "num",
@@ -128,7 +142,7 @@
       },
       "steps": [
         {
-          "note": "Visit zero, one and two. They get the numbers zero, one, two, and go onto a waiting pile.",
+          "note": "We drive through the city, and number the places in the order we find them. Zero, one, two. Each one is put onto a pile.",
           "highlight": [
             0,
             1,
@@ -156,7 +170,7 @@
           ]
         },
         {
-          "note": "Two has an arrow back to zero, which is still on the pile. So the oldest it can reach is zero.",
+          "note": "From two, a street leads back to zero. And zero is still on the pile. So the two notes, I can get back to zero.",
           "highlight": [
             2,
             0
@@ -174,7 +188,7 @@
           }
         },
         {
-          "note": "One can go through two. So one reaches zero as well.",
+          "note": "The one can use this way as well. Through the two, and back to zero. So the one notes zero, too.",
           "highlight": [
             1
           ],
@@ -191,7 +205,7 @@
           }
         },
         {
-          "note": "One also leads to three, and then four. Four points back to three.",
+          "note": "From one, it goes on to three, and to four. From four, you get back to three. But not any further.",
           "highlight": [
             3,
             4
@@ -226,7 +240,7 @@
           ]
         },
         {
-          "note": "Three can not reach anything older than itself. So it is the first of its group. Take everything down to three off the pile.",
+          "note": "The three can't get back to anything older than itself. So it's the first of its group. We take everything down to the three off the pile. That's one group.",
           "done": [
             3,
             4
@@ -244,7 +258,7 @@
           ]
         },
         {
-          "note": "Back at zero. It can not get further back either. Zero, one and two are the second group.",
+          "note": "Back at zero. It can't get back any further, either. So everything that's left is the second group. Zero, one, two.",
           "done": [
             0,
             1,
@@ -280,7 +294,7 @@
           ]
         },
         {
-          "note": "From the first group you can get to the second one, but never back.",
+          "note": "Two districts. From the first one, you can get into the second. But never back again.",
           "highlight": [
             1,
             3

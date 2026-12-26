@@ -6,19 +6,33 @@
     "strings",
     "z-function"
   ],
-  "summary": "For each position, how many letters match the beginning of the text; copy known answers from inside a match.",
+  "summary": "An echo repeats what you called. So inside the echo, you already know what comes: look it up at the beginning.",
   "core_problem": {
-    "what_it_solves": "For every position of a text you want to know how far the text from there on matches the text's own beginning. Many string questions reduce to that. Comparing from scratch at each position is slow on repetitive texts. But inside a stretch that already matched the beginning, the answers were computed before.",
+    "what_it_solves": "For each place in a text, how many letters from here on are the same as the beginning of the text? This row of numbers answers many questions about texts. Comparing letter by letter at each place can take very long. But as soon as you have found a longer piece that is equal to the beginning, you know its inside already: you have calculated the same letters before, at the front.",
     "signals": [
       "longest common part of the text and each of its endings",
       "find a word: put it in front of the text with a separator",
       "the smallest period of a text",
       "count how often each beginning occurs"
     ],
-    "brute_force": "At each position compare letters with the beginning until one differs: O(n^2) for a text like aaaa."
+    "brute_force": "Compare letter by letter at every place: with 100,000 equal letters, almost 5 billion comparisons.",
+    "used_in": [
+      {
+        "where": "Finding a word",
+        "how": "Put the word in front of the text, with a special sign in between. Wherever the number is as long as the word, the word was found."
+      },
+      {
+        "where": "Repeats",
+        "how": "Does a text consist of one part, repeated again and again?"
+      },
+      {
+        "where": "Compressing",
+        "how": "Finding pieces that have already occurred before."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Remember the match that reaches furthest to the right, text[l..r]. It equals the beginning text[0..r-l]. For a position i inside it, the text around i looks like the text around i - l, whose answer is known. So start with min(z[i - l], r - i + 1) and compare further only past r. Each successful comparison moves r to the right, which can happen n times at most.",
+    "idea": "Go from left to right and keep the window that reaches farthest to the right and is equal to the beginning. If the next place lies inside this window, its answer is already known from the same place at the front; copy it, but not beyond the end of the window. Only then go on comparing, letter by letter, from the end of what is known. As the window only ever moves to the right, every letter is read successfully only once.",
     "state": [
       {
         "name": "z",
@@ -68,7 +82,7 @@
       "input": "aabcaabxaaz",
       "steps": [
         {
-          "note": "Position one is an a, like the first letter. The next letters, b and a, differ. So the answer here is one.",
+          "note": "A text with eleven letters. At the second place stands an a, just like at the front. But after that, it's different. So the number is one.",
           "pointers": {
             "i": 1
           },
@@ -96,7 +110,7 @@
           ]
         },
         {
-          "note": "b and c don't match the first letter at all. Zero for both.",
+          "note": "The b and the c are different from the first letter at once. Zero, and zero.",
           "pointers": {
             "i": 3
           },
@@ -126,7 +140,7 @@
           ]
         },
         {
-          "note": "At position four we get a long match. Three letters, just like the beginning. This is our window.",
+          "note": "Here it gets interesting. A, a, b. That's just like at the beginning! Three letters, then comes an x instead of a c. So we write three. And this is our echo.",
           "pointers": {
             "i": 4
           },
@@ -160,7 +174,7 @@
           ]
         },
         {
-          "note": "Position five is inside the window. It looks exactly like position one. So we copy the one.",
+          "note": "The next a stands inside the echo, at its second place. What was the number at the second place of the text? One. So we write one, without searching.",
           "pointers": {
             "i": 5
           },
@@ -190,7 +204,7 @@
           ]
         },
         {
-          "note": "Position six looks like position two, so we copy the zero. No letters were compared again.",
+          "note": "The b is the third letter of the echo. The third number of the text is zero. So here, it's zero as well.",
           "pointers": {
             "i": 6
           },
@@ -220,7 +234,7 @@
           ]
         },
         {
-          "note": "The x matches nothing. Then position eight matches two letters. A new window.",
+          "note": "The x fits nowhere. Zero. And then a new echo begins. A, a. Then a z. Two letters.",
           "pointers": {
             "i": 8
           },
@@ -254,7 +268,7 @@
           ]
         },
         {
-          "note": "Position nine copies the one again, and the z at the end gets a zero. Finished.",
+          "note": "The last a is inside this echo. So we copy again. One. And the z fits nothing. Done.",
           "pointers": {
             "i": 10
           },

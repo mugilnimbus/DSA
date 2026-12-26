@@ -6,19 +6,33 @@
     "sorting",
     "counting-sort"
   ],
-  "summary": "Count how often each value occurs, then write the values out in order; no item is ever compared.",
+  "summary": "Don't compare anything. Make a tally for each value, and then write the values down as often as you counted them.",
   "core_problem": {
-    "what_it_solves": "The items are whole numbers in a small range, such as ages or exam marks. Comparing them pair by pair costs at least O(n log n). You do not need to compare: a value already says where it belongs. Count how often each value occurs, and the counts describe the sorted list completely.",
+    "what_it_solves": "If there are only a few different values, sorting is just counting. Ages are a good example: there are billions of people, but only about 120 different ages. Go through the list once and count how often each value occurs. Then write down the smallest value as often as you counted it, then the next one, and so on. Not a single pair is ever compared.",
     "signals": [
       "values are whole numbers in a small, known range",
       "sort marks, ages, letters or colours",
       "sort in linear time",
       "values between 0 and k, with k not much larger than n"
     ],
-    "brute_force": "A comparison sort takes O(n log n), although the values already tell you their order."
+    "brute_force": "Sort 8 billion people by comparing them: about 33 comparisons for each person, 264 billion in all.",
+    "used_in": [
+      {
+        "where": "Few different values",
+        "how": "Ages, school marks, stars in reviews, days of the year."
+      },
+      {
+        "where": "Pictures",
+        "how": "Each pixel has a brightness from 0 to 255. Counting them shows whether a photo is too dark."
+      },
+      {
+        "where": "Inside radix sort",
+        "how": "Sorting by one digit only needs ten counters."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Make a list of zeroes, one for each possible value. Read the input once and add one to the count of each value. Then walk through the counts from the smallest value to the largest and write each value as often as it was counted. When the items carry more data than the number, add up the counts first: the running total says at which index each value starts.",
+    "idea": "Make one counter for each possible value, all at 0. Go through the list, and for each number raise the counter that belongs to it: the value itself is the position of the counter. Then go through the counters from the smallest to the biggest value, and write each value down as often as its counter says. This only pays off if there are not many more possible values than entries.",
     "state": [
       {
         "name": "count",
@@ -73,7 +87,7 @@
       ],
       "steps": [
         {
-          "note": "The values go from zero to five. So we make six counters, all at zero.",
+          "note": "An example with small numbers, from zero to five. So we need six counters. All of them are at zero.",
           "aux": {
             "name": "count",
             "values": [
@@ -87,7 +101,7 @@
           }
         },
         {
-          "note": "The first number is two. Counter number two goes up to one.",
+          "note": "The first number is two. So the counter for two goes up to one.",
           "pointers": {
             "x": 0
           },
@@ -110,7 +124,7 @@
           ]
         },
         {
-          "note": "Then five, and then three. Each one just raises its own counter.",
+          "note": "Then five. The counter for five goes up. Then three.",
           "pointers": {
             "x": 2
           },
@@ -135,7 +149,7 @@
           ]
         },
         {
-          "note": "After one pass we know everything. Two zeroes, two twos, three threes, and one five.",
+          "note": "And so on to the end. Now we know everything. Two zeros. No ones. Two twos. The three came three times. And one five.",
           "pointers": {
             "x": 7
           },
@@ -161,7 +175,7 @@
           ]
         },
         {
-          "note": "Now write the list again from the counters. Two zeroes first.",
+          "note": "Now we write the list again. The counter for zero says two. So, two zeros.",
           "array": [
             0,
             0,
@@ -184,7 +198,7 @@
           ]
         },
         {
-          "note": "No ones. Two twos.",
+          "note": "There are no ones. Then two twos.",
           "array": [
             0,
             0,
@@ -204,7 +218,7 @@
           ]
         },
         {
-          "note": "Three threes, no fours, and one five. Sorted, without a single comparison.",
+          "note": "Three threes. No fours. And one five. Sorted! And we never compared two numbers.",
           "array": [
             0,
             0,

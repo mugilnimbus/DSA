@@ -6,19 +6,33 @@
     "sorting",
     "bucket-sort"
   ],
-  "summary": "Drop each value into the bucket of its range, sort the small buckets, and join them.",
+  "summary": "First throw everything roughly into buckets. Then each bucket holds so little that sorting it is no work at all.",
   "core_problem": {
-    "what_it_solves": "The values are spread evenly over a known range, for example decimal numbers from 0 to 1. Counting sort does not work, because the values are not whole numbers. But the value still tells roughly where an item belongs. Split the range into as many buckets as there are items. Each bucket then holds about one item, and sorting it costs almost nothing.",
+    "what_it_solves": "The post does not sort a million letters by address at once. First they are thrown into boxes by region. Then each box is small, and easy to sort. Bucket sort does the same with numbers: each bucket stands for a small range. If the numbers are spread evenly, there are only one or two in each bucket, and the whole work is little more than throwing.",
     "signals": [
       "decimal values spread evenly over a range",
       "group items by range before you order them",
       "the k most frequent items in linear time",
       "find the largest gap between sorted neighbours"
     ],
-    "brute_force": "A comparison sort ignores that the values are evenly spread and needs O(n log n)."
+    "brute_force": "Sort everything at once by comparing: a million numbers need about 20 million comparisons.",
+    "used_in": [
+      {
+        "where": "Post and parcels",
+        "how": "First by region, then by town, then by street."
+      },
+      {
+        "where": "Measured values",
+        "how": "Numbers that are spread evenly over a known range."
+      },
+      {
+        "where": "Many computers",
+        "how": "Each one gets one range, sorts it, and the results are simply put one behind the other."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Make n buckets that cover the range in equal parts. For values from 0 to 1, a value x goes to bucket int(x * n). All items in one bucket are smaller than all items in the next. So sort each bucket on its own, with any simple sort, and join the buckets from left to right.",
+    "idea": "Take as many buckets as there are numbers, and divide the range evenly among them. For a number x between 0 and 1, the bucket is x times the number of buckets, without the digits after the point. Throw in all numbers. Sort each bucket on its own, and empty the buckets from left to right. If all numbers land in the same bucket, nothing is gained, so the values must be spread out.",
     "state": [
       {
         "name": "buckets",
@@ -70,13 +84,13 @@
       ],
       "steps": [
         {
-          "note": "Six numbers between zero and one, so we make six buckets. Each one covers a sixth of the range.",
+          "note": "Six numbers, all between zero and one. So we take six buckets. Each one stands for a sixth of the range.",
           "vars": {
             "buckets": 6
           }
         },
         {
-          "note": "Zero point four two, times six, is about two and a half. So it goes into bucket two.",
+          "note": "Into which one goes zero point four two? Times six, that's a bit more than two and a half. So it falls into bucket two.",
           "pointers": {
             "x": 0
           },
@@ -90,7 +104,7 @@
           }
         },
         {
-          "note": "Zero point three two lands in bucket one. Zero point seven five lands in bucket four.",
+          "note": "Zero point three two falls into bucket one. And zero point seven five, into bucket four.",
           "pointers": {
             "x": 2
           },
@@ -111,7 +125,7 @@
           }
         },
         {
-          "note": "Then zero point one two goes into bucket zero, and point four seven joins bucket two.",
+          "note": "Zero point one two goes into bucket zero. And point four seven will join the point four two.",
           "pointers": {
             "x": 4
           },
@@ -136,7 +150,7 @@
           }
         },
         {
-          "note": "The last one goes into bucket five. No bucket holds more than two numbers.",
+          "note": "The last one falls into bucket five. Look, no bucket has more than two numbers in it.",
           "pointers": {
             "x": 5
           },
@@ -163,7 +177,7 @@
           }
         },
         {
-          "note": "Sort inside each bucket, which is almost no work. Then join them from left to right.",
+          "note": "Sort inside each bucket. Only bucket two has something to do. Then empty them, from left to right. Everything is sorted.",
           "array": [
             0.12,
             0.32,

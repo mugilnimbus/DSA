@@ -1,24 +1,38 @@
 {
   "id": "dp-digit",
-  "title": "Digit DP",
+  "title": "Digit DP (counting without counting)",
   "path": [
     "dsa",
     "dynamic-programming",
     "dp-digit"
   ],
-  "summary": "Count the numbers up to N that obey a rule by choosing digits from left to right and noting whether you still follow N.",
+  "summary": "Like the counter of an old car: as soon as one digit is smaller than the limit, all the wheels behind it may turn freely.",
   "core_problem": {
-    "what_it_solves": "How many numbers from 0 to N have no digit 4? Or no repeated digit? N can have 18 digits, so you can not test every number. Build the number digit by digit. As soon as one digit is smaller than the digit of N, all later digits are free. So only two cases are left at every position: still equal to N so far, or already smaller.",
+    "what_it_solves": "How many numbers up to a huge limit have a certain property, for example no digit 4? You cannot go through them one by one. But you can build the numbers digit by digit, from the left. As long as you follow the limit exactly, the next digit may not be larger than its digit. As soon as one is smaller, all others are free. And for free digits, you do not have to count, you can multiply.",
     "signals": [
       "count numbers in a range with a rule about their digits",
       "N is huge, up to 10^18",
       "sum of digits, repeated digits, forbidden digits",
       "the answer for L to R is count(R) - count(L - 1)"
     ],
-    "brute_force": "Check every number from 0 to N: O(N * number of digits)."
+    "brute_force": "Look at every number: 1,000,000,000,000,000,000 for numbers with 18 digits.",
+    "used_in": [
+      {
+        "where": "House numbers and codes",
+        "how": "In some countries, the number 4 is left out: how many are left?"
+      },
+      {
+        "where": "Checking numbers",
+        "how": "How many numbers in a range have a given sum of digits?"
+      },
+      {
+        "where": "Puzzles",
+        "how": "Any question about the digits of all numbers up to N."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "The function go(position, tight, state) counts the ways to finish the number. tight says that all digits so far equal those of N, so the next digit may not be larger than N's digit. If a smaller digit is chosen, tight becomes false and stays false. state holds what the rule needs, for example the last digit or the sum so far. Numbers that are not tight and have the same state share one result, so a cache keeps the work small.",
+    "idea": "go(i, tight) counts the ways to choose the digits from place i on. \"tight\" says whether all digits so far were equal to those of the limit. If so, the next digit may be at most as large as the digit of the limit; otherwise, everything up to 9 is allowed. Leave out the forbidden digit, and add up the ways of the next place. Each pair of place and tight is calculated only once and stored.",
     "state": [
       {
         "name": "i",
@@ -64,7 +78,7 @@
       },
       "steps": [
         {
-          "note": "The limit is three, two, five. We choose the first digit.",
+          "note": "The limit is three, two, five. And no four is allowed. We choose the digits from left to right.",
           "dp": [
             3,
             2,
@@ -78,7 +92,7 @@
           }
         },
         {
-          "note": "It can be zero, one or two. Then we are below the limit, and the other two digits are free.",
+          "note": "The first digit can be zero, one, or two. Then we're below the limit for sure. So the other two are free.",
           "cell": [
             0
           ],
@@ -96,7 +110,7 @@
           }
         },
         {
-          "note": "Free means nine choices each, because four is not allowed. Three times nine times nine is two hundred and forty three.",
+          "note": "Free means nine choices each. Ten digits, without the four. Three times nine times nine is two hundred forty three. At one stroke!",
           "cell": [
             0
           ],
@@ -114,7 +128,7 @@
           }
         },
         {
-          "note": "Or the first digit is three. Then the second may be zero or one, and the last is free. Two times nine is eighteen more.",
+          "note": "Or the first digit is the three itself. Then the second one can be zero or one, and the last one is free. Two times nine. Eighteen more.",
           "cell": [
             1
           ],
@@ -129,7 +143,7 @@
           }
         },
         {
-          "note": "Or it starts with three, two. Then the last digit can be zero, one, two or three. Four more.",
+          "note": "Or it begins with three, two. Then the last digit must be smaller than the five. Zero, one, two, or three. Four more. Because the four itself isn't allowed.",
           "cell": [
             2
           ],
@@ -139,7 +153,7 @@
           }
         },
         {
-          "note": "And the limit itself has no four either. That makes two hundred and sixty six.",
+          "note": "And the limit itself, three, two, five, has no four, either. One more. That makes two hundred sixty six, with the zero.",
           "cell": [
             2
           ],

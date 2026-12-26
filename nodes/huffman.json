@@ -6,312 +6,351 @@
     "greedy-methods",
     "huffman"
   ],
-  "summary": "Join the two rarest symbols again and again; frequent letters end up with short codes.",
+  "summary": "Give frequent letters short codes and rare letters long ones. That is how a file gets smaller without losing anything.",
   "core_problem": {
-    "what_it_solves": "You want to store a text in as few bits as possible. With four letters, a fixed code needs 2 bits per letter. But if one letter is very frequent, it should get a shorter code and rare ones a longer code. No code may be the beginning of another one, or the bits could not be read back. Huffman's algorithm finds the best such code.",
-    "signals": [
-      "compress text with codes of different length",
-      "join two parts at a time, and each join costs their sum",
-      "connect ropes or merge files at the lowest total cost",
-      "a binary tree with the lowest weighted depth"
-    ],
-    "brute_force": "Try all binary trees with the letters as leaves: exponential."
-  },
-  "general_solution": {
-    "idea": "The two rarest letters can always be the deepest pair in a best tree: exchanging them with others would not make it cheaper. So join them into one new symbol whose count is their sum, and solve the smaller problem in the same way. A min-heap gives the two smallest each time. At the end there is one tree. Going left is a 0 and going right a 1, and the path to a letter is its code.",
-    "state": [
+    "what_it_solves": "A zip file is smaller than the original, but when you open it, every letter is still there. One reason is this algorithm. A computer normally stores each letter with the same number of zeros and ones (bits), no matter how often it is used. Huffman's algorithm counts the letters first. Then the frequent ones get short codes and the rare ones long codes. The word MISSISSIPPI shrinks from 88 bits to 21. And no other code for single letters can do better.",
+    "used_in": [
       {
-        "name": "heap",
-        "meaning": "the parts that are not joined yet, smallest count first"
+        "where": "Zip and PNG files",
+        "how": "Their method, called DEFLATE, first replaces repeated parts and then uses Huffman codes for the rest."
       },
       {
-        "name": "code",
-        "meaning": "the bits on the way from the root to each letter"
+        "where": "JPEG photos",
+        "how": "The last step of saving a normal JPEG photo is Huffman coding."
+      },
+      {
+        "where": "Web pages",
+        "how": "Most servers send pages compressed with gzip or Brotli, and both use Huffman codes."
+      }
+    ],
+    "signals": [
+      "Something must become smaller without losing anything",
+      "Some letters or values appear much more often than others",
+      "You join two parts at a time, and each join costs the sum of both",
+      "You connect ropes or merge files at the lowest total cost"
+    ],
+    "brute_force": "Give every letter the same number of bits: 8 for each letter in a normal text file. To find the best codes by trying, you would have to build every possible tree, and their number explodes."
+  },
+  "general_solution": {
+    "idea": "Build a tree from the bottom up. Start with the letters and how often each one appears. Take the two rarest parts, join them, and write down the sum of their counts. Repeat this until only one tree is left. Rare letters are joined early, so they end up at the bottom. Frequent letters are joined late and stay near the top. Now each way down from the top is a code: left is 0, right is 1. A short way means a short code. Because letters are only at the ends of the ways, no code is the beginning of another one, and the text can always be read back.",
+    "state": [
+      {
+        "name": "parts",
+        "meaning": "the parts that are not joined yet, the rarest in front"
+      },
+      {
+        "name": "codes",
+        "meaning": "the zeros and ones for each letter"
       }
     ],
     "steps": [
-      "Count the letters and put them into a min-heap.",
-      "Take the two smallest parts out.",
-      "Join them under a new node with the sum of both counts and put it back.",
-      "Repeat until one part is left.",
-      "Read the codes from the root: left is 0, right is 1."
+      "Count how often each letter appears.",
+      "Take the two rarest parts.",
+      "Join them. The new part counts as much as both together.",
+      "Repeat until one tree is left.",
+      "Read the codes from the top: left is 0, right is 1."
     ],
     "template": {
       "language": "python",
-      "code": "from collections import Counter\nfrom heapq import heapify, heappush, heappop\n\ndef huffman(text):\n    heap = [(count, i, letter) for i, (letter, count) in enumerate(sorted(Counter(text).items()))]\n    heapify(heap)\n    order = len(heap)                        # decides between equal counts\n    while len(heap) > 1:\n        a, b = heappop(heap), heappop(heap)\n        heappush(heap, (a[0] + b[0], order, [a[2], b[2]]))\n        order += 1\n    codes = {}\n\n    def walk(node, code):\n        if isinstance(node, str):\n            codes[node] = code or \"0\"        # a text with only one letter\n        else:\n            walk(node[0], code + \"0\")\n            walk(node[1], code + \"1\")\n\n    walk(heap[0][2], \"\")\n    return codes\n",
-      "sample_call": "huffman(\"aaaabbcd\")",
+      "code": "from collections import Counter\nfrom heapq import heapify, heappop, heappush\n\ndef build_tree(text):\n    count = Counter(text)\n    parts = [(count[c], c, c) for c in count]\n    heapify(parts)                     # the rarest part comes first\n    while len(parts) > 1:\n        n1, name1, left = heappop(parts)\n        n2, name2, right = heappop(parts)\n        both = name1 + name2\n        pair = [left, right]\n        heappush(parts, (n1 + n2, both, pair))\n    return parts[0][2]\n\ndef read_codes(tree, code=\"\"):\n    if isinstance(tree, str):          # arrived at a letter\n        return {tree: code or \"0\"}\n    left, right = tree\n    zeros = read_codes(left, code + \"0\")\n    ones = read_codes(right, code + \"1\")\n    return {**zeros, **ones}\n\ndef huffman(text):\n    return read_codes(build_tree(text))\n",
+      "sample_call": "huffman(\"MISSISSIPPI\")",
       "expected": {
-        "a": "0",
-        "b": "10",
-        "c": "110",
-        "d": "111"
-      }
+        "S": "0",
+        "M": "100",
+        "P": "101",
+        "I": "11"
+      },
+      "walkthrough": [
+        {
+          "code": "count = Counter(text)",
+          "why": "Counts every letter. For MISSISSIPPI: {\"M\": 1, \"I\": 4, \"S\": 4, \"P\": 2}."
+        },
+        {
+          "code": "n1, name1, left = heappop(parts)",
+          "why": "Takes the rarest part out. The next line takes the second rarest."
+        },
+        {
+          "code": "heappush(parts, (n1 + n2, both, pair))",
+          "why": "Puts the joined pair back, with both counts added up."
+        },
+        {
+          "code": "zeros = read_codes(left, code + \"0\")",
+          "why": "Going left adds a 0 to the code. The next line adds a 1 for going right."
+        },
+        {
+          "code": "return {tree: code or \"0\"}",
+          "why": "At a letter, the way down is its code. The \"0\" is only for a text with a single letter."
+        }
+      ]
     },
     "complexity": {
       "time": "O(n + k log k)",
       "space": "O(k)",
-      "why": "n is the length of the text and k the number of different letters. Counting takes O(n). There are k - 1 joins, each with a few heap operations."
+      "why": "n is the length of the text and k the number of different letters. Counting goes through the text once. Then there are k - 1 joins, and finding the two rarest parts needs about log k steps each time."
     },
     "pitfalls": [
-      "Only one letter: its code would be empty. Give it one bit.",
-      "Comparing nodes in the heap: with equal counts the tuples compare the next part. Add a running number.",
-      "Expecting one fixed result: with equal counts several trees are possible, all with the same total length."
+      "If the text has only one letter, its code would be empty. Give it one bit.",
+      "The reader needs the list of codes too, so it has to be stored with the text. For very short texts, that can cost more than you save.",
+      "When two counts are equal, several trees are possible. All of them give the same total length.",
+      "With equal counts, Python compares the next value. That is why each part also has a name: without it, Python would compare a letter with a tree and fail."
     ],
     "animation": {
       "kind": "graph",
+      "names": {
+        "output": "Size"
+      },
       "input": {
         "nodes": [
-          "a",
-          "b",
-          "c",
-          "d"
+          "M",
+          "P",
+          "I",
+          "S"
         ],
         "edges": [],
         "directed": false,
         "pos": {
-          "a": [
-            0.08,
-            0.9
+          "M": [
+            0.1,
+            0.92
           ],
-          "b": [
+          "P": [
             0.36,
-            0.9
+            0.92
           ],
-          "c": [
-            0.64,
-            0.9
+          "I": [
+            0.66,
+            0.92
           ],
-          "d": [
+          "S": [
             0.92,
-            0.9
+            0.92
           ]
         }
       },
       "steps": [
         {
-          "note": "Our text has four times a, two times b, and c and d once each.",
           "labels": {
-            "a": "4",
-            "b": "2",
-            "c": "1",
-            "d": "1"
-          }
+            "M": "1",
+            "P": "2",
+            "I": "4",
+            "S": "4"
+          },
+          "note": "To find the best codes, we build a tree. We start with the letters, and how often each one appears. S and I four times, P twice, and M once."
         },
         {
-          "note": "The two rarest are c and d. We join them. Together they count two.",
           "graph": {
             "nodes": [
-              "a",
-              "b",
-              "c",
-              "d",
-              "cd"
+              "M",
+              "P",
+              "I",
+              "S",
+              "MP"
             ],
             "edges": [
               [
-                "cd",
-                "c"
+                "MP",
+                "M"
               ],
               [
-                "cd",
-                "d"
+                "MP",
+                "P"
               ]
             ],
             "directed": false,
             "pos": {
-              "a": [
-                0.08,
-                0.9
+              "M": [
+                0.1,
+                0.92
               ],
-              "b": [
+              "P": [
                 0.36,
-                0.9
+                0.92
               ],
-              "c": [
-                0.64,
-                0.9
+              "I": [
+                0.66,
+                0.92
               ],
-              "d": [
+              "S": [
                 0.92,
-                0.9
+                0.92
               ],
-              "cd": [
-                0.78,
-                0.6
+              "MP": [
+                0.23,
+                0.62
               ]
             }
           },
           "highlight": [
-            "c",
-            "d",
-            "cd"
+            "M",
+            "P",
+            "MP"
           ],
           "labels": {
-            "a": "4",
-            "b": "2",
-            "c": "1",
-            "d": "1",
-            "cd": "2"
-          }
+            "M": "1",
+            "P": "2",
+            "I": "4",
+            "S": "4",
+            "MP": "3"
+          },
+          "note": "Take the two rarest, M and P, and join them. Together, they count three."
         },
         {
-          "note": "Now b and the new pair are the smallest. Join them. That makes four.",
           "graph": {
             "nodes": [
-              "a",
-              "b",
-              "c",
-              "d",
-              "cd",
-              "bcd"
+              "M",
+              "P",
+              "I",
+              "S",
+              "MP",
+              "MPI"
             ],
             "edges": [
               [
-                "cd",
-                "c"
+                "MP",
+                "M"
               ],
               [
-                "cd",
-                "d"
+                "MP",
+                "P"
               ],
               [
-                "bcd",
-                "b"
+                "MPI",
+                "MP"
               ],
               [
-                "bcd",
-                "cd"
+                "MPI",
+                "I"
               ]
             ],
             "directed": false,
             "pos": {
-              "a": [
-                0.08,
-                0.9
+              "M": [
+                0.1,
+                0.92
               ],
-              "b": [
+              "P": [
                 0.36,
-                0.9
+                0.92
               ],
-              "c": [
-                0.64,
-                0.9
+              "I": [
+                0.66,
+                0.92
               ],
-              "d": [
+              "S": [
                 0.92,
-                0.9
+                0.92
               ],
-              "cd": [
-                0.78,
-                0.6
+              "MP": [
+                0.23,
+                0.62
               ],
-              "bcd": [
-                0.57,
-                0.3
+              "MPI": [
+                0.45,
+                0.32
               ]
             }
           },
           "highlight": [
-            "b",
-            "cd",
-            "bcd"
+            "I",
+            "MP",
+            "MPI"
           ],
           "labels": {
-            "a": "4",
-            "b": "2",
-            "c": "1",
-            "d": "1",
-            "cd": "2",
-            "bcd": "4"
-          }
+            "M": "1",
+            "P": "2",
+            "I": "4",
+            "S": "4",
+            "MP": "3",
+            "MPI": "7"
+          },
+          "note": "Again, take the two smallest. One is our new pair, with three. S and I both have four, so either one is fine. We take I, and join them. That makes seven."
         },
         {
-          "note": "Last, a and all the others. One tree is left.",
           "graph": {
             "nodes": [
-              "a",
-              "b",
-              "c",
-              "d",
-              "cd",
-              "bcd",
+              "M",
+              "P",
+              "I",
+              "S",
+              "MP",
+              "MPI",
               "all"
             ],
             "edges": [
               [
-                "cd",
-                "c"
+                "MP",
+                "M"
               ],
               [
-                "cd",
-                "d"
+                "MP",
+                "P"
               ],
               [
-                "bcd",
-                "b"
+                "MPI",
+                "MP"
               ],
               [
-                "bcd",
-                "cd"
-              ],
-              [
-                "all",
-                "a"
+                "MPI",
+                "I"
               ],
               [
                 "all",
-                "bcd"
+                "S"
+              ],
+              [
+                "all",
+                "MPI"
               ]
             ],
             "directed": false,
             "pos": {
-              "a": [
-                0.08,
-                0.9
+              "M": [
+                0.1,
+                0.92
               ],
-              "b": [
+              "P": [
                 0.36,
-                0.9
+                0.92
               ],
-              "c": [
-                0.64,
-                0.9
+              "I": [
+                0.66,
+                0.92
               ],
-              "d": [
+              "S": [
                 0.92,
-                0.9
+                0.92
               ],
-              "cd": [
-                0.78,
-                0.6
+              "MP": [
+                0.23,
+                0.62
               ],
-              "bcd": [
-                0.57,
-                0.3
+              "MPI": [
+                0.45,
+                0.32
               ],
               "all": [
-                0.33,
-                0
+                0.68,
+                0.02
               ]
             }
           },
           "highlight": [
-            "a",
-            "bcd",
+            "S",
+            "MPI",
             "all"
           ],
           "labels": {
-            "a": "4",
-            "b": "2",
-            "c": "1",
-            "d": "1",
-            "cd": "2",
-            "bcd": "4",
-            "all": "8"
-          }
+            "M": "1",
+            "P": "2",
+            "I": "4",
+            "S": "4",
+            "MP": "3",
+            "MPI": "7",
+            "all": "11"
+          },
+          "note": "Only two parts are left. Join them as well. Look what happened. The frequent letter S is near the top. The rare ones sank to the bottom."
         },
         {
-          "note": "Left is a zero, right is a one. So a is just zero, and b is one zero.",
           "weights": [
             "0",
             "1",
@@ -323,58 +362,62 @@
           "edges": [
             [
               "all",
-              "a"
-            ],
-            [
-              "all",
-              "bcd"
-            ],
-            [
-              "bcd",
-              "b"
+              "S"
             ]
           ],
+          "highlight": [
+            "S"
+          ],
           "labels": {
-            "a": "0",
-            "b": "10"
-          }
+            "S": "0"
+          },
+          "note": "Now every way down is a code. Going left is a zero. Going right is a one. To reach S, you go left once. So S is just a single zero."
         },
         {
-          "note": "c and d are rare, so they get three bits.",
           "edges": [
             [
               "all",
-              "bcd"
+              "MPI"
             ],
             [
-              "bcd",
-              "cd"
+              "MPI",
+              "I"
             ],
             [
-              "cd",
-              "c"
+              "MPI",
+              "MP"
             ],
             [
-              "cd",
-              "d"
+              "MP",
+              "M"
+            ],
+            [
+              "MP",
+              "P"
             ]
           ],
+          "highlight": [
+            "I",
+            "M",
+            "P"
+          ],
           "labels": {
-            "a": "0",
-            "b": "10",
-            "c": "110",
-            "d": "111"
-          }
+            "S": "0",
+            "I": "11",
+            "M": "100",
+            "P": "101"
+          },
+          "note": "I is one, one. And the rare letters M and P are at the bottom, so they get three bits."
         },
         {
-          "note": "Four times one, two times two, and two times three. Fourteen bits instead of sixteen. In real texts, you save much more.",
           "done": [
-            "a",
-            "b",
-            "c",
-            "d"
+            "S",
+            "I",
+            "M",
+            "P"
           ],
-          "output": "14 bits"
+          "output": "21 bits",
+          "note": "No code is the beginning of another one. So the computer always knows where a letter ends, and nothing gets lost."
         }
       ]
     }

@@ -1,25 +1,39 @@
 {
   "id": "bipartite-matching",
-  "title": "Bipartite matching",
+  "title": "Bipartite matching (find a place for everyone)",
   "path": [
     "dsa",
     "graphs",
     "flow-matching",
     "bipartite-matching"
   ],
-  "summary": "Pair people and jobs: if a job is taken, ask its owner to move to another one.",
+  "summary": "Musical chairs in reverse: whoever needs a chair asks the person sitting on it, \"Could you move to another one?\"",
   "core_problem": {
-    "what_it_solves": "There are people and jobs, and each person can do some of the jobs. Each job goes to one person at most. How many can work? Giving everyone the first free job can fail: someone takes the only job another person can do. But a pair can be changed later, if its owner finds another job.",
+    "what_it_solves": "Each person can do certain jobs, and each job can only be given to one person. How do as many as possible get one? If you simply hand out the jobs in order, someone who has only one possibility may end up with nothing. The trick: if a job is taken, ask its owner whether they can take another one. They may ask the next person, and so on. If the chain ends at a free job, everybody moves up by one.",
     "signals": [
       "pair up the items of two groups, each item at most once",
       "workers and jobs, students and seats",
       "place as many pieces as possible without conflicts",
       "can everyone be served?"
     ],
-    "brute_force": "Try all ways to assign the jobs with backtracking: exponential."
+    "brute_force": "Try every order: 3,628,800 ways for 10 people and 10 jobs.",
+    "used_in": [
+      {
+        "where": "Jobs and shifts",
+        "how": "Who takes which shift, so that everyone who can is working?"
+      },
+      {
+        "where": "Rides and drivers",
+        "how": "Which driver goes to which passenger?"
+      },
+      {
+        "where": "Rooms",
+        "how": "Courses that only fit into certain rooms."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Take the people one after another. A person asks for each suitable job. If the job is free, take it. If it is taken, ask its owner to look for another job, in the same way. If the owner succeeds, the job is free. Such a chain is called an augmenting path, and it always adds one pair. When no such chain exists for a person, no other assignment can include more people so far.",
+    "idea": "Go through the people one by one. For each job a person can do: if it is free, take it. If it is taken, let its owner search for another job in the same way. If the owner finds one, the job becomes free. During one search, never ask about the same job twice, otherwise it would go in circles. If no chain leads to a free job, this person stays without one, and no other arrangement would give more people a job.",
     "state": [
       {
         "name": "owner",
@@ -122,7 +136,7 @@
       },
       "steps": [
         {
-          "note": "The lines show who can do which job. Person A can do jobs one and two. B can only do job one.",
+          "note": "Three people, three jobs. A line means, this person can do this job. A can do one and two. B can only do number one.",
           "highlight": [
             "A",
             "B",
@@ -130,7 +144,7 @@
           ]
         },
         {
-          "note": "Person A comes first, and takes job one.",
+          "note": "A comes first, and takes job number one.",
           "highlight": [
             "A",
             "1"
@@ -149,7 +163,7 @@
           }
         },
         {
-          "note": "B needs job one as well. It is taken. So we ask A. Can you do something else?",
+          "note": "B also needs number one. It's the only one that B can do. But it's taken. So we ask A, could you do something else?",
           "highlight": [
             "B",
             "1"
@@ -162,7 +176,7 @@
           ]
         },
         {
-          "note": "Yes. Job two is free. A moves there.",
+          "note": "Yes! Number two is still free. So A moves over there.",
           "highlight": [
             "A",
             "2"
@@ -178,7 +192,7 @@
           }
         },
         {
-          "note": "Now B gets job one. Two pairs.",
+          "note": "Now number one is free, and B gets it. Two of them have a job.",
           "highlight": [
             "B",
             "1"
@@ -202,7 +216,7 @@
           }
         },
         {
-          "note": "C asks for job two. A would have to move, but job one belongs to B, and B has no other choice. So no.",
+          "note": "Then comes C, and asks for number two. A would have to move back to number one. But B sits there, and has no other choice. So that doesn't work.",
           "highlight": [
             "C",
             "2"
@@ -215,7 +229,7 @@
           ]
         },
         {
-          "note": "But C can also do job three, and it is free. Everyone has a job.",
+          "note": "But C can also do number three, and that's free. Everybody has a job!",
           "done": [
             "A",
             "B",

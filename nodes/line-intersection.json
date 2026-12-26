@@ -1,24 +1,38 @@
 {
   "id": "line-intersection",
-  "title": "Segment intersection",
+  "title": "Segment intersection (do they cross?)",
   "path": [
     "dsa",
     "geometry",
     "line-intersection"
   ],
-  "summary": "Two segments cross when each one separates the end points of the other.",
+  "summary": "Two swords cross only if each blade separates the two ends of the other one.",
   "core_problem": {
-    "what_it_solves": "Do two line segments cross? Computing the intersection point of the two lines needs a division, fails for parallel lines, and still leaves the question whether the point lies on both segments. Four orientation tests give the answer without a division.",
+    "what_it_solves": "Do two line segments cross? You could calculate the point where the two lines meet. But this needs a division that fails for parallel lines, and afterwards you still have to check whether the point lies on both segments. It is easier with four questions about left and right: the ends of the first must lie on different sides of the second, and the other way around.",
     "signals": [
       "do two segments, walls or roads cross?",
       "does a path cross itself?",
       "is there a clear line of sight?",
       "find all crossings of many segments"
     ],
-    "brute_force": "Compute the crossing point of the two lines and check that it lies on both segments; parallel lines need extra cases."
+    "brute_force": "Compare a thousand points on each line: 1,000,000 comparisons, and the crossing can still be missed.",
+    "used_in": [
+      {
+        "where": "Maps",
+        "how": "Does the planned road cross the river?"
+      },
+      {
+        "where": "Games",
+        "how": "Does the shot hit the wall?"
+      },
+      {
+        "where": "Circuits",
+        "how": "Tracks on one layer must not cross."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "The segments AB and CD cross if C and D lie on different sides of the line through AB, and A and B lie on different sides of the line through CD. One of the two conditions alone is not enough: the segment could pass beside the end. If a result is 0, a point lies on the line of the other segment. Then check whether it lies within the box around that segment: in this case they touch.",
+    "idea": "Calculate the side of C and D as seen from A to B, and the side of A and B as seen from C to D. If both pairs lie on different sides, the segments cross. If a result is 0, that point lies on the other line; then check whether it lies between its two ends, because touching counts too.",
     "state": [
       {
         "name": "d1, d2",
@@ -84,7 +98,7 @@
       ],
       "steps": [
         {
-          "note": "The first segment goes from A to B, the second one from C to D.",
+          "note": "The first line goes from A to B. The second one from C to D.",
           "lines": [
             [
               0,
@@ -111,7 +125,7 @@
           }
         },
         {
-          "note": "Look along A B. C is on the left, D is on the right. They are on different sides.",
+          "note": "We look along A B. Where's C? On the left. And D? On the right. Different sides! That's the first half.",
           "edges": [
             [
               0,
@@ -128,7 +142,7 @@
           }
         },
         {
-          "note": "Now look along C D. A is on the right, B is on the left. Different sides again. So they cross.",
+          "note": "Now look along C D. A is on the right, B is on the left. Different sides again. So they really cross.",
           "edges": [
             [
               2,
@@ -148,7 +162,7 @@
           ]
         },
         {
-          "note": "Another pair. A B, and this one from E to F.",
+          "note": "Another pair. A B again, and a line from E to F.",
           "lines": [
             [
               0,
@@ -168,7 +182,7 @@
           "vars": {}
         },
         {
-          "note": "E is on the right of A B, and F is on the left. Different sides. Do they cross?",
+          "note": "Look along A B. E is on the right, F is on the left. Different sides. So do they cross?",
           "edges": [
             [
               0,
@@ -185,7 +199,7 @@
           }
         },
         {
-          "note": "No. Look along E F. A and B are both on the left. The line would have to be longer to get there.",
+          "note": "No! Look along E F. A and B are both on the left. The line would have to be longer to get there. So you always have to ask both.",
           "edges": [
             [
               4,

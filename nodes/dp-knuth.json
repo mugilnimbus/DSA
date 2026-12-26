@@ -7,19 +7,33 @@
     "dp-speedups",
     "dp-knuth"
   ],
-  "summary": "In many interval DPs the best split lies between the best splits of the two shorter intervals.",
+  "summary": "Two shorter answers stand like fence posts to the left and right: the best cut for the longer piece lies between them.",
   "core_problem": {
-    "what_it_solves": "Interval problems such as merging neighbouring piles or building the best search tree try every split point of every interval. That is O(n^3). For a large class of costs, the best split of an interval lies between the best split without its last item and the one without its first item. Trying only those splits is enough.",
+    "what_it_solves": "Neighbouring pieces should be joined until only one is left, and joining costs as much as the new piece is large. In which order is it cheapest? For each section, you have to find the best place for the last joining. Trying every place takes too long. Knuth noticed: the best place for a section always lies between the best places of the two sections that are one shorter. So only a few places are left to try.",
     "signals": [
       "merge neighbouring piles, always two at a time",
       "an optimal binary search tree",
       "interval DP with d[i][j] = min(d[i][k] + d[k+1][j]) + cost(i, j)",
       "n is a few thousand, too many for n^3"
     ],
-    "brute_force": "Interval DP with all split points: O(n^3)."
+    "brute_force": "Try every place in every section: 20,833,332,500 tries for 5,000 pieces.",
+    "used_in": [
+      {
+        "where": "Joining files",
+        "how": "Combining neighbouring pieces with as little copying as possible."
+      },
+      {
+        "where": "Search trees",
+        "how": "Knuth found it for trees in which popular words stand near the top."
+      },
+      {
+        "where": "Cutting",
+        "how": "In which order do you make the cuts along a board?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Remember for every interval not only its cost but also its best split, opt[i][j]. For a suitable cost, opt[i][j-1] <= opt[i][j] <= opt[i+1][j]. So for each interval try only the splits in this range. For all intervals of one length the ranges follow each other with little overlap, so together they have about 2n splits. With n lengths, this gives O(n^2). A cost is suitable when longer intervals never cost less and overlapping intervals satisfy the quadrangle inequality. The sum of positive numbers is suitable.",
+    "idea": "d[i][j] is the lowest cost for joining everything from i to j, and opt[i][j] is the place of the best last cut. Fill the table from short to long sections. For i to j, only try the places from opt[i][j-1] to opt[i+1][j]. Take the smallest d[i][k] + d[k+1][j], add the total size, and store the place. This works because the cost behaves regularly; it is not true for every cost.",
     "state": [
       {
         "name": "d",
@@ -73,7 +87,7 @@
       },
       "steps": [
         {
-          "note": "The piles are four, one, two, three and one. A merge costs the size of the new pile. A single pile costs nothing.",
+          "note": "Five clips, with four, one, two, three, and one minute. The table shows what each section costs. A single clip costs nothing.",
           "dp": [
             [
               0,
@@ -113,7 +127,7 @@
           ]
         },
         {
-          "note": "Two neighbours can only be merged in one way. Four and one cost five.",
+          "note": "Two neighbours can only be joined in one way. Four and one cost five. One and two cost three. Then five, and four.",
           "dp": [
             [
               0,
@@ -157,7 +171,7 @@
           ]
         },
         {
-          "note": "One, two and three. It is best to merge the one and the two first. Three plus six is nine. The split is behind the two.",
+          "note": "Now three clips. One, two, three. It's best to join one and two first, for three. Then everything, for six. Nine. So the last cut is behind the two.",
           "dp": [
             [
               0,
@@ -210,7 +224,7 @@
           }
         },
         {
-          "note": "Two, three and one. Here the best split is also behind the two.",
+          "note": "And two, three, one? Here, the best cut is behind the two as well. Four plus six. Ten. Now we have our two fence posts.",
           "cell": [
             2,
             4
@@ -226,7 +240,7 @@
           }
         },
         {
-          "note": "Now the last four piles together. Both shorter parts were split behind the two. So this one is as well. One try instead of three.",
+          "note": "Now four clips. One, two, three, one. Both posts are behind the two. So there's only one single place to try. Three plus four, plus seven for all. Fourteen.",
           "dp": [
             [
               0,
@@ -283,7 +297,7 @@
           }
         },
         {
-          "note": "And all five. We only try the splits up to the two, not the last one. The best total is twenty five.",
+          "note": "And all five. We only try the places between the first post and the second one. Fourteen, plus eleven for the whole film. Twenty five.",
           "dp": [
             [
               0,

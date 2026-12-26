@@ -6,19 +6,33 @@
     "ordered-search",
     "quickselect"
   ],
-  "summary": "Partition around a pivot like quicksort, but continue only on the side that holds the k-th item.",
+  "summary": "After one split, half of the people may go home. You only go on with the side where your answer must be.",
   "core_problem": {
-    "what_it_solves": "You need the k-th smallest item, or the median, and nothing else. Sorting the whole list answers it, but also orders all the items you never asked about. One partition step puts the pivot in its final place. Its index tells you on which side the k-th item is, so the other side can be ignored.",
+    "what_it_solves": "Sometimes you do not need the whole list in order. You need one place in it: the middle value, or the third smallest. Quickselect splits the list like quicksort: smaller ones to the left, bigger ones to the right of one chosen number. Then you see at which place this number stands. Your place is on one side of it, so you can forget the other side completely.",
     "signals": [
       "k-th largest or smallest item",
       "median of an unsorted list",
       "the k closest or k smallest, in any order",
       "average linear time, without sorting"
     ],
-    "brute_force": "Sort the list and read index k: O(n log n). A heap of size k takes O(n log k)."
+    "brute_force": "Sort the whole list first: about 20 million comparisons for a million numbers.",
+    "used_in": [
+      {
+        "where": "The middle value",
+        "how": "The median income, or the median price of a house, is not spoiled by a few extreme values."
+      },
+      {
+        "where": "The best few",
+        "how": "The ten best scores among a million, without sorting all of them."
+      },
+      {
+        "where": "Reaction times",
+        "how": "\"99 percent of all requests are faster than …\" is one place in a sorted list."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Partition the part lo..hi around a pivot, as in quicksort. The pivot ends at index p, with smaller items on its left. If p equals k, the pivot is the answer. If p is smaller than k, continue on the right side only; otherwise on the left. The index k never changes, because items keep their real places in the list.",
+    "idea": "Choose a number as the pivot, and split: smaller ones to the left, bigger ones to the right. The pivot is now in its final place. If this is the place you are looking for, you are done. If your place is further right, go on only with the right part, otherwise only with the left part. The part gets shorter and shorter. On average, all the work together is only a few times the length of the list.",
     "state": [
       {
         "name": "lo, hi",
@@ -67,7 +81,7 @@
       ],
       "steps": [
         {
-          "note": "The third smallest belongs at position two, because we count from zero. Our first pivot, the number to split around, is the last one, three.",
+          "note": "We look for the third smallest number. It must stand at the third place. We pick the last number, the three, and split.",
           "pointers": {
             "pivot": 5
           },
@@ -83,7 +97,7 @@
           ]
         },
         {
-          "note": "Only two is smaller than three. After the split, the three stands at position one.",
+          "note": "Only the two is smaller. So the three belongs at the second place. That's one place too early.",
           "array": [
             2,
             3,
@@ -100,7 +114,7 @@
           ]
         },
         {
-          "note": "One is before two. So the answer is on the right, and we can forget the left side.",
+          "note": "Our place is further right. So everything on the left goes home, and the three as well. We don't care about them any more.",
           "pointers": {
             "pivot": null
           },
@@ -114,7 +128,7 @@
           ]
         },
         {
-          "note": "New pivot, seven. Four and six are smaller. Nine is not.",
+          "note": "Again, we pick the last one. The seven. Four and six are smaller. Nine isn't.",
           "pointers": {
             "pivot": 5
           },
@@ -123,7 +137,7 @@
           ]
         },
         {
-          "note": "Now seven stands at position four. That is too far. So we keep only what is left of it.",
+          "note": "So the seven belongs at the fifth place. That's too far. Now the right side goes home.",
           "array": [
             2,
             3,
@@ -144,7 +158,7 @@
           ]
         },
         {
-          "note": "Two numbers remain. The pivot six stays at position three, still one too far.",
+          "note": "Two numbers are left. We pick the six. It stands at the fourth place. Still one too far.",
           "pointers": {
             "pivot": 3
           },
@@ -157,7 +171,7 @@
           ]
         },
         {
-          "note": "Only position two is left. The answer is four.",
+          "note": "Only one is left. The four. That's the third smallest number. And we never sorted the rest.",
           "pointers": {
             "pivot": null
           },

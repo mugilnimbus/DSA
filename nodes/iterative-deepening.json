@@ -6,19 +6,33 @@
     "recursion-search",
     "iterative-deepening"
   ],
-  "summary": "Depth-first search with a limit of 0, 1, 2, ...: finds the shortest solution with very little memory.",
+  "summary": "A diver on a rope: first one meter, then two, then three. Each dive starts from the top again, but you only need one short rope.",
   "core_problem": {
-    "what_it_solves": "You look for the shortest solution in a huge tree of possibilities, for example the moves of a puzzle. Breadth-first search finds it, but keeps a whole level in memory, which can be millions of states. Depth-first search needs little memory, but may get lost in the depth. Iterative deepening combines both: depth-first search that may only go to a limited depth, and the limit grows.",
+    "what_it_solves": "You look for the shortest solution. Breadth-first search finds it, but it has to remember an enormous number of positions. Depth-first search needs almost no memory, but can get lost in the depths. Iterative deepening combines both: search in depth, but only down to a limit, first 0, then 1, then 2, and so on. Starting anew each time sounds wasteful, but almost all the work is in the last round anyway.",
     "signals": [
       "the fewest moves, and too many states for a queue",
       "the tree is very deep or endless",
       "memory is short",
       "the depth of the solution is not known"
     ],
-    "brute_force": "Breadth-first search: right, but it stores O(b^d) states."
+    "brute_force": "Remember all positions (breadth-first search): 1,838,265,625 positions after six moves with 35 possibilities each.",
+    "used_in": [
+      {
+        "where": "Chess programs",
+        "how": "They look one move ahead, then two, then three, until time is up."
+      },
+      {
+        "where": "Puzzles",
+        "how": "The shortest solution with very little memory."
+      },
+      {
+        "where": "Huge networks",
+        "how": "When you do not know how deep the goal lies."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Run a depth-first search that stops at depth 0, then again with depth 1, then 2. The first limit that finds the target is the shortest distance. The upper levels are visited again and again, but that costs little: with b children per node, the last level is larger than all others together. With an estimate of the remaining steps you can cut even earlier; this is called IDA*.",
+    "idea": "Write a depth-first search with a limit: at each node, check whether it is the goal; if the limit is not used up, go on with all children and a limit that is one lower. Start it with limit 0, then 1, 2, 3, until the goal is found. As all smaller depths were searched before, the first solution found is the shortest one. Only the current path has to be stored.",
     "state": [
       {
         "name": "limit",
@@ -65,7 +79,7 @@
       ],
       "steps": [
         {
-          "note": "We are looking for the six. The limit is zero, so we may only look at the root.",
+          "note": "We're looking for the six. The rope has the length zero. So we can only look at the one, at the top. That's not it.",
           "highlight": [
             0
           ],
@@ -77,7 +91,7 @@
           ]
         },
         {
-          "note": "Nothing. Now the limit is one. We start again at the root, and look at two.",
+          "note": "Now the rope has length one. We start at the top again. First to the left, to the two. No.",
           "highlight": [
             1
           ],
@@ -99,7 +113,7 @@
           ]
         },
         {
-          "note": "Then three. We may not go further down. Still no six.",
+          "note": "And then the three. No. We can't go deeper, the rope is too short.",
           "highlight": [
             2
           ],
@@ -119,7 +133,7 @@
           ]
         },
         {
-          "note": "Limit two. Again from the start. One, two, four.",
+          "note": "Rope length two. Once again from the top. One, two, and down to the four. No.",
           "highlight": [
             3
           ],
@@ -147,7 +161,7 @@
           ]
         },
         {
-          "note": "Then five. We only ever remember the path we are on. Three numbers.",
+          "note": "Then the five. No. We only ever remember the way that we're on right now. Three numbers.",
           "highlight": [
             4
           ],
@@ -173,7 +187,7 @@
           ]
         },
         {
-          "note": "On to three, and there is the six. Two steps from the root. It can't be less, or we would have seen it before.",
+          "note": "On to the three, and there's the six! It's two steps from the top. It can't be closer, or we'd have found it with the shorter rope.",
           "highlight": [
             5
           ],

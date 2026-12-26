@@ -1,25 +1,39 @@
 {
   "id": "avl-tree",
-  "title": "AVL tree",
+  "title": "AVL tree (always balanced)",
   "path": [
     "dsa",
     "trees",
     "balanced-trees",
     "avl-tree"
   ],
-  "summary": "A search tree that compares the heights of both sides after every insert and rotates where they differ by two.",
+  "summary": "A mobile that hangs crooked is hung up again at a better point. After every change, the tree sets itself straight.",
   "core_problem": {
-    "what_it_solves": "A plain search tree is fast only while it is low. Insert 1, 2, 3, 4, 5 in order and it becomes a chain, so a search takes O(n). An AVL tree stores the height of every node. When the two sides of a node differ by more than one, a rotation lifts the higher side. The tree never becomes a chain.",
+    "what_it_solves": "A search tree is only fast if it is not deep. If the entries arrive already sorted, a simple search tree becomes one long chain. An AVL tree watches the heights: at every entry, the left and the right side may differ by one level at most. If the difference becomes two, it turns a small part of the tree. Then it is straight again, and the order is still right.",
     "signals": [
       "search, insert and delete in guaranteed O(log n)",
       "keys arrive in sorted or almost sorted order",
       "more lookups than changes",
       "keep a sorted set that can also find neighbours"
     ],
-    "brute_force": "A plain binary search tree: O(n) per operation when the keys arrive in order."
+    "brute_force": "A simple search tree with sorted entries: a chain with a million levels.",
+    "used_in": [
+      {
+        "where": "Many searches",
+        "how": "When a lot is searched and less is changed, its low height pays off."
+      },
+      {
+        "where": "Databases in memory",
+        "how": "Sorted entries that must always be found quickly."
+      },
+      {
+        "where": "Learning",
+        "how": "It was the first tree that balanced itself, invented in 1962 by Adelson-Velsky and Landis."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "After an insert only the nodes on the path to the root can be out of balance. On the way back, update each height and compare the two sides. A rotation makes the higher child the new top, and the old top becomes its child. The subtree between them changes its parent, and the sorted order stays the same. If the child leans the other way, rotate the child first.",
+    "idea": "Insert as in a normal search tree. On the way back up, update the height of each entry and compare both sides. If one side is two levels higher, rotate: the child on the higher side moves up, the entry moves down to the other side, and the part in between changes its parent. If the high part lies on the inner side, turn the child first. An AVL tree with a million entries never has more than 28 levels.",
     "state": [
       {
         "name": "height",
@@ -67,7 +81,7 @@
       ],
       "steps": [
         {
-          "note": "Insert one, then two. Two is bigger, so it hangs on the right. That is still fine.",
+          "note": "We put in one, two, three, and so on. The worst order there is. First the one, then the two on its right. One side is one level higher. That's allowed.",
           "tree": [
             1,
             null,
@@ -82,7 +96,7 @@
           }
         },
         {
-          "note": "Three goes to the right again. Now the right side of one is two levels high, and the left side is empty.",
+          "note": "The three hangs even further right. Now, at the one, the right side has two levels, and the left side none. Too crooked!",
           "tree": [
             1,
             null,
@@ -100,7 +114,7 @@
           }
         },
         {
-          "note": "So we rotate. Two moves up, and one comes down on its left. The order is still right.",
+          "note": "So we turn it. We grab it at the two. The two moves up, and the one goes down to its left. The order is still right.",
           "tree": [
             2,
             1,
@@ -117,7 +131,7 @@
           }
         },
         {
-          "note": "Four and five arrive. Now three has the same problem.",
+          "note": "Four and five arrive. Now the three has the same problem.",
           "tree": [
             2,
             1,
@@ -139,7 +153,7 @@
           }
         },
         {
-          "note": "Rotate at three. Four moves up.",
+          "note": "We turn at the three. The four moves up, the three goes to its left.",
           "tree": [
             2,
             1,
@@ -160,7 +174,7 @@
           }
         },
         {
-          "note": "Six arrives. Below the root, the left side has one level, and the right side has three.",
+          "note": "The six arrives. Now the top one hangs crooked. One level on the left, three on the right.",
           "tree": [
             2,
             1,
@@ -183,7 +197,7 @@
           }
         },
         {
-          "note": "Rotate at the root. Four is the new top. The three was between two and four, so it moves over to two.",
+          "note": "So we grab it at the four. That's the new top, and the two goes down to its left. The three was between two and four. So now it hangs below the two.",
           "tree": [
             4,
             2,
@@ -205,7 +219,7 @@
           }
         },
         {
-          "note": "Six keys in sorted order, and still only three levels.",
+          "note": "Six numbers in the worst order. And the tree has three levels, not six.",
           "done": [
             0,
             1,

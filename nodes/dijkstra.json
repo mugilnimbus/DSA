@@ -7,320 +7,425 @@
     "shortest-path",
     "dijkstra"
   ],
-  "summary": "Pop the closest unsettled node from a min-heap; its distance is final, then relax its outgoing edges.",
+  "summary": "Let ink run from the start through all roads at once. The first ink to arrive shows the fastest way.",
   "core_problem": {
-    "what_it_solves": "You have a graph whose edges have non-negative weights and you need the cheapest route from one source: either to a single target or to every node. Exploring paths by depth-first search enumerates every route and costs exponential time, and Bellman-Ford re-scans all E edges V - 1 times for O(V * E). Dijkstra keeps one best-known cost per node and always expands the node with the smallest cost so far. Because no weight is negative, a route that leaves a node and comes back can only be longer, so the first time a node is popped from the heap its cost is already the true shortest distance and never needs to change again.",
-    "signals": [
-      "cheapest or minimum-cost route between two places",
-      "edges have weights and all weights are non-negative",
-      "shortest path from one source to every other node",
-      "minimum total time or cost for a signal, package, or robot to spread",
-      "the answer is a sum of edge weights along a path",
-      "a grid or map where each move has a cost, not just a step"
-    ],
-    "brute_force": "Enumerate every simple path from the source with DFS and keep the cheapest: exponential in the number of nodes. Bellman-Ford relaxes all E edges V - 1 times: O(V * E), correct but slower than needed when weights are non-negative."
-  },
-  "general_solution": {
-    "idea": "Keep an array dist where dist[v] is the best cost of reaching v found so far, initialised to infinity except dist[source] = 0. A min-heap holds (cost, node) pairs. Each round pops the pair with the smallest cost; if that node was already popped, the pair is a stale copy left over from an earlier improvement and is thrown away. Otherwise the node is finalised and every edge leaving it is relaxed: if cost + weight beats dist[next], dist[next] is lowered and the new pair is pushed. The heap always offers the cheapest unfinished frontier, so a node is finalised the moment it is popped, and each edge is relaxed at most once per improvement.",
-    "state": [
+    "what_it_solves": "You are at home and want the fastest way to work. Every road takes a known number of minutes. There are far too many ways to try them all: across a city of 20 by 20 blocks there are already 137,846,528,820 shortest ways. Dijkstra's algorithm looks at each crossing only once. It always goes on from the place it can reach soonest, just like ink that spreads through the roads at one speed.",
+    "used_in": [
       {
-        "name": "dist",
-        "meaning": "array of best known cost from the source to each node, infinity until improved"
+        "where": "Route planners",
+        "how": "The algorithm is the starting point. For whole countries, real planners add shortcuts that are computed in advance, so an answer takes milliseconds."
       },
       {
-        "name": "heap",
-        "meaning": "min-heap of (cost, node) pairs waiting to be expanded"
+        "where": "The internet",
+        "how": "Routers that use the OSPF protocol run this algorithm to find the best way for data through their network."
+      },
+      {
+        "where": "Computer games",
+        "how": "Characters find their way around walls with it, or with A*, which is the same idea plus a sense of direction."
+      }
+    ],
+    "signals": [
+      "You need the fastest, shortest or cheapest way between two places",
+      "The roads have different costs, and no cost is below zero",
+      "You need the distance from one place to all the others",
+      "Something spreads through a network, and you need to know when it arrives"
+    ],
+    "brute_force": "Try every way and keep the fastest. The number of ways explodes: 184,756 for 10 by 10 blocks and over 137 billion for 20 by 20."
+  },
+  "general_solution": {
+    "idea": "Write down for each place the best time known so far: zero for the start, unknown for the rest. Keep a waiting list of places you can reach, soonest first (programmers use a heap for this). Take the soonest place. Its time is now final, because every other way would have to pass through a place that is reached later. Then look at the roads that leave it. If one of them gives another place a better time, write down that time and the place you came from, and put the place on the waiting list. When the target comes to the front, its time is the answer. To get the way itself, start at the target and go back: each place names the one before it, until you are at the start.",
+    "state": [
+      {
+        "name": "best",
+        "meaning": "the best time known so far for each place"
+      },
+      {
+        "name": "came_from",
+        "meaning": "for each place, the place before it on its best way; this is where the way itself is kept"
+      },
+      {
+        "name": "waiting",
+        "meaning": "the waiting list of (time, place) pairs; it is a heap, so the soonest is always in front"
       },
       {
         "name": "done",
-        "meaning": "boolean per node: true once the node has been popped with its final cost"
-      },
-      {
-        "name": "d, node",
-        "meaning": "the pair just popped: its cost and the node it belongs to"
+        "meaning": "a set of the places whose time is final; a set has no order, so it can not tell you the way"
       }
     ],
     "steps": [
-      "Build an adjacency list from the edge list",
-      "Set dist[source] = 0 and every other dist to infinity, push (0, source)",
-      "Pop the smallest pair (d, node); skip it if node is already done",
-      "Mark node done; if it is the target, return d",
-      "For each edge (node -> next, w), if d + w < dist[next], lower dist[next] and push (dist[next], next)",
-      "When the heap empties, the target was unreachable"
+      "Set the start to 0 and all other places to unknown. Put the start on the waiting list.",
+      "Take the soonest place from the list. If it is already done, throw this old note away.",
+      "Mark it as done. If it is the target, its time is the answer. Go back through came_from to read the way.",
+      "For every road that leaves it, check whether the next place gets a better time. If so, note the time and where you came from, and add the place to the list.",
+      "Go back to step 2. If the list is empty, the target can not be reached."
     ],
     "template": {
       "language": "python",
-      "code": "import heapq\nimport math\nfrom typing import List\n\n\ndef build_graph(n: int, edges: List[List[int]]) -> List[List[tuple]]:\n    \"\"\"Adjacency list from an edge list [u, v, w] (directed).\"\"\"\n    adj = [[] for _ in range(n)]\n    for u, v, w in edges:\n        adj[u].append((v, w))\n    return adj\n\n\ndef shortest_path(n: int, edges: List[List[int]], source: int, target: int) -> int:\n    adj = build_graph(n, edges)\n    dist = [math.inf] * n          # best known cost from source to each node\n    dist[source] = 0\n    done = [False] * n             # node already popped with its final cost\n    heap = [(0, source)]           # min-heap of (cost, node)\n    while heap:\n        d, node = heapq.heappop(heap)\n        if done[node]:             # stale copy: a cheaper one was popped first\n            continue\n        done[node] = True\n        if node == target:         # first pop of the target is its true distance\n            return d\n        for nxt, w in adj[node]:   # relax every outgoing edge\n            if d + w < dist[nxt]:\n                dist[nxt] = d + w\n                heapq.heappush(heap, (dist[nxt], nxt))\n    return -1                      # target unreachable",
-      "sample_call": "shortest_path(5, [[0,1,4],[0,2,1],[2,1,2],[1,3,1],[3,4,3],[2,4,8]], 0, 4)",
-      "expected": 7
+      "code": "from heapq import heappop, heappush\nfrom math import inf\n\ndef make_map(roads):\n    leaving = {}                       # place -> the roads that leave it\n    for a, b, minutes in roads:\n        leaving.setdefault(a, []).append((b, minutes))\n        leaving.setdefault(b, [])\n    return leaving\n\ndef way_back(came_from, start, target):\n    way = [target]\n    while way[0] != start:             # put the place before in front\n        way.insert(0, came_from[way[0]])\n    return way\n\ndef fastest(roads, start, target):\n    leaving = make_map(roads)\n    best = {start: 0}                  # best time known for each place\n    came_from = {}                     # the place before, on the best way\n    waiting = [(0, start)]             # places the ink can reach\n    done = set()                       # places with a final time\n    while waiting:\n        time, here = heappop(waiting)  # the one reached soonest\n        if here == target:\n            return [time, way_back(came_from, start, target)]\n        if here in done:               # an old note: throw it away\n            continue\n        done.add(here)\n        for there, minutes in leaving[here]:\n            new = time + minutes\n            if new < best.get(there, inf):\n                best[there] = new\n                came_from[there] = here\n                heappush(waiting, (new, there))\n    return None                        # the target can not be reached\n",
+      "sample_call": "fastest([[\"H\",\"A\",4],[\"H\",\"B\",1],[\"B\",\"A\",2],[\"A\",\"C\",1],[\"C\",\"O\",3],[\"B\",\"O\",8]], \"H\", \"O\")",
+      "expected": [
+        7,
+        [
+          "H",
+          "B",
+          "A",
+          "C",
+          "O"
+        ]
+      ],
+      "walkthrough": [
+        {
+          "code": "best = {start: 0}",
+          "why": "Only the start is known at first. H is home, O is work (the office)."
+        },
+        {
+          "code": "time, here = heappop(waiting)",
+          "why": "Takes the place that is reached soonest. This is the front of the ink."
+        },
+        {
+          "code": "if here in done:",
+          "why": "The place was already reached a faster way, so this is an old note."
+        },
+        {
+          "code": "new = time + minutes",
+          "why": "The time to get here plus the minutes of the next road."
+        },
+        {
+          "code": "if new < best.get(there, inf):",
+          "why": "inf stands for unknown. Any real time is better than unknown."
+        },
+        {
+          "code": "came_from[there] = here",
+          "why": "Remembers the place before. If a better way turns up later, this is replaced too."
+        },
+        {
+          "code": "return [time, way_back(came_from, start, target)]",
+          "why": "The target is in front, so nothing can reach it sooner."
+        },
+        {
+          "code": "way.insert(0, came_from[way[0]])",
+          "why": "Goes back from the target: O came from C, C from A, A from B, and B from H."
+        }
+      ]
     },
     "complexity": {
       "time": "O(E log V)",
       "space": "O(V + E)",
-      "why": "each edge can cause at most one heap push, and every push or pop costs O(log E), which is O(log V) up to a constant; the adjacency list plus the dist and done arrays hold V nodes and E edges"
+      "why": "V is the number of places and E the number of roads. Each road is looked at once and may add one note to the waiting list. Putting a note in or taking the soonest one out needs about log V steps."
     },
     "pitfalls": [
-      "negative weights break the argument that the first pop is final: use Bellman-Ford instead",
-      "forget to skip stale heap entries: a node is expanded once per improvement, so check done[node] right after popping",
-      "push (cost, node), not (node, cost): with the wrong order the heap compares node ids when costs tie and expands the wrong node",
-      "for problems with a limit such as k stops, the limit belongs in the state: push (cost, node, stops) and only relax while stops < k"
+      "Reading the way from the set of done places: it has no order, and it can also hold places that are not on the way.",
+      "A cost below zero breaks the idea, because a later way could still become cheaper. Use Bellman-Ford there.",
+      "Forgetting to throw away old notes: a place is then handled several times.",
+      "Writing (place, time) instead of (time, place): the list is then sorted by the wrong thing.",
+      "If there is another limit, such as at most three changes of train, it has to be part of what you remember about a place."
     ],
     "animation": {
       "kind": "graph",
+      "names": {
+        "heap": "Waiting list: minutes, place (soonest first)",
+        "output": "Answer"
+      },
       "input": {
         "nodes": [
-          0,
-          1,
-          2,
-          3,
-          4
+          "H",
+          "A",
+          "B",
+          "C",
+          "O"
         ],
         "edges": [
           [
-            0,
-            1,
+            "H",
+            "A",
             4
           ],
           [
-            0,
-            2,
+            "H",
+            "B",
             1
           ],
           [
-            2,
-            1,
+            "B",
+            "A",
             2
           ],
           [
-            1,
-            3,
+            "A",
+            "C",
             1
           ],
           [
-            3,
-            4,
+            "C",
+            "O",
             3
           ],
           [
-            2,
-            4,
+            "B",
+            "O",
             8
           ]
         ],
-        "directed": true
+        "directed": true,
+        "pos": {
+          "H": [
+            0.1,
+            0.05
+          ],
+          "B": [
+            0.1,
+            0.5
+          ],
+          "A": [
+            0.6,
+            0.2
+          ],
+          "C": [
+            0.92,
+            0.5
+          ],
+          "O": [
+            0.5,
+            0.95
+          ]
+        }
       },
       "steps": [
         {
-          "note": "Start with dist[0] = 0 and every other node at infinity; the heap holds only (0, 0).",
           "labels": {
-            "0": "0",
-            "1": "inf",
-            "2": "inf",
-            "3": "inf",
-            "4": "inf"
+            "H": "0",
+            "A": "?",
+            "B": "?",
+            "C": "?",
+            "O": "?"
           },
           "heap": [
             [
               0,
-              0
+              "H"
             ]
           ],
           "highlight": [
-            0
-          ]
+            "H"
+          ],
+          "note": "This is our town. The numbers are the minutes each road takes. We pour ink into your home, and it runs into every road at the same speed."
         },
         {
-          "note": "Pop (0, 0): node 0 is final. Relaxing 0->1 sets dist[1] = 4 and 0->2 sets dist[2] = 1.",
           "labels": {
-            "0": "0",
-            "1": "4",
-            "2": "1",
-            "3": "inf",
-            "4": "inf"
+            "H": "0",
+            "A": "4",
+            "B": "1",
+            "C": "?",
+            "O": "?"
           },
           "heap": [
             [
               1,
-              2
+              "B"
             ],
             [
               4,
-              1
+              "A"
             ]
           ],
           "highlight": [
-            0
+            "H"
           ],
           "visited": [
-            0
+            "H"
           ],
           "edges": [
             [
-              0,
-              1
+              "H",
+              "A"
             ],
             [
-              0,
-              2
+              "H",
+              "B"
             ]
-          ]
+          ],
+          "note": "From home, two roads begin. Place A is four minutes away. Place b is just one. So the ink will get to b first."
         },
         {
-          "note": "Pop (1, 2): node 2 is final. Its edge 2->1 lowers dist[1] from 4 to 3, and 2->4 sets dist[4] = 9.",
           "labels": {
-            "0": "0",
-            "1": "3",
-            "2": "1",
-            "3": "inf",
-            "4": "9"
+            "H": "0",
+            "A": "3",
+            "B": "1",
+            "C": "?",
+            "O": "9"
           },
           "heap": [
             [
               3,
-              1
+              "A"
             ],
             [
               4,
-              1
+              "A"
             ],
             [
               9,
-              4
+              "O"
             ]
           ],
           "highlight": [
-            2
+            "B"
           ],
           "visited": [
-            0,
-            2
+            "H",
+            "B"
           ],
           "edges": [
             [
-              2,
-              1
+              "B",
+              "A"
             ],
             [
-              2,
-              4
+              "B",
+              "O"
             ]
-          ]
+          ],
+          "note": "After one minute, the ink is at b. Nothing could have been faster, so this time is final. From b, the ink runs on."
         },
         {
-          "note": "Pop (3, 1): node 1 is final at 3, not 4. Relaxing 1->3 sets dist[3] = 4.",
           "labels": {
-            "0": "0",
-            "1": "3",
-            "2": "1",
-            "3": "4",
-            "4": "9"
+            "H": "0",
+            "A": "3",
+            "B": "1",
+            "C": "4",
+            "O": "9"
           },
           "heap": [
             [
               4,
-              1
+              "A"
             ],
             [
               4,
-              3
+              "C"
             ],
             [
               9,
-              4
+              "O"
             ]
           ],
           "highlight": [
-            1
+            "A"
           ],
           "visited": [
-            0,
-            1,
-            2
+            "H",
+            "B",
+            "A"
           ],
           "edges": [
             [
-              1,
-              3
+              "A",
+              "C"
             ]
-          ]
+          ],
+          "note": "At minute three, it reaches A. It came through b, and it beats the direct road, which takes four."
         },
         {
-          "note": "Pop (4, 1): this is a stale copy of node 1, which is already done, so it is thrown away.",
           "heap": [
             [
               4,
-              3
+              "C"
             ],
             [
               9,
-              4
+              "O"
             ]
           ],
+          "highlight": [
+            "A"
+          ],
           "visited": [
-            0,
-            1,
-            2
-          ]
+            "H",
+            "B",
+            "A"
+          ],
+          "edges": [
+            [
+              "H",
+              "A"
+            ]
+          ],
+          "note": "At minute four, it reaches c. The direct road gets to A only now. Too late. We can forget it."
         },
         {
-          "note": "Pop (4, 3): node 3 is final. Relaxing 3->4 lowers dist[4] from 9 to 7.",
           "labels": {
-            "0": "0",
-            "1": "3",
-            "2": "1",
-            "3": "4",
-            "4": "7"
+            "H": "0",
+            "A": "3",
+            "B": "1",
+            "C": "4",
+            "O": "7"
           },
           "heap": [
             [
               7,
-              4
+              "O"
             ],
             [
               9,
-              4
+              "O"
             ]
           ],
           "highlight": [
-            3
+            "C"
           ],
           "visited": [
-            0,
-            1,
-            2,
-            3
+            "H",
+            "B",
+            "A",
+            "C"
           ],
           "edges": [
             [
-              3,
-              4
+              "C",
+              "O"
             ]
-          ]
+          ],
+          "note": "Now the ink runs on, towards your work. The long road on the left is still not even close."
         },
         {
-          "note": "Pop (7, 4): node 4 is the target, so its first pop is the answer, 7; the stale (9, 4) is never used.",
           "heap": [
             [
               9,
-              4
+              "O"
             ]
           ],
           "highlight": [
-            4
+            "O"
           ],
           "visited": [
-            0,
-            1,
-            2,
-            3,
-            4
+            "H",
+            "B",
+            "A",
+            "C",
+            "O"
           ],
-          "output": 7
+          "edges": [
+            [
+              "H",
+              "B"
+            ],
+            [
+              "B",
+              "A"
+            ],
+            [
+              "A",
+              "C"
+            ],
+            [
+              "C",
+              "O"
+            ]
+          ],
+          "output": "H B A C O, 7 minutes",
+          "note": "At minute seven, the ink is at your work. The first ink to arrive came the fastest way. Home, b, A, c, work."
         }
-      ],
-      "names": {
-        "heap": "Reachable: cost, node"
-      }
+      ]
     }
   },
   "problems": [

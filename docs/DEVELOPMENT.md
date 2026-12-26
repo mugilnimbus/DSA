@@ -20,6 +20,7 @@ You need [uv](https://docs.astral.sh/uv/) and Python 3.11 or later. The site its
 |---|---|---|
 | Site | `index.html`, `js/app.js`, `css/app.css` | Routing, page template, search |
 | Home map | `js/map.js` | One line per branch of the tree, one stop per pattern, filter, card, links to related patterns |
+| Video pictures | `js/scenes.js`, `js/board.js`, `js/stories.js`, `js/memory.js` | Real-life openings, the memorable picture of an algorithm, and the boxes with real values |
 | Video player | `js/reel.js` | One voice track, captions word by word, the picture in time with the voice |
 | Drawings | `js/anim.js` | 9 kinds: array, bits, grid, tree, graph, linked-list, dp, intervals, points |
 | UI kit | `css/tokens.css`, `css/kit.css`, `js/kit.js` | Shared kit files, copied unchanged |
@@ -29,7 +30,7 @@ You need [uv](https://docs.astral.sh/uv/) and Python 3.11 or later. The site its
 | Script | `data/narration.txt` | What the voice says, one line per picture |
 | Voice tracks | `audio/<id>.mp3`, `audio/<id>.json` | One finished track per pattern, and the time of every word |
 | Bundle | `data.js`, `nodes/index.json`, `data/narration.json` | Written by the checker. Do not edit |
-| Pipeline | `pipeline/` | Builder for hand-written pages, generator, checker, voice recorder |
+| Pipeline | `pipeline/` | Builder for hand-written pages, generator, checker, voice recorder, and `scenes.html`, which shows and checks the pictures of a video |
 | Tests | `tests/` | Tests of the checker and the script |
 
 - Page files hold data only. An animation is a list of pictures. The player shows each one while its line is spoken.
@@ -46,8 +47,10 @@ You need [uv](https://docs.astral.sh/uv/) and Python 3.11 or later. The site its
 
 ## Change what a video says
 
-1. Edit the pattern's block in `data/narration.txt`. It needs one `-` line for each animation step.
+1. Edit the pattern's block in `data/narration.txt`. It needs one `-` line for each animation step. The other marks may have several lines.
 2. Run `uv run --group voice python pipeline/voice.py`. It records only the patterns whose script changed.
+
+[VIDEO_PLAYBOOK.md](VIDEO_PLAYBOOK.md) explains how to build a good video, its pictures and its checks.
 
 - Recording needs Python 3.11 or 3.12.
 - The first run installs Kokoro and PyTorch and downloads the voice model, about 330 MB.

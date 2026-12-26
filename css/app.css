@@ -159,6 +159,7 @@ h4 { font-size: 19px; letter-spacing: 0; color: var(--text); font-weight: 600; }
 .signals li::marker, .pitfalls li::marker { color: var(--muted); }
 .steps li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
 .state { display: grid; grid-template-columns: auto 1fr; gap: 8px var(--s4); margin: 0; }
+.walk { margin: 0; display: grid; gap: 2px; } .walk dt { margin-top: var(--s3); } .walk dd { margin: 4px 0 0; } .walk code { overflow-wrap: anywhere; }
 .state dt code { white-space: nowrap; }
 .state dd { margin: 0; }
 code { background: var(--subtle); padding: 1px 5px; border-radius: 4px; }
@@ -227,8 +228,8 @@ ol.probs li::before { content: counter(p) "."; grid-row: span 2; font-family: va
 .reel-bar:focus-visible, .reel-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .reel-head { display: flex; align-items: flex-start; gap: var(--s2); }
 .reel-head > div { flex: 1; min-width: 0; }
-.reel-head h2 { margin: 0; font-size: 24px; line-height: 1.2; }
-.reel-chapter { margin: 0; font: italic 400 17px/1.4 var(--serif); color: var(--accent-text); }
+.reel-head h2 { margin: 0; font: 600 20px/1.3 var(--font); }
+.reel-chapter { margin: 0; font: 400 14px/1.4 var(--font); color: var(--accent-text); }
 [data-stage="the-slow-way"] .reel-chapter { color: var(--warning); }
 .reel-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--subtle); color: var(--text); cursor: pointer; }
 .reel-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -248,7 +249,119 @@ ol.probs li::before { content: counter(p) "."; grid-row: span 2; font-family: va
 .reel-cost { display: grid; gap: var(--s5); text-align: center; }
 .reel-cost b { display: block; font: 600 40px/1.2 var(--mono); }
 .reel-cost span { color: var(--muted); }
-.reel-cap { margin: 0; height: 3.9em; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 0 .28em; text-align: center; font: 600 27px/1.3 var(--font); }
+.reel-live[hidden], .reel-side[hidden] { display: none; }
+.reel-live { width: 340px; text-align: center; }
+.reel-live > div { display: grid; justify-items: center; gap: var(--s3); }
+.reel-live span { color: var(--muted); font-size: 16px; }
+.reel-live b { font: 600 20px/1.2 var(--font); font-variant-numeric: tabular-nums; }
+.sc-big b { font-size: 50px; line-height: 1.1; letter-spacing: -.02em; color: var(--accent-text); }
+.reel-live .sc-big span { font-size: 17px; }
+.reel-live .sc-phone { width: 220px; margin: auto; padding: 44px 20px 32px; border: 3px solid var(--text); border-radius: 30px; background: var(--surface); }
+.sc-phone h4 { margin: 0 0 var(--s2); font: 600 19px/1.2 var(--font); }
+.sc-phone p { margin: 0; width: 100%; min-height: 44px; padding: 9px 12px; border-radius: var(--r-md); font-size: 16px; line-height: 26px; box-sizing: border-box; }
+.sc-field { border: 1px solid var(--control); text-align: left; }
+.sc-go { background: var(--subtle); color: var(--muted); }
+.sc-go.on { background: var(--accent); color: var(--on-accent); }
+.sc-phone .sc-ok { padding: 9px 0; font-weight: 700; }
+.sc-scan ul { list-style: none; margin: 0 0 var(--s2); padding: 0; width: 200px; }
+.sc-scan li { padding: 6px 0; font-size: 17px; color: var(--muted); border-bottom: 1px solid var(--border); }
+.sc-scan li:nth-child(3) { color: var(--text); font-weight: 700; background: var(--tint-warning); border-radius: var(--r-sm); }
+.sc-scan b { font-size: 32px; }
+.sc-scan em { font: 600 18px/1.3 var(--font); color: var(--warning); }
+.sc-city svg { width: 260px; }
+.sc-city .st { stroke: var(--border); stroke-width: 2; fill: none; }
+.sc-city .wy { stroke: var(--accent); stroke-width: 4; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.sc-city circle { fill: var(--text); }
+.sc-city .to { fill: var(--secondary); }
+.sc-city b { font-size: 32px; color: var(--accent-text); }
+.reel-live .sc-race { gap: var(--s5); }
+.sc-race > div { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px var(--s3); text-align: left; }
+.sc-race i { grid-column: 1 / -1; height: 7px; border-radius: 7px; background: var(--subtle); overflow: hidden; }
+.sc-race u { display: block; height: 100%; border-radius: 7px; background: var(--accent); }
+.sc-turn b { padding: 10px 22px; border: 1.5px solid var(--border); border-radius: var(--r-md); font-size: 21px; background: var(--surface); }
+.reel-live .sc-turn { gap: 38px; }
+.sc-turn b { position: relative; }
+.sc-turn b + b::before { content: "↓"; position: absolute; left: 0; right: 0; top: -38px; color: var(--muted); font-size: 24px; }
+.sc-turn .last { border-color: var(--accent); color: var(--accent-text); }
+.sc-bits > div { display: flex; align-items: center; gap: var(--s4); }
+.sc-bits b { width: 26px; font-size: 30px; }
+.sc-bits span { display: flex; gap: 4px; }
+.sc-bits i { width: 26px; padding: 6px 0; border-radius: var(--r-sm); background: var(--subtle); color: var(--text); font: 600 18px/1.2 var(--font); }
+.sc-shrink > div { width: 170px; height: 210px; padding: 34px 24px; box-sizing: border-box; display: grid; align-content: start; gap: 20px; border: 2.5px solid var(--text); border-radius: 14px; background: var(--surface); }
+.sc-shrink > div.on { border-color: var(--accent); }
+.sc-shrink i { height: 6px; border-radius: 5px; background: var(--border); }
+.sc-shrink i:last-child { width: 60%; }
+/* the town drawn small: fewer and larger words */
+.st .mini text { font-size: 31px; } .st .mini .cost rect { stroke: none; } .st .mini .cost text { font-size: 31px; fill: var(--muted); }
+.mem .cell rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.25; }
+.mem .cell .m { font-size: 15px; font-weight: 600; } .mem .cell .s { font-size: 13px; font-weight: 400; fill: var(--muted); }
+.mem .cell.front rect { stroke: var(--accent); }
+.mem .cell.on rect, .mem .cell.good rect { fill: var(--tint-accent); stroke: var(--accent); stroke-width: 1.75; } .mem .cell.on .m, .mem .cell.good .m { fill: var(--accent-text); }
+.mem .cell.bad rect { fill: var(--tint-danger); stroke: var(--danger); stroke-width: 1.75; }
+.mem .name { text-anchor: start; font-size: 15px; font-weight: 600; } .mem .kind { text-anchor: end; font-size: 13px; font-weight: 400; fill: var(--muted); }
+.mem .key { font-size: 13px; font-weight: 400; fill: var(--muted); }
+.mem .brace { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; }
+.mem .slot, .st .slot { fill: none; stroke: var(--border); stroke-width: 1.25; stroke-dasharray: 3 4; }
+.mem .gone { font-size: 13px; font-weight: 400; fill: var(--danger); } .mem .cut { stroke: var(--danger); stroke-width: 1.5; }
+.st .row rect { fill: var(--surface); stroke: var(--border); stroke-width: 1; } .st .row.look rect { fill: var(--tint-accent); stroke: var(--accent); stroke-width: 1.75; }
+.st .row.found rect { fill: var(--accent); stroke: var(--accent); } .st .row.found text { fill: var(--on-accent); }
+.st .keep { fill: var(--accent); } .st .lost { fill: var(--control); }
+.st .dot33 { fill: var(--subtle); stroke: var(--border); } .st .dot33.on { fill: var(--accent); stroke: var(--accent); }
+.mem .pos rect { fill: var(--surface); stroke: var(--border); stroke-width: 1; } .mem .pos .s { font-size: 12px; font-weight: 400; }
+.mem .pos.good rect { fill: var(--tint-accent); stroke: var(--accent); stroke-width: 1.75; } .mem .pos.good .s { fill: var(--accent-text); font-weight: 600; }
+.mem .end { font-size: 13px; font-weight: 600; fill: var(--accent-text); text-anchor: middle; }
+.b-thing rect, .b-thing circle { fill: var(--surface); stroke: var(--control); stroke-width: 1.5; } .st .b-thing text { font-size: 15px; font-weight: 600; }
+.b-thing.on rect, .b-thing.on circle { fill: var(--tint-accent); stroke: var(--accent); stroke-width: 2; } .st .b-thing.on text { fill: var(--accent-text); }
+.b-thing.good rect, .b-thing.good circle { fill: var(--accent); stroke: var(--accent); } .st .b-thing.good text { fill: var(--on-accent); }
+.b-thing.bad rect, .b-thing.bad circle { fill: var(--tint-danger); stroke: var(--danger); stroke-width: 2; } .st .b-thing.bad text { fill: var(--danger); }
+.b-thing.warn rect, .b-thing.warn circle { fill: none; stroke: var(--warning); stroke-width: 2; } .st .b-thing.warn text { fill: var(--warning); }
+.board .dim { opacity: .28; }
+.st .b-text text { font-size: 16px; font-weight: 600; } .st .b-text.big text { font-size: 32px; } .st .b-text.small text { font-size: 14px; font-weight: 400; fill: var(--muted); }
+.st .b-text.on text, .st .b-text.good text { fill: var(--accent-text); } .st .b-text.bad text { fill: var(--danger); } .st .b-text.warn text { fill: var(--warning); }
+.b-icon { vector-effect: non-scaling-stroke; fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .b-icon.on, .b-icon.good { stroke: var(--accent); } .b-icon.bad { stroke: var(--danger); } .b-icon.warn { stroke: var(--warning); }
+.b-line, .b-link path { fill: none; stroke: var(--control); stroke-width: 2; stroke-linecap: round; } .b-line.on, .b-link.on path, .b-line.good, .b-link.good path { stroke: var(--accent); stroke-width: 4; } .b-line.bad, .b-link.bad path { stroke: var(--danger); stroke-width: 3; } .b-line.warn, .b-link.warn path { stroke: var(--warning); stroke-width: 3; }
+.st .b-link text { font-size: 14px; font-weight: 600; fill: var(--muted); }
+.mem .pos.bad rect { fill: var(--tint-danger); stroke: var(--danger); stroke-width: 1.75; } .mem .pos.big .s { font-size: 15px; font-weight: 600; fill: var(--text); } .mem .pos.mid .s { font-size: 13px; font-weight: 600; fill: var(--text); } .mem .pos.good.big .s, .mem .pos.good.mid .s { fill: var(--accent-text); }
+.mem .in { fill: var(--accent); }
+.mem .sum { font-size: 18px; font-weight: 600; }
+.sc-uses b { padding: 9px 20px; border-radius: var(--r-full); background: var(--tint-accent); color: var(--accent-text); font-size: 18px; }
+.st svg { width: 340px; display: block; overflow: visible; }
+.st text { text-anchor: middle; font: 700 15px var(--font); font-variant-numeric: tabular-nums; fill: var(--text); }
+.st .shelf { fill: var(--surface); stroke: var(--border); stroke-width: 1.25; }
+.st .shelf.hit { stroke: var(--accent); stroke-width: 2; fill: var(--tint-accent); }
+.st .shelf.busy { stroke: var(--warning); stroke-width: 2; }
+.st .plate { font-size: 14px; font-weight: 400; fill: var(--muted); }
+.st .tag rect { fill: var(--subtle); stroke: var(--border); stroke-width: 1; }
+.st .tag-t { font-size: 13px; font-weight: 600; }
+.st .tag.on rect { fill: var(--accent); stroke: var(--accent); }
+.st .tag.on text { fill: var(--on-accent); }
+.st .tile { fill: var(--surface); stroke: var(--control); stroke-width: 1.5; }
+.st .tile.on { fill: var(--accent); stroke: var(--accent); }
+.st .tile-t { font-size: 20px; font-weight: 600; } .st .tile-t.on { fill: var(--on-accent); }
+.st .small { font-size: 14px; fill: var(--muted); } .st .small.end, .st .clock { text-anchor: end; }
+.st .sum { font-size: 20px; font-weight: 600; }
+.st .beam { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.st .road { fill: none; stroke: var(--border); stroke-width: 13; stroke-linecap: round; }
+.st .lane { fill: none; stroke: var(--bg); stroke-width: 1.5; stroke-dasharray: 6 7; }
+.st .ink { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
+.st .ink.old { opacity: .22; } .st .ink.win { stroke-width: 9; }
+.st .cost rect, .st .cost circle { fill: var(--bg); stroke: var(--border); }
+.st .cost text { font-size: 14px; }
+.st .town circle { fill: var(--surface); stroke: var(--muted); stroke-width: 2; }
+.st .town.wet circle { fill: var(--accent); stroke: var(--accent); }
+.st .town.wet text { fill: var(--on-accent); }
+.st .ic { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.st .town.wet .ic { stroke: var(--on-accent); }
+.st .ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+.st .stamp { text-anchor: start; font-size: 15px; font-weight: 600; fill: var(--accent-text); } .st .stamp.mid, .st .small.mid, .st .clock.mid { text-anchor: middle; }
+.st .clock { font-size: 32px; font-weight: 600; }
+.st .letter { font-size: 18px; font-weight: 600; }
+.st .bit { fill: var(--c); } .st .bit-t { font-size: 14px; font-weight: 600; fill: var(--on-accent); }
+.st .LS { --c: var(--accent); } .st .LI { --c: var(--secondary); } .st .LP { --c: var(--warning); } .st .LM { --c: var(--danger); }
+.st .leaf circle { fill: var(--c); } .st .leaf .letter { fill: var(--on-accent); } .st .leaf.lit circle { stroke: var(--text); stroke-width: 2.5; }
+.st .twig { stroke: var(--control); stroke-width: 2; fill: none; } .st .twig.on { stroke: var(--accent); stroke-width: 4; }
+.st .knot { fill: var(--surface); stroke: var(--control); stroke-width: 1.75; }
+.reel-cap { margin: 0; height: 3.9em; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 0 .28em; text-align: center; font: 600 23px/1.35 var(--font); }
 .reel-cap span { color: var(--muted); transition: color .1s; }
 .reel-cap .said { color: var(--text); }
 .reel-cap .now { color: var(--accent-text); }

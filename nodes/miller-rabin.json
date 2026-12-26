@@ -1,25 +1,39 @@
 {
   "id": "miller-rabin",
-  "title": "Miller-Rabin test",
+  "title": "Miller-Rabin test (question the number)",
   "path": [
     "dsa",
     "bits-maths",
     "number-tools",
     "miller-rabin"
   ],
-  "summary": "Test whether a large number is prime by squaring: a prime only reaches 1 through 1 or -1.",
+  "summary": "A liar may have the right final answer. So ask how they got there; a real prime can explain every step.",
   "core_problem": {
-    "what_it_solves": "Is a number with 18 digits prime? Testing all divisors up to its square root takes a billion steps. Primes have a property that is quick to check: for every a, a^(n-1) leaves the remainder 1. Some composite numbers pass this test as well, for example 561. Miller-Rabin looks more closely at the squarings and catches them too.",
+    "what_it_solves": "Is this number with 300 digits a prime? Dividing by everything is hopeless. So ask the number questions instead: take a base, multiply it by itself in a certain way, and look at the remainders on the way. A prime always gives the right pattern. Most other numbers fail at the first question. A few get the end right, but give themselves away on the way there.",
     "signals": [
       "is one very large number prime?",
       "only a few numbers, so a sieve does not pay",
       "n up to 10^18",
       "the first step before factoring"
     ],
-    "brute_force": "Divide by every number up to the square root of n: O(sqrt(n))."
+    "brute_force": "Divide by everything: up to 10,000,000,000 divisions for a number with 20 digits.",
+    "used_in": [
+      {
+        "where": "New keys",
+        "how": "Your phone looks for large primes with it."
+      },
+      {
+        "where": "Mathematics programs",
+        "how": "The first quick check before anything else."
+      },
+      {
+        "where": "Finding factors",
+        "how": "First you have to know whether a number can be divided at all."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Write n - 1 = d · 2^s with an odd d. Compute a^d and square it s times. The last value is a^(n-1). Modulo a prime, only 1 and -1 have the square 1. So for a prime, the row either starts with 1 or contains -1 (that is, n - 1) before it reaches 1. If a 1 comes from any other number, or never comes, then n is certainly not prime. With the first twelve primes as a, the answer is proven right for every n up to about 3 · 10^23.",
+    "idea": "Write n - 1 as an odd number d times a power of two. For a base a, calculate a to the power of d, and then square again and again. For a prime, 1 can only come from 1 or from n - 1. If a 1 appears from anything else, or never, n is not a prime. With the first twelve primes as bases, the answer is certain for all numbers up to 23 digits. For larger ones, more random bases make an error as unlikely as you like.",
     "state": [
       {
         "name": "d, s",
@@ -67,7 +81,7 @@
       },
       "steps": [
         {
-          "note": "We test five hundred and sixty one. Multiply two by itself, five hundred and sixty times. For a prime, the remainder must be one.",
+          "note": "Our suspect is five hundred sixty one. The question is, multiply two by itself, five hundred sixty times. What's left over? For a prime, it must be one.",
           "dp": [
             null,
             null,
@@ -80,7 +94,7 @@
           ]
         },
         {
-          "note": "And it does. So is it prime? No. This number is a famous liar.",
+          "note": "And it is one! So is it a prime? No. This number is a famous liar.",
           "dp": [
             null,
             null,
@@ -93,7 +107,7 @@
           ]
         },
         {
-          "note": "So we look at the way there. After thirty five twos, the remainder is two hundred and sixty three. Then we double the number of twos, four times.",
+          "note": "So we ask, how did you get there? After thirty five times, two hundred sixty three is left. And now we only square, again and again.",
           "dp": [
             263,
             null,
@@ -106,7 +120,7 @@
           ]
         },
         {
-          "note": "Square it. The remainder is one hundred and sixty six. Again. Sixty seven.",
+          "note": "Squared, that leaves one hundred sixty six. And squared again, sixty seven.",
           "dp": [
             263,
             166,
@@ -124,7 +138,7 @@
           ]
         },
         {
-          "note": "And sixty seven squared leaves one.",
+          "note": "And sixty seven squared leaves one. Stop! Here's the mistake.",
           "dp": [
             263,
             166,
@@ -142,7 +156,7 @@
           ]
         },
         {
-          "note": "For a prime, only one itself or one below the number may lead to one. Here that is five hundred and sixty. But we came from sixty seven.",
+          "note": "For a prime, there are just two numbers that give one when you square them. One itself, and the one right below the prime. Here, five hundred sixty. But never sixty seven!",
           "cell": [
             2
           ],
@@ -157,7 +171,7 @@
           }
         },
         {
-          "note": "So it can't be a prime. It is three times eleven times seventeen.",
+          "note": "So the liar is caught. It's three times eleven times seventeen. And we know it without having looked for a divisor!",
           "cell": [
             2
           ],

@@ -6,19 +6,33 @@
     "linear-data",
     "majority-vote"
   ],
-  "summary": "Pair each item with a different one and cancel both; a value with more than half of the votes survives.",
+  "summary": "Two people with different opinions leave the room together. Whoever is still there at the end was the majority.",
   "core_problem": {
-    "what_it_solves": "One value fills more than half of a list and you must find it. Counting every value works but needs a hash map with up to n entries. The Boyer-Moore vote uses the majority itself: if you cancel one majority item against one different item, again and again, some majority items must be left at the end.",
+    "what_it_solves": "One value appears in more than half of a list. Which one? You could count all values, but then you need a counter for each of them. There is a much smaller way: always remove two different values together. The majority can lose one of its own with every pair, but it is more than half, so it can never be used up. You only need one name and one number.",
     "signals": [
       "an element that appears more than n / 2 times",
       "constant extra memory",
       "values that appear more than n / 3 times",
       "one pass over a stream"
     ],
-    "brute_force": "Count the occurrences of each value with a second loop, O(n^2), or use a hash map with O(n) memory."
+    "brute_force": "Count each value separately: with a million different values, a million counters.",
+    "used_in": [
+      {
+        "where": "Endless streams",
+        "how": "Data that is too much to store can be checked as it flows by."
+      },
+      {
+        "where": "Heavy users",
+        "how": "A close relative finds the few senders that cause most of the traffic in a network."
+      },
+      {
+        "where": "Three computers",
+        "how": "In a spacecraft several computers calculate the same thing, and the majority decides."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep one candidate and a counter. The same value adds one vote and a different value cancels one. When the counter is zero, everything so far has cancelled out, and the next item becomes the new candidate. A cancelled pair removes at most one majority item, and there are fewer other items than majority items. So the majority value is the candidate at the end.",
+    "idea": "Keep one candidate and one counter. Go through the list. If the counter is 0, the current value becomes the candidate. If the value is the same as the candidate, add 1, otherwise take 1 away. At the end, the candidate is the only value that can have a majority. If you are not sure that there is one, go through the list a second time and count this one value.",
     "state": [
       {
         "name": "candidate",
@@ -64,7 +78,7 @@
       ],
       "steps": [
         {
-          "note": "The first number is two. It becomes our candidate, with one vote.",
+          "note": "Seven votes, for the numbers one, two, and three. The first vote is for two. So two is our candidate, with a lead of one.",
           "pointers": {
             "x": 0
           },
@@ -77,7 +91,7 @@
           }
         },
         {
-          "note": "Another two. Two votes.",
+          "note": "Again a vote for two. The lead is two.",
           "pointers": {
             "x": 1
           },
@@ -90,7 +104,7 @@
           }
         },
         {
-          "note": "A one. It cancels one vote. Then another one cancels the next. Zero votes left.",
+          "note": "A vote for one. It takes one away from the lead. And another one. Now the lead is zero. All four of them are gone, two and two.",
           "pointers": {
             "x": 3
           },
@@ -104,7 +118,7 @@
           }
         },
         {
-          "note": "So everything up to here has cancelled out. We start fresh, and two is the candidate again.",
+          "note": "So we begin afresh. The next vote is for two. Two is the candidate again.",
           "pointers": {
             "x": 4
           },
@@ -121,7 +135,7 @@
           }
         },
         {
-          "note": "Three cancels that vote. Zero again.",
+          "note": "A vote for three. The lead is back to zero. Both are gone.",
           "pointers": {
             "x": 5
           },
@@ -134,7 +148,7 @@
           }
         },
         {
-          "note": "The last number is a two. It takes the lead, and the list is over.",
+          "note": "The last vote is for two. So two is the one who is still in the room.",
           "pointers": {
             "x": 6
           },
@@ -147,7 +161,7 @@
           }
         },
         {
-          "note": "Count it once to be sure. Four of seven. Two really is the majority.",
+          "note": "To be sure, we count two once again. Four of seven. That really is more than half.",
           "pointers": {
             "x": null
           },

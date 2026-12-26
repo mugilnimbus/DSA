@@ -125,6 +125,7 @@ def sample_args(sample_call: str):
 
 def run_template(t: dict) -> list[str]:
     got, errs = run_sample(t)
+    errs = errs + [f"walkthrough: {short(w['code'])} is not in template.code" for w in t.get("walkthrough", []) if w["code"] not in t["code"]]
     if not errs and not equal(got, t["expected"]):
         errs = [f"template returned {short(norm(got))} for {t['sample_call']}, but expected is {short(t['expected'])}"]
     return errs

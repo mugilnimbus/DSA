@@ -6,79 +6,121 @@
     "structures",
     "hash-table"
   ],
-  "summary": "Compute the place of a key from the key itself; keys that share a place go into a small list there.",
+  "summary": "Turn a name into a place, and go straight there. That is how one account is found among billions.",
   "core_problem": {
-    "what_it_solves": "You store values under keys, such as a price for each product number, and want to find one by its key. In an unsorted list you must search, and in a sorted list inserting is slow. A hash function turns the key into the number of a bucket. So the table knows where to look before it looks.",
-    "signals": [
-      "look up, insert and delete by key in constant time",
-      "test whether a value was seen before",
-      "the order of the keys does not matter",
-      "design a hash map or hash set"
+    "what_it_solves": "You type your name, and a website finds your account at once, although billions of people have one. Checking the names one by one would take far too long. A hash table does not search at all. It does a small calculation with the name, and the result says where the account is stored. So finding one name takes about the same time among ten people and among three billion.",
+    "used_in": [
+      {
+        "where": "Large websites",
+        "how": "Facebook's fast memory, memcached, is a hash table spread over many computers. It holds trillions of items."
+      },
+      {
+        "where": "Programming languages",
+        "how": "A dict in Python, an object in JavaScript and a HashMap in Java are hash tables."
+      },
+      {
+        "where": "Databases",
+        "how": "They use hash tables to match the rows of two tables quickly."
+      }
     ],
-    "brute_force": "Search a list of pairs for the key: O(n) per lookup."
+    "signals": [
+      "You must find something by its name, number or other key, again and again",
+      "You must know quickly whether you have seen something before",
+      "You count how often each thing appears",
+      "The order of the things does not matter"
+    ],
+    "brute_force": "Keep everything in one long list and check it from the start: O(n) for each search. With three billion names and a million checks per second, one search can take fifty minutes."
   },
   "general_solution": {
-    "idea": "Take the hash of the key and its remainder by the number of buckets. That is the bucket. Two keys can land in the same bucket (a collision), so each bucket holds a short list, and a lookup compares only the keys in that list. When the table gets full, the lists would grow. So double the number of buckets and put every key in its new place. This is rare enough that an insert is still constant on average.",
+    "idea": "Think of numbered shelves. A hash function turns a name into a number, for example by adding up its letters. Divide that number by the number of shelves, and the remainder is the shelf. To store a name, compute its shelf and put it there. To find it, do the same calculation and look at that one shelf. Two names can land on the same shelf. That is called a collision, and the shelf then holds a short list. When there are too many names for the shelves, double the number of shelves and compute every place again. Some names stay, others move. So the lists stay short.",
     "state": [
       {
-        "name": "buckets",
-        "meaning": "a list of short lists of [key, value] pairs"
+        "name": "shelves",
+        "meaning": "the list of places (programmers call them buckets); each one holds a short list of [name, account] pairs"
       },
       {
         "name": "count",
-        "meaning": "the number of stored keys"
+        "meaning": "how many names are stored"
       },
       {
-        "name": "load",
-        "meaning": "count divided by the number of buckets; kept below a limit"
+        "name": "place(name)",
+        "meaning": "the hash function: letters added up, then the remainder after dividing by the number of shelves"
       }
     ],
     "steps": [
-      "Compute hash(key) % number of buckets.",
-      "Search only that bucket for the key.",
-      "Change the pair if it exists, otherwise append a new one.",
-      "When the load passes the limit, double the buckets and insert every pair again."
+      "Compute the shelf from the name.",
+      "Look only at that shelf.",
+      "To store: replace the account if the name is there, otherwise add it.",
+      "To find: compare the few names on that shelf.",
+      "When the shelves are three quarters full, double them and store every name again."
     ],
     "template": {
       "language": "python",
-      "code": "class HashMap:\n    def __init__(self, size=5):\n        self.buckets, self.count = [[] for _ in range(size)], 0\n\n    def _bucket(self, key):\n        return self.buckets[hash(key) % len(self.buckets)]\n\n    def put(self, key, value):\n        bucket = self._bucket(key)\n        for pair in bucket:\n            if pair[0] == key:\n                pair[1] = value\n                return\n        bucket.append([key, value])\n        self.count += 1\n        if self.count > 0.75 * len(self.buckets):          # too full: grow\n            old = [pair for b in self.buckets for pair in b]\n            self.buckets, self.count = [[] for _ in range(2 * len(self.buckets))], 0\n            for k, v in old:\n                self.put(k, v)\n\n    def get(self, key):\n        for k, v in self._bucket(key):\n            if k == key:\n                return v\n        return None\n\ndef layout(keys):\n    m = HashMap()\n    for k in keys:\n        m.put(k, True)\n    return [[k for k, _ in b] for b in m.buckets]\n",
-      "sample_call": "layout([12, 7, 4, 22, 9])",
+      "code": "def place(name, shelves):\n    total = 0\n    for letter in name.lower():\n        total += ord(letter) - 96      # a = 1, b = 2, ...\n    return total % shelves             # what is left over\n\n\ndef empty(size):\n    return [[] for _ in range(size)]\n\n\nclass HashTable:\n    def __init__(self, size=5):\n        self.shelves = empty(size)\n        self.count = 0\n\n    def shelf_of(self, name):\n        i = place(name, len(self.shelves))\n        return self.shelves[i]\n\n    def get(self, name):\n        for pair in self.shelf_of(name):\n            if pair[0] == name:\n                return pair[1]\n        return None                    # nobody has this name\n\n    def put(self, name, account):\n        shelf = self.shelf_of(name)\n        for pair in shelf:\n            if pair[0] == name:        # already there: replace it\n                pair[1] = account\n                return\n        shelf.append([name, account])\n        self.count += 1\n        if self.too_full():\n            self.grow()\n\n    def too_full(self):\n        return self.count > 0.75 * len(self.shelves)\n\n    def grow(self):\n        old = self.shelves\n        self.shelves = empty(2 * len(old))\n        for shelf in old:              # compute every place again\n            for pair in shelf:\n                self.shelf_of(pair[0]).append(pair)\n\n\ndef sign_up(names):\n    table = HashTable()\n    for name in names:\n        table.put(name, \"account of \" + name)\n    return [[name for name, _ in shelf] for shelf in table.shelves]\n",
+      "sample_call": "sign_up([\"Anna\", \"Mia\", \"Tom\", \"Leo\", \"Ben\"])",
       "expected": [
-        [],
-        [],
         [
-          12,
-          22
+          "Anna"
+        ],
+        [
+          "Ben"
+        ],
+        [
+          "Leo"
+        ],
+        [
+          "Mia"
         ],
         [],
+        [],
+        [],
+        [],
         [
-          4
+          "Tom"
         ],
-        [],
-        [],
-        [
-          7
-        ],
-        [],
-        [
-          9
-        ]
+        []
+      ],
+      "walkthrough": [
+        {
+          "code": "total += ord(letter) - 96",
+          "why": "Turns each letter into its number (a is 1, b is 2) and adds it up. \"Tom\" gives 20 + 15 + 13 = 48."
+        },
+        {
+          "code": "return total % shelves",
+          "why": "Divides by the number of shelves and keeps what is left over. 48 % 10 is 8, so \"Tom\" belongs on shelf 8."
+        },
+        {
+          "code": "i = place(name, len(self.shelves))",
+          "why": "This is where the search disappears: the place is computed, not looked for."
+        },
+        {
+          "code": "if pair[0] == name:",
+          "why": "Two names can share a shelf, so compare the name itself."
+        },
+        {
+          "code": "if self.too_full():",
+          "why": "When three quarters of the shelves are used, double them, so that each shelf keeps only about one name."
+        }
       ]
     },
     "complexity": {
       "time": "O(1)",
       "space": "O(n)",
-      "why": "This is the average cost of one operation: with a load below 0.75 a bucket holds less than one key on average. If all keys share one bucket, it is O(n). Growing costs O(n), but only after n inserts."
+      "why": "This is the average for one search. While at most three quarters of the shelves are used, a shelf holds about one name, so you compare one or two. If every name landed on the same shelf, it would be O(n). Doubling the shelves is slow, but it happens so rarely that the average stays the same."
     },
     "pitfalls": [
-      "Never growing: the lists get longer and every lookup becomes O(n).",
-      "Changing a key after it was stored: its hash changes and it can not be found again. Use keys that do not change.",
-      "Comparing only the hash: two different keys can share it, so always compare the keys too."
+      "Never adding shelves: the lists grow, and every search gets slow again.",
+      "Comparing only the number: Mia and Tom can share a shelf, so always compare the name too.",
+      "Adding up letters is only good for learning. Tom and Mot get the same number. Real hash functions mix the letters much better.",
+      "Changing a name after you stored it: its place changes, and you can not find it again."
     ],
     "animation": {
       "kind": "dp",
+      "names": {
+        "output": "Found"
+      },
       "input": {
-        "name": "bucket",
+        "name": "shelf",
         "cols": [
           0,
           1,
@@ -89,131 +131,132 @@
       },
       "steps": [
         {
-          "note": "Our table has five buckets. The first key is twelve. Divide by five, and the remainder is two. So it goes into bucket two.",
           "dp": [
+            "Anna",
             null,
             null,
-            "12",
             null,
+            null
+          ],
+          "cell": [
+            0
+          ],
+          "vars": {
+            "Anna": "1 + 14 + 14 + 1 = 30",
+            "30 ÷ 5": "0 left over"
+          },
+          "note": "Let's build a tiny one, with five shelves. Anna signs up. We count a as one, b as two, and so on. Her letters add up to thirty. Divide by five, and zero is left over. So Anna goes on shelf zero."
+        },
+        {
+          "dp": [
+            "Anna",
+            null,
+            null,
+            "Mia",
+            null
+          ],
+          "cell": [
+            3
+          ],
+          "vars": {
+            "Mia": "13 + 9 + 1 = 23",
+            "23 ÷ 5": "3 left over"
+          },
+          "note": "Mia adds up to twenty three. Divide by five, and three is left over. Shelf three."
+        },
+        {
+          "dp": [
+            "Anna",
+            null,
+            null,
+            "Mia Tom",
+            null
+          ],
+          "cell": [
+            3
+          ],
+          "vars": {
+            "Tom": "20 + 15 + 13 = 48",
+            "48 ÷ 5": "3 left over"
+          },
+          "note": "Tom adds up to forty eight. That leaves three as well, so he lands on the same shelf. This is called a collision. It's fine. The shelf simply holds both."
+        },
+        {
+          "dp": [
+            "Anna",
+            null,
+            "Leo",
+            "Mia Tom",
             null
           ],
           "cell": [
             2
           ],
           "vars": {
-            "key": 12,
-            "place": "12 % 5 = 2"
-          }
+            "Leo": "12 + 5 + 15 = 32",
+            "32 ÷ 5": "2 left over"
+          },
+          "note": "Leo goes on shelf two. But now the shelves are filling up, and full shelves are slow."
         },
         {
-          "note": "Next is seven. The remainder is two again. That is a collision. No problem, the bucket just holds both.",
           "dp": [
+            "Anna",
+            null,
+            "Leo",
+            "Mia",
             null,
             null,
-            "12 7",
             null,
+            null,
+            "Tom",
             null
           ],
           "cell": [
-            2
-          ],
-          "vars": {
-            "key": 7,
-            "place": "7 % 5 = 2"
-          }
-        },
-        {
-          "note": "Four goes into bucket four.",
-          "dp": [
-            null,
-            null,
-            "12 7",
-            null,
-            "4"
-          ],
-          "cell": [
-            4
-          ],
-          "vars": {
-            "key": 4,
-            "place": "4 % 5 = 4"
-          }
-        },
-        {
-          "note": "Twenty two lands in bucket two as well. Now the table is getting too full.",
-          "dp": [
-            null,
-            null,
-            "12 7 22",
-            null,
-            "4"
-          ],
-          "cell": [
-            2
-          ],
-          "vars": {
-            "key": 22,
-            "place": "22 % 5 = 2"
-          }
-        },
-        {
-          "note": "So we double the buckets, and put every key in its new place. The crowd in bucket two splits up.",
-          "dp": [
-            null,
-            null,
-            "12 22",
-            null,
-            "4",
-            null,
-            null,
-            "7",
-            null,
-            null
-          ],
-          "cell": [
-            7
+            8
           ],
           "deps": [
             [
-              2
+              3
             ]
           ],
           "vars": {
-            "buckets": 10
-          }
-        },
-        {
-          "note": "Nine gets a bucket of its own.",
-          "dp": [
-            null,
-            null,
-            "12 22",
-            null,
-            "4",
-            null,
-            null,
-            "7",
-            null,
-            "9"
-          ],
-          "cell": [
-            9
-          ],
-          "vars": {
-            "key": 9,
-            "place": "9 % 10 = 9"
-          }
-        },
-        {
-          "note": "Now look for twenty two. We go straight to bucket two, and compare just two keys. Found.",
-          "cell": [
-            2
-          ],
-          "vars": {
-            "find": 22,
-            "place": "22 % 10 = 2"
+            "Tom": 48,
+            "48 ÷ 10": "8 left over"
           },
-          "output": true
+          "note": "So we double them. With ten shelves, we compute every place again. Three stay where they are, but Tom moves to shelf eight. He and Mia are no longer together."
+        },
+        {
+          "dp": [
+            "Anna",
+            "Ben",
+            "Leo",
+            "Mia",
+            null,
+            null,
+            null,
+            null,
+            "Tom",
+            null
+          ],
+          "cell": [
+            1
+          ],
+          "vars": {
+            "Ben": "2 + 5 + 14 = 21",
+            "21 ÷ 10": "1 left over"
+          },
+          "note": "New people can keep coming. Ben goes straight to shelf one."
+        },
+        {
+          "cell": [
+            8
+          ],
+          "vars": {
+            "Tom": "20 + 15 + 13 = 48",
+            "48 ÷ 10": "8 left over"
+          },
+          "output": "Tom",
+          "note": "Now Tom logs in. We add up his letters, forty eight, and go straight to shelf eight. There he is. One look, and nobody else was checked."
         }
       ]
     }

@@ -7,9 +7,9 @@
     "sorting-based",
     "intervals"
   ],
-  "summary": "Sort intervals by start; each one either overlaps the last kept interval or starts a new one.",
+  "summary": "Paint every appointment on one strip, beginning with the earliest. What touches becomes one block, and the rest is free time.",
   "core_problem": {
-    "what_it_solves": "You have a list of [start, end] pairs — bookings, time slots, ranges of numbers — and you must merge them, insert into them, count how many cover one moment, or delete the fewest so none overlap. Testing every pair for overlap costs O(n^2), and the pairs arrive in no useful order, so the same pair gets checked over and over. The key observation is that once the list is sorted by start, two intervals can only overlap if they are neighbours: if interval i starts after interval j ends, every later interval starts after j too. That turns the problem into one linear scan that keeps a single 'last kept interval' and stretches it when the next one touches it.",
+    "what_it_solves": "You have many periods of time that may overlap: meetings, bookings, opening hours. You want to see the busy blocks, or the gaps between them. Comparing every period with every other one is slow. Sort them by their start first. Then every period can only touch the block that you are building right now, or begin a new one.",
     "signals": [
       "a list of [start, end] pairs is given",
       "merge all overlapping intervals into disjoint ones",
@@ -18,7 +18,21 @@
       "remove the fewest intervals so no two overlap",
       "the answer is a set of disjoint ranges, or a count of how many overlap at a point"
     ],
-    "brute_force": "Compare every pair of intervals to see whether they overlap: O(n^2) time. Counting how many overlap at a moment by scanning the timeline point by point can be O(n * range)."
+    "brute_force": "Compare every period with every other: 10,000 meetings are about 50 million pairs.",
+    "used_in": [
+      {
+        "where": "Calendars",
+        "how": "Finding a free time in the calendars of several people."
+      },
+      {
+        "where": "Memory of a computer",
+        "how": "Joining neighbouring free pieces of memory into one large piece."
+      },
+      {
+        "where": "Maps and text",
+        "how": "Joining marked sections that overlap."
+      }
+    ]
   },
   "general_solution": {
     "idea": "Sort the pairs by start. Walk the sorted list once, keeping the disjoint intervals built so far in a list called merged. Because the list is sorted, the current interval's start is at least as large as every earlier start, so the only interval it can collide with is the last one kept. If start <= merged[-1][1], the two touch or overlap, so the group grows: its end becomes max(merged[-1][1], end) — the max matters because the new interval may sit entirely inside the group. Otherwise start is past the last end, there is a real gap, and the interval opens a new group. Each interval is looked at once, and merged stays sorted and disjoint, so the result is correct.",
@@ -103,7 +117,7 @@
       ],
       "steps": [
         {
-          "note": "The input is not in order: [2,6] is listed before [1,3], so overlap cannot be judged by looking at neighbours yet.",
+          "note": "Here are five meetings, with their hours. They are not in order. The one from two to six stands before the one from one to three.",
           "intervals": [
             [
               2,
@@ -135,7 +149,7 @@
           ]
         },
         {
-          "note": "Sorting by start gives [1,3], [2,6], [4,5], [8,10], [15,18]; now any two intervals that can overlap sit next to each other.",
+          "note": "So first, we sort them by their start. Now two meetings that can touch stand close together.",
           "intervals": [
             [
               1,
@@ -164,7 +178,7 @@
           "output": []
         },
         {
-          "note": "[1,3] is the first in sorted order, so it opens the merged list and the running end is 3.",
+          "note": "Take the first one. One to three. Paint it onto the strip. The block ends at three.",
           "intervals": [
             [
               1,
@@ -201,7 +215,7 @@
           ]
         },
         {
-          "note": "[2,6] starts at 2 <= last end 3, so it overlaps: the group's end becomes max(3, 6) = 6.",
+          "note": "Next, two to six. It starts at two, before the block ends at three. So they overlap. The block grows, and now it ends at six.",
           "intervals": [
             [
               1,
@@ -239,7 +253,7 @@
           ]
         },
         {
-          "note": "[4,5] starts at 4 <= 6 and lies inside the group, so max(6, 5) keeps the end at 6 and nothing is added.",
+          "note": "Four to five. It starts before six, and it also ends before six. It lies completely inside. Nothing changes.",
           "intervals": [
             [
               1,
@@ -280,7 +294,7 @@
           ]
         },
         {
-          "note": "[8,10] starts at 8 > 6, so there is a real gap and it opens a new group with end 10.",
+          "note": "Eight to ten. It starts after six. So here is a gap. And a new block begins.",
           "intervals": [
             [
               1,
@@ -326,7 +340,7 @@
           ]
         },
         {
-          "note": "[15,18] starts at 15 > 10, so it is kept as it is.",
+          "note": "Fifteen to eighteen. After ten, so another gap. That's the third block.",
           "intervals": [
             [
               1,
@@ -377,7 +391,7 @@
           ]
         },
         {
-          "note": "One pass over the sorted list produced 3 disjoint intervals; the sort cost O(n log n) and the scan cost O(n).",
+          "note": "And that's it. Three busy blocks. And free time from six to eight, and from ten to fifteen.",
           "intervals": [
             [
               1,

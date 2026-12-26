@@ -6,9 +6,9 @@
     "graphs",
     "minimum-spanning-tree"
   ],
-  "summary": "Sort the edges by weight and keep each one that joins two groups that are not yet connected, until n - 1 edges are taken.",
+  "summary": "Always take the cheapest cable. But skip it if it closes a circle.",
   "core_problem": {
-    "what_it_solves": "You have a weighted graph and you must link every node together while paying as little as possible: cable between towns, servers joined by links, or sets of items merged through shared keys. The naive way is to try every set of n - 1 edges, and there are C(E, n - 1) such sets, so the search explodes. The key observation is that the cheapest edge joining two groups that are not yet connected can never hurt: it keeps everything connected and cannot block a cheaper choice later. Repeating that choice n - 1 times gives a minimum spanning tree.",
+    "what_it_solves": "You want to connect all villages with cables, as cheaply as possible. It is enough that everybody can reach everybody, even through other villages. Trying all possible networks is hopeless. But a simple rule gives the best one: go through the cables from the cheapest to the most expensive, and take each one that joins two parts that are not connected yet.",
     "signals": [
       "connect all points, cities or stations with the least total cost",
       "the cost of the network is the sum of the weights used",
@@ -17,10 +17,24 @@
       "the graph is connected and any edge may be dropped",
       "the largest edge you must pay, or the cheapest way to join everything"
     ],
-    "brute_force": "Enumerate every subset of n - 1 edges and sum its weights: C(E, n - 1) subsets, exponential in E. Growing the tree edge by edge with backtracking is better but still explores many orderings, because the weight of an edge does not depend on which other edges were already chosen."
+    "brute_force": "Try every possible network: 10 villages have 100 million networks without a circle.",
+    "used_in": [
+      {
+        "where": "Power and water",
+        "how": "In 1926, Otakar Boruvka solved this problem to plan a cheap power network in Moravia."
+      },
+      {
+        "where": "Groups in data",
+        "how": "If you leave out the most expensive cables of the result, the data falls into natural groups."
+      },
+      {
+        "where": "Computer networks",
+        "how": "Switches connected in circles agree on a tree, so that no message runs around forever."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep one array parent where parent[v] is the leader of v's group; at the start every node is its own leader, so there are n groups. Sort the edges by weight once, cheapest first. Walk that list and, for each edge (u, v, w), find the leader of u and the leader of v. If the leaders differ, the edge joins two separate groups: point one leader at the other, add w to the total, and count one more edge taken. If the leaders are the same, both ends are already connected, so the edge would close a cycle and is thrown away. After n - 1 edges are taken every node is in one group; the kept edges form a tree because each one merged two groups and never joined nodes that were already together.",
+    "idea": "Sort all cables by price. Go through them from cheap to expensive. If the two ends are already connected, skip the cable, because it would only close a circle. If not, take it. With n villages, you are done after n - 1 cables. To know quickly whether two ends are already connected, use Union-Find: every group has one boss, and equal bosses mean the same group. This is Kruskal's algorithm.",
     "state": [
       {
         "name": "parent",
@@ -112,7 +126,7 @@
       },
       "steps": [
         {
-          "note": "Start with five separate groups: every node is its own leader. The six edges are sorted by weight: 1, 1, 2, 3, 4, 5.",
+          "note": "Five villages, zero to four. The numbers are the prices of the cables. At first, nobody is connected.",
           "vars": {
             "total": 0,
             "taken": 0
@@ -127,7 +141,7 @@
           "output": []
         },
         {
-          "note": "The cheapest edge is 1-2 with weight 1. Nodes 1 and 2 have different leaders, so take it and total becomes 1.",
+          "note": "The cheapest one costs one. Between one and two. We take it.",
           "highlight": [
             1,
             2
@@ -162,7 +176,7 @@
           ]
         },
         {
-          "note": "Next is 3-4, also weight 1. Different leaders again, so take it: total becomes 2 and two groups have merged.",
+          "note": "Another one costs one. Between three and four. Take it.",
           "highlight": [
             3,
             4
@@ -204,7 +218,7 @@
           ]
         },
         {
-          "note": "Edge 0-1 has weight 2 and joins the lone node 0 to the group {1,2}: take it, total becomes 4.",
+          "note": "Next is a two. Zero and one. They aren't connected yet, so take it. Together, that makes four.",
           "highlight": [
             0,
             1
@@ -252,7 +266,7 @@
           ]
         },
         {
-          "note": "Edge 0-2 has weight 3, but 0 and 2 already share leader 0, so taking it would close a cycle: skip it and total stays 4.",
+          "note": "Now the three, between zero and two. But zero and two are already connected, through one. It would close a circle. So we skip it.",
           "highlight": [
             0,
             2
@@ -293,7 +307,7 @@
           ]
         },
         {
-          "note": "Edge 1-3 has weight 4 and joins group {0,1,2} to group {3,4}: take it, total becomes 8.",
+          "note": "The four, between one and three. It joins the two groups. Take it. That makes eight.",
           "highlight": [
             1,
             3
@@ -339,7 +353,7 @@
           ]
         },
         {
-          "note": "Four edges have been taken, which is n - 1 = 4, so the loop stops. The last edge 2-3 (weight 5) is never examined.",
+          "note": "Five villages, four cables, and everybody is connected. Done. We don't need the five. And no cheaper network exists.",
           "vars": {
             "total": 8,
             "taken": 4

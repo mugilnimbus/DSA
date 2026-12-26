@@ -6,19 +6,33 @@
     "dynamic-programming",
     "dp-palindromes"
   ],
-  "summary": "Solve every part of the text from short to long; equal ends add two to the answer of the inside.",
+  "summary": "Peel the word like an onion. If both outer letters are equal, they belong together, and only the inside remains.",
   "core_problem": {
-    "what_it_solves": "You look for the longest subsequence of a text that reads the same forward and backward, or the fewest letters to insert to make it a palindrome. There are 2^n subsequences. A palindrome has equal ends and a palindrome inside. So the answer for a part of the text depends only on slightly shorter parts.",
+    "what_it_solves": "Which letters must be crossed out so that the rest reads the same forwards and backwards? There are far too many ways to cross out letters. But look only at the two ends. If they are equal, they form a pair, and you continue with the inside. If not, one of the two ends has to go. So the answer for a long part only needs the answers for shorter parts, and those are already in the table.",
     "signals": [
       "longest palindromic subsequence",
       "fewest insertions or deletions to get a palindrome",
       "cut a text into as few palindromes as possible",
       "count the palindromic parts of a text"
     ],
-    "brute_force": "Test all 2^n subsequences and keep the longest palindrome."
+    "brute_force": "Try every way to cross out letters: 1,048,576 ways for 20 letters.",
+    "used_in": [
+      {
+        "where": "Folding molecules",
+        "how": "In RNA, letters pair up from the outside to the inside in a similar way."
+      },
+      {
+        "where": "Texts",
+        "how": "How many letters must be added to make a word a palindrome?"
+      },
+      {
+        "where": "Learning",
+        "how": "The standard example for tables over parts of a text."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Let d[i][j] be the best length for the part from i to j. If the letters at both ends are equal, they can be the outer pair: d[i][j] = 2 + d[i+1][j-1]. If not, at least one of them is not used: d[i][j] = max(d[i+1][j], d[i][j-1]). Every value needs the row below, so walk i from the end to the start. The fewest insertions are then n minus the best length.",
+    "idea": "d[i][j] is the length of the longest palindrome that remains in the part from i to j. A single letter counts 1. If the letters at i and j are equal, it is 2 plus the answer for the inside, d[i+1][j-1]. Otherwise it is the better one of leaving out the left or the right end: d[i+1][j] or d[i][j-1]. Fill the table from short parts to long ones. The answer for the whole word is in the corner at the top right.",
     "state": [
       {
         "name": "d",
@@ -72,7 +86,7 @@
       },
       "steps": [
         {
-          "note": "The word is a b b c a. The row is the first letter of a part, the column is the last one. A single letter is always fine. Length one.",
+          "note": "Our word is a, b, b, c, a. The table has a place for each part of the word. A single letter is always a palindrome. So there are only ones on the diagonal.",
           "dp": [
             [
               1,
@@ -112,7 +126,7 @@
           ]
         },
         {
-          "note": "Now parts with two letters. Here both are b. They are equal, so that is two.",
+          "note": "Now the parts with two letters. The two letters b are equal. That makes two. All the other pairs are different, so only one letter can stay.",
           "dp": [
             [
               1,
@@ -156,7 +170,7 @@
           ]
         },
         {
-          "note": "With three letters, a b b. The ends are different. One of them has to go. The best that is left is two.",
+          "note": "Three letters. A, b, b. The ends are different. So one of them must go. We take the better one of the two shorter parts. That's two.",
           "dp": [
             [
               1,
@@ -210,7 +224,7 @@
           ]
         },
         {
-          "note": "The same with four letters. We only take over the better one.",
+          "note": "The same with four letters. A and c are different. The better shorter part has two.",
           "dp": [
             [
               1,
@@ -264,7 +278,7 @@
           ]
         },
         {
-          "note": "And now the whole word. Both ends are a. So we keep them, and add what is inside. Two plus two is four.",
+          "note": "And now the whole word. Both ends are an a! They belong together. That's two, plus the inside. And we already know the inside. Two. Together four.",
           "dp": [
             [
               1,
@@ -314,7 +328,7 @@
           ]
         },
         {
-          "note": "Four letters can stay. a, b, b, a. Only the c has to go.",
+          "note": "Four letters can stay. A, b, b, a. Only the c must go.",
           "output": 4,
           "cell": [
             0,

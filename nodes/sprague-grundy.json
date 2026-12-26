@@ -1,24 +1,38 @@
 {
   "id": "sprague-grundy",
-  "title": "Sprague-Grundy",
+  "title": "Sprague-Grundy (games with several piles)",
   "path": [
     "dsa",
     "bits-maths",
     "sprague-grundy"
   ],
-  "summary": "Give every position a number, the smallest one its moves do not reach; XOR joins independent games.",
+  "summary": "If two piles are worth the same, just copy your opponent. Whoever can always copy never runs out of moves.",
   "core_problem": {
-    "what_it_solves": "Two players take turns at several piles, and whoever can not move loses. Who wins? For one pile you can mark each size as won or lost. With several piles there are far too many combinations, and won or lost is not enough: two won piles together can be lost. One number per pile is enough, and the piles are joined with XOR.",
+    "what_it_solves": "A game with several piles of stones. In each turn, you take some from one pile, and whoever cannot move loses. Who wins if both play perfectly? There are far too many positions for all piles together. But each pile can be described by a single number, no matter what the others look like. Join these numbers with XOR: if the result is 0, the player whose turn it is loses, otherwise they win.",
     "signals": [
       "two players, the same moves for both, the last move wins",
       "several independent piles or boards",
       "a move splits a position into independent parts",
       "Nim with special rules"
     ],
-    "brute_force": "Mark every combination of all piles as won or lost: the product of all sizes."
+    "brute_force": "Judge every position of all piles: 10,510,100,501 positions for five piles with up to 100 stones.",
+    "used_in": [
+      {
+        "where": "Games",
+        "how": "Who wins, and which move is right?"
+      },
+      {
+        "where": "Splitting games",
+        "how": "Whenever a game falls apart into independent parts."
+      },
+      {
+        "where": "Puzzles",
+        "how": "A classic in programming contests."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "The Grundy number of a position is the smallest number 0, 1, 2, ... that is not among the numbers of the positions you can move to (called mex). Without a move it is 0. A position is lost for the player to move exactly when its number is 0. Such a position behaves like a Nim pile of that size. So for several independent games, take the XOR of all numbers: 0 means lost, anything else means won.",
+    "idea": "The value of a pile is the smallest number that does not appear among the values you can reach with one move. An empty pile has the value 0. Calculate the values from small to large piles. For several piles, join their values with XOR. If the result is not 0, there is always a move that makes it 0, and this is the winning move.",
     "state": [
       {
         "name": "grundy",
@@ -68,7 +82,7 @@
       },
       "steps": [
         {
-          "note": "An empty pile has no moves. Its value is zero, and zero means that you lose.",
+          "note": "So we give every pile a value. Then two piles count as equal if they have the same value. An empty pile has no moves. Its value is zero.",
           "dp": [
             0,
             null,
@@ -83,7 +97,7 @@
           ]
         },
         {
-          "note": "From one, you can get to zero. The value is the smallest number that you can't reach. That is one.",
+          "note": "With one stone, you can only get to zero. The value is the smallest number that you can't reach. That's one.",
           "dp": [
             0,
             1,
@@ -103,7 +117,7 @@
           ]
         },
         {
-          "note": "From two, you only get to one. Zero is missing, so the value is zero. From three, you get to two and zero. Both have zero. So it is one.",
+          "note": "From two stones, you only get to one. The zero is missing, so the value is zero. From three, you get to two, and to zero. Both have the value zero. So the three gets a one.",
           "dp": [
             0,
             1,
@@ -126,7 +140,7 @@
           ]
         },
         {
-          "note": "From four, you get to three, one and zero. These have the values one, one and zero. The smallest that is missing is two.",
+          "note": "From four stones, you get to three, one, and zero. Their values are one, one, and zero. The smallest that's missing is two.",
           "dp": [
             0,
             1,
@@ -152,7 +166,7 @@
           ]
         },
         {
-          "note": "Five gets three, and six gets two.",
+          "note": "In the same way, five gets a three, and six gets a two.",
           "dp": [
             0,
             1,
@@ -178,7 +192,7 @@
           ]
         },
         {
-          "note": "Our piles are five and six. Three XOR two is one. That is not zero, so the first player wins.",
+          "note": "Our piles have five and six stones. Their values are three and two. Not equal! That's good for whoever begins.",
           "cell": [
             5
           ],
@@ -193,7 +207,7 @@
           "output": true
         },
         {
-          "note": "And this is how. Take one stone from the pile of five. Then both piles have the value two. Equal values cancel out to zero, and the other player loses.",
+          "note": "Because you can make them equal. Take one stone from the pile of five. Four stones have the value two. And six as well. Now it's like two equal piles, and I'm the one who loses.",
           "cell": [
             4
           ],

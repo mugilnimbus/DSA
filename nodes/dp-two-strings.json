@@ -1,14 +1,14 @@
 {
   "id": "dp-two-strings",
-  "title": "Two strings",
+  "title": "Comparing two texts (longest common part)",
   "path": [
     "dsa",
     "dynamic-programming",
     "dp-two-strings"
   ],
-  "summary": "dp[i][j] answers the question for the first i letters of one string and the first j of the other.",
+  "summary": "Connect equal letters with threads that must not cross. As many threads as possible show what two texts have in common.",
   "core_problem": {
-    "what_it_solves": "You are given two strings and must compare them letter by letter: find the longest part they share, count how many edits turn one into the other, or count how many ways one can be built from the other. Plain recursion tries both \"match this letter\" and \"skip this letter\" at every position, which branches into about 2^n paths. The key observation is that the question about the first i letters of s and the first j letters of t only ever depends on shorter prefixes, and there are just (n+1) x (m+1) such prefixes, so each one is stored once in a table.",
+    "what_it_solves": "You have two versions of a text, and you want to know what stayed the same and what changed. So look for the longest row of letters that appears in both, in the same order; other letters may lie in between. A table answers this for the beginnings of the two texts, from the shortest to the whole. Each entry only needs three neighbours that are already filled in.",
     "signals": [
       "longest common subsequence or longest common substring of two strings",
       "the minimum number of insert, delete or replace operations to turn one string into another",
@@ -16,10 +16,24 @@
       "the two strings are matched in order, but gaps are allowed",
       "the answer for prefixes depends on the answers for shorter prefixes"
     ],
-    "brute_force": "Enumerate every subsequence of the shorter string (2^n of them) and test it against the other: about O(2^n * m) time, and recursion without memo repeats the same prefix pair many times."
+    "brute_force": "Try every selection of lines from the first text and look whether the second contains it: 50 lines have more than a quadrillion selections.",
+    "used_in": [
+      {
+        "where": "Showing changes",
+        "how": "Tools like diff and Git show which lines were added and removed. What stays is a long common part."
+      },
+      {
+        "where": "Biology",
+        "how": "Comparing two pieces of DNA to see how closely they are related."
+      },
+      {
+        "where": "Spelling",
+        "how": "A close relative, the edit distance, counts how many letters must change to turn one word into another."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Define dp[i][j] as the answer for s[:i] against t[:j], the first i letters of the first string and the first j of the second. Look at the last two letters of those prefixes, s[i-1] and t[j-1]. If they are equal they can both be part of the answer, so the value is dp[i-1][j-1] + 1: the shorter prefixes before them were already solved. If they differ, at most one of them can be used, so drop s[i-1] (dp[i-1][j]) or drop t[j-1] (dp[i][j-1]) and keep the better. Filling the table row by row, left to right, guarantees all three neighbours are final when they are read; the zero row and zero column encode the empty prefix.",
+    "idea": "Entry (i, j) of the table says: how long is the common part of the first i letters of one text and the first j letters of the other? If the two last letters are equal, connect them: take the entry diagonally up left and add 1. If they are different, one of the two letters is not needed: take the larger of the entry above and the entry on the left. The last entry is the answer.",
     "state": [
       {
         "name": "dp[i][j]",
@@ -83,7 +97,7 @@
       },
       "steps": [
         {
-          "note": "Row 0 is the empty prefix of s, so every entry is 0: an empty string shares nothing.",
+          "note": "We compare the words, a b c d e, and a c e. Each field says how much two beginnings have in common. In the first row, one word is still empty. So everything is zero.",
           "dp": [
             [
               0,
@@ -98,7 +112,7 @@
           ]
         },
         {
-          "note": "s[0] = 'a' equals t[0] = 'a', so dp[1][1] = dp[0][0] + 1 = 1; 'a' matches neither 'c' nor 'e', so the rest of the row copies 1.",
+          "note": "Now the letter a. It's the same in both words. So take the number diagonally above, zero, and add one. For the others, take the larger one, from above or from the left. One.",
           "dp": [
             [
               0,
@@ -125,7 +139,7 @@
           ]
         },
         {
-          "note": "'b' matches nothing in 'ace', so row 2 just carries the best value above it: max(dp[1][j], dp[2][j-1]) = 1.",
+          "note": "The letter b. It isn't in the other word at all. So nothing new. The row above is simply repeated.",
           "dp": [
             [
               0,
@@ -158,7 +172,7 @@
           ]
         },
         {
-          "note": "'c' matches t[1] = 'c', so dp[3][2] = dp[2][1] + 1 = 2, and that 2 spreads right to dp[3][3].",
+          "note": "The letter c. A match again. Diagonally above is a one. So it becomes two. And the two is carried on to the right.",
           "dp": [
             [
               0,
@@ -197,7 +211,7 @@
           ]
         },
         {
-          "note": "'d' matches nothing, so row 4 copies row 3 and stays [0, 1, 2, 2].",
+          "note": "The letter d. No match. Repeat the row above.",
           "dp": [
             [
               0,
@@ -242,7 +256,7 @@
           ]
         },
         {
-          "note": "'e' matches t[2] = 'e', so dp[5][3] = dp[4][2] + 1 = 3.",
+          "note": "The last letter, [e]. A match. Diagonally above is a two. So it becomes three.",
           "dp": [
             [
               0,
@@ -293,7 +307,7 @@
           ]
         },
         {
-          "note": "The answer is dp[5][3] = 3, the length of the common subsequence 'ace', found with 20 table entries instead of 2^5 subsequences.",
+          "note": "The last field is the answer. Three letters in common. You see them where the number grew by a match. A, c, and e.",
           "dp": [
             [
               0,

@@ -1,25 +1,39 @@
 {
   "id": "hungarian",
-  "title": "Hungarian algorithm",
+  "title": "Hungarian algorithm (who does what?)",
   "path": [
     "dsa",
     "graphs",
     "flow-matching",
     "hungarian"
   ],
-  "summary": "Assign n workers to n jobs at the lowest cost by shifting rows and columns until zeros give the answer.",
+  "summary": "If everybody has to pay the same amount less, the best plan stays the best. So subtract, until everyone finds a zero of their own.",
   "core_problem": {
-    "what_it_solves": "Each of n workers gets exactly one of n jobs, and a table says what each pair costs. You want the lowest total. There are n! assignments. Taking the cheapest pair first can force very expensive pairs later. The key is that subtracting a number from a whole row changes every assignment by the same amount, so the best one stays the best.",
+    "what_it_solves": "Each worker has a different price for each job. Every worker gets exactly one job, and the total should be as low as possible. Trying all plans is hopeless: for 20 workers there are more than two quintillion. The trick: if you subtract the same amount from a whole row or a whole column, every plan becomes cheaper by exactly this amount, so the best plan does not change. Continue until there are enough zeros for everybody.",
     "signals": [
       "assign n things to n others, one to one",
       "a table with the cost of each pair",
       "the lowest or highest total",
       "n up to a few hundred"
     ],
-    "brute_force": "Try all n! assignments. A bitmask DP needs O(n * 2^n), which works up to about n = 20."
+    "brute_force": "Try every plan: 2,432,902,008,176,640,000 plans for 20 workers.",
+    "used_in": [
+      {
+        "where": "Assigning people",
+        "how": "Who does which job, so that the total is cheapest or fastest?"
+      },
+      {
+        "where": "Following objects",
+        "how": "In a video: which person in this picture is which one in the next?"
+      },
+      {
+        "where": "Machines",
+        "how": "Dividing up orders among machines with different speeds."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Subtract from every row its smallest number, then from every column. The total of every assignment falls by the same amount, and no number is negative. If there is now an assignment that uses only zeros, nothing can be cheaper. If the zeros are not enough, shift again: take the smallest number that is not covered and move it, which creates a new zero. The code keeps the shifts as one number per row and column, and adds one worker at a time.",
+    "idea": "Keep one number for each row and one for each column: what was taken out there. The price minus these two is what is left; it is never negative. Add the workers one after the other. If there is no free zero for the new one, find the smallest remaining price outside of the rows and columns already reached, and shift by it, so that a new zero appears. When a free job is reached, everybody along the chain moves to the next job.",
     "state": [
       {
         "name": "u, v",
@@ -85,7 +99,7 @@
       ],
       "steps": [
         {
-          "note": "Each row is a worker, each column is a job. We need one number from every row and every column.",
+          "note": "Each row is a worker, each column is a job. We need one number from each row and each column, with the smallest sum.",
           "cells": [
             [
               0,
@@ -102,7 +116,7 @@
           ]
         },
         {
-          "note": "Take the smallest number out of each row. One, zero and two. Whatever plan we pick, it gets cheaper by exactly three.",
+          "note": "From each row, we take out its smallest number. One, zero, and two. Every plan gets cheaper by exactly three. So the best one stays the best.",
           "grid": [
             [
               3,
@@ -143,7 +157,7 @@
           }
         },
         {
-          "note": "The first column has no zero yet. Take one out of it.",
+          "note": "The first column has no zero yet. So we take one out of it. Now there's a zero in every column, too.",
           "grid": [
             [
               2,
@@ -180,7 +194,7 @@
           }
         },
         {
-          "note": "Now try to use only zeros. The first two workers both need the job in the middle. Not enough zeros.",
+          "note": "Can everybody find a zero of their own? No. The first two workers both only have the one in the middle. There aren't enough zeros.",
           "cells": [
             [
               0,
@@ -193,7 +207,7 @@
           ]
         },
         {
-          "note": "So we shift. The smallest number outside is one. Take it from the first two rows, and give it back to the middle column.",
+          "note": "So we shift. We take one out of the first two rows, and give one back to the middle column. The zeros there stay zeros. And a new one appears!",
           "grid": [
             [
               1,
@@ -222,7 +236,7 @@
           }
         },
         {
-          "note": "A new zero for the second worker. Now everyone gets a zero of their own.",
+          "note": "Now the first worker takes the middle one, the second takes the first one, and the third the last one. Everybody has a zero!",
           "cells": [
             [
               0,
@@ -239,7 +253,7 @@
           ]
         },
         {
-          "note": "Look at the real prices. One plus two plus two is five. Exactly what we took out, so nothing can be cheaper.",
+          "note": "And with the real prices? One plus two plus two. Five. Exactly what we've taken out. So nothing can be cheaper.",
           "grid": [
             [
               4,

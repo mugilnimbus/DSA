@@ -1,14 +1,14 @@
 {
   "id": "tree-dfs",
-  "title": "Tree DFS (recursion)",
+  "title": "Depth-first search in a tree",
   "path": [
     "dsa",
     "trees",
     "tree-dfs"
   ],
-  "summary": "Each call answers only for its own subtree; the parent combines its two children's answers into one value.",
+  "summary": "Ask your children, wait for their answers, add your own part, and pass it up.",
   "core_problem": {
-    "what_it_solves": "You are asked for one fact about a whole tree: its height, whether it is balanced, whether some root-to-leaf path sums to a target, or the longest path anywhere. The naive way recomputes the same sub-answer over and over: checking balance by calling a depth function on every node costs O(n^2) on a skewed tree. The key observation is that a tree has no cycles and each node owns a disjoint subtree, so the answer for a node is a small combination of the two answers its children already returned. Write the function so it answers only for the subtree rooted at its own node, and the whole-tree answer falls out of the root's single call.",
+    "what_it_solves": "A tree has one point at the top, and every point may have children below it, like folders inside folders. You want to know something about the whole tree: how deep it is, or how much space it takes. Nobody can see everything from the top. So every point asks its children the same question, waits for the answers, adds its own part, and passes the result up. A function that asks itself in this way is called recursion.",
     "signals": [
       "the height, depth, size, or number of nodes in a tree",
       "is the tree balanced, or does a root-to-leaf path sum to a target",
@@ -17,10 +17,24 @@
       "an answer shaped like 'the best of the two children, plus this node'",
       "the tree arrives as a nested list or a level-order list with nulls"
     ],
-    "brute_force": "Recompute the answer from scratch at every node. For example, testing balance by calling a depth function on each node's children walks the subtree below that node again, giving O(n^2) on a chain. A queue traversal that stores (node, depth) pairs avoids the recompute but keeps the whole tree in memory and still needs a second pass to combine results."
+    "brute_force": "Start at the top again for each point and count the steps: the same upper steps are walked again and again.",
+    "used_in": [
+      {
+        "where": "Folders",
+        "how": "The size of a folder is the size of its files plus the sizes of the folders inside it."
+      },
+      {
+        "where": "Web pages",
+        "how": "A page is a tree of boxes. The height of a box often depends on the boxes inside it."
+      },
+      {
+        "where": "Programs",
+        "how": "A calculation such as 2 · (3 + 4) is a tree: first the inner part, then the outer one."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "A recursive call does exactly one job: given a node, return the answer for the subtree rooted there. The call asks the left child first, then the right child, and only after both return does it combine the two values into its own — this is post-order, because a parent cannot answer before its children have. The base case is the empty child, which returns the neutral value for the question (0 for a height or a sum, a large number for a minimum). Correctness follows by induction: leaves are handled by the base case, and every other node is correct because both of its children were already correct. The call stack is the data structure holding the open calls, so no explicit stack or queue is needed.",
+    "idea": "Write a function that answers for one point only. If there is no point, the answer is 0. Otherwise ask the function for the left child, then for the right child, take the larger answer and add 1 for the point itself. The computer keeps a pile of the points that still wait for an answer. It goes down as far as possible first, and that is why it is called depth-first.",
     "state": [
       {
         "name": "node",
@@ -55,7 +69,7 @@
     "template": {
       "language": "python",
       "code": "from collections import deque\n\nclass TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\ndef build_tree(values):\n    \"\"\"Build a tree from a level-order list with None for gaps.\"\"\"\n    if not values or values[0] is None:\n        return None\n    root = TreeNode(values[0])\n    queue, i = deque([root]), 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if i < len(values) and values[i] is not None:\n            node.left = TreeNode(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = TreeNode(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\ndef depth(node):\n    \"\"\"Return the number of nodes on the longest path from node down to a leaf.\"\"\"\n    if node is None:\n        return 0                    # base case: an empty subtree has height 0\n    left = depth(node.left)          # answer for the left subtree\n    right = depth(node.right)        # answer for the right subtree\n    return 1 + max(left, right)      # combine the two answers for this node\n\ndef max_depth(values):\n    return depth(build_tree(values))",
-      "sample_call": "max_depth([3, 9, 20, None, None, 15, 7])",
+      "sample_call": "max_depth([\"Home\", \"Music\", \"Work\", None, None, \"Mail\", \"Plans\"])",
       "expected": 3
     },
     "complexity": {
@@ -72,13 +86,13 @@
     "animation": {
       "kind": "tree",
       "input": [
-        3,
-        9,
-        20,
+        "Home",
+        "Music",
+        "Work",
         null,
         null,
-        15,
-        7
+        "Mail",
+        "Plans"
       ],
       "steps": [
         {
@@ -86,9 +100,9 @@
             0
           ],
           "stack": [
-            "depth(3)"
+            "depth(Home)"
           ],
-          "note": "Start with one open call, depth(3) on the root. It cannot answer yet: it must ask both children first."
+          "note": "Five folders. How many levels do they have? We ask the top one, Home. It doesn't know. It has to ask its children, and wait."
         },
         {
           "highlight": [
@@ -101,10 +115,10 @@
             ]
           ],
           "stack": [
-            "depth(3)",
-            "depth(9)"
+            "depth(Home)",
+            "depth(Music)"
           ],
-          "note": "The root asks its left child first: depth(9). The stack grows by one frame."
+          "note": "First Home asks Music."
         },
         {
           "highlight": [
@@ -117,9 +131,9 @@
             "1": 1
           },
           "stack": [
-            "depth(3)"
+            "depth(Home)"
           ],
-          "note": "9 is a leaf: both empty children return 0, so depth(9) returns 1 + max(0, 0) = 1 and its frame pops."
+          "note": "Music has nothing inside. So below it are zero levels. Plus itself, that makes one. It answers, one."
         },
         {
           "highlight": [
@@ -132,10 +146,10 @@
             ]
           ],
           "stack": [
-            "depth(3)",
-            "depth(20)"
+            "depth(Home)",
+            "depth(Work)"
           ],
-          "note": "The root now asks its right child: depth(20)."
+          "note": "Now Home asks Work. Work has two folders inside. So it has to ask as well, and wait."
         },
         {
           "highlight": [
@@ -156,11 +170,11 @@
             "5": 1
           },
           "stack": [
-            "depth(3)",
-            "depth(20)",
-            "depth(15)"
+            "depth(Home)",
+            "depth(Work)",
+            "depth(Mail)"
           ],
-          "note": "20 asks its left child: 15 is a leaf, so depth(15) returns 1. Three frames is the deepest the stack gets."
+          "note": "Work asks Mail. Nothing inside. Mail answers, one."
         },
         {
           "highlight": [
@@ -183,11 +197,11 @@
             "6": 1
           },
           "stack": [
-            "depth(3)",
-            "depth(20)",
-            "depth(7)"
+            "depth(Home)",
+            "depth(Work)",
+            "depth(Plans)"
           ],
-          "note": "20 asks its right child: 7 is a leaf too, so depth(7) returns 1."
+          "note": "Work asks Plans. Also nothing inside. One."
         },
         {
           "highlight": [
@@ -216,9 +230,9 @@
             "2": 2
           },
           "stack": [
-            "depth(3)"
+            "depth(Home)"
           ],
-          "note": "Both children of 20 have answered: depth(20) returns 1 + max(1, 1) = 2."
+          "note": "Now Work has both answers. One, and one. The larger is one. Plus itself, that makes two."
         },
         {
           "highlight": [
@@ -250,7 +264,7 @@
           },
           "stack": [],
           "output": 3,
-          "note": "The root hears 1 from the left and 2 from the right and returns 1 + max(1, 2) = 3. The stack is empty."
+          "note": "And Home has heard a one, and a two. The larger is two. Plus itself, three. So there are three levels."
         }
       ],
       "caption": "Depth of the tree [3, 9, 20, null, null, 15, 7]. The number under a node is the depth it returned.",

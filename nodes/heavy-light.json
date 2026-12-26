@@ -1,25 +1,39 @@
 {
   "id": "heavy-light",
-  "title": "Heavy-light decomposition",
+  "title": "Heavy-light decomposition (main rivers)",
   "path": [
     "dsa",
     "trees",
     "tree-queries",
     "heavy-light"
   ],
-  "summary": "Follow the largest child to cut the tree into chains; any path crosses only about log n of them.",
+  "summary": "Always follow the largest river. Then every way through the whole network crosses only a few rivers.",
   "core_problem": {
-    "what_it_solves": "You ask for the sum or maximum on the path between two nodes, and values may change. The path can be as long as the tree is deep, and a path is not a range of an Euler tour. Cut the tree into chains that go straight down. Written one after the other, each chain is a range. A path then consists of a few pieces of chains, and each piece is one range question.",
+    "what_it_solves": "In a tree, you want to add up everything along the way between two places. Such a way can be extremely long. So divide the tree into chains: from each node, the chain continues to the child with the most nodes below it, just as a main river continues where the most water comes from. Each time you change to another chain on the way up, the part below you has at least doubled. So you cannot change often.",
     "signals": [
       "sum, maximum or minimum on the path between two nodes",
       "updates of nodes or edges between the questions",
       "a segment tree would work if the path were an array",
       "n and q up to about 10^5"
     ],
-    "brute_force": "Walk from both nodes up to their meeting point: O(n) per question in a deep tree."
+    "brute_force": "Go along the whole way: up to 999,999 steps for one question.",
+    "used_in": [
+      {
+        "where": "Networks",
+        "how": "The total length or the weakest line on the way between two devices."
+      },
+      {
+        "where": "Ways in a tree",
+        "how": "Questions about ways while the values keep changing."
+      },
+      {
+        "where": "Programming contests",
+        "how": "Turns questions about trees into questions about lists."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "The heavy child of a node is the one with the largest subtree. Follow heavy children to form a chain. All other children start their own chains. When a path leaves a chain upward over a light edge, the subtree becomes at least twice as large. That can happen only log2(n) times. So move the node whose chain starts deeper: take the range up to the chain's head and continue above it, until both nodes are in one chain.",
+    "idea": "Count the nodes below each node. The child with the most is the heavy child, and it continues the chain; all others start their own. Put the chains one after the other into a list, so that each chain is one connected piece. For a question, take the end whose chain begins deeper, add up its piece up to the head of the chain, and jump to the parent of that head. Repeat until both ends are in the same chain, and add the last piece.",
     "state": [
       {
         "name": "heavy",
@@ -131,7 +145,7 @@
       },
       "steps": [
         {
-          "note": "For every node, find the child with the biggest subtree. At the root, that is node one, with four nodes below and including it.",
+          "note": "A small tree with values. From the top, the left side has four circles, the right side has two. So the left one is the main river.",
           "highlight": [
             0,
             1
@@ -148,7 +162,7 @@
           }
         },
         {
-          "note": "Follow the biggest child all the way down. Zero, one, three, five. That is our first chain.",
+          "note": "We always follow the larger side, down to the end. That's our first chain. Three, one, one, nine.",
           "highlight": [
             0,
             1,
@@ -172,7 +186,7 @@
           "labels": {}
         },
         {
-          "note": "What is left makes chains of its own. Two and six. And four alone.",
+          "note": "What's left are smaller rivers. The four with the two. And the five, all alone.",
           "highlight": [
             2,
             6
@@ -188,15 +202,15 @@
           ]
         },
         {
-          "note": "In the list, each chain is one block. So any piece of a chain can be added up quickly.",
+          "note": "Now we write everything into a list, river by river. So each river is one connected piece.",
           "labels": {
             "0": "#0",
             "1": "#1",
             "3": "#2",
             "5": "#3",
-            "2": "#4",
-            "6": "#5",
-            "4": "#6"
+            "4": "#4",
+            "2": "#5",
+            "6": "#6"
           },
           "visited": [
             0,
@@ -209,7 +223,7 @@
           ]
         },
         {
-          "note": "Now the path from five to six. They are in different chains. The chain of six starts deeper, so we take that one first. Four plus two is six.",
+          "note": "Now the question. What's the sum from the nine to the two on the right? They're in different rivers. We take the small one first. Four plus two. That's six.",
           "highlight": [
             6,
             2
@@ -230,7 +244,7 @@
           }
         },
         {
-          "note": "Jump to the parent of that chain, node zero. Now both ends are in the same chain. Three, one, one and nine. That is fourteen.",
+          "note": "At its end, we change into the main river. Now both are in the same one. So just one more piece, fourteen.",
           "highlight": [
             0,
             1,
@@ -266,7 +280,7 @@
           }
         },
         {
-          "note": "The sum of the whole path is twenty, from only two pieces.",
+          "note": "Together, that's twenty. Six circles on the way, but only two pieces of the list.",
           "done": [
             5,
             3,

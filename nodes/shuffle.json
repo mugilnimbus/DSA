@@ -6,19 +6,33 @@
     "randomised",
     "shuffle"
   ],
-  "summary": "Go from the end to the start and swap each place with a random one at or before it.",
+  "summary": "Put all the names into a hat and draw one after the other. Whoever has been drawn does not go back.",
   "core_problem": {
-    "what_it_solves": "You want to put cards or songs in a random order, so that each of the n! orders is equally likely. The obvious way, swapping every place with any random place, is not fair: it has n^n equally likely runs, and these can not be shared evenly among n! orders. The Fisher-Yates shuffle is fair, and just as short.",
+    "what_it_solves": "How do you mix a row so that every order is equally likely? The obvious way, swapping each place with any random place, is unfair: some orders come up more often than others. The right way works like drawing names from a hat. For the last place, draw one of all the cards. For the place before it, one of those that are left. What has been drawn stays where it is.",
     "signals": [
       "a random order of all items",
       "every order must be equally likely",
       "take random items without repeating one",
       "protect quicksort against bad inputs"
     ],
-    "brute_force": "Pick a random item, remove it from the list and append it to a new one: O(n^2), because removing is slow."
+    "brute_force": "Swap each place with any place: of 27 equally likely runs with three cards, some orders get 5 and others only 4.",
+    "used_in": [
+      {
+        "where": "Card games and music",
+        "how": "Mixing cards, playing songs in a random order."
+      },
+      {
+        "where": "Fair tests",
+        "how": "Who gets the medicine, and who gets the placebo?"
+      },
+      {
+        "where": "Learning machines",
+        "how": "Examples are shown in a new order in each round."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Think of drawing lots. For the last place, draw any of the n items. For the place before it, draw one of the n - 1 items that are left, and so on. The swap keeps the items that are left together at the front, so nothing has to be moved. There are n · (n-1) · ... · 1 = n! equally likely runs, and each one leads to a different order. So all orders have the same chance.",
+    "idea": "Go from the last place to the second. At place i, draw a random whole number j from 0 to i, and swap the two places. It is important that i itself may be drawn as well: a card may stay where it is. After that, place i is final. There are exactly as many different runs as orders, so each order comes from exactly one run.",
     "state": [
       {
         "name": "i",
@@ -68,7 +82,7 @@
       ],
       "steps": [
         {
-          "note": "Five cards. We begin with the last place.",
+          "note": "Five cards. They're the hat and the table at the same time. We begin with the last place.",
           "pointers": {
             "i": 4
           },
@@ -77,7 +91,7 @@
           ]
         },
         {
-          "note": "We draw a number from zero to four. It is a one. So the card at place one goes to the end.",
+          "note": "We draw a number from zero to four. It's a one. So the card at place one goes to the end. That's the two.",
           "array": [
             1,
             5,
@@ -98,7 +112,7 @@
           }
         },
         {
-          "note": "That card is final now. For the next place, we draw from zero to three. A three. So the card stays where it is. That has to be possible too.",
+          "note": "This card is final now. For the next place, we draw from zero to three. A three. So the card stays where it is. That must be allowed, too!",
           "pointers": {
             "i": 3,
             "j": 3
@@ -114,7 +128,7 @@
           }
         },
         {
-          "note": "Next, a number from zero to two. A zero. Swap one and three.",
+          "note": "Now from zero to two. A zero. So we swap the three and the one.",
           "array": [
             3,
             5,
@@ -139,7 +153,7 @@
           }
         },
         {
-          "note": "The last draw is zero or one. A zero again. Swap the first two.",
+          "note": "And the last time, zero or one. A zero again. We swap the first two.",
           "array": [
             5,
             3,
@@ -162,7 +176,7 @@
           ]
         },
         {
-          "note": "Five times four times three times two is one hundred and twenty runs. And there are one hundred and twenty orders. One for each. That is fair.",
+          "note": "Is it fair? Five, times four, times three, times two. A hundred twenty different runs. And there are exactly a hundred twenty orders. So each one comes from exactly one run.",
           "pointers": {
             "i": null,
             "j": null

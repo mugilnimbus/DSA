@@ -6,9 +6,9 @@
     "trees",
     "bst"
   ],
-  "summary": "Left subtree smaller, right subtree larger: one comparison picks one branch, so search costs O(h) and an in-order walk reads the values sorted.",
+  "summary": "At every crossing there is a sign: smaller to the left, larger to the right.",
   "core_problem": {
-    "what_it_solves": "You hold a changing collection of numbers and keep asking order questions: is this value present, what is the kth smallest, what lies between low and high. A plain array answers each question by scanning all n items, and a sorted array only turns that scan into a binary search over positions that must be shifted again on every insert. A binary search tree stores the values so that a node's left subtree holds only smaller values and its right subtree holds only larger ones. Because the rule holds at every node, one comparison throws away an entire half of the tree, and an in-order walk lists the values sorted with no separate sort.",
+    "what_it_solves": "A sorted list can be searched very quickly. But when something new arrives, half of the list may have to move over. A binary search tree is quick at both. Every point has a value. Everything smaller hangs on its left, everything larger on its right. So one look at each point tells you which way to go, and a new value simply hangs itself on where the way ends.",
     "signals": [
       "values arrive in an unknown order but must come out sorted",
       "search, insert and delete must all be fast on the same structure",
@@ -17,10 +17,24 @@
       "the statement says BST, or asks whether a given tree is one",
       "the rule for duplicates is spelled out"
     ],
-    "brute_force": "Keep the values in an unsorted array: each search scans all n items for O(n), and splicing a new value into its sorted place costs another O(n) shift."
+    "brute_force": "Look through all values: up to a million looks. Or keep a sorted list, where a new value makes half of the list move over on average.",
+    "used_in": [
+      {
+        "where": "Linux",
+        "how": "The kernel keeps running programs in such a tree, to find the one that should run next."
+      },
+      {
+        "where": "Programming languages",
+        "how": "TreeMap in Java, and usually map in C++, are self-balancing trees of this kind."
+      },
+      {
+        "where": "Ordered data",
+        "how": "All values between two limits, or the next larger one."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "The order lives in the links, not in array positions. Each node holds a value and two child links, and the rule left subtree < node < right subtree is enforced once, when a value arrives: the new value walks down from the root, taking the left link when it is smaller and the right link when it is larger, until it meets an empty link and is attached there. A search runs the same walk and attaches nothing. Correctness is by induction: if both subtrees of a node obey the rule and the node sits between them, the whole subtree obeys it, so at each node only one child can still hold the target and the other half is ruled out for good.",
+    "idea": "To search, start at the top. If your value is smaller than the one here, go left. If it is larger, go right. If it is equal, you have found it. If there is no way on, it is not in the tree. To add a value, search for it, and hang it on exactly where the way ended. If the tree is well balanced, a million values need only about 20 steps. If the values arrive already sorted, the tree becomes one long chain. Self-balancing trees such as AVL and red-black trees prevent that.",
     "state": [
       {
         "name": "cur",
@@ -73,14 +87,14 @@
       ],
       "steps": [
         {
-          "note": "The values 7, 3, 9, 1, 5, 8, 10 were inserted in that order, each walking down and taking the left or right link, so 7 is the root and the tree is ordered.",
+          "note": "Let's build one. The seven comes first. Three is smaller, so it hangs on the left. Nine is larger, on the right. And in the same way, one, five, eight, and ten.",
           "vars": {
             "target": 5,
             "steps": 0
           }
         },
         {
-          "note": "Start the search for 5 at the root, node 0 (value 7); nothing is ruled out yet.",
+          "note": "Now we look for the five. We begin at the top, at the seven.",
           "pointers": {
             "cur": 0
           },
@@ -93,7 +107,7 @@
           }
         },
         {
-          "note": "5 < 7, so the whole right subtree (9, 8, 10) cannot hold it: follow the left link to node 1 (value 3).",
+          "note": "Five is smaller than seven. So go left. Everything on the right is out, with a single look.",
           "highlight": [
             0
           ],
@@ -112,7 +126,7 @@
           }
         },
         {
-          "note": "5 > 3, so node 3 (value 1) is out: follow the right link to node 4 (value 5).",
+          "note": "Now we are at three. Five is larger, so go right. The one is out as well.",
           "highlight": [
             1
           ],
@@ -131,7 +145,7 @@
           }
         },
         {
-          "note": "Node 4 holds 5, so the search stops after 3 comparisons; scanning the 7 values in order would need 5.",
+          "note": "And here is the five. Three looks.",
           "highlight": [
             4
           ],
@@ -150,7 +164,7 @@
           ]
         },
         {
-          "note": "Each step threw away about half of what was left, which is why a balanced BST searches in O(log n).",
+          "note": "And what if a new one comes, a six? It goes the same way. Left, right, and then right again. There the way ends, and it hangs itself on. Nobody has to move over.",
           "pointers": {},
           "labels": {
             "0": "5 < 7 -> left",

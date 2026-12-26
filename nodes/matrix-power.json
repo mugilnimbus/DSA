@@ -1,24 +1,38 @@
 {
   "id": "matrix-power",
-  "title": "Matrix power",
+  "title": "Matrix power (jump into the future)",
   "path": [
     "dsa",
     "bits-maths",
     "matrix-power"
   ],
-  "summary": "Write one step of a recurrence as a matrix and square it: the n-th value takes only log n multiplications.",
+  "summary": "Build a machine that goes one day ahead. Connect two of them: two days. Connect two of those: four days. After 40 doublings, you are a trillion days ahead.",
   "core_problem": {
-    "what_it_solves": "You need the n-th Fibonacci number, or the number of paths of length n in a small graph, for n up to 10^18. A loop with n steps is too slow. If each new value is a fixed sum of a few earlier ones, one step is a multiplication by a small matrix. And n steps are the n-th power of this matrix.",
+    "what_it_solves": "Many things follow a fixed rule from one step to the next, for example the Fibonacci numbers, where each number is the sum of the two before. What comes after a trillion steps? Going step by step takes far too long. But if you write one step as a small table, you can multiply tables. The table times itself is two steps, this times itself is four. So you need only about 40 doublings.",
     "signals": [
       "a linear recurrence with a huge n",
       "the number of paths with exactly n edges in a small graph",
       "the same small set of transitions, repeated n times",
       "n up to 10^18 and only a few states"
     ],
-    "brute_force": "Compute the values one after the other: O(n)."
+    "brute_force": "Step by step: 1,000,000,000,000 additions for step number one trillion.",
+    "used_in": [
+      {
+        "where": "Far ahead",
+        "how": "The state of a system after an enormous number of steps."
+      },
+      {
+        "where": "Counting routes",
+        "how": "How many routes with exactly n steps are there in a network?"
+      },
+      {
+        "where": "Computer graphics",
+        "how": "Turning, moving and enlarging are joined into one table."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "For Fibonacci, the matrix [[1, 1], [1, 0]] turns the pair (F(k), F(k-1)) into (F(k+1), F(k)). Multiplying by it n times gives the n-th number, and because the order of the brackets does not matter, you can square: M, M², M⁴, M⁸. Multiply the squares that the bits of n ask for. For another recurrence only the matrix changes: one row for the new value and ones that move the old values on.",
+    "idea": "Write one step as a square table M. Multiplying two tables joins their steps. Now use fast power: look at the binary digits of n; for each 1, multiply the result by the current table; then square the table. The result begins as the table that changes nothing, with ones on the diagonal. Keep only remainders, so that the numbers stay small.",
     "state": [
       {
         "name": "result",
@@ -75,13 +89,13 @@
       ],
       "steps": [
         {
-          "note": "This little table is one step. The top row says, add both numbers. The bottom row says, keep the old one.",
+          "note": "This little table is our machine for one step. The top row says, add both numbers. The bottom row says, keep the one from before.",
           "vars": {
             "steps": 1
           }
         },
         {
-          "note": "Multiply it by itself, and you have two steps. Each cell is row times column.",
+          "note": "We connect it to itself. For each place, you take a row times a column. Up here, one times one, plus one times one. Two. Now it goes two steps at once.",
           "grid": [
             [
               2,
@@ -103,7 +117,7 @@
           }
         },
         {
-          "note": "Square that, and you have four steps. Two times two, plus one times one is five.",
+          "note": "Once more. Two times two, plus one times one. Five. Four steps at once.",
           "grid": [
             [
               5,
@@ -125,7 +139,7 @@
           }
         },
         {
-          "note": "Once more, and it is eight. All these numbers are Fibonacci numbers.",
+          "note": "And again. Eight steps. Look at the numbers. Thirteen, twenty one, thirty four. They're all from our row!",
           "grid": [
             [
               34,
@@ -159,7 +173,7 @@
           }
         },
         {
-          "note": "We want the tenth number. Ten is eight plus two. So we multiply the table for eight by the table for two.",
+          "note": "We want number ten. Ten is eight plus two. So we connect the machine for eight steps with the one for two.",
           "cells": [
             [
               0,
@@ -175,7 +189,7 @@
           }
         },
         {
-          "note": "Thirty four plus twenty one is fifty five. The tenth Fibonacci number.",
+          "note": "Up here on the right stands the answer. Fifty five. And it really is the tenth number in the row.",
           "grid": [
             [
               89,

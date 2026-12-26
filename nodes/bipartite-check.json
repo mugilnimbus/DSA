@@ -1,25 +1,39 @@
 {
   "id": "bipartite-check",
-  "title": "Bipartite check",
+  "title": "Bipartite check (two groups)",
   "path": [
     "dsa",
     "graphs",
     "graph-structure",
     "bipartite-check"
   ],
-  "summary": "Give neighbours opposite colours; if two neighbours end up with the same colour, two groups are impossible.",
+  "summary": "Domino stones: when the first one falls, all the others must fall. One decision fixes the whole seating plan.",
   "core_problem": {
-    "what_it_solves": "You want to split the nodes into two groups so that every edge goes from one group to the other: two teams without enemies in the same team, or people and jobs. There are 2^n ways to split n nodes. But after the first node has a colour, everything connected to it is forced.",
+    "what_it_solves": "Can everybody be divided into two groups so that no two who do not get along are in the same one? You could try all divisions, but there are far too many. In fact, there is almost nothing to decide. Put one person into the first group; then all opponents must go into the second, their opponents into the first, and so on. If someone would have to be in both groups, it is impossible, and the reason is always a circle with an odd number of lines.",
     "signals": [
       "split into two groups with no conflict inside a group",
       "every pair on the list must be separated",
       "colour a graph with two colours",
       "does the graph have a cycle of odd length?"
     ],
-    "brute_force": "Try all 2^n ways to split the nodes into two groups."
+    "brute_force": "Try all divisions: 1,073,741,824 ways for 30 guests.",
+    "used_in": [
+      {
+        "where": "Planning",
+        "how": "Two teams, two rooms, two shifts without conflicts."
+      },
+      {
+        "where": "Matching",
+        "how": "Before people are matched with jobs or tasks: are there really two separate sides?"
+      },
+      {
+        "where": "Physics and chemistry",
+        "how": "Patterns in which neighbours always have to be opposite."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Give any node the colour 0. Its neighbours must get 1, their neighbours 0, and so on. Breadth-first or depth-first search hands out the colours. There is never a choice, so when an edge connects two nodes of the same colour, no split exists. That happens exactly when the graph has a cycle with an odd number of edges. Start again in every part that is not connected.",
+    "idea": "Choose a node without a colour, give it colour 0, and put it into a queue. Take a node out and look at its neighbours. A neighbour without a colour gets the opposite one and goes into the queue. If a neighbour already has the same colour, stop: two groups are impossible. When the queue is empty, continue with the next node without a colour, because the network may have several parts.",
     "state": [
       {
         "name": "color",
@@ -117,7 +131,7 @@
       },
       "steps": [
         {
-          "note": "Every line is a rivalry. Put person zero into team A.",
+          "note": "Five guests. A line means, they can't stand each other. We simply put number zero at table one.",
           "highlight": [
             0
           ],
@@ -129,7 +143,7 @@
           ]
         },
         {
-          "note": "Its rivals are one and three. They have to go into team B.",
+          "note": "His enemies are one and three. They have no choice. Both must go to table two.",
           "highlight": [
             1,
             3
@@ -158,7 +172,7 @@
           ]
         },
         {
-          "note": "One has the rival two. So two goes into team A.",
+          "note": "The enemy of number one is number two. So number two goes to table one.",
           "highlight": [
             2
           ],
@@ -185,7 +199,7 @@
           ]
         },
         {
-          "note": "Three is a rival of two as well. B against A. No conflict.",
+          "note": "Three and two are enemies as well. Let's check. Table two, and table one. They're different. That's fine.",
           "highlight": [
             2,
             3
@@ -201,7 +215,7 @@
           ]
         },
         {
-          "note": "Last, four goes into team B. Everyone is placed, and the split works.",
+          "note": "And number four goes to table two. Everybody has a place. It works!",
           "done": [
             0,
             1,
@@ -226,7 +240,7 @@
           "output": "A: 0 2, B: 1 3 4"
         },
         {
-          "note": "But what if one and three were rivals too? Both are in team B, and nobody had a choice. Then it is impossible.",
+          "note": "But now, one and three have a quarrel, too. Both are at table two. And neither had a choice. So it's impossible.",
           "graph": {
             "nodes": [
               0,
@@ -298,7 +312,7 @@
           "output": "impossible"
         },
         {
-          "note": "The reason is the triangle zero, one, three. A circle with an odd number of lines can never be split.",
+          "note": "You can see the reason. Zero, one, three. That's a circle with three lines. In a circle with an odd number of lines, you can't alternate between two tables.",
           "highlight": [
             0,
             1,

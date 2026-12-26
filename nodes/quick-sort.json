@@ -6,19 +6,33 @@
     "sorting",
     "quick-sort"
   ],
-  "summary": "Pick a pivot, move smaller items to its left and larger to its right, then sort both sides the same way.",
+  "summary": "Pick one, and tell the others: whoever is smaller goes to the left. Then the chosen one already stands in its final place.",
   "core_problem": {
-    "what_it_solves": "You want to sort a list in memory, fast, without a second list. Merge sort is fast but copies every item to new memory on every level. Quicksort does its work before the split: it moves smaller items to one side of a chosen item, the pivot, and larger items to the other. After that the pivot is in its final place, and the two sides never need to be merged.",
+    "what_it_solves": "Choose any number from the list, the pivot. Put all smaller ones to its left and all bigger ones to its right. Now the pivot stands exactly where it belongs, forever. The two sides have nothing more to do with each other, so sort each one in the same way. On average this is very fast, and it needs almost no extra memory. Only with very unlucky pivots does it become slow.",
     "signals": [
       "sort an array in place",
       "split the items into smaller and larger than a value",
       "sort zeroes, ones and twos in one pass",
       "find the k-th item without sorting everything"
     ],
-    "brute_force": "Selection sort finds one final place per scan of the whole list, O(n^2) in total."
+    "brute_force": "Compare every number with every other one: a million numbers need almost 500 billion comparisons.",
+    "used_in": [
+      {
+        "where": "Built into languages",
+        "how": "The sorting for plain numbers in Java and in many C++ libraries is built on it."
+      },
+      {
+        "where": "Large lists in memory",
+        "how": "It works in one place and reads the memory from front to back, which computers like."
+      },
+      {
+        "where": "Finding one place",
+        "how": "If you only need the middle value, one side is enough. That is quickselect."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Take the last item as the pivot. Walk through the others and keep a border: everything before the border is smaller than the pivot. When a smaller item appears, swap it to the border and move the border right. At the end swap the pivot to the border. It is final. Then do the same with the left side and the right side.",
+    "idea": "Take the last number as the pivot. Keep a border: everything before it is smaller than the pivot. Go through the list. Each time you find a smaller number, swap it to the border, and move the border one place on. At the end, swap the pivot to the border. Then sort the part before it and the part after it in the same way. A pivot chosen at random makes bad luck very unlikely, whatever the list looks like.",
     "state": [
       {
         "name": "lo, hi",
@@ -75,7 +89,7 @@
       ],
       "steps": [
         {
-          "note": "Our pivot is the last number, four. The border starts at the front. Nothing smaller has been found yet.",
+          "note": "Six numbers. We pick the last one, the four. That's our Tom. The line is the border. Everything on its left is smaller than four. So far, that's nothing.",
           "pointers": {
             "border": 0,
             "pivot": 5
@@ -85,7 +99,7 @@
           ]
         },
         {
-          "note": "Five is not smaller, so it stays. Two is smaller. It swaps to the border, and the border moves on.",
+          "note": "Five isn't smaller, so it stays. Two is smaller. It swaps to the border. And the border moves on.",
           "array": [
             2,
             5,
@@ -105,7 +119,7 @@
           ]
         },
         {
-          "note": "Seven stays. One is smaller than four, so it swaps to the border as well.",
+          "note": "Seven stays. One is smaller. It swaps to the border, too.",
           "array": [
             2,
             1,
@@ -125,7 +139,7 @@
           ]
         },
         {
-          "note": "Six stays. The scan is over. Everything before the border is smaller than four.",
+          "note": "Six stays. We're through. Now everything on the left of the border is smaller than four.",
           "pointers": {
             "border": 2,
             "i": 4,
@@ -137,7 +151,7 @@
           ]
         },
         {
-          "note": "Swap the pivot to the border. Smaller on the left, bigger on the right. Four is final.",
+          "note": "Now the four itself swaps to the border. Smaller ones on the left, bigger ones on the right. The four is in its final place.",
           "array": [
             2,
             1,
@@ -157,7 +171,7 @@
           ]
         },
         {
-          "note": "Now the left side alone. The pivot is one, and two moves behind it.",
+          "note": "The left side alone. Two and one. The one is the pivot, nothing is smaller. They swap, and this side is done.",
           "array": [
             1,
             2,
@@ -178,7 +192,7 @@
           ]
         },
         {
-          "note": "Then the right side. Seven is the pivot, and everything there is already smaller. No swaps needed.",
+          "note": "The right side. Five, six, seven. The seven is the pivot. Everything is already smaller. Then the same with five and six, and it's done.",
           "pointers": {
             "pivot": 5
           },
@@ -196,7 +210,7 @@
           ]
         },
         {
-          "note": "Each side was solved alone, so there is nothing to join. The list is sorted.",
+          "note": "And there's nothing left to join. Each number went to its place. Everything is sorted.",
           "pointers": {
             "pivot": null
           },

@@ -1,24 +1,38 @@
 {
   "id": "aho-corasick",
-  "title": "Aho-Corasick",
+  "title": "Searching many words at once (Aho-Corasick)",
   "path": [
     "dsa",
     "strings",
     "aho-corasick"
   ],
-  "summary": "Put all words into a trie and link each node to its longest ending that is also in the trie; one pass finds every word.",
+  "summary": "All words are railway lines. When your line ends, you change to another train without ever going back.",
   "core_problem": {
-    "what_it_solves": "You search for many words in one text, such as a list of forbidden words or virus signatures. Running KMP once per word reads the text again for each word. Put all words into one trie and walk through it with the text. When the next letter does not fit, jump to the longest ending of the current part that is also the beginning of some word. That is the KMP idea, on a trie.",
+    "what_it_solves": "You look for thousands of words in one text at the same time. Going through the text once for each word takes far too long. Put all words into a tree, where words with the same beginning share the way. And add transfers: if no word goes on from here, jump to the longest ending of what you have just read that is also a way in the tree. So the text is read just once, for all words together.",
     "signals": [
       "find all occurrences of many words in one text",
       "filter forbidden words",
       "a stream of letters: does any word end here?",
       "count texts that avoid a set of words"
     ],
-    "brute_force": "Search the text once for each word: O(n * number of words), even with a linear search for each."
+    "brute_force": "Search the text once for each word: 10,000 words in a million letters are 10 billion looks.",
+    "used_in": [
+      {
+        "where": "Virus scanners",
+        "how": "The scanner ClamAV searches files for very many known pieces at once in this way."
+      },
+      {
+        "where": "Filters",
+        "how": "Finding all forbidden words in a comment in one pass."
+      },
+      {
+        "where": "Biology",
+        "how": "Finding many short pieces of DNA in a long one."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Every node of the trie stands for the beginning of some word. Its fail link points to the node for its longest proper ending that also exists in the trie: from \"she\" to \"he\". The links are computed level by level, because the link of a child follows from the link of its parent. While reading the text, a missing letter means following fail links until it fits. At each node, the words that end there and along its links have been found.",
+    "idea": "First build a trie of all words. Then, level by level, give each node a link to the longest other way that is an ending of its own way. Also collect all words that end there. Now read the text letter by letter. If the letter goes on in the tree, follow it. If not, follow the links until it does, or until you are back at the start. At every node, report the words that end there.",
     "state": [
       {
         "name": "go",
@@ -181,7 +195,7 @@
       },
       "steps": [
         {
-          "note": "Our words are he, she, his and hers. Words with the same beginning share a path.",
+          "note": "Our words are he, she, his, and hers. We put them into one tree. Words with the same beginning share their way. Where a word ends, the circle is marked.",
           "done": [
             "he",
             "she",
@@ -193,7 +207,7 @@
           }
         },
         {
-          "note": "Now the links. The end of she is he, and he is in the tree as well. So she points to he.",
+          "note": "Now the transfers. She ends with h, e. And h, e is also a way in the tree. So from the end of she, there's a transfer to he.",
           "labels": {
             "she": "→ he",
             "sh": "→ h",
@@ -206,7 +220,7 @@
           ]
         },
         {
-          "note": "Read the text. No word starts with u, so we stay at the top. Then s, and h. We are at s h.",
+          "note": "We read the text, ushers. No word begins with a [u]. So we stay on top. Then s, one circle down. Then h, one more.",
           "pointers": {
             "node": "sh"
           },
@@ -228,7 +242,7 @@
           }
         },
         {
-          "note": "Next is e. We found she. And because of the link, we found he at the same moment.",
+          "note": "Now [e]. She was found! And through the transfer, we see that he was found, too.",
           "pointers": {
             "node": "she"
           },
@@ -251,7 +265,7 @@
           ]
         },
         {
-          "note": "Now an r. There is no r below she. So we follow the link to he, without going back in the text.",
+          "note": "Next, there's an r. After she, there's no way with r. So we change over to he. In the text, we don't take a single step back.",
           "pointers": {
             "node": "he"
           },
@@ -263,7 +277,7 @@
           }
         },
         {
-          "note": "From he, the r fits.",
+          "note": "And from he, there is a way with r.",
           "pointers": {
             "node": "her"
           },
@@ -281,7 +295,7 @@
           }
         },
         {
-          "note": "And the last s completes hers. Three words found, in one pass.",
+          "note": "The last s. Hers! Three words found, and we read each letter just once.",
           "pointers": {
             "node": "hers"
           },

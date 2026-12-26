@@ -201,6 +201,8 @@
 
       <section class="part" id="s1"><p class="part-no">Part I</p><h2>Core problem</h2>
         <p>${esc(cp.what_it_solves)}</p>
+        ${cp.used_in ? `<h4>Where it is used</h4>
+        <ul class="signals">${cp.used_in.map(u => `<li><b>${esc(u.where)}.</b> ${esc(u.how)}</li>`).join('')}</ul>` : ''}
         <h4>Signals in the problem statement</h4>
         <ul class="signals">${cp.signals.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
         <h4>Without this pattern</h4>
@@ -215,6 +217,8 @@
         <div class="code"><div class="code-head"><span class="small muted">Python</span><button class="btn sm ghost" data-copy-code>Copy</button></div>
           <pre><code>${highlightPy(t.code)}</code></pre>
           <div class="code-foot small"><code>${esc(t.sample_call)}</code> <span class="muted">returns</span> <code>${esc(JSON.stringify(t.expected))}</code></div></div>
+        ${t.walkthrough ? `<h4>What each part does</h4>
+        <dl class="walk">${t.walkthrough.map(w => `<dt><code>${highlightPy(w.code)}</code></dt><dd>${esc(w.why)}</dd>`).join('')}</dl>` : ''}
         <h4>Complexity</h4>
         <dl class="cx"><dt>Time</dt><dd><code>${esc(cx.time)}</code></dd><dt>Extra space</dt><dd><code>${esc(cx.space)}</code></dd></dl>
         <p class="muted why">${esc(cx.why)}</p>

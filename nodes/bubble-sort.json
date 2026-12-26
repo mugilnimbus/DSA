@@ -6,19 +6,33 @@
     "sorting",
     "bubble-sort"
   ],
-  "summary": "Swap neighbours that are in the wrong order; each pass moves the largest remaining item to the end.",
+  "summary": "Compare two neighbours, and let the bigger one move on. Like a bubble in water, the biggest number rises to the end.",
   "core_problem": {
-    "what_it_solves": "You have a short list and want it in order with the simplest possible rule. A list is sorted exactly when no two neighbours are the wrong way round. Bubble sort uses that fact directly: walk along the list and swap every wrong pair. After one pass the largest item has been carried to the end, so the next pass can stop one place earlier.",
+    "what_it_solves": "Bubble sort is the simplest way to sort. Look at two neighbours. If they stand in the wrong order, swap them. Then go one step on. After one pass, the biggest number is at the end. Then begin again. It is easy to understand, but very slow for long lists, because every number only moves one place at a time.",
     "signals": [
       "the task asks you to sort by swapping neighbours only",
       "count the swaps or inversions needed to sort",
       "a very short list, or a teaching example",
       "check whether a list is already sorted while you sort it"
     ],
-    "brute_force": "Trying every ordering of n items until one is sorted takes up to n! orderings. Even ten items have more than three million."
+    "brute_force": "Shuffle the list again and again until it happens to be sorted.",
+    "used_in": [
+      {
+        "where": "Learning",
+        "how": "It is often the first sorting method people learn."
+      },
+      {
+        "where": "A quick check",
+        "how": "If a list is already sorted, one single pass is enough to know it."
+      },
+      {
+        "where": "Not for big lists",
+        "how": "A million numbers need almost 500 billion comparisons."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Compare items 0 and 1, then 1 and 2, and so on, and swap when the left one is larger. The larger item always moves right, so the largest item of the unsorted part reaches the end of it. That place is final. Repeat on the rest. A pass without a swap proves that every neighbour pair is in order, so the list is sorted and the loop can stop.",
+    "idea": "Go through the list from left to right and compare each pair of neighbours. If the left one is bigger, swap them. After the first pass, the biggest number has arrived at the end, so the next pass can be one shorter. If a whole pass goes by without a swap, everything is in order and you can stop.",
     "state": [
       {
         "name": "end",
@@ -68,7 +82,7 @@
       ],
       "steps": [
         {
-          "note": "Look at the first two. Five and one. The bigger one is on the left, so they swap.",
+          "note": "Look at the first two. Five and one. The bigger one is on the left. So they swap.",
           "pointers": {
             "i": 0
           },
@@ -78,7 +92,7 @@
           ]
         },
         {
-          "note": "One is in front now. Next pair: five and four. Swap again.",
+          "note": "Now five and four. Again, the bigger one is on the left. So we swap.",
           "array": [
             1,
             5,
@@ -95,7 +109,7 @@
           ]
         },
         {
-          "note": "Five keeps winning. It passes two as well.",
+          "note": "The five passes the two as well.",
           "array": [
             1,
             4,
@@ -112,7 +126,7 @@
           ]
         },
         {
-          "note": "And it passes three. The five has bubbled all the way to the end.",
+          "note": "And the three.",
           "array": [
             1,
             4,
@@ -129,7 +143,7 @@
           ]
         },
         {
-          "note": "That place is final. The largest item always ends up there after one pass.",
+          "note": "The five has risen to the top. It will stay there forever. That was the first pass.",
           "array": [
             1,
             4,
@@ -145,7 +159,7 @@
           ]
         },
         {
-          "note": "Second pass, one step shorter. One and four are fine. Four and two are not. Swap.",
+          "note": "The second pass begins at the front. One and four are fine. Four and two aren't. So we swap.",
           "pointers": {
             "i": 1
           },
@@ -158,7 +172,7 @@
           ]
         },
         {
-          "note": "Four and three swap too. Now four is final.",
+          "note": "Four and three swap, too. Now the four is in its place.",
           "array": [
             1,
             2,
@@ -178,7 +192,7 @@
           ]
         },
         {
-          "note": "Third pass. No pair is wrong, so nothing moves. That tells us we are finished.",
+          "note": "The third pass. One and two are fine. Two and three, as well. Nobody had to swap. So we know that we are finished.",
           "array": [
             1,
             2,

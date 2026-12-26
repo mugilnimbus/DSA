@@ -7,19 +7,33 @@
     "number-tools",
     "euclid"
   ],
-  "summary": "Replace the larger number by its remainder until nothing is left; going back gives x and y with a·x + b·y = gcd.",
+  "summary": "Cut the largest possible squares off a rectangle, again and again. The last square that fits exactly is the answer.",
   "core_problem": {
-    "what_it_solves": "You need the greatest common divisor of two numbers, for example to reduce a fraction or to find out when two cycles meet. Testing all possible divisors takes as many steps as the smaller number is large. Often you also need two whole numbers x and y with a·x + b·y = gcd(a, b), for example to divide under a modulus.",
+    "what_it_solves": "What is the largest number that divides two numbers without a rest? Trying them all takes long for large numbers. Euclid had an idea more than 2,000 years ago: whatever divides both numbers also divides the rest when you divide one by the other. So replace the larger one by this rest, again and again. The numbers shrink very quickly, and the last one that is not zero is the answer.",
     "signals": [
       "greatest common divisor or least common multiple",
       "reduce a fraction",
       "can an amount be made from two sizes, with whole numbers?",
       "a·x + b·y = c in whole numbers"
     ],
-    "brute_force": "Test every number from the smaller one down to 1: O(min(a, b))."
+    "brute_force": "Try every number: up to 1,000,000,000 divisions for two numbers of about a billion.",
+    "used_in": [
+      {
+        "where": "Safe websites",
+        "how": "The keys of the RSA method are calculated with it."
+      },
+      {
+        "where": "Fractions",
+        "how": "Making 18/48 as simple as possible: 3/8."
+      },
+      {
+        "where": "Tiles and gears",
+        "how": "The largest square tile that fits without cutting."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Whatever divides a and b also divides the remainder a % b, and the other way round. So gcd(a, b) = gcd(b, a % b). The numbers shrink quickly, and when the second one is 0, the first one is the answer. On the way back, the solution for the smaller pair gives one for the larger pair: if b·x' + (a % b)·y' = g, then x = y' and y = x' - (a // b)·y'.",
+    "idea": "As long as b is not 0, replace (a, b) by (b, a mod b), where mod is the rest after dividing. When b is 0, a is the greatest common divisor. The extended version also finds x and y with a·x + b·y = gcd: at the end this is 1 and 0, and on the way back up, each level calculates its x and y from those of the level below.",
     "state": [
       {
         "name": "a, b",
@@ -74,7 +88,7 @@
       },
       "steps": [
         {
-          "note": "Forty eight divided by eighteen leaves twelve.",
+          "note": "Two squares of eighteen fit in. Then a strip is left, twelve feet wide.",
           "dp": [
             [
               48,
@@ -104,7 +118,7 @@
           ]
         },
         {
-          "note": "Now the same with eighteen and twelve. That leaves six.",
+          "note": "The strip is eighteen by twelve. One square of twelve fits in. Left over is a piece of twelve by six.",
           "dp": [
             [
               48,
@@ -144,7 +158,7 @@
           ]
         },
         {
-          "note": "Twelve divided by six leaves nothing. So six is the largest number that divides both.",
+          "note": "And into that, exactly two squares of six fit. Nothing is left! So six is the answer. The largest tile is six feet wide.",
           "dp": [
             [
               48,
@@ -183,7 +197,7 @@
           }
         },
         {
-          "note": "Now we go back up. We want to write six with the two numbers of each row. In the last row, that is easy. Zero times twelve, plus one times six.",
+          "note": "Now we can go back up, and learn even more. Can we make the six out of the forty eight and the eighteen? In the last line it's easy. Just take the six.",
           "dp": [
             [
               48,
@@ -219,7 +233,7 @@
           ]
         },
         {
-          "note": "One row up. Eighteen minus twelve is six.",
+          "note": "One line up. Eighteen minus twelve is six.",
           "dp": [
             [
               48,
@@ -263,7 +277,7 @@
           ]
         },
         {
-          "note": "And at the top, minus one times forty eight, plus three times eighteen. That is six as well.",
+          "note": "And twelve was forty eight, minus two times eighteen. So in total, three times eighteen, minus one times forty eight. With these two buckets, you can measure exactly six liters.",
           "dp": [
             [
               48,

@@ -6,9 +6,9 @@
     "graphs",
     "union-find"
   ],
-  "summary": "Each set is a tree with one root; find walks up to the root and union hangs one root under another, so grouping questions cost almost nothing.",
+  "summary": "Every group has one boss. Two things belong together if they have the same boss, and joining two groups means one boss gets a new boss.",
   "core_problem": {
-    "what_it_solves": "Items keep getting grouped by a stream of \"these two are the same\" facts, and you must answer questions like \"are these two together?\" or \"how many groups are left?\". Rebuilding the groups from scratch after every fact costs O(n) each time, so n facts cost O(n^2). The key observation is that a group can be stored as a tree whose root names the whole group: two items are together exactly when they reach the same root. find walks parent pointers up to that root, union hangs one root under another with a single pointer write, and with path compression and union by size each of those costs barely more than constant time.",
+    "what_it_solves": "Things keep being joined into groups, and you must answer one question again and again: do these two belong together? Looking through all connections every time is slow. Union-Find gives every group one boss. Each member only knows who is above it. To compare two members, follow both up to the top. The same boss means the same group. To join two groups, one boss simply gets the other one as its boss.",
     "signals": [
       "count the connected components of an undirected graph",
       "are two nodes in the same group, set, or island?",
@@ -17,10 +17,24 @@
       "the answer only depends on which items are together, not on their order",
       "an edge list processed in order, where each edge either joins two groups or is rejected"
     ],
-    "brute_force": "Rebuild the groups after every edge with a fresh BFS/DFS or a scan of all labels: O(n) per edge, O(n * e) overall. Testing every pair for \"same group\" with a nested loop is O(n^2)."
+    "brute_force": "Keep a group number for every member, and rewrite the number of a whole group at each join: O(n) for every join.",
+    "used_in": [
+      {
+        "where": "Counting objects in a picture",
+        "how": "A program joins neighbouring pixels of the same kind. Every boss at the end is one object, such as one cell under a microscope."
+      },
+      {
+        "where": "Building cheap networks",
+        "how": "Kruskal's algorithm uses it to see whether a new cable would connect two parts that are already connected."
+      },
+      {
+        "where": "Physics",
+        "how": "Scientists use it to find out when a material lets water through from one side to the other."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep an array parent where parent[i] is the node i points to, and parent[i] == i marks a root, the name of that set. find(x) climbs the parent pointers until it reaches a root, then points every node it passed straight at that root, which flattens the chain for later finds. union(a, b) computes both roots; if they differ it makes one root point at the other, merging the two sets in one write. Attaching the smaller tree under the bigger one (union by size) keeps trees shallow, so even without compression the height is O(log n). Correctness follows from the fact that a set only ever changes by a union, and a union is exactly the statement \"these two roots are now one\", so the roots always partition the nodes; a component counter starts at n and drops by one on each successful merge.",
+    "idea": "Keep one number for each member: who is above it. A boss has itself above it. Find means: go up until somebody is their own boss. While going back, let everybody on the way point directly to the boss, so the next question is faster. Union means: find both bosses. If they are different, put the boss of the smaller group under the boss of the larger one. This way, nobody is ever far from the top.",
     "state": [
       {
         "name": "parent",
@@ -97,7 +111,7 @@
       },
       "steps": [
         {
-          "note": "Start with parent[i] = i for all 6 nodes: every node is its own root, so there are 6 components.",
+          "note": "Here are six small companies, from zero to five. At first, everybody is their own boss. So there are six groups.",
           "vars": {
             "components": 6
           },
@@ -112,7 +126,7 @@
           }
         },
         {
-          "note": "Edge 0-1: find(0) = 0 and find(1) = 1 are different roots, so parent[1] = 0 and the count drops to 5.",
+          "note": "Zero and one join. Now zero is the boss of one. Five groups are left.",
           "edges": [
             [
               0,
@@ -136,7 +150,7 @@
           ]
         },
         {
-          "note": "Edge 2-3: roots 2 and 3 differ, so parent[3] = 2; the count is now 4.",
+          "note": "Two and three join. Two is the boss. Four groups.",
           "edges": [
             [
               2,
@@ -160,7 +174,7 @@
           ]
         },
         {
-          "note": "Edge 1-3: find(1) = 0 and find(3) = 2 differ, so parent[2] = 0 merges {0,1} with {2,3}; the count is 3.",
+          "note": "Now one and three want to join. They don't decide that. Their bosses do. That is zero, and two. So two goes under zero, and brings its whole group along.",
           "edges": [
             [
               1,
@@ -184,7 +198,7 @@
           ]
         },
         {
-          "note": "Edge 0-3: find(0) = 0 and find(3) = 0 are already the same root, so nothing changes; this edge would close a cycle.",
+          "note": "Zero and three? Go up from three. Two, and then zero. The same boss. So they are together already, and nothing is joined. But three moves closer. From now on, it points straight to the boss.",
           "edges": [
             [
               0,
@@ -198,7 +212,7 @@
             "0": 0,
             "1": 0,
             "2": 0,
-            "3": 2,
+            "3": 0,
             "4": 4,
             "5": 5
           },
@@ -208,7 +222,7 @@
           ]
         },
         {
-          "note": "Edge 4-5: roots 4 and 5 differ, so parent[5] = 4; the count drops to 2.",
+          "note": "Four and five join. Four is the boss.",
           "edges": [
             [
               4,
@@ -222,7 +236,7 @@
             "0": 0,
             "1": 0,
             "2": 0,
-            "3": 2,
+            "3": 0,
             "4": 4,
             "5": 4
           },
@@ -232,7 +246,7 @@
           ]
         },
         {
-          "note": "Only two roots remain, 0 and 4, so the graph has 2 connected components: {0,1,2,3} and {4,5}.",
+          "note": "And now just count the bosses. Zero, and four. So there are two groups.",
           "done": [
             0,
             1,
@@ -249,7 +263,7 @@
             "0": 0,
             "1": 0,
             "2": 0,
-            "3": 2,
+            "3": 0,
             "4": 4,
             "5": 4
           }

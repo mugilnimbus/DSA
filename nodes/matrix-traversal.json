@@ -1,24 +1,38 @@
 {
   "id": "matrix-traversal",
-  "title": "Matrix traversal",
+  "title": "Walking through a grid (spiral)",
   "path": [
     "dsa",
     "linear-data",
     "matrix-traversal"
   ],
-  "summary": "Walk a grid in a set order by moving its four borders inward, not by marking cells.",
+  "summary": "Four walls around the grid. After each side you have walked, its wall moves one step in. When the walls meet, you are done.",
   "core_problem": {
-    "what_it_solves": "You must read a matrix in a special order: in a spiral, along the diagonals, or while turning it by 90 degrees. The difficulty is not speed but control of the indexes. Four numbers are enough for the spiral: the top, bottom, left and right border of the part that is left. Each finished side moves one border inward.",
+    "what_it_solves": "Pictures, game boards and tables are grids, and often you must visit each field in a certain order. Here it is a spiral, from the outside to the inside. The simple idea is to mark every field you have visited. But you do not need any marks. It is enough to know where the four walls are. Each time one side is finished, its wall moves inward.",
     "signals": [
       "return the matrix in spiral order",
       "rotate an image by 90 degrees in place",
       "walk along the diagonals",
       "fill a matrix from the outside in"
     ],
-    "brute_force": "Mark each visited cell in a second matrix and turn when the next cell is taken. It works, but needs O(rows * columns) extra memory and a test at every step."
+    "brute_force": "Mark every field you have visited: a photo with 12 million dots needs 12 million marks.",
+    "used_in": [
+      {
+        "where": "Pictures",
+        "how": "A JPEG picture reads small blocks of 8 by 8 values in a zigzag order, corner to corner."
+      },
+      {
+        "where": "Robots",
+        "how": "Mowing, vacuuming or painting an area in rounds from the outside to the inside."
+      },
+      {
+        "where": "Search patterns",
+        "how": "From one point outwards, or from the edge inwards, without visiting a field twice."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Read the top row from left to right, then move the top border down. Read the right column downward and move the right border left. Read the bottom row backward and move the bottom border up. Read the left column upward and move the left border right. The part that is left is a smaller matrix, so the same four moves repeat until the borders cross.",
+    "idea": "Keep four numbers: the top and bottom row, the left and right column that are still open. Walk the top row to the right, then move the top wall down. Walk the right column down, then move the right wall in. If a row is left, walk the bottom row back to the left. If a column is left, walk the left column up. Repeat until the walls meet. The two \"if a row is left\" checks matter: without them, a single row would be walked twice.",
     "state": [
       {
         "name": "top, bottom",
@@ -94,7 +108,7 @@
       ],
       "steps": [
         {
-          "note": "Top row first, from left to right. One, two, three, four.",
+          "note": "Three rows, four columns. We begin at the top left, and walk along the top row. One, two, three, four.",
           "cells": [
             [
               0,
@@ -127,7 +141,7 @@
           ]
         },
         {
-          "note": "That row is finished, so the top border moves down.",
+          "note": "The top row is done. So the top wall moves down.",
           "visited": [
             [
               0,
@@ -154,7 +168,7 @@
           }
         },
         {
-          "note": "Now down the right side. Eight and twelve. The right border moves in.",
+          "note": "Now down on the right. Eight, and twelve. This side is done, so the right wall moves in.",
           "cells": [
             [
               1,
@@ -181,7 +195,7 @@
           ]
         },
         {
-          "note": "Then the bottom row, backwards. Eleven, ten, nine. The bottom border moves up.",
+          "note": "Along the bottom, back to the left. Eleven, ten, nine. The bottom wall moves up.",
           "visited": [
             [
               0,
@@ -241,7 +255,7 @@
           ]
         },
         {
-          "note": "Up the left side. Only the five is left there. The left border moves in.",
+          "note": "Then up. Only the five is left there. The left wall moves in.",
           "visited": [
             [
               0,
@@ -306,7 +320,7 @@
           ]
         },
         {
-          "note": "What remains is a smaller grid, so we start again. Six, seven. Then the borders cross, and we stop.",
+          "note": "Only one row is still open. Six, and seven. Then the walls meet, and we're done.",
           "visited": [
             [
               0,

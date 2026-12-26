@@ -7,19 +7,33 @@
     "shortest-path",
     "johnson"
   ],
-  "summary": "Shift all edge weights so that none is negative, without changing any shortest path; then run Dijkstra from every node.",
+  "summary": "Lift the ground until no road is negative any more. The heights in between cancel out, so the best way stays the best way.",
   "core_problem": {
-    "what_it_solves": "You need the distances between all pairs in a large graph with few edges, and some edges are negative. Floyd-Warshall takes O(V^3) however few edges there are. Dijkstra from every node would be faster, but does not accept negative edges. Johnson's algorithm changes the weights once, so that all are zero or positive and every shortest path stays the shortest.",
+    "what_it_solves": "You want the shortest ways between all pairs of places, and some roads have negative costs. The fast method, Dijkstra, does not work with negative costs. The slow one, Bellman-Ford, works, but doing it from every place takes too long. Johnson combines them: run the slow method once and use it to give each place a height. With these heights, all roads can be changed so that none is negative, without changing which way is the best. After that, the fast method can be used from everywhere.",
     "signals": [
       "shortest distances between all pairs",
       "many nodes but few edges",
       "negative edges, but no negative cycle",
       "Floyd-Warshall is too slow"
     ],
-    "brute_force": "Bellman-Ford from every node: O(V^2 * E). Floyd-Warshall: O(V^3), also for a graph with few edges."
+    "brute_force": "Use Bellman-Ford from every place: 5,000,000,000 steps for 1,000 places and 5,000 roads.",
+    "used_in": [
+      {
+        "where": "Electric cars",
+        "how": "Going downhill charges the battery: a negative cost."
+      },
+      {
+        "where": "Large sparse networks",
+        "how": "All distances, when there are many places but few roads."
+      },
+      {
+        "where": "Trading",
+        "how": "Networks in which some steps bring money and others cost money."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Give each node a height h and change every weight to w + h[u] - h[v]. Along a path the heights cancel, except for the first and the last. So all paths between the same two nodes change by the same amount, and the best one stays the best. Take as h the shortest distances from an extra node that is connected to all others with weight 0. Then h[v] <= h[u] + w holds for every edge, so no new weight is negative. Dijkstra now works, and subtracting the heights gives the true distances.",
+    "idea": "Start with height 0 everywhere and let Bellman-Ford lower the heights: h(v) becomes the smaller one of h(v) and h(u) + w. Change the cost of each road from u to v into w + h(u) - h(v); this is never negative. Run Dijkstra from each place with the new costs. At the end, turn each result back: add h(goal) and subtract h(start). On the way, each height in the middle is added once and subtracted once, so it does not matter.",
     "state": [
       {
         "name": "h",
@@ -136,7 +150,7 @@
       },
       "steps": [
         {
-          "note": "Two of these roads are negative. We want the distances between all nodes.",
+          "note": "Four places. Two of the roads are negative. Minus two, and minus one. We want the best ways between all of them.",
           "edges": [
             [
               0,
@@ -150,7 +164,7 @@
           "highlight": []
         },
         {
-          "note": "First, a slower search gives each node a height. Zero, minus two, minus three, minus one.",
+          "note": "First, the slow method runs once. It gives each place a height. Zero, minus two, minus three, and minus one.",
           "labels": {
             "0": "h 0",
             "1": "h -2",
@@ -165,7 +179,7 @@
           ]
         },
         {
-          "note": "Each road gets a new cost. The old cost, plus the height at its start, minus the height at its end.",
+          "note": "Now each road gets a new cost. The old cost, plus the height at the start, minus the height at the end. Minus two, plus zero, plus two. That's zero.",
           "edges": [
             [
               0,
@@ -181,7 +195,7 @@
           }
         },
         {
-          "note": "Do that for all roads. Zero, zero, seven, zero and three. Nothing is negative any more.",
+          "note": "The same for all the roads. Zero, zero, seven, zero, and three. Nothing is negative any more!",
           "weights": [
             0,
             0,
@@ -214,7 +228,7 @@
           "vars": {}
         },
         {
-          "note": "Along a route, the heights in the middle cancel out. So the best route is still the best one.",
+          "note": "Is the best way still the best? Yes. On every way, the heights in between are added once, and taken away once. Only start and goal remain.",
           "highlight": [
             0,
             1,
@@ -237,7 +251,7 @@
           ]
         },
         {
-          "note": "Now the fast search works, the one called Dijkstra. From zero to three it finds the cost zero.",
+          "note": "Now the fast method can work. From zero to three, it finds a way with the new cost zero.",
           "done": [
             0,
             1,
@@ -263,7 +277,7 @@
           }
         },
         {
-          "note": "Take the heights back out. Zero, minus one, minus zero. The true cost is minus one. Repeat this from every node.",
+          "note": "And we calculate back. Zero, plus the height at the goal, minus the height at the start. The true cost is minus one.",
           "weights": null,
           "done": [
             0,

@@ -1,15 +1,15 @@
 {
   "id": "two-heaps",
-  "title": "Two heaps",
+  "title": "Two heaps (running median)",
   "path": [
     "dsa",
     "stacks-queues",
     "heap",
     "two-heaps"
   ],
-  "summary": "Split the seen values into a max-heap of the lower half and a min-heap of the upper half; the middle always sits at one of the two tops.",
+  "summary": "Two rooms, the smaller half and the larger half. The middle always stands at the door between them.",
   "core_problem": {
-    "what_it_solves": "Values arrive one at a time and after each one you must answer a question about the middle of everything seen so far: the median, the k-th largest, or the middle of a window that is sliding. Re-sorting the whole collection for every new value costs O(n log n) per value, so O(n^2 log n) for n values. The middle does not need the full order, only a clean split: everything below it and everything above it. So keep two heaps that cut the data at the middle - a max-heap low holding the smaller half and a min-heap high holding the larger half. Each top is a boundary value, so the answer is one top or the average of the two, and a new value costs O(log n).",
+    "what_it_solves": "The median is the value in the middle: half of all values are smaller, half are larger. It often tells you more than the average, because a single huge value hardly changes it. But when new values keep coming, sorting again each time is slow. So split the values into two halves. You only need the largest of the lower half and the smallest of the upper half. They stand at the door, and the middle is there.",
     "signals": [
       "the median (or middle value) of a growing set is asked after every insertion",
       "values arrive as a stream and cannot be kept sorted",
@@ -18,10 +18,24 @@
       "you must repeatedly take the best or worst item while new items keep arriving",
       "the answer depends on order statistics, not on the order of arrival"
     ],
-    "brute_force": "Keep the values in a list and sort it (or insert into a sorted list) after every new value: O(n log n) per value, O(n^2 log n) for n values. Scanning the list for the middle each time is O(n) per value, O(n^2) overall."
+    "brute_force": "Sort again after each new value, or move half of a sorted list: up to a million moves for one new value.",
+    "used_in": [
+      {
+        "where": "Incomes and prices",
+        "how": "The typical income or the typical price of a house is usually given as a median."
+      },
+      {
+        "where": "Websites",
+        "how": "The typical waiting time, updated with every visitor."
+      },
+      {
+        "where": "Sensors",
+        "how": "A median ignores single wrong readings."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Two heaps split the data at the middle. low is a max-heap (in Python, store -x so heapq behaves as a max-heap) holding the smaller half, so its top is the largest value below the middle; high is a min-heap holding the larger half, so its top is the smallest value above the middle. Every new value is pushed into low first and then low's top is moved into high, which guarantees that every value in low is less than or equal to every value in high - exactly the split the median needs. A size rule then keeps the halves even: low holds the same count as high, or one more. With an odd total the median is -low[0]; with an even total it is (-low[0] + high[0]) / 2. Nothing else is ever read, so each value costs at most three heap operations.",
+    "idea": "Keep two priority queues. \"Low\" holds the smaller half and shows its largest value. \"High\" holds the larger half and shows its smallest. A new value first goes into low, then the largest of low moves to high. If high now has more values than low, its smallest one moves back. So both halves are always almost equal, and every value in low is at most as large as every value in high. With an odd number of values, the median is the largest of low. With an even number, it is halfway between the two at the door.",
     "state": [
       {
         "name": "low",
@@ -82,7 +96,7 @@
       ],
       "steps": [
         {
-          "note": "5 is pushed into low, the max-heap of the lower half; with one value the median is low's top, 5.",
+          "note": "The first number is five. It goes into the left room. It's alone, so it is the middle.",
           "pointers": {
             "i": 0
           },
@@ -101,7 +115,7 @@
           ]
         },
         {
-          "note": "2 joins low, then low's top 5 moves up into high; the two tops 2 and 5 average to 3.5.",
+          "note": "Then a two. The smaller one goes left, the larger one right. Two are at the door, so the middle lies between them. Three and a half.",
           "pointers": {
             "i": 1
           },
@@ -123,7 +137,7 @@
           ]
         },
         {
-          "note": "7 joins low and low's top 7 moves to high, so high holds 2 values against low's 1; high's top 5 is pushed back into low and the median is 5.",
+          "note": "A seven goes to the right. But now the right room is fuller. So its smallest, the five, goes back to the left. And five is the middle.",
           "pointers": {
             "i": 2
           },
@@ -147,7 +161,7 @@
           ]
         },
         {
-          "note": "1 joins low, low's top 5 moves to high, and the two halves are equal again, so the median is (2 + 5) / 2 = 3.5.",
+          "note": "A one goes to the left. Now that room is too full, so its largest moves to the right. The five again. The middle is three and a half.",
           "pointers": {
             "i": 3
           },
@@ -173,7 +187,7 @@
           ]
         },
         {
-          "note": "9 joins low, its top 9 moves to high, high now holds 3 against low's 2, so 5 returns to low and the median is 5.",
+          "note": "And a nine, to the right. Then the five goes back to the left. Three on the left, two on the right. The middle is five.",
           "pointers": {
             "i": 4
           },

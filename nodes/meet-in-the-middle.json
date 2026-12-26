@@ -6,19 +6,33 @@
     "recursion-search",
     "meet-in-the-middle"
   ],
-  "summary": "Split 40 items into two halves of 20, list the sums of each half, and match them.",
+  "summary": "A torn ticket: write down all left halves, and for each right half look up whether the matching piece is on the list.",
   "core_problem": {
-    "what_it_solves": "You look for subsets with a given sum, and there are about 40 numbers. All 2^40 subsets are about a trillion, too many. A DP over the sum fails when the numbers are huge. Each subset is a part from the left half plus a part from the right half. Each half has only 2^20 parts, about a million.",
+    "what_it_solves": "You have 40 numbers. Which selections add up to exactly the total you want? There are more than a trillion selections. So divide the numbers into two halves with 20 each. Each half has only about a million selections. Write down all sums of the left half. Then, for each sum of the right half, look up whether the missing amount is on the list. A million here and a million there, instead of a million times a million.",
     "signals": [
       "n is about 30 to 40",
       "subset sum with very large numbers",
       "2^n is too slow, but 2^(n/2) is fine",
       "a state can be reached from both ends"
     ],
-    "brute_force": "Go through all 2^n subsets and add up each one."
+    "brute_force": "Try every selection: 1,099,511,627,776 for 40 numbers.",
+    "used_in": [
+      {
+        "where": "Breaking codes",
+        "how": "This is why encrypting twice with DES is hardly safer than once."
+      },
+      {
+        "where": "Exact amounts",
+        "how": "Which invoices together make exactly this payment?"
+      },
+      {
+        "where": "Puzzles",
+        "how": "Halving the number of moves makes the search possible."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "List all subset sums of the left half and count how often each occurs. For each subset sum s of the right half you now know what is missing: target - s. Look it up. If you need the nearest sum instead of an exact one, sort one list and use binary search.",
+    "idea": "Divide the list in the middle. Build all sums of each half: begin with 0, and for each number, add to the list every sum so far plus this number. Count how often each sum of the left half occurs, in a hash map. Then go through the sums of the right half, and look up \"target minus this sum\" in the map. The numbers found there are added up.",
     "state": [
       {
         "name": "left",
@@ -62,14 +76,14 @@
       ],
       "steps": [
         {
-          "note": "Our left half is five and nine. The right half is fourteen and twenty.",
+          "note": "For our example, four bills. We want thirty four. We cut the list in the middle. Five and nine on the left, fourteen and twenty on the right.",
           "window": [
             0,
             1
           ]
         },
         {
-          "note": "The left half has four possible sums. Zero, five, nine and fourteen. We write them down.",
+          "note": "The left half has only four possible sums. Nothing, five, nine, or both. That's fourteen. We write them all down.",
           "window": [
             0,
             1
@@ -86,7 +100,7 @@
           }
         },
         {
-          "note": "Now the right half. Take nothing from it, and thirty four is missing. That is not on our list.",
+          "note": "Now the right half. If we take nothing from it, thirty four is missing. Is it on the list? No.",
           "window": [
             2,
             3
@@ -97,7 +111,7 @@
           }
         },
         {
-          "note": "Take fourteen, and twenty is missing. No.",
+          "note": "We take the fourteen. Then twenty is missing. That's not on the list, either.",
           "highlight": [
             2
           ],
@@ -107,7 +121,7 @@
           }
         },
         {
-          "note": "Take twenty, and fourteen is missing. That is on the list. Five plus nine plus twenty.",
+          "note": "We take the twenty. Fourteen is missing. And that's on the list! So five, nine, and twenty. That's thirty four.",
           "highlight": [
             3
           ],
@@ -122,7 +136,7 @@
           "output": 1
         },
         {
-          "note": "Take both. That is thirty four, and zero is missing. Taking nothing on the left gives us zero. The second solution.",
+          "note": "And if we take both, it's already thirty four. Zero is missing. That's on the list, too, take nothing from the left. A second solution.",
           "highlight": [
             2,
             3

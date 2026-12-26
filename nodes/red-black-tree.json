@@ -7,18 +7,32 @@
     "balanced-trees",
     "red-black-tree"
   ],
-  "summary": "Colour rules keep the longest path at most twice as long as the shortest; used in most standard libraries.",
+  "summary": "Stepping stones in two colours: never two red ones in a row, and the same number of black ones on every path. So no path can be much longer than another.",
   "core_problem": {
-    "what_it_solves": "An AVL tree keeps very strict balance and may rotate often when keys change. Many programs insert and delete as often as they search. A red-black tree accepts a little less balance for less repair work. Each node is red or black, and two simple rules about the colours keep the tree low.",
+    "what_it_solves": "A search tree must not become a long chain. A red-black tree uses two simple colour rules for that. A red entry never has a red child. And every path from the top to the bottom has the same number of black entries. The shortest possible path is only black; the longest has a red one after each black one. So no path is more than twice as long as another. This is enough to stay fast, and it needs few repairs.",
     "signals": [
       "a sorted map with many inserts and deletes",
       "how TreeMap in Java or std::map in C++ works inside",
       "guaranteed O(log n) for every operation"
     ],
-    "brute_force": "A plain search tree can become a chain: O(n) per operation."
+    "brute_force": "A simple search tree with sorted entries: a chain with a million levels.",
+    "used_in": [
+      {
+        "where": "Linux",
+        "how": "The heart of Linux has used such trees to decide which program runs next."
+      },
+      {
+        "where": "Built into languages",
+        "how": "The sorted maps of Java and of common C++ libraries are red-black trees."
+      },
+      {
+        "where": "Many changes",
+        "how": "It is repaired less often than an AVL tree."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Rule one: a red node never has a red child. Rule two: every path from the root down to an empty place passes the same number of black nodes. So the longest path, red and black in turn, is at most twice as long as the shortest, all black. A new key is red, which keeps rule two. If its parent is red as well, rule one is broken: take the three nodes, the red pair and the black node above, and make the middle key the top. Here it becomes red with two black children, and the problem may move up. The root is always painted black.",
+    "idea": "Insert as in a normal search tree, and make the new entry red. That does not change the number of black ones. If its parent is black, everything is fine. If the parent is red as well, take the three entries: grandparent, parent and child. The middle one of them moves up and becomes red, the two others become its black children. Now the problem may be one step higher, so check again there. At the end, paint the top one black.",
     "state": [
       {
         "name": "color",
@@ -85,7 +99,7 @@
       ],
       "steps": [
         {
-          "note": "The first key is one. The root is always black.",
+          "note": "We put in one, two, three, four, five. The first is the one. The top is always black. In our picture, that's the violet ring.",
           "tree": [
             1
           ],
@@ -94,7 +108,7 @@
           }
         },
         {
-          "note": "New keys are red. Two goes to the right of one. A red node below a black one is allowed.",
+          "note": "Every new one is red. The two hangs to the right of the one. Red below black, that's allowed.",
           "tree": [
             1,
             null,
@@ -109,7 +123,7 @@
           }
         },
         {
-          "note": "Three goes below two, and it is red as well. Red below red breaks the rule.",
+          "note": "The three is red, too. And it hangs below the two. Red below red. That breaks the rule!",
           "tree": [
             1,
             null,
@@ -128,7 +142,7 @@
           }
         },
         {
-          "note": "Take the three keys, and let the middle one be the top. One and three become its black children.",
+          "note": "Now take the three of them. One, two, three. The one in the middle moves up, the two others become its black children.",
           "tree": [
             2,
             1,
@@ -144,7 +158,7 @@
           }
         },
         {
-          "note": "Two is the root now, so we paint it black. Both rules hold again.",
+          "note": "The two is the top now. So we paint it black. Every path has two black ones. Everything is right.",
           "done": [
             0,
             1,
@@ -157,7 +171,7 @@
           }
         },
         {
-          "note": "Four arrives, red, below the black three. Fine. Then five arrives below four. Red below red again.",
+          "note": "The four comes, red, below the black three. That's fine. Then the five, below the red four. Red below red again.",
           "tree": [
             2,
             1,
@@ -182,7 +196,7 @@
           }
         },
         {
-          "note": "The same repair, one level lower. Four goes up and is red. Three and five are black.",
+          "note": "The same repair, further down. Three, four, five. The four moves up and is red. Three and five become black.",
           "tree": [
             2,
             1,
@@ -204,7 +218,7 @@
           }
         },
         {
-          "note": "Every path from the top passes two black nodes. That is why no path can be more than twice as long as another.",
+          "note": "Now count the black ones, on each path from the top. Always two. And no red one below another.",
           "done": [
             0,
             1,

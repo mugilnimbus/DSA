@@ -1,25 +1,39 @@
 {
   "id": "bridges",
-  "title": "Bridges and articulation points",
+  "title": "Bridges (the weak spots of a network)",
   "path": [
     "dsa",
     "graphs",
     "graph-structure",
     "bridges"
   ],
-  "summary": "Find the edges and nodes whose loss splits the network, with one depth-first search.",
+  "summary": "Two rings, held together by one thin thread. Cut a ring open, and it still holds. Cut the thread, and everything falls apart.",
   "core_problem": {
-    "what_it_solves": "In a network some cables are critical: if one of them fails, the network falls into two parts. Such an edge is a bridge. A node with the same effect is an articulation point. Removing each edge and testing the rest costs a full search per edge. One depth-first search finds them all.",
+    "what_it_solves": "Which single cable must not fail, because otherwise a network breaks into two parts? Such a cable is called a bridge. A cable that is part of a circle is never a bridge, because there is always the other way around. So search through the network once and note for each place how far back it can get without using the cable it came by. If it cannot get back past this cable, the cable is a bridge.",
     "signals": [
       "critical connections in a network",
       "which single failure splits the graph?",
       "edges that are on no cycle",
       "make a network safe against one failure"
     ],
-    "brute_force": "Remove each edge and check whether the graph is still connected: O(E * (V + E))."
+    "brute_force": "Remove each cable and check everything: 15,000,000,000 steps for 50,000 places and 100,000 cables.",
+    "used_in": [
+      {
+        "where": "Power grids",
+        "how": "Lines whose failure leaves a whole region in the dark."
+      },
+      {
+        "where": "The internet",
+        "how": "Cables and routers that need a second connection."
+      },
+      {
+        "where": "Roads",
+        "how": "A village that can only be reached over one road."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Depth-first search builds a tree. For every node store its visit number and low: the smallest number that its subtree can reach with one edge outside the tree. Look at the tree edge from u to its child v. If low[v] is larger than num[u], nothing below v can get to u or above it in another way. So this edge is a bridge. An edge on a cycle is never a bridge, because the cycle offers a second way.",
+    "idea": "Search in depth and number the nodes in the order you find them. For each node, keep the smallest number it can reach: from its own lines back to nodes found earlier, and from everything below it. The line you came by does not count. When you return from v to u and the best of v is still larger than the number of u, there is no other way around: the line between u and v is a bridge.",
     "state": [
       {
         "name": "num",
@@ -129,7 +143,7 @@
       },
       "steps": [
         {
-          "note": "Each circle here is called a node. Visit the nodes and number them. Zero, one, two.",
+          "note": "We walk through the network, and number the places in the order we find them. Zero, one, two.",
           "highlight": [
             0,
             1,
@@ -152,7 +166,7 @@
           }
         },
         {
-          "note": "Two has a line back to zero. So two can get to zero without going through one. And one can use that way too.",
+          "note": "From two, there's a line back to zero. So two gets back there without going over one. And one can use this way as well. That's a ring.",
           "highlight": [
             2,
             0
@@ -170,7 +184,7 @@
           }
         },
         {
-          "note": "From one, we go to three, four and five.",
+          "note": "From one, it goes on. To three, four, and five.",
           "highlight": [
             3,
             4,
@@ -205,7 +219,7 @@
           }
         },
         {
-          "note": "Five has a line back to three. So four and five can get back to three, but no further.",
+          "note": "From five, there's a line back to three. So four and five get back to three. That's the second ring.",
           "highlight": [
             5,
             3
@@ -231,7 +245,7 @@
           }
         },
         {
-          "note": "Now look at the line between one and three. The best that three can reach is three itself. That comes after one.",
+          "note": "Now the line between one and three. Can the three get back to the one in some other way? No. The farthest it gets is itself.",
           "highlight": [
             1,
             3
@@ -247,7 +261,7 @@
           }
         },
         {
-          "note": "So this line is a bridge. All the others lie on a circle, so there is always a second way.",
+          "note": "So this line is a bridge. If it fails, the network falls into two parts. All the others belong to a ring.",
           "done": [
             0,
             1,

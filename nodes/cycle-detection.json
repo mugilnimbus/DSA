@@ -7,19 +7,33 @@
     "graph-structure",
     "cycle-detection"
   ],
-  "summary": "Colour nodes white, grey and black during a depth-first search; an edge to a grey node closes a cycle.",
+  "summary": "You walk through the snow and suddenly find your own fresh footprints. Then you know that you are going in a circle.",
   "core_problem": {
-    "what_it_solves": "Tasks depend on each other. If a waits for b, b for c and c for a, nothing can ever start. You must find out whether a directed graph has such a cycle. Marking nodes as visited is not enough: two different ways to the same node are fine. What counts is whether you return to a node that is still on the current path.",
+    "what_it_solves": "This needs that, and that needs something else. As long as it goes on like this, everything can be done in some order. But if the chain leads back to where it began, nothing can ever begin. To find such a circle, follow the arrows and mark the way you are on right now. If you meet a place on your current way, you have found a circle. If you meet a place that is already finished, there is no danger.",
     "signals": [
       "can all tasks or courses be finished?",
       "circular dependencies or imports",
       "is this graph a valid order?",
       "does this undirected graph form a tree?"
     ],
-    "brute_force": "Follow every path from every node and check for repeats: exponential in the worst case."
+    "brute_force": "Follow all arrows anew from each place: 20,000,000,000 steps for 100,000 places with two arrows each.",
+    "used_in": [
+      {
+        "where": "Spreadsheets",
+        "how": "Excel warns you when a cell depends on itself."
+      },
+      {
+        "where": "Programs",
+        "how": "Two programs that wait for each other forever: a deadlock."
+      },
+      {
+        "where": "Installing software",
+        "how": "Package A needs B, and B needs A."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "A node is white before its visit, grey while the search is below it, and black when everything reachable from it is finished. The grey nodes are exactly the current path. An edge to a white node continues the search. An edge to a black node is harmless, because no cycle was found below it. An edge to a grey node leads back into the current path: that is a cycle. In an undirected graph, any visited neighbour other than the parent closes a cycle.",
+    "idea": "Every node has one of three states: new, open, or finished. Search in depth. When you enter a node, it becomes open and is put on the path. If an arrow leads to an open node, you have found a circle: it is the part of the path from this node on. If it leads to a new node, go there. When all arrows of a node are done, it is finished and leaves the path.",
     "state": [
       {
         "name": "color",
@@ -127,7 +141,7 @@
       },
       "steps": [
         {
-          "note": "Start at zero. It is open now, so it is on our path.",
+          "note": "An arrow means, needs. We begin at the zero, and leave footprints. This one is open now, because we're not done with it.",
           "highlight": [
             0
           ],
@@ -139,7 +153,7 @@
           ]
         },
         {
-          "note": "Go to five. It has no arrows out, so it is finished right away.",
+          "note": "It needs the five. And the five doesn't need anything. So it's finished at once. We go back.",
           "highlight": [
             0
           ],
@@ -158,7 +172,7 @@
           }
         },
         {
-          "note": "Then to one. It also points to five. But five is finished, so that is harmless. Just a second way to get there.",
+          "note": "Then the one. It also needs the five. We've been there before! But the five is finished. That's no circle, just a second way to the same place.",
           "highlight": [
             0,
             1
@@ -183,7 +197,7 @@
           ]
         },
         {
-          "note": "On to two, three and four. All of them are open.",
+          "note": "On to the two, the three, and the four. All of them are open. Our footprints now go from zero to four.",
           "highlight": [
             0,
             1,
@@ -225,7 +239,7 @@
           ]
         },
         {
-          "note": "Four points to two. And two is still open. We have come back to our own path.",
+          "note": "The four needs the two. And there are our own fresh footprints! The two is still open. So that's a circle.",
           "highlight": [
             4,
             2
@@ -241,7 +255,7 @@
           ]
         },
         {
-          "note": "That is the circle. Two, three, four, and back to two. The part of the path before it does not belong to it.",
+          "note": "The circle is the part of our way from the two on. Two, three, four. The zero and the one aren't part of it.",
           "highlight": [
             2,
             3,

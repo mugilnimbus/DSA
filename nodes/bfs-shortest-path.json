@@ -1,546 +1,342 @@
 {
   "id": "bfs-shortest-path",
-  "title": "BFS shortest path (unweighted)",
+  "title": "Breadth-first search (shortest path)",
   "path": [
     "dsa",
     "graphs",
     "shortest-path",
     "bfs-shortest-path"
   ],
-  "summary": "BFS reaches nodes in order of distance, so the first visit is the shortest.",
+  "summary": "Ask all your friends, then all their friends, circle by circle. The first time you reach somebody is the shortest way.",
   "core_problem": {
-    "what_it_solves": "You need the fewest steps between two states when every move costs the same: the fewest words to turn one word into another, the minutes until every orange rots, the fewest cells to cross a grid. The graph is usually implicit - states are words, grid cells, or lock combinations, and an edge joins two states that differ by one legal move. Depth-first search does find a path, but not a short one: it can wander down a long chain before it turns back, and it has no reason to stop early. BFS explores in rings, popping everything at distance d before anything at distance d + 1, so the first time a state is reached it is already reached optimally.",
+    "what_it_solves": "You want the shortest chain from one person to another, or the fewest moves from one state to the next, when every step costs the same. There are far too many chains to try them all. Breadth-first search spreads out like a wave in water: first everybody one step away, then everybody two steps away. Nobody is visited twice. So the first time the wave reaches your target, it came the shortest way.",
     "signals": [
-      "fewest moves, fewest steps, or minimum time between two states",
-      "every move changes one thing by a fixed amount: one letter, one cell, one dial",
-      "the state space is implicit - words, grid cells, board positions, lock codes",
-      "all moves cost the same, so 'shortest' just means 'fewest moves'",
-      "spreading: rot, fire, flood, or infection reaching everything",
-      "the answer is a distance, and no edge has a weight"
+      "Every step costs the same",
+      "You want the fewest steps, moves or changes",
+      "You need everything that is at most k steps away",
+      "Something spreads by one step per minute"
     ],
-    "brute_force": "Enumerate every simple path from the start to the goal with DFS and keep the shortest: the number of simple paths grows exponentially in the number of states, so this is exponential in the worst case. Dijkstra with a heap also gives the right answer, but it pays a log factor for weights that are all 1."
+    "brute_force": "Follow every possible chain of friends. If everybody has 100 friends, four steps already give 100 million chains.",
+    "used_in": [
+      {
+        "where": "Social networks",
+        "how": "Finding how many people are between two users. Facebook measured about three and a half on average."
+      },
+      {
+        "where": "Web crawlers",
+        "how": "They start at one page, visit the pages it links to, then the pages behind those."
+      },
+      {
+        "where": "Games and puzzles",
+        "how": "The fewest moves to solve a small puzzle, or the shortest way through a maze."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep a distance table - an array indexed by state, or a dict when states are strings - filled with -1 meaning 'not reached yet'. Put the start in a queue and give it its distance. Pop a state from the front; if it is the goal, its stored distance is the answer. Otherwise scan its neighbours and push each one that is still unvisited with distance = distance of the popped state + 1. The crucial detail is marking a state visited at the moment it is pushed, not when it is popped: then no state ever enters the queue twice, and the first push always records the smallest possible distance, because the queue is processed in non-decreasing distance order.",
+    "idea": "Put the start into a queue, a line where the first one in is the first one out. Take the person in front, look at all their friends, and put everybody new at the end of the line. Write down who brought each new person. Because the line is served in order, everybody one step away comes before everybody two steps away. When the target comes to the front, follow the notes back to the start.",
     "state": [
       {
         "name": "queue",
-        "meaning": "states waiting to be expanded; their distances never decrease from front to back"
+        "meaning": "the people whose friends still have to be asked, first in, first out"
       },
       {
-        "name": "dist",
-        "meaning": "distance table, -1 for every state not reached yet"
-      },
-      {
-        "name": "popped",
-        "meaning": "how many states have been expanded, a useful sanity check"
+        "name": "came_from",
+        "meaning": "for each known person, who brought them; it also tells you who is already known"
       }
     ],
     "steps": [
-      "Reject degenerate input, then fill the distance table with -1",
-      "Set dist[start] and push the start into a deque",
-      "While the queue is not empty, pop the front state",
-      "If it is the goal, return its distance",
-      "Otherwise, for each neighbour: check bounds, check it is allowed, check dist is still -1",
-      "Set the neighbour's distance to the current distance + 1 and push it",
-      "If the queue empties, the goal was unreachable"
+      "Put the start in the queue and write it down as known.",
+      "Take the person in front of the queue.",
+      "If it is the target, go back through the notes and read the chain.",
+      "Otherwise, put every friend who is not known yet at the end of the queue, and note who brought them.",
+      "Repeat until the target is found or the queue is empty."
     ],
     "template": {
       "language": "python",
-      "code": "from collections import deque\n\ndef shortest_path(grid):\n    \"\"\"Fewest cells on a path from the top-left to the bottom-right of a 0/1 grid.\"\"\"\n    if not grid or not grid[0] or grid[0][0] == 1:\n        return -1\n    rows, cols = len(grid), len(grid[0])\n    dist = [[-1] * cols for _ in range(rows)]   # -1 = not reached yet\n    dist[0][0] = 1                               # count cells, not moves\n    queue = deque([(0, 0)])\n    while queue:\n        r, c = queue.popleft()\n        if (r, c) == (rows - 1, cols - 1):\n            return dist[r][c]                       # first pop of the goal is optimal\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0 and dist[nr][nc] == -1:\n                dist[nr][nc] = dist[r][c] + 1        # mark at push time, so never pushed twice\n                queue.append((nr, nc))\n    return -1",
-      "sample_call": "shortest_path([[0,0,0],[0,1,0],[0,0,0]])",
-      "expected": 5
+      "code": "from collections import deque\n\ndef chain(friends, start, target):\n    came_from = {start: None}          # who brought each person\n    queue = deque([start])\n    while queue:\n        person = queue.popleft()       # first in, first out\n        if person == target:\n            way = [target]\n            while way[0] != start:     # go back to the start\n                way.insert(0, came_from[way[0]])\n            return way\n        for friend in friends[person]:\n            if friend not in came_from:    # everybody only once\n                came_from[friend] = person\n                queue.append(friend)\n    return None                        # there is no chain\n",
+      "sample_call": "chain({\"You\": [\"Ana\", \"Ben\"], \"Ana\": [\"You\", \"Cem\"], \"Ben\": [\"You\", \"Cem\", \"Dia\"], \"Cem\": [\"Ana\", \"Ben\", \"Eli\"], \"Dia\": [\"Ben\", \"Zoe\"], \"Eli\": [\"Cem\", \"Zoe\"], \"Zoe\": [\"Dia\", \"Eli\"]}, \"You\", \"Zoe\")",
+      "expected": [
+        "You",
+        "Ben",
+        "Dia",
+        "Zoe"
+      ]
     },
     "complexity": {
       "time": "O(V + E)",
       "space": "O(V)",
-      "why": "each state is pushed and popped once and each edge is examined once from its state's side, so time is linear in the size of the implicit graph; the queue and the distance table hold at most one entry per state"
+      "why": "V is the number of people and E the number of friendships. Everybody enters the queue at most once, and each friendship is looked at at most twice."
     },
     "pitfalls": [
-      "marking a state visited when you pop it instead of when you push it: the same state is then pushed many times and the queue blows up",
-      "using a plain list with pop(0), which costs O(n) per pop: use collections.deque",
-      "being off by one on the answer - decide whether you count moves or cells and say so in the code",
-      "multi-source problems (rotting oranges, fire spreading) must seed the queue with all sources at once, or distances are measured from whichever source happened to be pushed first"
+      "Marking somebody as known only when they leave the queue: then the same person can stand in the queue several times.",
+      "Using it when the steps have different costs. Fewest steps is then not the cheapest way. Use Dijkstra's algorithm.",
+      "Taking the newest person instead of the oldest. That is depth-first search, and it does not find the shortest way."
     ],
     "animation": {
-      "kind": "grid",
-      "input": [
-        [
-          0,
-          0,
-          0
+      "kind": "graph",
+      "input": {
+        "nodes": [
+          "You",
+          "Ana",
+          "Ben",
+          "Cem",
+          "Dia",
+          "Eli",
+          "Zoe"
         ],
-        [
-          0,
-          1,
-          0
+        "edges": [
+          [
+            "You",
+            "Ana"
+          ],
+          [
+            "You",
+            "Ben"
+          ],
+          [
+            "Ana",
+            "Cem"
+          ],
+          [
+            "Ben",
+            "Cem"
+          ],
+          [
+            "Ben",
+            "Dia"
+          ],
+          [
+            "Cem",
+            "Eli"
+          ],
+          [
+            "Dia",
+            "Zoe"
+          ],
+          [
+            "Eli",
+            "Zoe"
+          ]
         ],
-        [
-          0,
-          0,
-          0
-        ]
-      ],
+        "directed": false,
+        "pos": {
+          "You": [
+            0.05,
+            0.5
+          ],
+          "Ana": [
+            0.33,
+            0.1
+          ],
+          "Ben": [
+            0.33,
+            0.9
+          ],
+          "Cem": [
+            0.62,
+            0.1
+          ],
+          "Dia": [
+            0.62,
+            0.9
+          ],
+          "Eli": [
+            0.95,
+            0.1
+          ],
+          "Zoe": [
+            0.95,
+            0.9
+          ]
+        }
+      },
       "steps": [
         {
-          "note": "Seed the search: dist[0][0] = 1 because the start cell itself counts, and put (0,0) in the queue.",
-          "grid": [
-            [
-              1,
-              "",
-              ""
-            ],
-            [
-              "",
-              "#",
-              ""
-            ],
-            [
-              "",
-              "",
-              ""
-            ]
-          ],
-          "visited": [
-            [
-              0,
-              0
-            ]
-          ],
+          "labels": {
+            "You": "0"
+          },
           "queue": [
-            [
-              0,
-              0
-            ]
+            "You"
           ],
           "highlight": [
-            [
-              0,
-              0
-            ]
-          ]
+            "You"
+          ],
+          "note": "Here are you and six other people. A line means that two people are friends. How far is it from you to Zoe?"
         },
         {
-          "note": "Pop (0,0): its two free neighbours (1,0) and (0,1) are one cell further, so both get distance 2 and go to the back.",
-          "highlight": [
-            [
-              1,
-              0
-            ],
-            [
-              0,
-              1
-            ]
+          "labels": {
+            "You": "0",
+            "Ana": "1",
+            "Ben": "1"
+          },
+          "queue": [
+            "Ana",
+            "Ben"
           ],
           "visited": [
+            "You"
+          ],
+          "highlight": [
+            "Ana",
+            "Ben"
+          ],
+          "edges": [
             [
-              0,
-              0
+              "You",
+              "Ana"
             ],
             [
-              1,
-              0
-            ],
-            [
-              0,
-              1
+              "You",
+              "Ben"
             ]
           ],
-          "queue": [
-            [
-              1,
-              0
-            ],
-            [
-              0,
-              1
-            ]
-          ],
-          "grid": [
-            [
-              1,
-              2,
-              ""
-            ],
-            [
-              2,
-              "#",
-              ""
-            ],
-            [
-              "",
-              "",
-              ""
-            ]
-          ]
+          "note": "The first circle. Your friends are Ana and Ben. They are one step away."
         },
         {
-          "note": "Pop (1,0): only (2,0) is new, so dist[2][0] = 3; (1,1) is a wall and (0,0) is already visited.",
-          "highlight": [
-            [
-              2,
-              0
-            ]
+          "labels": {
+            "You": "0",
+            "Ana": "1",
+            "Ben": "1",
+            "Cem": "2"
+          },
+          "queue": [
+            "Ben",
+            "Cem"
           ],
           "visited": [
+            "You",
+            "Ana"
+          ],
+          "highlight": [
+            "Cem"
+          ],
+          "edges": [
             [
-              0,
-              0
-            ],
-            [
-              1,
-              0
-            ],
-            [
-              0,
-              1
-            ],
-            [
-              2,
-              0
+              "Ana",
+              "Cem"
             ]
           ],
-          "queue": [
-            [
-              0,
-              1
-            ],
-            [
-              2,
-              0
-            ]
-          ],
-          "grid": [
-            [
-              1,
-              2,
-              ""
-            ],
-            [
-              2,
-              "#",
-              ""
-            ],
-            [
-              3,
-              "",
-              ""
-            ]
-          ]
+          "note": "Now ask Ana. She knows Cem. He is new, so he is two steps away."
         },
         {
-          "note": "Pop (0,1): only (0,2) is new, so dist[0][2] = 3. The queue now holds exactly the two cells at distance 3.",
-          "highlight": [
-            [
-              0,
-              2
-            ]
+          "labels": {
+            "You": "0",
+            "Ana": "1",
+            "Ben": "1",
+            "Cem": "2",
+            "Dia": "2"
+          },
+          "queue": [
+            "Cem",
+            "Dia"
           ],
           "visited": [
+            "You",
+            "Ana",
+            "Ben"
+          ],
+          "highlight": [
+            "Dia"
+          ],
+          "edges": [
             [
-              0,
-              0
-            ],
-            [
-              1,
-              0
-            ],
-            [
-              0,
-              1
-            ],
-            [
-              2,
-              0
-            ],
-            [
-              0,
-              2
+              "Ben",
+              "Dia"
             ]
           ],
-          "queue": [
-            [
-              2,
-              0
-            ],
-            [
-              0,
-              2
-            ]
-          ],
-          "grid": [
-            [
-              1,
-              2,
-              3
-            ],
-            [
-              2,
-              "#",
-              ""
-            ],
-            [
-              3,
-              "",
-              ""
-            ]
-          ]
+          "note": "Ask Ben. He knows Cem too, but Cem is already found. Dia is new. So the second circle is Cem and Dia."
         },
         {
-          "note": "Pop (2,0): (2,1) is the only new cell, so dist[2][1] = 4.",
-          "highlight": [
-            [
-              2,
-              1
-            ]
+          "labels": {
+            "You": "0",
+            "Ana": "1",
+            "Ben": "1",
+            "Cem": "2",
+            "Dia": "2",
+            "Eli": "3"
+          },
+          "queue": [
+            "Dia",
+            "Eli"
           ],
           "visited": [
+            "You",
+            "Ana",
+            "Ben",
+            "Cem"
+          ],
+          "highlight": [
+            "Eli"
+          ],
+          "edges": [
             [
-              0,
-              0
-            ],
-            [
-              1,
-              0
-            ],
-            [
-              0,
-              1
-            ],
-            [
-              2,
-              0
-            ],
-            [
-              0,
-              2
-            ],
-            [
-              2,
-              1
+              "Cem",
+              "Eli"
             ]
           ],
-          "queue": [
-            [
-              0,
-              2
-            ],
-            [
-              2,
-              1
-            ]
-          ],
-          "grid": [
-            [
-              1,
-              2,
-              3
-            ],
-            [
-              2,
-              "#",
-              ""
-            ],
-            [
-              3,
-              4,
-              ""
-            ]
-          ]
+          "note": "The third circle. Cem brings Eli."
         },
         {
-          "note": "Pop (0,2): (1,2) is new, so dist[1][2] = 4. The wall at (1,1) is never pushed.",
-          "highlight": [
-            [
-              1,
-              2
-            ]
+          "labels": {
+            "You": "0",
+            "Ana": "1",
+            "Ben": "1",
+            "Cem": "2",
+            "Dia": "2",
+            "Eli": "3",
+            "Zoe": "3"
+          },
+          "queue": [
+            "Eli",
+            "Zoe"
           ],
           "visited": [
+            "You",
+            "Ana",
+            "Ben",
+            "Cem",
+            "Dia"
+          ],
+          "highlight": [
+            "Zoe"
+          ],
+          "edges": [
             [
-              0,
-              0
-            ],
-            [
-              1,
-              0
-            ],
-            [
-              0,
-              1
-            ],
-            [
-              2,
-              0
-            ],
-            [
-              0,
-              2
-            ],
-            [
-              2,
-              1
-            ],
-            [
-              1,
-              2
+              "Dia",
+              "Zoe"
             ]
           ],
-          "queue": [
-            [
-              2,
-              1
-            ],
-            [
-              1,
-              2
-            ]
-          ],
-          "grid": [
-            [
-              1,
-              2,
-              3
-            ],
-            [
-              2,
-              "#",
-              4
-            ],
-            [
-              3,
-              4,
-              ""
-            ]
-          ]
+          "note": "And Dia brings Zoe. There she is, three steps away."
         },
         {
-          "note": "Pop (2,1): its neighbour (2,2) is the goal cell, so dist[2][2] = 5.",
-          "highlight": [
-            [
-              2,
-              2
-            ]
-          ],
-          "visited": [
-            [
-              0,
-              0
-            ],
-            [
-              1,
-              0
-            ],
-            [
-              0,
-              1
-            ],
-            [
-              2,
-              0
-            ],
-            [
-              0,
-              2
-            ],
-            [
-              2,
-              1
-            ],
-            [
-              1,
-              2
-            ],
-            [
-              2,
-              2
-            ]
-          ],
-          "queue": [
-            [
-              1,
-              2
-            ]
-          ],
-          "grid": [
-            [
-              1,
-              2,
-              3
-            ],
-            [
-              2,
-              "#",
-              4
-            ],
-            [
-              3,
-              4,
-              5
-            ]
-          ]
-        },
-        {
-          "note": "Pop (2,2): it is the goal, so return dist[2][2] = 5. Every cell was pushed at most once, so nothing is expanded twice.",
-          "highlight": [
-            [
-              2,
-              2
-            ]
-          ],
-          "visited": [
-            [
-              0,
-              0
-            ],
-            [
-              1,
-              0
-            ],
-            [
-              0,
-              1
-            ],
-            [
-              2,
-              0
-            ],
-            [
-              0,
-              2
-            ],
-            [
-              2,
-              1
-            ],
-            [
-              1,
-              2
-            ],
-            [
-              2,
-              2
-            ]
-          ],
           "queue": [],
-          "grid": [
+          "visited": [
+            "You",
+            "Ana",
+            "Ben",
+            "Cem",
+            "Dia",
+            "Eli"
+          ],
+          "done": [
+            "Zoe"
+          ],
+          "edges": [
             [
-              1,
-              2,
-              3
+              "You",
+              "Ben"
             ],
             [
-              2,
-              "#",
-              4
+              "Ben",
+              "Dia"
             ],
             [
-              3,
-              4,
-              5
+              "Dia",
+              "Zoe"
             ]
           ],
-          "output": 5
+          "output": "You, Ben, Dia, Zoe",
+          "note": "The shortest chain is you, Ben, Dia, Zoe. No shorter one can exist, because Zoe would have been in an earlier circle."
         }
       ],
       "caption": "Each cell shows its distance from the start, counting the start as 1. # is a wall.",

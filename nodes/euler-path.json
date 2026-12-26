@@ -1,25 +1,39 @@
 {
   "id": "euler-path",
-  "title": "Euler path",
+  "title": "Euler path (every line exactly once)",
   "path": [
     "dsa",
     "graphs",
     "graph-structure",
     "euler-path"
   ],
-  "summary": "Use every edge exactly once: walk until you are stuck, then insert the missing loops on the way back.",
+  "summary": "If you get stuck too early, you have forgotten a loop. Go back to the corner where it begins, and insert the detour there.",
   "core_problem": {
-    "what_it_solves": "You want to draw a figure without lifting the pen, or use every flight ticket exactly once. So every edge must be used once; nodes may be passed several times. Trying all orders of the edges takes exponential time. Euler showed when a solution exists, and Hierholzer's algorithm finds it in linear time.",
+    "what_it_solves": "You want to go along every street exactly once, without lifting the pen, so to speak. Euler found out when this is possible: at every corner, the number of streets must be even, except for the start and the end. And how do you find the way? Just walk until you are stuck. Then go back to the last corner with an unused street, and walk the missing loop from there. Hierholzer's method does all this in one pass.",
     "signals": [
       "use every edge, ticket or street exactly once",
       "draw a figure without lifting the pen",
       "put pairs together like dominoes",
       "a shortest string that contains all codes"
     ],
-    "brute_force": "Try the edges in every order with backtracking: up to E! orders."
+    "brute_force": "Try every order of the streets: 2,432,902,008,176,640,000 orders for only 20 streets.",
+    "used_in": [
+      {
+        "where": "Street sweepers and mail",
+        "how": "Every street once, with as few detours as possible."
+      },
+      {
+        "where": "Reading DNA",
+        "how": "Millions of overlapping pieces are put together as a path through a network."
+      },
+      {
+        "where": "Drawing and cutting",
+        "how": "A machine draws lines without lifting the pen."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "For an undirected connected graph, a round trip exists when every node has an even number of edges. With exactly two odd nodes there is a path from one to the other. Walk along unused edges until you are stuck. That happens only at the end node. Then go back along the walk and write the nodes down. If a node on the way still has unused edges, first walk that loop until you are stuck again. The list, read backward, is the answer.",
+    "idea": "Keep the current way on a stack. Look at the corner on top. If it has an unused line, mark this line as used and put the corner at its other end on the stack. If it has none, take the corner off the stack and write it down. At the end, read what was written down backwards. Every loop is automatically inserted at the right place, because the corner where it begins is only written down after the loop was walked.",
     "state": [
       {
         "name": "stack",
@@ -127,7 +141,7 @@
       },
       "steps": [
         {
-          "note": "Every corner has an even number of lines, so a round trip exists. We start at one.",
+          "note": "Five corners, six streets. At every corner, the number of streets is even. So it's possible. We start at the one.",
           "highlight": [
             1
           ],
@@ -136,7 +150,7 @@
           ]
         },
         {
-          "note": "One to zero, to two, and back to one. Now we are stuck. All lines at one are used.",
+          "note": "We just walk. One, zero, two, and back to one. Now we're stuck. All the streets at the one are used.",
           "highlight": [
             1
           ],
@@ -166,7 +180,7 @@
           ]
         },
         {
-          "note": "So one is finished. We write it down, and go back. Two has no line left either.",
+          "note": "So we write down the one, and take a step back. To the two. There's nothing left, either.",
           "highlight": [
             2
           ],
@@ -194,7 +208,7 @@
           ]
         },
         {
-          "note": "Then we are at zero. Here are two lines that we have not used.",
+          "note": "We write down the two, and go back to zero. And here, there are two streets that we've forgotten!",
           "highlight": [
             0
           ],
@@ -218,7 +232,7 @@
           ]
         },
         {
-          "note": "Walk that loop. Three, four, and back to zero. Stuck again.",
+          "note": "So we walk this loop from here. Three, four, and back to zero. Now we're stuck again. But all the streets are used.",
           "highlight": [
             0,
             3,
@@ -247,7 +261,7 @@
           ]
         },
         {
-          "note": "Now everything is used. Go back to the start, and write down every corner on the way.",
+          "note": "Now we only go back, and write down each corner on the way. Zero, four, three, zero, one.",
           "highlight": [
             1
           ],
@@ -263,7 +277,7 @@
           ]
         },
         {
-          "note": "Read the list backwards. One, zero, three, four, zero, two, one. The missing loop is right in the middle.",
+          "note": "And backwards, that's our way. One, zero, three, four, zero, two, one. The forgotten loop was inserted in the middle, all by itself.",
           "done": [
             0,
             1,

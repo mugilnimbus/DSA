@@ -6,19 +6,33 @@
     "sorting",
     "heap-sort"
   ],
-  "summary": "Build a max-heap inside the array, then swap the largest item to the end again and again.",
+  "summary": "The biggest one sits on the throne. It leaves, another one sits down there, and sinks to where it belongs. Again and again.",
   "core_problem": {
-    "what_it_solves": "You want guaranteed O(n log n) time and no second list. Merge sort needs extra memory, and quicksort can be slow on a bad input. Selection sort already has the right plan, take the largest item and put it at the end, but it scans everything to find it. A max-heap keeps the largest item at the top and repairs itself in O(log n) steps.",
+    "what_it_solves": "Imagine the list as a tree in which every parent is at least as big as its children. Then the biggest number is always at the top. Take it away, put it at the end of the list, and set the last number on top. It is too small for that place, so it sinks down until the rule holds again. This takes only a few steps. Repeat until nothing is left. There is no bad luck here, and no extra memory is needed.",
     "signals": [
       "sort in place with a guaranteed O(n log n) time",
       "repeatedly take the largest remaining item",
       "memory is very limited",
       "turn an array into a heap in linear time"
     ],
-    "brute_force": "Selection sort scans the unsorted part for each item, O(n^2) in total."
+    "brute_force": "Search the biggest number again and again: a million numbers need almost 500 billion looks.",
+    "used_in": [
+      {
+        "where": "Linux",
+        "how": "The heart of the Linux system sorts with heapsort, because it has no slow worst case and needs no extra memory."
+      },
+      {
+        "where": "A safety net",
+        "how": "Many C++ libraries start with quicksort and switch to heapsort when it goes badly."
+      },
+      {
+        "where": "Small devices",
+        "how": "Where there is no memory for a second list."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Read the array as a tree: the children of index i are 2i + 1 and 2i + 2. In a max-heap every parent is at least as large as its children, so index 0 holds the largest item. Swap it with the last item of the heap and make the heap one shorter. The new top is probably too small, so let it sink: swap it with its larger child until it is in order. The largest items collect at the end, in order.",
+    "idea": "The tree is only imagined: the children of place i are at the places 2i + 1 and 2i + 2. First build the heap: from the middle of the list back to the front, let each number sink below its bigger child until it is bigger than both. Then swap the first with the last number. The biggest one is now at the end and stays there. Let the new first number sink, but only in the shorter list. Repeat.",
     "state": [
       {
         "name": "a",
@@ -73,13 +87,13 @@
       ],
       "steps": [
         {
-          "note": "The first number is the top, the next two hang below it, and so on. Four is on top, nine and two below it, then seven and five.",
+          "note": "Here are our numbers, as a tree. The rule is, a parent must be bigger than its children. But at the top, there's a four. And below it, a nine. That's wrong.",
           "pointers": {
             "top": 0
           }
         },
         {
-          "note": "Four is smaller than nine, so it has to sink. Nine moves up.",
+          "note": "So the four sinks. It swaps with the bigger child, the nine. The nine moves up to the top.",
           "tree": [
             9,
             4,
@@ -102,7 +116,7 @@
           ]
         },
         {
-          "note": "Seven beats four as well. They swap. Now every parent is bigger than its children.",
+          "note": "The four now has a seven below it. Wrong again, so they swap. Now every parent is bigger than its children.",
           "tree": [
             9,
             7,
@@ -122,7 +136,7 @@
           ]
         },
         {
-          "note": "The largest number, nine, is on top. Swap it with the last item, and leave it there for good.",
+          "note": "The nine is the biggest of all. It goes to the end of the list. The last one, the five, sits down on the throne.",
           "tree": [
             5,
             7,
@@ -138,7 +152,7 @@
           ]
         },
         {
-          "note": "Five is now on top, and seven is bigger. So five sinks one step. Seven is the new top.",
+          "note": "But the seven is bigger. So the five sinks, and the seven is on top.",
           "tree": [
             7,
             5,
@@ -161,7 +175,7 @@
           ]
         },
         {
-          "note": "Seven goes to the end, right before the nine. Four comes up, and sinks below five.",
+          "note": "The seven goes to the end, in front of the nine. The four sits down, and sinks below the five.",
           "tree": [
             5,
             4,
@@ -179,7 +193,7 @@
           ]
         },
         {
-          "note": "Then five goes in front of the seven, and four comes to the top.",
+          "note": "The five goes. The two sits down for a moment. Then the four moves up.",
           "tree": [
             4,
             2,
@@ -197,7 +211,7 @@
           ]
         },
         {
-          "note": "Read the rows again. Two, four, five, seven, nine. Sorted, inside the same list.",
+          "note": "The four goes, and the two is left. Look at the row below. Two, four, five, seven, nine. Sorted.",
           "tree": [
             2,
             4,

@@ -1,24 +1,38 @@
 {
   "id": "kmp",
-  "title": "KMP",
+  "title": "Searching a word in a text (KMP)",
   "path": [
     "dsa",
     "strings",
     "kmp"
   ],
-  "summary": "When a match breaks, fall back to the longest beginning that is also an ending of what matched; never re-read the text.",
+  "summary": "You have just read these letters, so do not read them again. Slide the word forward to the place where it can still fit.",
   "core_problem": {
-    "what_it_solves": "You search for a word in a text. The simple way starts again one letter further after every failed match, and reads the same letters many times. But a partial match already told you what those letters are. KMP (Knuth, Morris and Pratt) uses the word's own structure to decide how much of the match can be kept.",
+    "what_it_solves": "You look for a word in a very long text. The simple way tries every place, and after a mismatch it begins again one letter further, reading many letters a second time. KMP never goes back in the text. When something does not fit, it asks: which end of what I have just read is also a beginning of the word? That part already fits, so it goes on from there.",
     "signals": [
       "find a word in a long text in guaranteed linear time",
       "the longest beginning of a word that is also its ending",
       "does a text consist of a repeated part?",
       "a text that arrives as a stream and can not be read twice"
     ],
-    "brute_force": "Try each start position and compare letter by letter: O(n * m) for repetitive texts such as aaaa...ab."
+    "brute_force": "Try the word at every place: up to 999,001,000 comparisons for a word of 1,000 letters in a million letters.",
+    "used_in": [
+      {
+        "where": "Endless data",
+        "how": "Text that streams by and can not be read twice."
+      },
+      {
+        "where": "DNA",
+        "how": "Billions of letters with only four different ones, so beginnings repeat all the time."
+      },
+      {
+        "where": "Finding repeats",
+        "how": "The same little table shows whether a text consists of one part that repeats."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "For each beginning of the word, compute lps: the length of its longest proper beginning that is also its ending. For \"abab\" that is 2, because \"ab\" is on both sides. While reading the text, k says how many letters match now. If the next letter does not fit, the last lps[k-1] letters still match the start of the word, so k drops to that value and the text index stays where it is.",
+    "idea": "Prepare one number for each place in the word: how long is the longest beginning of the word that is also an ending of the part up to here? Then read the text once. If the next letter fits, go on. If not, do not move in the text; take the number at the last fitting place and try again with this shorter beginning. When all letters fit, the word is found.",
     "state": [
       {
         "name": "lps",
@@ -63,7 +77,7 @@
       "input": "abababd",
       "steps": [
         {
-          "note": "We look for this word. For every position we prepared one number. How much of the beginning is repeated at the end?",
+          "note": "Our text, and the word that we look for. Below is one small number for each letter. How long is the end that is also a beginning? After a, b, a, b, it's two. Because it begins and ends with a, b.",
           "aux": {
             "name": "word",
             "values": [
@@ -86,7 +100,7 @@
           ]
         },
         {
-          "note": "Read the text. The first four letters fit.",
+          "note": "We compare from left to right. The first four letters fit.",
           "window": [
             0,
             3
@@ -106,7 +120,7 @@
           ]
         },
         {
-          "note": "The word wants a d now, but the text has an a. The match breaks.",
+          "note": "Now the word wants a d. But in the text, there's an a. It doesn't fit.",
           "pointers": {
             "i": 4
           },
@@ -118,7 +132,7 @@
           ]
         },
         {
-          "note": "But look at what matched. It starts with a b, and it also ends with a b. So two letters still count.",
+          "note": "The simple way would begin again one letter further. We look at our small number for the four letters that fit. Two. So two letters can stay.",
           "window": [
             2,
             3
@@ -137,7 +151,7 @@
           ]
         },
         {
-          "note": "The word slides forward, and we stay at the same letter. Now the a fits. That makes three.",
+          "note": "We slide the word forward by two. The first two letters fit already, we know that. And in the text, we're still at the same letter. Now the a fits, too.",
           "window": [
             2,
             4
@@ -154,7 +168,7 @@
           ]
         },
         {
-          "note": "Next letter, b. That makes four.",
+          "note": "The next letter, b, fits.",
           "window": [
             2,
             5
@@ -174,7 +188,7 @@
           ]
         },
         {
-          "note": "And here is the d. All five letters match. The word starts at position two.",
+          "note": "And there's the d. The whole word fits. And we never went back in the text. Not once.",
           "window": [
             2,
             6

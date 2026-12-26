@@ -1,14 +1,14 @@
 {
   "id": "dp-grid",
-  "title": "2-D grid DP",
+  "title": "Dynamic programming on a grid",
   "path": [
     "dsa",
     "dynamic-programming",
     "dp-grid"
   ],
-  "summary": "dp[r][c] is built from the cell above and the cell to the left, so every cell of the table is solved once.",
+  "summary": "At each crossing, ask only the two neighbours you could have come from: what did it cost to get to you?",
   "core_problem": {
-    "what_it_solves": "You have a grid of cells, you may only move in a few directions (usually right and down), and you must count the paths or find the cheapest path from one corner to another. Plain recursion tries every route: a monotone path across an m by n grid has C(m+n-2, n-1) of them, so the search explodes as the grid grows. The key observation is that every path into cell (r, c) arrived either from the cell above or from the cell to the left, so the answer at (r, c) depends only on those two entries. Storing each cell's answer once in a table dp[r][c] turns the exponential search into O(m*n) work.",
+    "what_it_solves": "You walk through a grid, from the top left to the bottom right, only to the right or down, and every field costs something. Which way is the cheapest? There are far too many ways to try. But to reach a field, you must come from above or from the left. If the cheapest cost of these two is known, you only take the smaller one and add the field itself. So fill in the table field by field, and never try a whole way.",
     "signals": [
       "count the paths from the top-left cell to the bottom-right cell",
       "you may move only right and down (or only right, left and down)",
@@ -17,10 +17,24 @@
       "the answer for a cell is a sum, min or max of its neighbours",
       "the grid is small enough for m*n states but the number of paths is huge"
     ],
-    "brute_force": "Recurse from (0, 0) to (m-1, n-1) trying both moves at every cell: the number of monotone paths is C(m+n-2, n-1), which grows exponentially with the grid size."
+    "brute_force": "Try every way: a grid of 20 by 20 streets has 137,846,528,820 ways.",
+    "used_in": [
+      {
+        "where": "Pictures",
+        "how": "Making a picture narrower by removing the least important line of pixels from top to bottom."
+      },
+      {
+        "where": "Biology and text",
+        "how": "Comparing two texts or two pieces of DNA fills in exactly such a table."
+      },
+      {
+        "where": "Robots",
+        "how": "The cheapest way over a map of cells, if it only moves right and down."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Define dp[r][c] as the answer for cell (r, c): the number of ways to reach it, or the best total along a path ending there. Because moves only go right and down, both predecessors dp[r-1][c] and dp[r][c-1] are already final when you reach (r, c) in row-major order, so the recurrence dp[r][c] = combine(dp[r-1][c], dp[r][c-1]) is safe. The start cell is the base case: dp[0][0] = 0 before adding grid[0][0], so the first real cell costs exactly its own value. The first row and first column have only one predecessor, and blocked cells get a value that kills them: 0 ways when counting, an infinite sentinel when minimising, so no path can pass through. Because a cell only reads the row above and its own row, one rolling row of length n can replace the whole table.",
+    "idea": "Make a table of the same size. Each entry says what the cheapest way to this field costs. The start costs only itself. In the first row you can only come from the left, in the first column only from above. For all other fields, take the smaller of the two neighbours and add the cost of the field. The entry at the bottom right is the answer. To get the way itself, go back from there, always to the cheaper neighbour.",
     "state": [
       {
         "name": "dp[r][c]",
@@ -81,7 +95,7 @@
       },
       "steps": [
         {
-          "note": "Start with an empty 3 by 3 table: dp[0][0] is the base case, reached only by grid[0][0] = 1.",
+          "note": "Above, you see what each field costs. Below, we write what the cheapest way to it costs. The first field costs one.",
           "dp": [
             [
               1,
@@ -108,7 +122,7 @@
           }
         },
         {
-          "note": "Row 0 has only a left neighbour, so it fills in one direction: dp[0][1] = 1 + 3 = 4 and dp[0][2] = 4 + 1 = 5.",
+          "note": "In the first row, you can only come from the left. One plus three is four. Four plus one is five.",
           "dp": [
             [
               1,
@@ -135,7 +149,7 @@
           }
         },
         {
-          "note": "Column 0 has only an upper neighbour: dp[1][0] = 1 + 1 = 2.",
+          "note": "Now the second row. The first field can only be reached from above. One plus one is two.",
           "dp": [
             [
               1,
@@ -162,7 +176,7 @@
           }
         },
         {
-          "note": "Interior cells combine both predecessors: dp[1][1] = min(above 4, left 2) + 5 = 7.",
+          "note": "Here you have a choice. From above, it's four. From the left, two. So come from the left. Two plus five is seven.",
           "dp": [
             [
               1,
@@ -199,7 +213,7 @@
           }
         },
         {
-          "note": "dp[1][2] = min(above 5, left 7) + 1 = 6: coming from above is cheaper here.",
+          "note": "Next one. From above five, from the left seven. So from above. Five plus one is six.",
           "dp": [
             [
               1,
@@ -236,7 +250,7 @@
           }
         },
         {
-          "note": "dp[2][0] = 2 + 4 = 6, again only the cell above feeds it.",
+          "note": "The third row. The first field, only from above. Two plus four is six.",
           "dp": [
             [
               1,
@@ -263,7 +277,7 @@
           }
         },
         {
-          "note": "dp[2][1] = min(above 7, left 6) + 2 = 8: the left neighbour wins.",
+          "note": "Seven from above, or six from the left. Six plus two is eight.",
           "dp": [
             [
               1,
@@ -300,7 +314,7 @@
           }
         },
         {
-          "note": "dp[2][2] = min(above 6, left 8) + 1 = 7, so the answer is 7 after 9 cell updates instead of exploring every path.",
+          "note": "And the goal. Six from above, or eight from the left. Six plus one is seven. That's the cheapest way. Along the top, and then down.",
           "dp": [
             [
               1,

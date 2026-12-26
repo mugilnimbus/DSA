@@ -156,6 +156,25 @@ def test_beats_follow_the_story_and_the_steps():
     beats = narration.beats(block)
     assert [b["step"] for b in beats] == [0, 0, 0, 0, 1, 1, 1]
     assert [b.get("stage") for b in beats] == ["The question", "The slow way", "The trick", None, None, "The cost", "Remember"]
+    assert narration.beats({**block, ">": ["Code."]})[-1]["stage"] == "In the computer"
+
+
+def test_a_scene_belongs_to_the_line_below_it():
+    block = narration.parse("# x\n& big 5 | people\n? One.\n? Two.\n~ Slow.\n! Trick.\n& ink 0\n- Step.\n$ Cost.\n= Keep.")["x"]
+    assert [b.get("scene") for b in narration.beats(block)] == ["big 5 | people", None, None, None, "ink 0", None, None]
+    assert narration.problems(block, 1) == []
+
+
+def test_a_memory_change_must_wait_for_a_word_of_its_line():
+    text = "# x\n? A.\n~ B.\n! C.\n- D.\n$ E.\n= F.\n& memory set done a | at yes | now -\n> Is it there? {}."
+    assert narration.problems(narration.parse(text.format("Yes"))["x"], 1) == []
+    assert any("'yes'" in e for e in narration.problems(narration.parse(text.format("No"))["x"], 1))
+
+
+def test_every_scene_name_is_drawn_by_a_script():
+    code = "".join((ROOT / "js" / f).read_text(encoding="utf-8") for f in ("scenes.js", "stories.js", "memory.js", "board.js"))
+    for kind in narration.SCENES:
+        assert f"    {kind}: {{" in code or f"add('{kind}'" in code, kind
 
 
 def test_wrong_number_of_step_lines_is_reported():

@@ -7,19 +7,33 @@
     "flow-matching",
     "min-cost-flow"
   ],
-  "summary": "Send flow along the cheapest path again and again; reverse edges give the money back.",
+  "summary": "Always take the cheapest seat that is still free on any route. And if an earlier decision was too expensive, you may give the ticket back.",
   "core_problem": {
-    "what_it_solves": "Every edge has a capacity and also a price per unit. You must send a certain amount from the source to the sink as cheaply as possible, for example goods from factories to shops. Maximum flow ignores the price. If you always choose the cheapest path with room left, each new unit costs as little as possible, and reverse edges can correct earlier choices.",
+    "what_it_solves": "You want to send a certain amount from here to there. Each road has a limit and a price per piece. What is the cheapest way to send everything? Send piece after piece, always along the cheapest route that still has room. As in maximum flow, an earlier decision can be taken back, and then you even get the money back. This way, the total is the lowest possible after each piece.",
     "signals": [
       "send an amount at the lowest total price",
       "edges with both a capacity and a cost",
       "assign workers to jobs with different costs",
       "transport goods from several places to several others"
     ],
-    "brute_force": "Try all ways to split the amount over the paths: exponential."
+    "brute_force": "Fill the first route you find, whatever it costs: the total can be far too high.",
+    "used_in": [
+      {
+        "where": "Deliveries",
+        "how": "Bringing goods from warehouses to shops at the lowest cost."
+      },
+      {
+        "where": "Schedules",
+        "how": "Assigning people to shifts, with preferences as prices."
+      },
+      {
+        "where": "Energy",
+        "how": "Sending electricity over lines with different losses."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Use the residual graph of maximum flow. A reverse edge has the negative price, because taking a unit back returns its cost. Find the cheapest path from the source to the sink with Bellman-Ford, because prices can be negative now. Send as much as fits, and repeat. Path costs never go down from one round to the next, and the flow is the cheapest possible for its amount after every round.",
+    "idea": "Store for each road the room left and the price, and for the opposite direction the amount that can be taken back, with the negative price. Search for the cheapest way from the source to the goal; because of the negative prices, use Bellman-Ford. Send as much as fits, but not more than still wanted. Lower the room, raise the opposite direction, and add amount times price. Repeat until everything is sent or no way is left.",
     "state": [
       {
         "name": "room, price",
@@ -118,7 +132,7 @@
       },
       "steps": [
         {
-          "note": "The labels show the price for each box. The first and the last road can carry two boxes. The others only one.",
+          "note": "Three parcels should go from zero to three. The numbers are prices for each parcel. The first road and the last one have room for two. The others only for one.",
           "highlight": [
             0,
             3
@@ -129,7 +143,7 @@
           }
         },
         {
-          "note": "The cheapest path goes through one and two. One plus one plus one is three.",
+          "note": "The cheapest route for the first parcel goes over one and two. One, plus one, plus one. Three dollars.",
           "highlight": [
             0,
             1,
@@ -156,7 +170,7 @@
           }
         },
         {
-          "note": "Now the road in the middle is full.",
+          "note": "Now the road in the middle is full. The other two still have room for one more.",
           "edges": [
             [
               1,
@@ -176,7 +190,7 @@
           ]
         },
         {
-          "note": "The next cheapest path costs five plus one. The second box makes the total nine.",
+          "note": "The second parcel. Now the cheapest route is straight to two, and then on. Five plus one. Six. Together, that's nine.",
           "highlight": [
             0,
             2,
@@ -198,7 +212,7 @@
           }
         },
         {
-          "note": "Two more roads are full. One path is left.",
+          "note": "Two more roads are full. There's only one route left, along the top.",
           "edges": [
             [
               0,
@@ -218,7 +232,7 @@
           ]
         },
         {
-          "note": "It costs one plus six. Three boxes, for a total of sixteen.",
+          "note": "The third parcel pays one plus six. Seven. So all three together cost sixteen.",
           "highlight": [
             0,
             1,
@@ -244,7 +258,7 @@
           ]
         },
         {
-          "note": "Three, six, seven. Each box costs at least as much as the one before. And if an old choice was bad, a later path can undo it and get the money back.",
+          "note": "Three, six, seven. Each one costs at least as much as the one before. And the total is the lowest possible, after each parcel.",
           "done": [
             0,
             1,

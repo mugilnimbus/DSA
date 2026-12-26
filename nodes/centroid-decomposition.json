@@ -7,19 +7,33 @@
     "tree-queries",
     "centroid-decomposition"
   ],
-  "summary": "Remove the node that leaves only halves, solve all paths through it, and repeat in each part.",
+  "summary": "Break the branch where no piece is longer than half. Then break each piece in the same way.",
   "core_problem": {
-    "what_it_solves": "You count or optimise over all paths of a tree, for example the pairs of nodes at distance at most k. There are about n^2 / 2 pairs. Every path that passes one fixed node is easy to handle with the distances to that node. Choose a node in the middle, a centroid, so that removing it leaves parts of at most half the size. All other paths lie inside one part, so repeat there.",
+    "what_it_solves": "How many pairs of places in a tree are at most 50 km apart? There are far too many pairs to look at each one. So look for the middle: a node whose removal leaves no part with more than half of the nodes. Every way either goes through this middle, or it stays inside one part. Handle all ways through the middle at once, remove it, and do the same in each part. As the parts at least halve each time, there are only about twenty levels for a million nodes.",
     "signals": [
       "count pairs of nodes at a given distance",
       "the best path of a given length in a tree",
       "find the nearest marked node, with updates",
       "divide and conquer on a tree"
     ],
-    "brute_force": "Compute the distance between every pair of nodes: O(n^2)."
+    "brute_force": "Look at each pair: 499,999,500,000 pairs for a million places.",
+    "used_in": [
+      {
+        "where": "Counting pairs",
+        "how": "How many pairs are at most a certain distance apart?"
+      },
+      {
+        "where": "The nearest one",
+        "how": "Where is the nearest charging station, while new ones keep being built?"
+      },
+      {
+        "where": "Networks shaped like a tree",
+        "how": "Any question about all ways at once."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Every tree has a centroid: walk from any node towards the largest part until no part has more than half of the nodes. Handle all paths through it, mark it as removed, and do the same in each remaining part. Sizes halve each time, so there are at most log2(n) levels, and all parts of one level together have at most n nodes. The centroids form a second tree of that low depth.",
+    "idea": "Count the nodes in each part of the tree. Start anywhere and walk towards the side that has more than half of all nodes. If there is none, you have found the centroid. Now calculate all distances to it; a way through it is a distance on one side plus one on another. Then mark it as removed and repeat in each part. Every node is visited once on each level, so about n log n steps in total.",
     "state": [
       {
         "name": "removed",
@@ -137,7 +151,7 @@
       },
       "steps": [
         {
-          "note": "This tree is one long line. The middle node is three. It leaves three nodes on each side.",
+          "note": "For our example, the tree is just one long line, with seven towns. The middle is number three. There are three on each side.",
           "highlight": [
             3
           ],
@@ -146,7 +160,7 @@
           }
         },
         {
-          "note": "Look at all paths that go through three. We only need the distances to it. One, two, three on the left, and the same on the right.",
+          "note": "Now for each town, we write down how far it is to the middle. Every way through the middle is just two of these numbers. From one to four, two plus one. Three.",
           "highlight": [
             3
           ],
@@ -168,7 +182,7 @@
           }
         },
         {
-          "note": "Now remove it. No other path can cross from left to right.",
+          "note": "Then we take the middle out. All the ways through it are done. The ones that are left stay on their own side.",
           "done": [
             3
           ],
@@ -178,7 +192,7 @@
           }
         },
         {
-          "note": "Each half gets its own middle. One on the left, five on the right.",
+          "note": "Now each part gets its own middle. One on the left, and five on the right. And the same again.",
           "done": [
             3
           ],
@@ -193,7 +207,7 @@
           }
         },
         {
-          "note": "Remove them too. Only single nodes are left. Those are the last level.",
+          "note": "We take them out as well. Only single towns are left. Those are the last ones.",
           "done": [
             3,
             1,
@@ -216,7 +230,7 @@
           }
         },
         {
-          "note": "Seven nodes, three levels. With a million nodes, it would be only about twenty.",
+          "note": "Seven towns, and only three levels. So each town was looked at three times at most.",
           "done": [
             0,
             1,

@@ -1,25 +1,39 @@
 {
   "id": "two-sat",
-  "title": "2-SAT",
+  "title": "2-SAT (rules for two)",
   "path": [
     "dsa",
     "graphs",
     "graph-structure",
     "two-sat"
   ],
-  "summary": "Rules that each join two yes-or-no choices become arrows; strong groups decide whether all can hold.",
+  "summary": "Every rule is a string between two cards: pull one, and the other must follow. If a card is tied to its own opposite in both directions, there is no solution.",
   "core_problem": {
-    "what_it_solves": "There are n switches, each on or off, and rules such as \"switch 1 is on or switch 2 is off\". Is there a setting that meets all rules? In general such problems are very hard, with 2^n settings. If every rule joins only two choices, the problem becomes easy: when one side of a rule is false, the other side must be true. That is an arrow in a graph.",
+    "what_it_solves": "You have many yes-or-no decisions and rules that each concern two of them: \"Anna or Ben must come\", \"not both\". Trying all combinations is hopeless. But a rule for two can be written as \"if this, then that\". So draw arrows. Everything that leads to each other in a circle must be decided in the same way. If a decision and its opposite are in the same circle, there is no solution. Otherwise there is one, and you can read it off.",
     "signals": [
       "every item has exactly two options",
       "rules between two items: at least one, not both, the same, different",
       "place labels left or right without overlaps",
       "is there a valid setting at all?"
     ],
-    "brute_force": "Try all 2^n settings of the n variables."
+    "brute_force": "Try all combinations: 1,125,899,906,842,624 for only 50 decisions.",
+    "used_in": [
+      {
+        "where": "Timetables",
+        "how": "Each course has two possible times, and some must not overlap."
+      },
+      {
+        "where": "Maps",
+        "how": "Each name can stand left or right of its point, without covering another one."
+      },
+      {
+        "where": "Settings",
+        "how": "Options that need or exclude each other."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Make two nodes for each variable: x and not x. The rule \"a or b\" gives two arrows: not a leads to b, and not b leads to a. An arrow means \"if this is true, that must be true\". All nodes of a strongly connected component have the same truth value. If x and not x are in one component, there is no solution. Otherwise choose for each variable the side whose component comes later in topological order. Nothing then leads from a true node to a false one.",
+    "idea": "Each decision gets two nodes: yes and no. The rule \"a or b\" becomes two arrows: if not a, then b, and if not b, then a. Now find the strongly connected groups. If yes and no of the same decision are in the same group, the rules contradict each other. Otherwise, choose for each decision the side whose group comes later in the direction of the arrows, because nothing leads from there to its opposite.",
     "state": [
       {
         "name": "x, not x",
@@ -113,7 +127,7 @@
       },
       "steps": [
         {
-          "note": "Rule one. x or y must be true. So if x is false, y must be true. And if y is false, x must be true. Two arrows.",
+          "note": "Four cards. The first rule, one of them must come. So if Anna doesn't come, then Ben does. And if Ben doesn't come, then Anna does. Two strings.",
           "highlight": [
             "x",
             "y"
@@ -130,7 +144,7 @@
           ]
         },
         {
-          "note": "Rule two. Not x, or y. If x is true, y must be true. If y is false, x must be false.",
+          "note": "The second rule. If Anna comes, Ben comes. And the other way around, if Ben doesn't come, then Anna doesn't, either.",
           "highlight": [
             "¬x",
             "y"
@@ -147,7 +161,7 @@
           ]
         },
         {
-          "note": "Rule three. Not both of them. If x is true, y is false. If y is true, x is false.",
+          "note": "The third one, not both. If Anna comes, Ben doesn't. If Ben comes, Anna doesn't. So now, some strings go both ways.",
           "highlight": [
             "¬x",
             "¬y"
@@ -164,7 +178,7 @@
           ]
         },
         {
-          "note": "Now look for circles. x leads to not y, and back to x. So those two always go together.",
+          "note": "Look on the left. Anna yes pulls Ben no. And Ben no pulls Anna yes. A circle! So these two always go together.",
           "highlight": [
             "x",
             "¬y"
@@ -185,7 +199,7 @@
           }
         },
         {
-          "note": "On the other side, y and not x go together as well.",
+          "note": "And on the right, the same. Ben yes, and Anna no. They always go together, too.",
           "highlight": [
             "y",
             "¬x"
@@ -208,14 +222,14 @@
           }
         },
         {
-          "note": "x and not x are in different groups. So there is a solution. If they were together, x would have to be true and false.",
+          "note": "Is a card in the same circle with its own opposite? Then there would be no solution. But Anna yes is on the left, and Anna no is on the right. So there is one.",
           "highlight": [
             "x",
             "¬x"
           ]
         },
         {
-          "note": "The arrows go from group one to group two. Choose the group at the end. y is true, and x is false. All three rules hold.",
+          "note": "And which side? The strings go from left to right. If you choose the left side, it pulls the right one along, and that's a contradiction. So take the right one. Ben comes, Anna doesn't.",
           "done": [
             "y",
             "¬x"

@@ -7,19 +7,33 @@
     "shortest-path",
     "a-star"
   ],
-  "summary": "Dijkstra with a sense of direction: rank nodes by the way walked plus an estimate of the way left.",
+  "summary": "Dijkstra with a compass. Add the way you have already walked and the way that is still left, and always go where the sum is smallest.",
   "core_problem": {
-    "what_it_solves": "You look for the shortest way to one target. Dijkstra spreads evenly in all directions and visits many nodes on the wrong side of the start. Often you can estimate how far the target still is, for example by the straight distance on a map. A* prefers nodes whose way so far plus estimate is small, so it heads for the target.",
+    "what_it_solves": "Dijkstra finds the shortest way, but it searches in all directions, even away from the goal. A* has a compass: for each place, it also estimates how far the goal still is. It adds both, the way so far and the estimated rest, and always continues at the place with the smallest sum. If the estimate is never too high, the way found is guaranteed to be the shortest.",
     "signals": [
       "one start and one target",
       "an estimate of the remaining distance is available",
       "routes on a map, or characters in a game",
       "puzzles such as the 15-puzzle"
     ],
-    "brute_force": "Dijkstra visits every node that is nearer to the start than the target, in all directions."
+    "brute_force": "Search in all directions: 19,801 fields for a goal that is only 100 steps away.",
+    "used_in": [
+      {
+        "where": "Computer games",
+        "how": "Characters find their way around walls and water."
+      },
+      {
+        "where": "Navigation",
+        "how": "Route planners use the straight distance to the goal as a compass."
+      },
+      {
+        "where": "Robots",
+        "how": "Finding a way through a warehouse."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "For each node let g be the cost of the best known way from the start, and h an estimate of the rest. The heap is ordered by f = g + h. The estimate must never be too high. Then f is never larger than the true length of a route through the node, so the target can not come out of the heap while a shorter route is still possible. On a grid with four directions, |dr| + |dc| is such an estimate. With h = 0, A* is Dijkstra.",
+    "idea": "As in Dijkstra, keep a heap with the places to visit. But sort it by g + h: g is the way already walked, h the estimated way left, for example the number of steps to the goal if there were no walls. Take the place with the smallest sum and look at its neighbours. If a shorter way to one is found, store it and put it into the heap. When the goal is taken out, stop. If h is always 0, this is exactly Dijkstra.",
     "state": [
       {
         "name": "g",
@@ -66,7 +80,7 @@
       ],
       "steps": [
         {
-          "note": "S is the start, G is the goal, and the hashes are walls. From the start, the goal is five steps away if we ignore the walls.",
+          "note": "We start at the top left, and G is the goal. The dark fields are walls. From the start, it's five steps to the goal, if there were no walls. Three to the right, two down.",
           "pointers": {
             "at": [
               0,
@@ -79,7 +93,7 @@
           }
         },
         {
-          "note": "Both neighbours have one step taken, and four left. Together five. So both still look perfect.",
+          "note": "Both neighbours. One step walked, four left. Together five, on both fields. They're equally good.",
           "cells": [
             [
               0,
@@ -122,7 +136,7 @@
           }
         },
         {
-          "note": "Take the one on the right. The next one to the right has the sum five again. We keep going.",
+          "note": "We take the one on the right. From there, two more fields. Two walked, three left. Again five.",
           "pointers": {
             "at": [
               0,
@@ -175,7 +189,7 @@
           }
         },
         {
-          "note": "Along the top, past the wall. Still five.",
+          "note": "When several are equal, we take the one that's already farthest. So along the top, above the wall.",
           "pointers": {
             "at": [
               0,
@@ -228,7 +242,7 @@
           }
         },
         {
-          "note": "Then down on the right side.",
+          "note": "One more to the right, and then down. Four walked, one left.",
           "pointers": {
             "at": [
               0,
@@ -285,7 +299,7 @@
           }
         },
         {
-          "note": "And we are there, with five steps. We never went into the bottom left corner. A simple search would have looked there too.",
+          "note": "And we're there, after five steps. We never went into the corner at the bottom left. The compass told us that it's not worth it.",
           "pointers": {
             "at": [
               2,

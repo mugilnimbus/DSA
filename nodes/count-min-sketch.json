@@ -6,19 +6,33 @@
     "structures",
     "count-min-sketch"
   ],
-  "summary": "Count events of a huge stream in a small table; the smallest of a key's counters is the best estimate.",
+  "summary": "On every scale, somebody else may be standing too. So weigh yourself on several scales, and believe the smallest number.",
   "core_problem": {
-    "what_it_solves": "A stream delivers billions of events and you want to know how often each address, word or product appears. One counter per key would need too much memory. A count-min sketch uses one small table for all keys. Keys may share a counter, so a counter can be too high, but never too low. With several rows and different hash functions, one of the counters is probably close.",
+    "what_it_solves": "Billions of things happen, and you want to know how often each one occurs: views of videos, visits from an address. A counter for each one would need far too much memory. So take a small table and let many share the counters. A shared counter shows too much. But if each thing has several counters, chosen by different formulas, then the smallest of them is only a little too high. It is never too low.",
     "signals": [
       "how often does this key appear in a huge stream?",
       "find the most frequent items with little memory",
       "an estimate that is slightly too high is acceptable",
       "combine the counts of several machines"
     ],
-    "brute_force": "Keep a hash map with one counter per key: exact, but its size grows with the number of different keys."
+    "brute_force": "One counter for each different thing: a billion counters for a billion videos.",
+    "used_in": [
+      {
+        "where": "What is popular right now",
+        "how": "Videos, songs or searches in a stream that never ends."
+      },
+      {
+        "where": "Networks",
+        "how": "Which address sends unusually much?"
+      },
+      {
+        "where": "Databases",
+        "how": "Estimating how often a value occurs, without counting exactly."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "The table has d rows with w counters each, and every row has its own hash function. An event adds one to one counter in each row. To estimate a key, read its counter in every row and take the smallest. Other keys can only have added to a counter, so every counter is at least the true count, and the smallest one has the fewest foreign events.",
+    "idea": "Take a table with a few rows and many columns, all 0. Each row has its own hash function. When something happens, go to one counter in each row and add 1. To ask how often it happened, look at the same counters and take the smallest. Others may have added something to a counter, but nobody ever takes something away. So the estimate can be too high, but never too low. More columns make the error smaller, more rows make a bad estimate rarer.",
     "state": [
       {
         "name": "table",
@@ -71,7 +85,7 @@
       },
       "steps": [
         {
-          "note": "Two rows with five counters. In each row, a different fixed formula picks the counter for a video.",
+          "note": "Our small table has two rows with five counters each. Every video gets one counter in each row. A fixed formula says which one.",
           "dp": [
             [
               0,
@@ -100,7 +114,7 @@
           ]
         },
         {
-          "note": "Video number seven is watched. It adds one in the first row, and one in the second row.",
+          "note": "Video seven is watched. In the first row, its counter goes up by one. And in the second row as well.",
           "dp": [
             [
               0,
@@ -132,7 +146,7 @@
           }
         },
         {
-          "note": "Then video three. It uses two other counters.",
+          "note": "Video three. It has other counters.",
           "dp": [
             [
               0,
@@ -164,7 +178,7 @@
           }
         },
         {
-          "note": "Seven again. Its two counters go up to two.",
+          "note": "Seven again. Both of its counters go to two.",
           "dp": [
             [
               0,
@@ -196,7 +210,7 @@
           }
         },
         {
-          "note": "Now video twelve. In the first row, it shares a counter with seven. In the second row, it does not.",
+          "note": "Now video twelve. In the first row, it gets the same counter as the seven! So they share it. But in the second row, it has its own.",
           "dp": [
             [
               0,
@@ -228,7 +242,7 @@
           }
         },
         {
-          "note": "And one more seven.",
+          "note": "And one more view for seven.",
           "dp": [
             [
               0,
@@ -260,7 +274,7 @@
           }
         },
         {
-          "note": "How often did we see seven? The rows say four and three. The smaller one is right. Sharing can only make a counter too high.",
+          "note": "How often was seven watched? One row says four, the other says three. The four is too high, because twelve is in there. So we take the smaller one. Three. That's right!",
           "cell": [
             1,
             1

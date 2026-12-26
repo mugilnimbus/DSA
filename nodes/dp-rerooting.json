@@ -1,24 +1,38 @@
 {
   "id": "dp-rerooting",
-  "title": "Rerooting",
+  "title": "Rerooting (move and correct)",
   "path": [
     "dsa",
     "dynamic-programming",
     "dp-rerooting"
   ],
-  "summary": "Solve the tree for one root, then move the root along each edge and repair the answer in constant time.",
+  "summary": "Take one step in the tree: everybody ahead of you comes one step closer, everybody behind you gets one step farther away. That is all you have to correct.",
   "core_problem": {
-    "what_it_solves": "You need an answer for every node as if it were the root, for example the sum of the distances from each node to all others. One tree DP solves a single root in O(n). Doing it for every root costs O(n^2). But when the root moves to a neighbour, almost everything stays the same. Only the two sides of that one edge change their roles.",
+    "what_it_solves": "Where should the meeting point be so that all ways together are as short as possible? For one place, you simply add up all distances. But doing this anew for each place takes far too long. If you move to a neighbour, though, almost nothing changes: those in this branch are now one step closer, all others one step farther. If you know how many live in each branch, one small calculation gives the next answer.",
     "signals": [
       "an answer for every node of a tree",
       "sum of distances from each node to all others",
       "the best root of a tree",
       "the largest distance from every node"
     ],
-    "brute_force": "Run the tree DP again from each node: O(n^2)."
+    "brute_force": "Add up all distances anew for each place: 1,000,000,000,000 steps for a million places.",
+    "used_in": [
+      {
+        "where": "Best location",
+        "how": "Where do we build the hospital, the warehouse, the server?"
+      },
+      {
+        "where": "Networks",
+        "how": "How central is each device?"
+      },
+      {
+        "where": "All answers at once",
+        "how": "Whenever a tree question must be answered for every node as the root."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "First pass, from the leaves up: compute the size of each subtree and the answer for one root. Second pass, from the root down: move the root from a node p to its child c. All size[c] nodes below c come one step nearer, and all other n - size[c] nodes go one step further away. So answer[c] = answer[p] - size[c] + (n - size[c]).",
+    "idea": "First pass, from the bottom up: count how many nodes are in each branch, and calculate the sum of all distances for the root. Second pass, from the top down: for a child with s nodes in its branch, the answer is the answer of its parent, minus s, plus (n - s). So each answer comes from the one above it in constant time.",
     "state": [
       {
         "name": "size",
@@ -121,7 +135,7 @@
       },
       "steps": [
         {
-          "note": "We start at node zero. Two nodes are one step away, and three nodes are two steps away. That adds up to eight.",
+          "note": "Six places. First, we add up the ways for number zero. Two places are one step away, three are two steps away. Together, that's eight.",
           "highlight": [
             0
           ],
@@ -130,7 +144,7 @@
           }
         },
         {
-          "note": "We also count how many nodes hang below each one. Below two, there are four, if we count two itself.",
+          "note": "We also count how many places belong to each branch. For the two, that's four, with the two itself. For the one, only one.",
           "highlight": [
             2,
             3,
@@ -147,7 +161,7 @@
           }
         },
         {
-          "note": "Now we step from zero to two. These four nodes are one step closer. Eight minus four.",
+          "note": "Now one step, from zero to two. These four come one step closer. Eight minus four.",
           "highlight": [
             2
           ],
@@ -167,7 +181,7 @@
           }
         },
         {
-          "note": "The other two are one step further away. Plus two. So node two gets six.",
+          "note": "And the other two are one step farther away. Plus two. That's six. Just one small calculation!",
           "highlight": [
             2
           ],
@@ -194,7 +208,7 @@
           }
         },
         {
-          "note": "The step from zero to one. Only one node is closer, five are further. Eight minus one plus five is twelve.",
+          "note": "Now from zero to one. Only one place comes closer, and five get farther away. Eight, minus one, plus five. Twelve.",
           "highlight": [
             1
           ],
@@ -218,7 +232,7 @@
           }
         },
         {
-          "note": "From two to its children, it is the same. Six minus one plus five is ten.",
+          "note": "And from the two on to the three, the four, and the five. Six, minus one, plus five. Ten, for each of them.",
           "highlight": [
             3,
             4,
@@ -251,7 +265,7 @@
           }
         },
         {
-          "note": "Every node has its answer. Node two is the most central one, with six.",
+          "note": "Now we know the sum for every place. The two is the best one, with six. That's where the hospital goes.",
           "done": [
             0,
             1,

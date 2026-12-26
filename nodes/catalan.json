@@ -7,19 +7,33 @@
     "counting-maths",
     "catalan"
   ],
-  "summary": "Cut a nested structure at its first part: the ways inside times the ways after it, added over all sizes.",
+  "summary": "The first person shakes a hand across the table. This arm divides the table into two sides that can no longer mix.",
   "core_problem": {
-    "what_it_solves": "How many ways are there to write n pairs of brackets correctly? How many different binary trees have n nodes? How many paths stay below the diagonal of a grid? All these questions have the same answer, the Catalan numbers 1, 1, 2, 5, 14, 42. Listing the arrangements grows like 4^n.",
+    "what_it_solves": "In how many ways can people at a round table shake hands so that no arms cross? The same number counts correct brackets, the shapes of search trees, and the ways to cut a shape into triangles. Listing them all is hopeless. But the first handshake divides everybody into two sides that have nothing to do with each other. So multiply the ways of both sides, and add this up over all possible first handshakes.",
     "signals": [
       "correct bracket sequences",
       "the number of binary search trees with n keys",
       "ways to cut a polygon into triangles",
       "paths that never cross a diagonal"
     ],
-    "brute_force": "List all arrangements with backtracking: about 4^n of them."
+    "brute_force": "List them all: 6,564,120,420 ways for 20 pairs.",
+    "used_in": [
+      {
+        "where": "Brackets",
+        "how": "How many correct arrangements are there?"
+      },
+      {
+        "where": "Trees",
+        "how": "How many shapes can a search tree with n entries have?"
+      },
+      {
+        "where": "Triangles",
+        "how": "In how many ways can a shape be cut into triangles?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Look at the first opening bracket and its partner. Between them stand i complete pairs, and behind them the other n - 1 - i pairs. Both parts are independent and are again correct sequences: C[n] is the sum of C[i] · C[n-1-i] for all i. For trees it is the same: the root has i nodes on the left and n - 1 - i on the right. There is also a closed formula: C(2n, n) / (n + 1).",
+    "idea": "ways[0] is 1: there is one way to do nothing. For a larger number of pairs, the first pair divides the others: i pairs on one side, the rest on the other. Both sides are independent, so multiply ways[i] by ways[size - 1 - i], and add this up for all i. Fill the list from small to large.",
     "state": [
       {
         "name": "ways",
@@ -66,7 +80,7 @@
       },
       "steps": [
         {
-          "note": "With no pairs, there is exactly one way. Write nothing. With one pair, there is one way as well.",
+          "note": "We count in pairs. With no people, there's one way. Nobody does anything. With one pair, there's also just one.",
           "dp": [
             1,
             1,
@@ -84,7 +98,7 @@
           ]
         },
         {
-          "note": "Two pairs. Either the second pair is inside the first, or it stands behind it. Two ways.",
+          "note": "Two pairs. The first person shakes hands with the neighbour on the right, or on the left. Straight across doesn't work, then two would be left alone. So two ways.",
           "dp": [
             1,
             1,
@@ -104,12 +118,12 @@
             ]
           ],
           "vars": {
-            "(())": 1,
-            "()()": 1
+            "1 pair on the left": 1,
+            "1 pair on the right": 1
           }
         },
         {
-          "note": "Three pairs. Two others can be inside or behind. Two inside is two ways, one and one is one way, two behind is two ways. Five.",
+          "note": "Three pairs. After the first handshake, two pairs are left. Both on one side, that's two ways. One on each side, one way. Or both on the other side, two more. Five.",
           "dp": [
             1,
             1,
@@ -136,7 +150,7 @@
           }
         },
         {
-          "note": "Now four. Three are left for inside and behind. None inside, and three behind. One times five.",
+          "note": "Now four pairs, our table. After the first handshake, three pairs are left. All three on the right? One times five ways.",
           "cell": [
             4
           ],
@@ -153,7 +167,7 @@
           }
         },
         {
-          "note": "One inside, two behind. One times two. And the other way round, two times one.",
+          "note": "One on the left, two on the right? One times two. And the other way around, two times one.",
           "cell": [
             4
           ],
@@ -172,7 +186,7 @@
           }
         },
         {
-          "note": "Three inside is five again. Together, fourteen.",
+          "note": "And all three on the left, five again. Together that's fourteen. Fourteen ways for our eight people.",
           "dp": [
             1,
             1,

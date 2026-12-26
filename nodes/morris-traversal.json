@@ -1,24 +1,38 @@
 {
   "id": "morris-traversal",
-  "title": "Morris traversal",
+  "title": "Walking a tree without memory (Morris)",
   "path": [
     "dsa",
     "trees",
     "morris-traversal"
   ],
-  "summary": "Visit a binary tree in order with constant memory by borrowing empty right pointers as a way back.",
+  "summary": "Before you go down into the maze, tie a thread that leads you back. When you return along it, roll it up again.",
   "core_problem": {
-    "what_it_solves": "An in-order walk of a binary tree must come back to a node after its left side is done. Recursion or a stack remembers the way back, which needs memory as large as the tree is deep. But a tree has many empty pointers. Before going left, Morris traversal hangs a temporary link on the last node of the left side, pointing back to the current node.",
+    "what_it_solves": "You want to visit all entries of a search tree in order. Each time you go down to the left, you have to come back later. Normally, the program remembers the whole way back, and in a deep tree that needs a lot of memory. Morris had another idea: many places in the tree are empty anyway. Use one of them for a link that leads back, and remove it when it has been used.",
     "signals": [
       "walk a tree in order with O(1) extra memory",
       "no recursion and no stack allowed",
       "the tree is very deep",
       "find two swapped nodes in a search tree with constant space"
     ],
-    "brute_force": "Recursion or an explicit stack: O(n) time, but O(height) memory, which is O(n) for a chain."
+    "brute_force": "Remember the whole way back: in a tree that is one long chain of a million entries, a million places.",
+    "used_in": [
+      {
+        "where": "Devices with little memory",
+        "how": "Going through a tree with only two references."
+      },
+      {
+        "where": "Very deep trees",
+        "how": "Where the normal way with functions calling themselves would run out of memory."
+      },
+      {
+        "where": "Repairing trees",
+        "how": "Checking or correcting the order without extra memory."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "At a node with a left child, find its predecessor: the rightmost node of the left side. If its right pointer is empty, point it to the current node and go left. Later the walk follows that link and arrives at the same node again. The predecessor now already points here, which says that the left side is done. Remove the link, visit the node and go right.",
+    "idea": "You stand on an entry. If it has no left child, visit it and go right. If it has one, go to the last entry of the left side: one step left, then right as far as possible. Its right place is empty. Put a link to your entry there, and go left. Sooner or later you come back along this link. Then you find the link already there: remove it, visit your entry, and go right. At the end, the tree looks as before.",
     "state": [
       {
         "name": "cur",
@@ -69,7 +83,7 @@
       ],
       "steps": [
         {
-          "note": "We are at four, and we want to go left first. How will we get back here?",
+          "note": "We want to visit the numbers in order. We stand on the four. All the smaller ones are on the left. So we must go left first. But how do we get back here?",
           "pointers": {
             "cur": 0
           },
@@ -78,7 +92,7 @@
           ]
         },
         {
-          "note": "The last node on the left side is three. It has nothing on its right. So we put a signpost there, back to four.",
+          "note": "On the left side, the last one before the four is the three. On its right, there's nothing. So we tie our thread there. From the three, back to the four.",
           "pointers": {
             "cur": 0,
             "pre": 4
@@ -92,7 +106,7 @@
           }
         },
         {
-          "note": "Now go left, to two. The same again. One gets a signpost back to two.",
+          "note": "Now we go left, to the two. The same again. The one before it is the one. It gets a thread back to the two.",
           "pointers": {
             "cur": 1,
             "pre": 3
@@ -107,7 +121,7 @@
           }
         },
         {
-          "note": "One has nothing on its left. So we visit it. Then we follow the signpost, back to two.",
+          "note": "Then to the one. On its left is nothing, so we visit it. And how do we go on? Along the thread, back to the two.",
           "pointers": {
             "cur": 3,
             "pre": null
@@ -123,7 +137,7 @@
           ]
         },
         {
-          "note": "The signpost was there already, so the left side is finished. Remove it, visit two, and go right.",
+          "note": "Back at the two. The thread was there already. So the left side is done. We roll it up, visit the two, and go right.",
           "pointers": {
             "cur": 1
           },
@@ -143,7 +157,7 @@
           ]
         },
         {
-          "note": "Visit three, and follow its signpost to four. Remove it, and visit four.",
+          "note": "We visit the three, and follow its thread, back to the four. We roll that up as well, and visit the four.",
           "pointers": {
             "cur": 0
           },
@@ -166,7 +180,7 @@
           ]
         },
         {
-          "note": "Last, the right side. Six. Everything is in order, and the tree is exactly as before.",
+          "note": "At last, the six on the right. Everything was visited in order. And the tree looks just as before. No thread is left.",
           "pointers": {
             "cur": 2
           },

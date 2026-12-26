@@ -6,18 +6,32 @@
     "sorting",
     "shell-sort"
   ],
-  "summary": "Insertion sort over long gaps first, then shorter ones; items travel far in one jump.",
+  "summary": "Comb with the wide comb first, then with the fine one. The big knots are gone before the detailed work begins.",
   "core_problem": {
-    "what_it_solves": "Insertion sort is short and needs no extra memory, but an item far from home moves only one place per step. Shell sort first compares items that are far apart, so that small items jump to the front quickly. Then the gap shrinks. The last round is an ordinary insertion sort, on a list that is almost sorted.",
+    "what_it_solves": "The card trick, insertion sort, is slow when a small number stands far back, because it only moves one place at a time. Shell sort lets the numbers take giant steps first: it sorts numbers that are far apart, then ones that are closer, and only at the end neighbours. By then almost everything is near its place, and the last round is easy.",
     "signals": [
       "sort in place with very short code and no recursion",
       "a medium-sized list on a small device",
       "insertion sort is too slow because items are far from home"
     ],
-    "brute_force": "Insertion sort moves an item one place at a time: O(n^2) shifts on a list in random order."
+    "brute_force": "The card trick alone: 100,000 mixed numbers need about 2.5 billion comparisons.",
+    "used_in": [
+      {
+        "where": "Small devices",
+        "how": "Very little code and no extra memory. A well-known C library for small devices sorts with it."
+      },
+      {
+        "where": "Medium lists",
+        "how": "Quick enough for some thousands of entries."
+      },
+      {
+        "where": "History",
+        "how": "Donald Shell published it in 1959. It was one of the first methods that was much faster than the simple ones."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "For a gap g, the items at i, i + g, i + 2g, ... form their own list. Run insertion sort on all these lists. Then make the gap smaller and repeat, down to gap 1. A list that was sorted for a large gap stays sorted for it while smaller gaps are used, so no work is lost. At gap 1 most items are near their place, where insertion sort is fast.",
+    "idea": "Choose a gap, for example half the length of the list. Sort with the card trick, but compare only numbers that are this gap apart, so that each move is a giant step. Then halve the gap and do it again. The last round has a gap of 1 and is the normal card trick, but there is hardly anything left to do. How fast it is depends on the row of gaps you choose.",
     "state": [
       {
         "name": "gap",
@@ -77,7 +91,7 @@
       ],
       "steps": [
         {
-          "note": "Eight items, so the first gap is four. Compare eight and six, which are four places apart.",
+          "note": "Eight numbers. Our first comb is wide. We only compare numbers that are four places apart. Eight and six. The six is smaller, so they swap.",
           "vars": {
             "gap": 4
           },
@@ -87,7 +101,7 @@
           ]
         },
         {
-          "note": "They swap. So do five and two, three and one, seven and four. Small numbers jumped to the front half.",
+          "note": "The same with five and two. With three and one. With seven and four. Look, all the small numbers jumped to the front half. In one giant step!",
           "array": [
             6,
             2,
@@ -106,7 +120,7 @@
           ]
         },
         {
-          "note": "Now the gap is two. Look at every second number. Six, one, eight, three.",
+          "note": "Now the next comb. A step of two. We look at every second number. Six, one, eight, three.",
           "vars": {
             "gap": 2
           },
@@ -118,7 +132,7 @@
           ]
         },
         {
-          "note": "Sort just those four. One, three, six, eight.",
+          "note": "We sort just these four. One, three, six, eight. The ones in between don't matter now.",
           "array": [
             1,
             2,
@@ -137,7 +151,7 @@
           ]
         },
         {
-          "note": "The other four are two, four, five, seven. They are in order already.",
+          "note": "Then the others. Two, four, five, seven. They are already in order.",
           "highlight": [
             1,
             3,
@@ -146,7 +160,7 @@
           ]
         },
         {
-          "note": "Now the gap is one, a normal insertion sort. But look how little is left. Only five and seven are one step away.",
+          "note": "And at last, the fine comb. A step of one. That's the normal card trick. But only two pairs are still wrong. Six and five, and eight and seven.",
           "vars": {
             "gap": 1
           },
@@ -158,7 +172,7 @@
           ]
         },
         {
-          "note": "Two short moves, and the list is sorted.",
+          "note": "Two small steps, and everything is sorted.",
           "array": [
             1,
             2,

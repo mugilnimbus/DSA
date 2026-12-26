@@ -1,15 +1,15 @@
 {
   "id": "backtracking-subsets",
-  "title": "Subsets and combinations",
+  "title": "Subsets (every combination)",
   "path": [
     "dsa",
     "recursion-search",
     "backtracking",
     "backtracking-subsets"
   ],
-  "summary": "Take an item or skip it, and pass a start index down so every subset is built in exactly one order.",
+  "summary": "For each thing there are two ways: take it, or leave it. Walk every path, and go back at the end of each one.",
   "core_problem": {
-    "what_it_solves": "You must list every way to choose some items from a set: all 2^n subsets, all combinations of size k, or all multisets that add up to a target. The answer itself is exponentially large, so no clever trick can avoid looking at each choice. The naive way is to loop over every bit mask, or to rebuild a fresh list for each candidate, which repeats the same prefix work over and over. The pattern keeps one list, the path, plus a single integer, start: at each position you either take the item and recurse, or skip it and only consider later items. Because a branch may only use indexes at or after start, a set of items is never produced in two different orders.",
+    "what_it_solves": "You want every possible selection from a few things: every pizza that can be made from some toppings, or every group of people. For each thing there are just two possibilities, with or without. A simple rule avoids doubles: you may only add things that come later in the list. So you build one selection, take the last thing back, and try the next one.",
     "signals": [
       "list all subsets, or all combinations of k items",
       "the answer has 2^n entries, so exponential output is expected",
@@ -18,10 +18,24 @@
       "candidates may be reused or used once, and the chosen total must reach a target",
       "n is small (around 20 or less), so an exhaustive search is the intended answer"
     ],
-    "brute_force": "Enumerate all 2^n bit masks and rebuild each subset from scratch: O(n * 2^n) time. Calling a fresh combination generator for every starting item costs the same but produces each subset in several orders when values repeat."
+    "brute_force": "Write down every selection by hand and compare each new one with all the others to avoid doubles.",
+    "used_in": [
+      {
+        "where": "Combinations",
+        "how": "All pizzas, all teams, all settings that can be tested."
+      },
+      {
+        "where": "Exact sums",
+        "how": "Which of these payments add up to this amount?"
+      },
+      {
+        "where": "Small choices",
+        "how": "The best selection, if there are not more than about 20 things."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "The input array is never changed. A second list, path, holds the current choice: an item is appended before a recursive call and popped after it returns, so path is always exactly the items taken so far. The recursion carries one integer, start, the smallest index still allowed; taking nums[i] means the next call gets start = i + 1, so an item can never be reused and every subset is written in increasing index order. Because path is a valid subset at every call, it is copied into the output on entry, before exploring further. The call tree has one node per subset, so the search visits exactly 2^n leaves for distinct items and never explores the same choice twice.",
+    "idea": "Start with nothing. Every state on the way is already a valid selection, so write it down. Then try to add each thing that comes later in the list, go on from there, and afterwards take it back again. Because you only ever add later things, \"cheese, ham\" can appear, but \"ham, cheese\" can not. With n things there are 2^n selections.",
     "state": [
       {
         "name": "path",
@@ -47,34 +61,34 @@
     "template": {
       "language": "python",
       "code": "def subsets(nums):\n    nums = sorted(nums)           # sorting lets equal values be skipped\n    out, path = [], []\n\n    def extend(start):\n        out.append(path[:])       # path is a valid subset at every call\n        for i in range(start, len(nums)):\n            if i > start and nums[i] == nums[i - 1]:\n                continue           # same value at the same depth: skip\n            path.append(nums[i])  # take item i\n            extend(i + 1)         # only indexes after i may follow\n            path.pop()            # undo the take before trying i + 1\n\n    extend(0)\n    return out",
-      "sample_call": "subsets([1, 2, 3])",
+      "sample_call": "subsets([\"Cheese\", \"Ham\", \"Olives\"])",
       "expected": [
         [],
         [
-          1
+          "Cheese"
         ],
         [
-          1,
-          2
+          "Cheese",
+          "Ham"
         ],
         [
-          1,
-          2,
-          3
+          "Cheese",
+          "Ham",
+          "Olives"
         ],
         [
-          1,
-          3
+          "Cheese",
+          "Olives"
         ],
         [
-          2
+          "Ham"
         ],
         [
-          2,
-          3
+          "Ham",
+          "Olives"
         ],
         [
-          3
+          "Olives"
         ]
       ]
     },
@@ -92,13 +106,13 @@
     "animation": {
       "kind": "array",
       "input": [
-        1,
-        2,
-        3
+        "Cheese",
+        "Ham",
+        "Olives"
       ],
       "steps": [
         {
-          "note": "extend(0) is entered with start = 0; the empty path is copied out first, so out = [[]].",
+          "note": "Three toppings. Cheese, ham, and olives. We start without any. That's already one pizza, the plain one.",
           "pointers": {
             "start": 0
           },
@@ -108,122 +122,122 @@
           ]
         },
         {
-          "note": "Take nums[0] = 1 and recurse: extend(1) copies out [1].",
+          "note": "Now take the cheese. The second pizza. From now on, we may only add toppings that come after it.",
           "pointers": {
             "start": 1
           },
           "stack": [
-            1
+            "Cheese"
           ],
           "output": [
             [],
             [
-              1
+              "Cheese"
             ]
           ]
         },
         {
-          "note": "Take nums[1] = 2; extend(2) copies out [1, 2].",
+          "note": "Add ham.",
           "pointers": {
             "start": 2
           },
           "stack": [
-            1,
-            2
+            "Cheese",
+            "Ham"
           ],
           "output": [
             [],
             [
-              1
+              "Cheese"
             ],
             [
-              1,
-              2
+              "Cheese",
+              "Ham"
             ]
           ]
         },
         {
-          "note": "Take nums[2] = 3; extend(3) has start = 3, which is past the last index, so its loop is empty and it only copies out [1, 2, 3].",
+          "note": "Add olives. After that, nothing comes any more.",
           "pointers": {
             "start": null
           },
           "stack": [
-            1,
-            2,
-            3
+            "Cheese",
+            "Ham",
+            "Olives"
           ],
           "output": [
             [],
             [
-              1
+              "Cheese"
             ],
             [
-              1,
-              2
+              "Cheese",
+              "Ham"
             ],
             [
-              1,
-              2,
-              3
+              "Cheese",
+              "Ham",
+              "Olives"
             ]
           ]
         },
         {
-          "note": "3 is popped and extend(3) returns immediately: the branch that took 1 and 2 is finished, and nothing new is written.",
+          "note": "So go back one step. Take the olives off again.",
           "pointers": {
             "start": null
           },
           "stack": [
-            1,
-            2
+            "Cheese",
+            "Ham"
           ],
           "output": [
             [],
             [
-              1
+              "Cheese"
             ],
             [
-              1,
-              2
+              "Cheese",
+              "Ham"
             ],
             [
-              1,
-              2,
-              3
+              "Cheese",
+              "Ham",
+              "Olives"
             ]
           ]
         },
         {
-          "note": "2 is popped, extend(1) moves its loop to i = 2, and taking 3 writes [1, 3].",
+          "note": "And one more step. The ham goes off, and we try the olives instead. The fifth pizza.",
           "pointers": {
             "start": 1
           },
           "stack": [
-            1,
-            3
+            "Cheese",
+            "Olives"
           ],
           "output": [
             [],
             [
-              1
+              "Cheese"
             ],
             [
-              1,
-              2
+              "Cheese",
+              "Ham"
             ],
             [
-              1,
-              2,
-              3
+              "Cheese",
+              "Ham",
+              "Olives"
             ],
             [
-              1,
-              3
+              "Cheese",
+              "Olives"
             ]
           ]
         },
         {
-          "note": "3 is popped, extend(1) ends and 1 is popped: the path is empty and extend(0) moves to i = 1.",
+          "note": "Everything with cheese is done. So take it all off, back to the start.",
           "pointers": {
             "start": 0
           },
@@ -231,98 +245,98 @@
           "output": [
             [],
             [
-              1
+              "Cheese"
             ],
             [
-              1,
-              2
+              "Cheese",
+              "Ham"
             ],
             [
-              1,
-              2,
-              3
+              "Cheese",
+              "Ham",
+              "Olives"
             ],
             [
-              1,
-              3
+              "Cheese",
+              "Olives"
             ]
           ]
         },
         {
-          "note": "Take nums[1] = 2; extend(2) writes [2] and then [2, 3], two subsets from one branch.",
+          "note": "Now begin with ham. And ham with olives. But not with cheese, because cheese comes before ham. We already had that one.",
           "pointers": {
             "start": 2
           },
           "stack": [
-            2
+            "Ham"
           ],
           "output": [
             [],
             [
-              1
+              "Cheese"
             ],
             [
-              1,
-              2
+              "Cheese",
+              "Ham"
             ],
             [
-              1,
-              2,
-              3
+              "Cheese",
+              "Ham",
+              "Olives"
             ],
             [
-              1,
-              3
+              "Cheese",
+              "Olives"
             ],
             [
-              2
+              "Ham"
             ],
             [
-              2,
-              3
+              "Ham",
+              "Olives"
             ]
           ]
         },
         {
-          "note": "Last branch: take nums[2] = 3 alone and write [3]; start is now 3, past the end, so no further item can be taken.",
+          "note": "And the last one, only olives.",
           "pointers": {
             "start": null
           },
           "stack": [
-            3
+            "Olives"
           ],
           "output": [
             [],
             [
-              1
+              "Cheese"
             ],
             [
-              1,
-              2
+              "Cheese",
+              "Ham"
             ],
             [
-              1,
-              2,
-              3
+              "Cheese",
+              "Ham",
+              "Olives"
             ],
             [
-              1,
-              3
+              "Cheese",
+              "Olives"
             ],
             [
-              2
+              "Ham"
             ],
             [
-              2,
-              3
+              "Ham",
+              "Olives"
             ],
             [
-              3
+              "Olives"
             ]
           ]
         },
         {
-          "note": "Done: 8 subsets = 2^3 for 3 items, each written exactly once because a branch only looks at indexes >= start.",
+          "note": "Eight pizzas. Two times two times two. None is missing, and none is there twice.",
           "done": [
             0,
             1,
@@ -332,30 +346,30 @@
           "output": [
             [],
             [
-              1
+              "Cheese"
             ],
             [
-              1,
-              2
+              "Cheese",
+              "Ham"
             ],
             [
-              1,
-              2,
-              3
+              "Cheese",
+              "Ham",
+              "Olives"
             ],
             [
-              1,
-              3
+              "Cheese",
+              "Olives"
             ],
             [
-              2
+              "Ham"
             ],
             [
-              2,
-              3
+              "Ham",
+              "Olives"
             ],
             [
-              3
+              "Olives"
             ]
           ]
         }

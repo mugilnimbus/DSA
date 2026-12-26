@@ -1,14 +1,14 @@
 {
   "id": "dp-state-machine",
-  "title": "State machine DP",
+  "title": "Dynamic programming with states",
   "path": [
     "dsa",
     "dynamic-programming",
     "dp-state-machine"
   ],
-  "summary": "Track the best value for each mode (holding, not holding, cooling) and move between modes each day.",
+  "summary": "Put a pawn on every state you can be in. Each pawn only remembers the best way to get there.",
   "core_problem": {
-    "what_it_solves": "You walk a sequence left to right making a decision at each step, but the decisions are not independent: what you may do next depends on the mode you are in now (holding a share, having just sold, waiting out a cooldown). One number per position is not enough, because two histories that both say \"best so far = 5\" can allow different future moves. Plain recursion over the choices re-explores the same (day, mode) pair over and over. The fix is to keep one best value per mode and advance the modes one day at a time, since each new value is a max or min over a fixed small set of old values.",
+    "what_it_solves": "You can be in one of a few situations: you have something, you have just sold it, or you are free. From each situation only certain moves are allowed. Which moves are best over many days? Trying every plan is hopeless. But for each day and each situation, only one thing matters: the best result with which you can be there. How you got there is not important any more.",
     "signals": [
       "you may hold at most one item, and buying or selling changes what is allowed next",
       "there is a cooldown, a fee, or a limit on the number of actions",
@@ -16,10 +16,24 @@
       "at most k transactions or at most k of something may be taken",
       "a recursive solution that carries a state argument (day, mode) times out"
     ],
-    "brute_force": "Enumerate every sequence of actions (every set of buy and sell days): about 2^n combinations, because the same (day, mode) pair is reached from many different histories."
+    "brute_force": "Try every allowed plan: for 30 days there are 26,931,732.",
+    "used_in": [
+      {
+        "where": "Phones and radio",
+        "how": "The Viterbi algorithm repairs disturbed radio signals: for each state it keeps only the best way so far."
+      },
+      {
+        "where": "Machines",
+        "how": "A heating that needs a break after running, or a lift that can not turn at once."
+      },
+      {
+        "where": "Buying and selling",
+        "how": "Any trade with rules, such as a break after each sale."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Name a few modes that fully describe where you stand at the end of a day, and store the best profit achievable in each mode. Moving to the next day, every mode is rewritten from a fixed small set of yesterday's modes: holding is either kept or entered by buying, sold is entered only by holding and selling, and rest is entered by waiting or by cooling down after a sale. Because each new value is computed from the old values only, you must build all three new values before storing any of them. Correctness follows by induction: after day i, each mode holds the true best value for histories ending in that mode, so the answer is the best over the modes that are allowed to end the run.",
+    "idea": "Write down the states and the allowed moves. Here: have (you own the card), sold (you sold it today), free (you own nothing and may buy). For each day, calculate the best value of each state from yesterday's values: have = stay with it, or buy from free; sold = sell from have; free = stay free, or come from sold. Calculate all three first, then replace the old ones together. At the end, the best state without a card is the answer.",
     "state": [
       {
         "name": "hold",
@@ -66,23 +80,23 @@
     "animation": {
       "kind": "dp",
       "input": {
+        "rows": [
+          "have",
+          "sold",
+          "free"
+        ],
         "cols": [
-          "base",
+          "start",
           "day 1: 1",
           "day 2: 2",
           "day 3: 3",
           "day 4: 0",
           "day 5: 2"
-        ],
-        "rows": [
-          "hold",
-          "sold",
-          "rest"
         ]
       },
       "steps": [
         {
-          "note": "Base column: rest = 0 (nothing held yet), while hold and sold are impossible and stay empty.",
+          "note": "At the start, you are free, with zero dollars. The other two fields are not possible yet.",
           "dp": [
             [
               null,
@@ -115,7 +129,7 @@
           ]
         },
         {
-          "note": "Day 1, p = 1: hold = max(impossible, rest 0 - 1) = -1; sold stays impossible; rest stays 0.",
+          "note": "Day one. The card costs one. If you buy it, you have a card, and minus one dollar. If you don't, you stay free, with zero.",
           "dp": [
             [
               null,
@@ -157,7 +171,7 @@
           }
         },
         {
-          "note": "Day 2, p = 2: sold = hold -1 + 2 = 1 (bought at 1, sold at 2); hold stays -1 and rest stays 0.",
+          "note": "Day two. It costs two. If you sell, minus one plus two is one. Buying today would only be worse. Then you'd have minus two.",
           "dp": [
             [
               null,
@@ -203,7 +217,7 @@
           }
         },
         {
-          "note": "Day 3, p = 3: sold = -1 + 3 = 2, and rest = max(0, sold 1) = 1, so a cooldown day is now recorded.",
+          "note": "Day three. It costs three. Selling now makes two. And who sold yesterday is free now, with one dollar.",
           "dp": [
             [
               null,
@@ -249,7 +263,7 @@
           }
         },
         {
-          "note": "Day 4, p = 0: hold = max(-1, rest 1 - 0) = 1, because buying at 0 beats holding the share bought at 1.",
+          "note": "Day four. The card is free. Whoever was free yesterday with one dollar can buy it, and still has one. And whoever sold yesterday is now free, with two.",
           "dp": [
             [
               null,
@@ -299,7 +313,7 @@
           }
         },
         {
-          "note": "Day 5, p = 2: sold = hold 1 + 2 = 3, and rest = max(2, -1) = 2.",
+          "note": "Day five. It costs two. Sell it. One plus two is three dollars.",
           "dp": [
             [
               null,
@@ -345,7 +359,7 @@
           }
         },
         {
-          "note": "Answer = max(sold, rest) = max(3, 2) = 3: buy at 1, sell at 2, rest on day 3, buy at 0, sell at 2.",
+          "note": "The best field without a card has three dollars. Buy at one, sell at two, wait, buy for nothing, and sell at two.",
           "dp": [
             [
               null,

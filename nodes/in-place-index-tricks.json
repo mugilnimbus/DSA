@@ -6,9 +6,9 @@
     "linear-data",
     "in-place-index-tricks"
   ],
-  "summary": "When values are 1..n, each value tells you where it belongs: swap it into its home slot or mark that slot, and the empty or doubled slots are the answer.",
+  "summary": "Everybody goes to the seat with their own number. The first empty seat is the answer.",
   "core_problem": {
-    "what_it_solves": "You are given n numbers that should be the values 1..n (or 0..n-1) and you must find a missing value, a repeated value, or rearrange the array. A hash set or a count array answers this in O(n) time but needs O(n) extra memory, and sorting costs O(n log n) and destroys the original order. The key observation is that with n slots and values 1..n, every value v has exactly one home, index v - 1, so the array itself is the hash table. Reading each value as an index lets you swap it into its home slot or mark that slot as used, and the slots left empty or doubled are the answer.",
+    "what_it_solves": "You have a pile of numbers and want to know the first number that is missing, without a second list. The trick: use the row itself. Number one belongs in the first place, number two in the second, and so on. Swap each number to its own place. Numbers that have no place, such as minus one or a hundred, do not matter. At the end, the first place with a wrong number shows what is missing.",
     "signals": [
       "the array holds n numbers, each between 1 and n (or 0 and n - 1)",
       "find the missing number, the duplicate, or the first value not present",
@@ -17,10 +17,24 @@
       "rearrange in place, e.g. rotate the array or put each value at its own index",
       "values may repeat, so one value can be seen twice"
     ],
-    "brute_force": "Copy the values into a hash set or a count array to see which are missing or repeated: O(n) time but O(n) extra space. Sorting first and scanning neighbours is O(n log n) time and loses the original indexes."
+    "brute_force": "Look for 1 in the whole row, then for 2, then for 3: O(n²). Or use a second list, which needs as much memory again.",
+    "used_in": [
+      {
+        "where": "Little memory",
+        "how": "It works where there is no room for a second list, such as in small devices."
+      },
+      {
+        "where": "Finding gaps",
+        "how": "The first free number, for a new ticket or a new seat."
+      },
+      {
+        "where": "Finding doubles",
+        "how": "If the right place already holds the same number, you have found a double."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Walk an index i over the array. Look at nums[i] and compute j = nums[i] - 1, the slot that value owns. If j is a legal index and nums[j] holds something else, swap the two entries: the value now sits at its home and stays there for good, because a slot that already holds its own value is never swapped again. Do not advance i after a swap, since the value that just arrived at index i is new and must be checked too. If j is out of range, or nums[j] already equals nums[i] (a duplicate), index i can never be fixed, so move on. Each round either advances i once or performs a swap that fixes one slot permanently, so at most n - 1 swaps happen. At the end, index i holds i + 1 exactly when the value i + 1 is present, so the first index that disagrees gives the answer.",
+    "idea": "The number v belongs at position v - 1. Go through the row. If the number here has a place in the row, and that place does not hold the same number yet, swap the two. Then look at the same position again, because a new number has arrived there. If the number is already right, is a double, or has no place, go on. Every swap brings one number home for good, so there are at most n swaps.",
     "state": [
       {
         "name": "i",
@@ -69,7 +83,7 @@
       ],
       "steps": [
         {
-          "note": "Start at index 0; the array is [3, 4, -1, 1].",
+          "note": "Four seats, and these four numbers sit in them. Three, four, minus one, and one. Which number is the first one missing?",
           "array": [
             3,
             4,
@@ -87,7 +101,7 @@
           }
         },
         {
-          "note": "nums[0] = 3 owns slot 2, and nums[2] = -1 is different, so swap: 3 is home.",
+          "note": "In seat one sits the three. It belongs in seat three. So the two swap. Now the three is at home.",
           "array": [
             -1,
             4,
@@ -107,7 +121,7 @@
           }
         },
         {
-          "note": "nums[0] = -1 has no slot in 0..3, so index 0 is final and i moves to 1.",
+          "note": "Now minus one is in seat one. There is no seat with that number. So it can stay. On to the next.",
           "array": [
             -1,
             4,
@@ -128,7 +142,7 @@
           }
         },
         {
-          "note": "nums[1] = 4 owns slot 3, and nums[3] = 1 is different, so swap: 4 is home.",
+          "note": "In seat two sits the four. It belongs in seat four. Swap.",
           "array": [
             -1,
             1,
@@ -148,7 +162,7 @@
           }
         },
         {
-          "note": "nums[1] = 1 owns slot 0, and nums[0] = -1 is different, so swap: 1 is home.",
+          "note": "Now the one is here. We look again at the same seat. One belongs in seat one. Swap.",
           "array": [
             1,
             -1,
@@ -168,7 +182,7 @@
           }
         },
         {
-          "note": "nums[1] = -1 is out of range, so index 1 is final and i moves to 2.",
+          "note": "And minus one is back, and has no seat. So we go on.",
           "array": [
             1,
             -1,
@@ -190,7 +204,7 @@
           }
         },
         {
-          "note": "nums[2] = 3 already owns slot 2, so nothing swaps and i moves on.",
+          "note": "In seat three is the three. That's right already.",
           "array": [
             1,
             -1,
@@ -213,7 +227,7 @@
           }
         },
         {
-          "note": "nums[3] = 4 already owns slot 3; i walks off the end and the loop stops after 3 swaps.",
+          "note": "In seat four is the four. That's right as well. Everybody who has a seat is sitting in it.",
           "array": [
             1,
             -1,
@@ -234,7 +248,7 @@
           }
         },
         {
-          "note": "Index 0 holds 1 and index 2 holds 3, but index 1 holds -1 instead of 2, so 2 is missing.",
+          "note": "Now just walk along the seats. One is right. But in seat two, there is no two. So two is the number that is missing.",
           "output": 2
         }
       ]

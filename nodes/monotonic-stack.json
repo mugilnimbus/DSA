@@ -6,9 +6,9 @@
     "stacks-queues",
     "monotonic-stack"
   ],
-  "summary": "Keep a stack of decreasing values; each pop has just found its next greater element.",
+  "summary": "Every cold day waits. When a warm day comes, it frees all the colder ones that are waiting, beginning with the last.",
   "core_problem": {
-    "what_it_solves": "You must, for every position, find the next (or previous) item that is larger or smaller, or find how far a value dominates its neighbours. Scanning right from each index until you meet a bigger value is O(n) per position, so O(n^2) overall, and it repeats the same comparisons. The key observation is that a value blocks everything behind it: while a smaller value sits to the left and unbroken, that smaller value cannot be the answer for anything further right, so it can be thrown away for good. Keeping only the indexes whose values are still decreasing turns the search into a single pass.",
+    "what_it_solves": "For each value in a row you want to know the next larger one: how many days until it gets warmer, or when a price goes above today's price. Looking ahead from every day is slow. Instead, let the days wait. When a warmer day arrives, it is the answer for all colder days that are still waiting. The waiting ones always go down from left to right, so it is enough to look at the last one.",
     "signals": [
       "find the next greater or next smaller element for every index",
       "how many days until something is warmer / bigger / cheaper",
@@ -17,10 +17,24 @@
       "a value dominates a whole stretch and you need the length of that stretch",
       "'nearest element to the left that is greater/less'"
     ],
-    "brute_force": "For each index, walk right (or left) until you find a bigger or smaller value: O(n) per index, O(n^2) total. On a histogram this also recomputes the same heights over and over."
+    "brute_force": "Look ahead from every day until a warmer one comes: for 100 years of weather, in the worst case, 666 million looks.",
+    "used_in": [
+      {
+        "where": "Charts",
+        "how": "For how many days has a price not been this high?"
+      },
+      {
+        "where": "City views",
+        "how": "Which building is the next one that blocks the view?"
+      },
+      {
+        "where": "Shapes",
+        "how": "The largest rectangle under a row of bars."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Walk the array once and keep on the stack the indexes of items you have not answered yet, arranged so their values decrease from bottom to top. When the current value t arrives, every stacked item colder than t has just found its answer: t is the first bigger value after it, so the distance is i - j and that item is finished and removed. Items that are >= t stay, because they may still be answered by something later. Each index is pushed once and popped once, so the whole scan costs O(n) even though the inner while loop looks like a second loop.",
+    "idea": "Go through the days once and keep a pile of the days that still wait for a warmer one. When a new day comes, look at the top of the pile. If the new day is warmer, the waiting day has its answer: take it off, and look at the next one. When nobody colder is left, the new day goes on the pile itself. The pile is always ordered: the coldest waiting day is on top. So as soon as the top one is not colder, no other one is.",
     "state": [
       {
         "name": "stack",
@@ -82,7 +96,7 @@
       ],
       "steps": [
         {
-          "note": "Start with an empty stack and answer = [0,0,0,0,0,0,0,0]; every day is still waiting for a warmer day.",
+          "note": "Eight days. Under each one, we want to write how long it has to wait. We don't know it yet.",
           "stack": [],
           "output": [
             0,
@@ -96,7 +110,7 @@
           ]
         },
         {
-          "note": "i = 0, t = 73: the stack is empty so nothing pops, and index 0 is pushed as a day still waiting.",
+          "note": "The first day has seventy three degrees. It starts to wait.",
           "pointers": {
             "i": 0
           },
@@ -118,7 +132,7 @@
           ]
         },
         {
-          "note": "i = 1, t = 74: 74 > 73, so index 0 is popped and its answer is 1 - 0 = 1 day.",
+          "note": "Then seventy four. That's warmer. It frees the first day. The wait was one day. Now seventy four is waiting.",
           "pointers": {
             "i": 1
           },
@@ -140,7 +154,7 @@
           ]
         },
         {
-          "note": "i = 2, t = 75: 75 > 74, so index 1 is popped and its answer is 2 - 1 = 1 day.",
+          "note": "Seventy five. Warmer again. It frees the day before. One day.",
           "pointers": {
             "i": 2
           },
@@ -162,7 +176,7 @@
           ]
         },
         {
-          "note": "i = 3, t = 71: 71 < 75, so nothing pops; index 3 is pushed on top of index 2 and the stack is decreasing again.",
+          "note": "Seventy one. That's colder. It frees nobody. So now two are waiting.",
           "pointers": {
             "i": 3
           },
@@ -185,7 +199,7 @@
           ]
         },
         {
-          "note": "i = 4, t = 69: 69 < 71, so index 4 is pushed; the stack now holds 75, 71, 69 from bottom to top.",
+          "note": "Sixty nine. Even colder. Three are waiting now. And you see, they go down like stairs.",
           "pointers": {
             "i": 4
           },
@@ -209,7 +223,7 @@
           ]
         },
         {
-          "note": "i = 5, t = 72: 72 beats 69 and 71, so indexes 4 and 3 pop with answers 5 - 4 = 1 and 5 - 3 = 2; 72 < 75 stops the loop.",
+          "note": "Then seventy two. It frees sixty nine, after one day. And seventy one, after two days. But not seventy five. There it stops.",
           "pointers": {
             "i": 5
           },
@@ -232,7 +246,7 @@
           ]
         },
         {
-          "note": "i = 6, t = 76: 76 beats 72 and 75, so indexes 5 and 2 pop with answers 6 - 5 = 1 and 6 - 2 = 4; the stack empties.",
+          "note": "Seventy six. That's the warmest. It frees seventy two, after one day. And at last, seventy five, after four days.",
           "pointers": {
             "i": 6
           },
@@ -254,7 +268,7 @@
           ]
         },
         {
-          "note": "i = 7, t = 73: 73 < 76, so nothing pops and index 7 is pushed; the stack ends as 76, 73.",
+          "note": "Seventy three. Colder than seventy six. So it has to wait as well.",
           "pointers": {
             "i": 7
           },
@@ -277,7 +291,7 @@
           ]
         },
         {
-          "note": "Done in one pass: indexes 6 and 7 never met a warmer day, so their answers stay 0 and the result is [1,1,4,2,1,1,0,0].",
+          "note": "And that's the end. Two days are still waiting. For them, no warmer day has come.",
           "done": [
             0,
             1,

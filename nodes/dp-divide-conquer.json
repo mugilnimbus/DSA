@@ -7,19 +7,33 @@
     "dp-speedups",
     "dp-divide-conquer"
   ],
-  "summary": "If the best cut only moves to the right, solve the middle first and let it limit both halves.",
+  "summary": "When the shelf gets longer, the best divider between the books only moves to the right. So one answer in the middle limits the search on both sides.",
   "core_problem": {
-    "what_it_solves": "You cut a list into k groups in a row and want the lowest total cost, for example the sum of the squared group sums. For each end position you try every place for the last cut: O(k * n^2). For many costs the best cut never moves to the left when the end moves to the right. So a known best cut limits the search for all others.",
+    "what_it_solves": "Divide a list into groups so that no group becomes too heavy. For each length of the list, you have to find the best place for the last cut, and trying all places takes too long. But often, the best cut only moves to the right when the list gets longer. Then solve the middle length first. For everything shorter, the cut lies to the left of the one found; for everything longer, to the right. So very few places have to be tried.",
     "signals": [
       "split a list into exactly k groups in a row",
       "best[k][j] = min over i of best[k-1][i] + cost(i, j)",
       "the cost grows faster for longer groups, for example squared sums",
       "n up to 10^4 or 10^5 with a small k"
     ],
-    "brute_force": "Try every cut for every end: O(k * n^2)."
+    "brute_force": "Try every cut for every length: about 5,000,000,000 tries per group for 100,000 entries.",
+    "used_in": [
+      {
+        "where": "Dividing work",
+        "how": "Cut a long list of tasks into fair pieces for several workers."
+      },
+      {
+        "where": "Saving data",
+        "how": "Divide values into groups so that each can be described by one number."
+      },
+      {
+        "where": "Route planning",
+        "how": "Where do the few stops belong along a line?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Compute one layer (one more group) for all ends lo..hi. Take the middle end first and find its best cut by trying all allowed ones. For ends to the left the best cut is not further right, and for ends to the right it is not further left. So the range of cuts is divided between the two halves. On every level of this recursion, all searches together look at about n cuts, and there are log2(n) levels.",
+    "idea": "For each number of groups, calculate the best cost of every length from the results with one group less. Solve the length in the middle: try all cuts between \"first\" and \"last\", and remember the best one. Then solve the shorter lengths with \"last\" set to this cut, and the longer ones with \"first\" set to it. On each level of this division, all tries together are only about n. This is only right if the best cut never moves to the left.",
     "state": [
       {
         "name": "prev, cur",
@@ -76,7 +90,7 @@
       },
       "steps": [
         {
-          "note": "The list is one, three, two, four, one, two. A group costs its sum, squared. The first row is everything in one group.",
+          "note": "A group costs its sum, times itself. So one thick volume is very expensive. The first row is for just one group. The first four chapters cost ten times ten.",
           "dp": [
             [
               1,
@@ -105,7 +119,7 @@
           ]
         },
         {
-          "note": "Now two groups. We start in the middle, with the first four numbers. The cut can be after one, two or three.",
+          "note": "Now two groups. We don't begin at the front. We begin in the middle, with the first four chapters. The cut can be after one, two, or three.",
           "cell": [
             1,
             3
@@ -126,7 +140,7 @@
           ]
         },
         {
-          "note": "After two is the best. Sixteen plus six squared is fifty two.",
+          "note": "After two, it's sixteen for the first volume. The second one has two plus four, so six times six. Together fifty two. No other cut is better.",
           "dp": [
             [
               1,
@@ -165,7 +179,7 @@
           ]
         },
         {
-          "note": "So everything to the left only needs cuts up to two. For the first three numbers, that leaves two tries.",
+          "note": "And now everything shorter. There, the cut can't be further right than two. So we only try one and two. Ten, and twenty.",
           "dp": [
             [
               1,
@@ -208,7 +222,7 @@
           ]
         },
         {
-          "note": "And everything to the right only needs cuts from two on. With five numbers, the best cut is after three. Sixty one.",
+          "note": "Everything longer begins with a cut after two. With five chapters, the best one is after three. Thirty six plus five times five. Sixty one.",
           "dp": [
             [
               1,
@@ -255,7 +269,7 @@
           ]
         },
         {
-          "note": "For the last one, we start at three. Thirty six plus seven squared is eighty five.",
+          "note": "And for all six, we only begin at three. Thirty six, plus seven times seven. Eighty five.",
           "dp": [
             [
               1,
@@ -302,7 +316,7 @@
           ]
         },
         {
-          "note": "Look at the last row. One, two, two, three, three. The cut only moves to the right.",
+          "note": "Look at the last row. One, two, two, three, three. The cut only ever moves to the right. That's what we used.",
           "cell": [
             2,
             5

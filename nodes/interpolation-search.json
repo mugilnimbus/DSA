@@ -6,18 +6,32 @@
     "ordered-search",
     "interpolation-search"
   ],
-  "summary": "Guess the position from the value, like opening a dictionary near the back for a word with W.",
+  "summary": "Looking for a word with W, you open the dictionary near the back. Let the value itself tell you where to look.",
   "core_problem": {
-    "what_it_solves": "The list is sorted and its numbers are spread fairly evenly. Binary search always tests the middle, even when the target is clearly close to one end. Interpolation search uses the values: if the target is a third of the way from the smallest to the largest value, it is probably about a third of the way through the list.",
+    "what_it_solves": "Binary search always opens the book in the middle. You are cleverer than that: for a word with W you open it near the back, for a word with B near the front. Interpolation search does the same with numbers. It compares the number with the first and the last one and calculates where it should stand. If the numbers are spread evenly, very few looks are enough.",
     "signals": [
       "sorted numbers that are spread evenly",
       "a very large sorted table where each read is expensive",
       "looking up timestamps, record numbers or page numbers"
     ],
-    "brute_force": "Binary search takes about log2(n) reads, 30 for a billion items, whatever the values are."
+    "brute_force": "Look at every entry from the front: up to a billion looks in a list with a billion numbers.",
+    "used_in": [
+      {
+        "where": "Dictionaries and phone books",
+        "how": "That is how people have always searched."
+      },
+      {
+        "where": "Evenly spread numbers",
+        "how": "Customer numbers, dates, measured values in a steady rhythm."
+      },
+      {
+        "where": "Newer databases",
+        "how": "Some learn from the data where a key should be and look near that place."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Draw a straight line from the first value of the range to the last one and read off where the target would be. Test that position. If the value there is too small, the range starts after it; if it is too large, the range ends before it. On even data each guess lands close to the target, so very few guesses are needed.",
+    "idea": "Take the first and the last value of the part you are looking at. How far is your number between them, as a share? Go the same share of the way through the places. If the value there is right, you are done. If it is too small, go on behind it, otherwise in front of it. With evenly spread numbers, about log(log n) looks are enough. If most numbers sit close together and a few are gigantic, it can become slow.",
     "state": [
       {
         "name": "lo, hi",
@@ -66,7 +80,7 @@
       ],
       "steps": [
         {
-          "note": "We want eighteen. The list goes from two to forty.",
+          "note": "We're looking for the eighteen. The list goes from two to forty.",
           "pointers": {
             "lo": 0,
             "hi": 9
@@ -80,7 +94,7 @@
           }
         },
         {
-          "note": "Eighteen is less than half way from two to forty. So our guess is position three.",
+          "note": "From two to eighteen, it's sixteen. From two to forty, thirty eight. So that's a bit less than half. We look at place three.",
           "pointers": {
             "lo": 0,
             "hi": 9,
@@ -91,7 +105,7 @@
           ]
         },
         {
-          "note": "We find ten there. Too small. So everything up to position three is out.",
+          "note": "There is a ten. Too small. So everything up to here is crossed out.",
           "pointers": {
             "lo": 4,
             "hi": 9,
@@ -103,7 +117,7 @@
           ]
         },
         {
-          "note": "Now the range starts at fifteen. Eighteen is very close to that, so we guess right at the start.",
+          "note": "Now the part begins with fifteen. Eighteen is only a little more. So we guess right at the front, the first place of this part.",
           "pointers": {
             "lo": 4,
             "hi": 9,
@@ -114,7 +128,7 @@
           ]
         },
         {
-          "note": "Fifteen is still too small. One step further.",
+          "note": "Fifteen is still too small. One place further.",
           "pointers": {
             "lo": 5,
             "hi": 9,
@@ -126,7 +140,7 @@
           ]
         },
         {
-          "note": "Now the first value is eighteen, so the guess is exact. Found, at position five.",
+          "note": "And there it is. The eighteen, at place five. Three looks.",
           "pointers": {
             "lo": 5,
             "hi": 9,

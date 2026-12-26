@@ -1,24 +1,38 @@
 {
   "id": "orientation-test",
-  "title": "Orientation test",
+  "title": "Orientation test (left or right?)",
   "path": [
     "dsa",
     "geometry",
     "orientation-test"
   ],
-  "summary": "One small product tells whether a point lies left of a line, right of it, or on it.",
+  "summary": "You walk along a road. Is the house on your left, on your right, or straight ahead? One small calculation tells you.",
   "core_problem": {
-    "what_it_solves": "You go from point A to point B and want to know on which side a third point lies. With slopes you have to divide, and vertical lines and rounding cause errors. The cross product answers it with whole numbers only, and it is the base of almost all other geometry patterns.",
+    "what_it_solves": "Is a point to the left of a line, to the right, or exactly on it? Almost everything in geometry needs this question. You could calculate angles or slopes, but this brings rounding errors and special cases, for example for vertical lines. One small calculation with two multiplications is enough: if the result is positive, the point is on the left; negative, on the right; zero, exactly on the line.",
     "signals": [
       "left or right of a line",
       "do three points lie on one line?",
       "does a path turn left or right?",
       "the area of a triangle or polygon"
     ],
-    "brute_force": "Compute the line equation with a division and compare: vertical lines and rounding errors need special care."
+    "brute_force": "Calculate angles: slow, and even 0.1 + 0.2 is 0.30000000000000004 in a computer.",
+    "used_in": [
+      {
+        "where": "Outlines and crossings",
+        "how": "Convex hull and line crossings are built from it."
+      },
+      {
+        "where": "Games and robots",
+        "how": "Turn left or right to face the goal?"
+      },
+      {
+        "where": "3D pictures",
+        "how": "Do we see the front or the back of a triangle?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Look at the two arrows from A to B and from A to P. The cross product is (bx-ax)·(py-ay) - (by-ay)·(px-ax). It is positive if P lies to the left, negative if it lies to the right, and 0 if all three are on one line. Its size is twice the area of the triangle. If the coordinates are whole numbers, the result is exact.",
+    "idea": "Take the way from A to B, and the way from A to the point P. Multiply crosswise: the right part of the first by the up part of the second, minus the up part of the first by the right part of the second. The sign gives the side. The size is twice the area of the triangle A, B, P. With whole numbers, there is no rounding at all.",
     "state": [
       {
         "name": "cross",
@@ -77,7 +91,7 @@
       ],
       "steps": [
         {
-          "note": "Here is our line, from A to B. Four to the right, two up.",
+          "note": "Here's our road, from A to B. Four steps to the right, and two steps up.",
           "edges": [
             [
               0,
@@ -100,7 +114,7 @@
           }
         },
         {
-          "note": "The first point is one to the right and three up. Four times three, minus two times one. That is ten.",
+          "note": "And here's a point. From A, it's one step to the right, and three up. Now we multiply crosswise. Four times three, minus two times one. Ten.",
           "edges": [
             [
               0,
@@ -119,7 +133,7 @@
           }
         },
         {
-          "note": "Ten is positive. So the point is on the left.",
+          "note": "Ten is positive. So the point is on the left. That's all!",
           "edges": [
             [
               0,
@@ -139,7 +153,7 @@
           ]
         },
         {
-          "note": "The next one is five to the right, one up. Four times one, minus two times five. Minus six. Negative means right.",
+          "note": "The next one is five to the right, and one up. Four times one, minus two times five. Minus six. Negative. So it's on the right.",
           "edges": [
             [
               0,
@@ -168,7 +182,7 @@
           ]
         },
         {
-          "note": "And two to the right, one up? Four times one, minus two times two. Zero. The point is exactly on the line.",
+          "note": "And this one? Two to the right, one up. Four times one, minus two times two. Zero! It's exactly on the line.",
           "edges": [
             [
               0,
@@ -195,7 +209,7 @@
           ]
         },
         {
-          "note": "The number itself is useful too. Ten is twice the area of this triangle.",
+          "note": "Even the number itself is useful. Ten is exactly twice the area of this triangle.",
           "edges": [
             [
               0,

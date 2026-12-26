@@ -7,9 +7,9 @@
     "sliding-window",
     "sliding-window-variable"
   ],
-  "summary": "Grow the right end one item at a time, shrink the left end while the window breaks the rule, and record the best window seen.",
+  "summary": "A caterpillar walks along the row. The head moves forward, and the tail follows only when something does not fit any more.",
   "core_problem": {
-    "what_it_solves": "You need the longest or shortest contiguous run of an array or string that satisfies a condition, such as 'no repeated characters' or 'sum at least the target'. Testing every subarray costs O(n^2) windows, and checking each one costs O(n), so the naive way is O(n^3). The useful observation is that the condition is monotone: if a window already satisfies it, every window inside it does too, and if it fails, every longer window with the same left edge also fails. That lets both ends move only rightward, so each item is entered once and left once.",
+    "what_it_solves": "You look for the longest or the shortest piece of a row that follows a rule: the longest part of a playlist without a repeated song, or the shortest period in which you spent a certain amount. Checking every possible piece takes far too long. A window with two ends does it in one pass. The right end moves forward one step at a time. When the rule is broken, the left end moves forward until the rule is true again.",
     "signals": [
       "longest or shortest substring / subarray with a property",
       "no repeats, at most k distinct values, at most k deletions or flips",
@@ -17,10 +17,24 @@
       "all values are non-negative, so a longer window has a bigger sum",
       "count or minimise the number of windows that contain every required character"
     ],
-    "brute_force": "For each start index, extend the end index and re-test the condition from scratch: O(n^2) windows and up to O(n) work per window, so O(n^3) in the worst case."
+    "brute_force": "Check every possible piece. A playlist with 10,000 songs has about 50 million pieces.",
+    "used_in": [
+      {
+        "where": "Text",
+        "how": "The longest part without a repeated letter, or the shortest part that contains all the letters you need."
+      },
+      {
+        "where": "Money and time",
+        "how": "The shortest period in which the payments reach a given amount."
+      },
+      {
+        "where": "Measurements",
+        "how": "The longest stretch in which a value stayed inside its limits."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep two indexes, left and right, that bound the current window [left, right]. Move right one step to add s[right], then repair the window from the left while it breaks the rule. Because the rule is monotone, the repair is a jump, never a step back: for 'no repeats' you set left = last[ch] + 1, and for 'sum at least target' you keep removing s[left] until the sum drops below the target. After each addition the window is the longest valid window ending at right, so comparing its length with best is enough. left only ever increases, so the two pointers together make at most 2n moves.",
+    "idea": "Keep two positions, left and right. Move right forward by one and take the new thing in. If it breaks the rule, move left forward until the rule is true again. After each step, compare the length with the best one so far. Neither end ever goes back, so each thing enters the window once and leaves it at most once.",
     "state": [
       {
         "name": "left",
@@ -68,7 +82,7 @@
       "input": "abcabcbb",
       "steps": [
         {
-          "note": "right = 0 sees 'a', which is not in the map yet, so the window is [0,0] of length 1 and best = 1.",
+          "note": "These letters are eight songs. The caterpillar starts at the first one. Its length is one.",
           "pointers": {
             "left": 0,
             "right": 0
@@ -87,7 +101,7 @@
           }
         },
         {
-          "note": "'b' at index 1 is new, so the window grows to [0,1] = 'ab', length 2, and best = 2.",
+          "note": "The head moves on. Song b is new. Length two.",
           "pointers": {
             "left": 0,
             "right": 1
@@ -107,7 +121,7 @@
           }
         },
         {
-          "note": "'c' at index 2 is new: the window [0,2] = 'abc' has length 3, so best = 3.",
+          "note": "Song c is new as well. Length three. That is the best so far.",
           "pointers": {
             "left": 0,
             "right": 2
@@ -128,7 +142,7 @@
           }
         },
         {
-          "note": "'a' at index 3 was last seen at 0, inside the window, so left jumps to 0 + 1 = 1; the window is 'bca', still length 3.",
+          "note": "Now a comes again, and it is already inside. So the tail lets go of the old one. The length is still three.",
           "pointers": {
             "left": 1,
             "right": 3
@@ -149,7 +163,7 @@
           }
         },
         {
-          "note": "'b' at index 4 was last seen at 1, inside the window, so left jumps to 2; the window is 'cab', length 3.",
+          "note": "Now b. The old b is inside, so it goes. Still three.",
           "pointers": {
             "left": 2,
             "right": 4
@@ -170,7 +184,7 @@
           }
         },
         {
-          "note": "'c' at index 5 was last seen at 2, so left jumps to 3; the window is 'abc', length 3, and best stays 3.",
+          "note": "The same with c. The old c goes.",
           "pointers": {
             "left": 3,
             "right": 5
@@ -191,7 +205,7 @@
           }
         },
         {
-          "note": "'b' at index 6 was last seen at 4, inside the window, so left jumps to 5; the window 'bc' is only length 2.",
+          "note": "Now b, right after c. The old b is in the middle. So the tail jumps behind it, and only c and b are left. Length two.",
           "pointers": {
             "left": 5,
             "right": 6
@@ -212,7 +226,7 @@
           }
         },
         {
-          "note": "'b' at index 7 was last seen at 6, so left jumps to 7; the window is length 1 and the answer is 3.",
+          "note": "And b again, twice in a row. Only one song is left. We are at the end, and the best length was three.",
           "pointers": {
             "left": 7,
             "right": 7

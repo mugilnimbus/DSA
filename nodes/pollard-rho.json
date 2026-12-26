@@ -7,19 +7,33 @@
     "number-tools",
     "pollard-rho"
   ],
-  "summary": "Find a factor of a large number by letting two walkers chase each other through random-looking remainders.",
+  "summary": "In a room with 23 people, two probably share a birthday. The same coincidence reveals the hidden factor of a number.",
   "core_problem": {
-    "what_it_solves": "You need the prime factors of a number with up to 18 digits. Testing divisors up to the square root takes up to a billion steps. Pollard's rho finds a factor p in about sqrt(p) steps. Since the smallest factor is at most sqrt(n), that is about n^(1/4): some ten thousand steps instead of a billion.",
+    "what_it_solves": "A large number is the product of two others, but which ones? Dividing by everything takes far too long. Instead, jump through the numbers with a fixed rule. Seen through the hidden factor, there are only a few places, so soon two jumps land on the same one, as with birthdays. You cannot see this directly, but the difference of the two is then divisible by the factor, and Euclid's algorithm finds it.",
     "signals": [
       "factor one very large number",
       "n up to 10^18 and no small factors",
       "too large for a sieve or for dividing",
       "the number is known to be composite"
     ],
-    "brute_force": "Test divisors up to the square root of n: O(sqrt(n))."
+    "brute_force": "Divide by everything: 1,238,926,361,552,897 divisions for the factor found in 1980.",
+    "used_in": [
+      {
+        "where": "Taking numbers apart",
+        "how": "Mathematics programs use it for factors of medium size."
+      },
+      {
+        "where": "Testing security",
+        "how": "How large must a key be so that nobody finds the factors?"
+      },
+      {
+        "where": "Coincidences",
+        "how": "The same idea finds two inputs with the same fingerprint."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Produce numbers with x → x² + c modulo n. They look random. Modulo the unknown factor p there are only p different values, so after about sqrt(p) steps two of them are equal modulo p, although they still differ modulo n. Then p divides their difference, and gcd(difference, n) shows it. To find such a pair without storing anything, let one walker take single steps and another double steps: in a cycle the fast one meets the slow one.",
+    "idea": "Start with 2 and use a rule such as \"square, add 1, keep the remainder\". Let one walker take one step and the other two steps at a time. After each round, calculate the greatest common divisor of their difference and n. If it is 1, go on. If it is between 1 and n, it is a factor. If it is n itself, there was no luck: try again with another rule.",
     "state": [
       {
         "name": "slow, fast",
@@ -70,7 +84,7 @@
       },
       "steps": [
         {
-          "note": "The rule for a step is to square the number, add one, and keep the remainder. We start at two.",
+          "note": "We're looking for the factors of eight thousand fifty one. Our rule for a jump is, square the number, add one, and keep the rest. Two walkers start at two.",
           "dp": [
             [
               null,
@@ -97,7 +111,7 @@
           }
         },
         {
-          "note": "The slow one goes to five. The fast one takes two steps, to twenty six. The difference is twenty one. Nothing divides both that and our number.",
+          "note": "The slow one goes to five. The fast one takes two steps, to twenty six. The difference is twenty one. That has no common divisor with our number.",
           "dp": [
             [
               5,
@@ -134,7 +148,7 @@
           ]
         },
         {
-          "note": "Next round. Slow is at twenty six, fast is far ahead. Still nothing.",
+          "note": "Next round. The slow one is at twenty six, the fast one far ahead. Still nothing.",
           "dp": [
             [
               5,
@@ -171,7 +185,7 @@
           ]
         },
         {
-          "note": "Third round. The difference is one hundred and ninety four.",
+          "note": "Third round. The difference is one hundred ninety four.",
           "dp": [
             [
               5,
@@ -208,7 +222,7 @@
           ]
         },
         {
-          "note": "And now there is a common divisor. Ninety seven.",
+          "note": "And now they have something in common! Ninety seven. Euclid's algorithm finds it at once.",
           "dp": [
             [
               5,
@@ -241,7 +255,7 @@
           ]
         },
         {
-          "note": "Ninety seven times eighty three is our number. Seen through ninety seven, the two walkers stood on the same spot.",
+          "note": "Why does it work? Look only at what's left after dividing by ninety seven. Then the jumps run in a small circle. Five, twenty six, ninety five. And both walkers just stood on the same spot!",
           "cell": [
             2,
             3

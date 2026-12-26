@@ -7,9 +7,9 @@
     "sliding-window",
     "sliding-window-fixed"
   ],
-  "summary": "A window of exactly k items slides one step at a time: add the new item, remove the old one, and never look at the whole window again.",
+  "summary": "A bus with a fixed number of seats. At every stop, one gets on and one gets off, so you never have to count everybody again.",
   "core_problem": {
-    "what_it_solves": "You must look at every contiguous block of exactly k items - the k items with the largest sum, the first place a substring of length k is an anagram of a pattern, the best average of k days. The obvious way re-adds the k items for each of the n - k + 1 blocks, which is O(n * k). The key observation is that two consecutive blocks overlap in k - 1 items: when the window moves one step right, exactly one item enters and exactly one leaves, so the answer for the new block is the old answer plus one item minus one item. Nothing inside the window has to be examined again.",
+    "what_it_solves": "You want a number for every block of the same length: the average of the last seven days, or the best three days in a row. Adding up each block from the beginning repeats almost all of the work, because two neighbouring blocks share all days but two. So keep the sum. When the block moves on by one day, add the new day and take away the old one.",
     "signals": [
       "\"exactly k consecutive elements\" or \"a window of size k\"",
       "maximum (or minimum) sum, average, or count over every block of length k",
@@ -17,10 +17,24 @@
       "the first index where a length-k substring has some property",
       "the block length is given in the input, not chosen by the algorithm"
     ],
-    "brute_force": "For each start i, loop over the k items nums[i:i + k] and combine them: O(n * k) time. For anagram checks that also re-counts the characters of each window, it is O(n * k) or O(n * k log k) if the window is sorted each time."
+    "brute_force": "Add up every block again. For all 30-day blocks of a year, that is 336 blocks with 30 numbers each: about 10,000 additions.",
+    "used_in": [
+      {
+        "where": "Health apps",
+        "how": "A seven-day average of your steps moves on by one day every day."
+      },
+      {
+        "where": "Weather and business",
+        "how": "The hottest week of the year, or the best 30 days in a row."
+      },
+      {
+        "where": "Sound and sensors",
+        "how": "A moving average smooths a noisy signal."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep one running value that describes the current window: a sum, a count table of characters, or a count of matching items. Build the first window of size k once, then move right one index at a time. Each move adds nums[right] and removes nums[right - k], the item that just fell out of the window, so the running value stays exact without any inner loop. Because the window size never changes, there is no decision about when to shrink - the left bound is simply right - k + 1. Every one of the n - k + 1 windows is visited exactly once, and its value is correct by induction: it started correct and each step changed it by exactly the two items that differ.",
+    "idea": "Add up the first block once. Then move the block on by one place at a time. One value comes in at the front and is added. One value drops out at the back and is taken away. The sum is right again after two small calculations, no matter how long the block is. Compare each sum with the best one so far.",
     "state": [
       {
         "name": "right",
@@ -76,7 +90,7 @@
       ],
       "steps": [
         {
-          "note": "The window is fixed at size k = 3: left starts at 0 and right at k - 1 = 2, covering [2, 1, 5].",
+          "note": "Here are six days, in thousands of steps. Our bus has three seats. It starts at the first three days.",
           "pointers": {
             "left": 0,
             "right": 2
@@ -91,7 +105,7 @@
           }
         },
         {
-          "note": "Add the first window: 2 + 1 + 5 = 8. best starts at 8 because this is the first window seen.",
+          "note": "Two plus one plus five is eight. This is the only time that we add up everything.",
           "highlight": [
             0,
             1,
@@ -104,7 +118,7 @@
           }
         },
         {
-          "note": "Slide one step: add nums[3] = 1 and drop nums[0] = 2, so total = 8 + 1 - 2 = 7, which does not beat 8.",
+          "note": "The bus moves on. The new day has one, the old day had two. Eight plus one, minus two. That is seven. Eight is still the best.",
           "pointers": {
             "left": 1,
             "right": 3
@@ -121,7 +135,7 @@
           "output": null
         },
         {
-          "note": "Add nums[4] = 3 and drop nums[1] = 1: total = 7 + 3 - 1 = 9, a new best.",
+          "note": "The next day brings three, and a one leaves. Seven plus three, minus one, is nine. A new best.",
           "pointers": {
             "left": 2,
             "right": 4
@@ -138,7 +152,7 @@
           "output": null
         },
         {
-          "note": "Add nums[5] = 2 and drop nums[2] = 5: total = 9 + 2 - 5 = 6, so best stays 9.",
+          "note": "Two comes in, and the five leaves. Six.",
           "pointers": {
             "left": 3,
             "right": 5
@@ -155,7 +169,7 @@
           "output": null
         },
         {
-          "note": "right is at the last index, so all n - k + 1 = 4 windows were checked with 3 updates each; the answer is 9 from nums[2..4].",
+          "note": "The end. The best three days in a row had nine thousand steps.",
           "done": [
             2,
             3,

@@ -54,7 +54,7 @@
     box.innerHTML = `<div class="reel-frame">
       <header class="reel-head"><div><p class="reel-chapter"></p><h2></h2></div>
         <button class="reel-btn" data-r="mute" aria-label="Sound"></button><button class="reel-btn" data-r="close" aria-label="Close">${ICON.close}</button></header>
-      <div class="reel-scene"><div class="reel-stage"></div><div class="reel-cost" hidden></div></div>
+      <div class="reel-scene"><div class="reel-stage"></div><div class="reel-cost" hidden></div><div class="reel-live" hidden></div></div>
       <div class="reel-side"><div></div></div>
       <p class="reel-cap"></p>
       <div class="reel-bar" role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0"><i></i></div>
@@ -64,7 +64,7 @@
       <nav class="reel-nav" aria-label="Other videos"><button class="reel-btn" data-r="prev" aria-label="Previous video">${ICON.up}</button><button class="reel-btn" data-r="next2" aria-label="Next video">${ICON.down}</button></nav>`;
     const $ = s => box.querySelector(s);
     ui = { frame: $('.reel-frame'), bar: $('.reel-bar'), fill: $('.reel-bar i'), chapter: $('.reel-chapter'), title: $('h2'), scene: $('.reel-scene'), stage: $('.reel-stage'),
-      cost: $('.reel-cost'), side: $('.reel-side > div'), cap: $('.reel-cap'), big: $('.reel-big'), end: $('.reel-end'), next: $('[data-r="next"]'), mute: $('[data-r="mute"]') };
+      cost: $('.reel-cost'), live: $('.reel-live'), side: $('.reel-side > div'), cap: $('.reel-cap'), big: $('.reel-big'), end: $('.reel-end'), next: $('[data-r="next"]'), mute: $('[data-r="mute"]') };
     wire();
     document.body.appendChild(box);
   }
@@ -86,16 +86,21 @@
     ui.stage.style.zoom = Math.max(0.45, Math.min(1.9, (ui.scene.clientWidth - 8) / w, (ui.scene.clientHeight - 8) / h)).toFixed(3);
   }
   function picture(k, animate) {
-    const b = item.reel.beats[k], early = b.stage && b.step === 0 && k < 3, f = early ? opening(fs[b.step]) : fs[b.step];
+    const b = item.reel.beats[k], early = k < item.reel.beats.findIndex(x => !x.stage), f = early ? opening(fs[b.step]) : fs[b.step];
     Anim.update(ui.stage, html(f), animate);
     const side = early ? '' : Anim.sidePanels(f);
     Anim.update(ui.side, side, animate);
     for (let z = 1; z >= 0.6; z -= 0.08) { ui.side.style.zoom = z; if (ui.side.parentNode.scrollHeight <= ui.side.parentNode.clientHeight) break; }
-    ui.chapter.textContent = b.stage || 'How it works';
+    ui.chapter.textContent = /^uses /.test(b.scene) ? 'Where it is used' : b.stage || 'How it works';
     ui.frame.dataset.stage = (b.stage || 'steps').toLowerCase().replace(/\s+/g, '-');
-    ui.cost.hidden = b.stage !== 'The cost'; ui.stage.hidden = !ui.cost.hidden;
+    ui.live.hidden = !b.scene; ui.side.parentNode.hidden = !!b.scene;
+    ui.cost.hidden = !!b.scene || b.stage !== 'The cost'; ui.stage.hidden = !!b.scene || !ui.cost.hidden;
+    if (b.scene) {
+      ui.live.innerHTML = Scenes.html(b.scene);
+      ui.live.style.zoom = Math.max(0.5, Math.min(1.3, ui.scene.clientWidth / 350, ui.scene.clientHeight / (/^memory /.test(b.scene) ? 532 : 470))).toFixed(3);
+    }
     mark = -1;
-    if (animate && !calm() && (k === 0 || b.stage === 'The trick')) {
+    if (animate && !calm() && !b.scene && (k === 0 || b.stage === 'The trick')) {
       ui.stage.querySelectorAll(PIECES).forEach((p, i) => p.animate(k === 0
         ? [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }]
         : [{ transform: 'none' }, { transform: 'translateY(-7px)' }, { transform: 'none' }], { duration: k === 0 ? 380 : 520, delay: i * 55, fill: 'backwards', easing: 'ease-out' }));
@@ -112,12 +117,26 @@
     parts.forEach((p, k) => p.classList.toggle('scan', k === now));
   }
 
+  /* When the n-th "word" of a line is said, in seconds from the start of the line. */
+  function cue(b, word, n) {
+    const hits = b.words.filter(([, w]) => w.toLowerCase().replace(/[^a-z0-9]/g, '') === word);
+    const hit = hits[(n || 1) - 1] || b.words[Math.floor(b.words.length * 0.6)];
+    return Math.max(0, hit[0] - b.at);
+  }
+
+  /* What a scene may ask about its line. */
+  function about(k) {
+    const all = item.reel.beats;
+    return { all, at: all[k].at, cue: (w, n) => cue(all[k], w, n), cueOf: (i, w, n) => cue(all[i], w, n) };
+  }
+
   /* ---------- clock ---------- */
   function draw(t, animate) {
     const { beats, seconds } = item.reel;
     const k = lastBefore(beats, t), jump = Math.abs(k - at) > 1;
     if (k !== at) { at = k; picture(k, animate && !jump); }
-    if (beats[k].stage === 'The slow way' && !calm()) slowWay(t, beats[k]);
+    if (beats[k].scene) Scenes.tick(ui.live, beats[k].scene, calm() ? 60 : Math.max(0, t - beats[k].at), about(k));
+    else if (beats[k].stage === 'The slow way' && !calm()) slowWay(t, beats[k]);
     const c = lastBefore(caps, t);
     if (c !== capAt) {
       capAt = c; wordAt = -1;

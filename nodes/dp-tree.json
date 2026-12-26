@@ -1,24 +1,38 @@
 {
   "id": "dp-tree",
-  "title": "Tree DP",
+  "title": "Tree DP (every branch reports two numbers)",
   "path": [
     "dsa",
     "dynamic-programming",
     "dp-tree"
   ],
-  "summary": "Every node reports a few numbers to its parent, one for each choice, and the root combines them.",
+  "summary": "Each person reports only two numbers to the boss: \"the best with me\" and \"the best without me\". That is all the boss needs to know.",
   "core_problem": {
-    "what_it_solves": "A decision at one node of a tree limits its neighbours: if you take a node, you may not take its children. You want the best total. There are 2^n selections. But the subtrees below a node do not influence each other. So each subtree can be solved alone, once for \"node taken\" and once for \"node not taken\".",
+    "what_it_solves": "Many questions about trees can be answered from the bottom up. Example: invite people from a company to a party, but nobody together with their direct boss, and the fun should be as large as possible. Trying all guest lists is hopeless. But for each person, two numbers are enough: the best total for this branch if they come, and the best if they do not. From the numbers of the people below, you calculate your own two at once.",
     "signals": [
       "best selection in a tree with rules between parent and child",
       "longest or best path in a tree",
       "the answer of a node depends only on its children",
       "place guards or cameras on a tree"
     ],
-    "brute_force": "Try each node with and without: O(2^n)."
+    "brute_force": "Try every guest list: 1,073,741,824 lists for 30 people.",
+    "used_in": [
+      {
+        "where": "Planning in hierarchies",
+        "how": "Choosing people or places when neighbours exclude each other."
+      },
+      {
+        "where": "Networks",
+        "how": "Where do the fewest guards have to stand so that they see every line?"
+      },
+      {
+        "where": "Folders and parts lists",
+        "how": "Sums and best choices, calculated from the inside out."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "A depth-first search returns a small tuple for every node, one value for each state the parent has to know. For \"no two neighbours\", these are take and skip. take is the value of the node plus the skip values of its children. skip is the sum of the better value of each child. The children are finished before the parent, so nothing is computed twice.",
+    "idea": "Go through the tree from the bottom to the top. For each node, calculate two numbers. With it: its own value, plus the numbers \"without\" of all its children. Without it: for each child, the larger one of its two numbers. Pass both on to the parent. At the root, the larger of the two numbers is the answer.",
     "state": [
       {
         "name": "take",
@@ -65,7 +79,7 @@
       ],
       "steps": [
         {
-          "note": "Start at the bottom. The one on the left brings three. With them, the sum is three. Without them, zero.",
+          "note": "The numbers say how much fun each one brings. We begin at the bottom. On the left, there's a three. With this person it's three, without them it's zero.",
           "highlight": [
             4
           ],
@@ -77,7 +91,7 @@
           }
         },
         {
-          "note": "The other one brings one. With them, one. Without them, zero.",
+          "note": "On the right, there's a one. With one, without zero.",
           "highlight": [
             6
           ],
@@ -90,7 +104,7 @@
           }
         },
         {
-          "note": "Now the two. If they come, the one below must stay home. That is two. If they don't, the one below may come. Three.",
+          "note": "Now the two. If they come, the one below must stay at home. So that's just two. If they don't come, the one below may come. Three.",
           "highlight": [
             1,
             4
@@ -106,7 +120,7 @@
           }
         },
         {
-          "note": "The three on the right. With them, three, because the one below stays home. Without them, one.",
+          "note": "On the right, the three. With them, it's three, because the one below stays at home. Without them, one.",
           "highlight": [
             2,
             6
@@ -124,7 +138,7 @@
           }
         },
         {
-          "note": "The boss at the top brings three. With them, both people below stay home. Three plus three plus one is seven.",
+          "note": "And at the top, the boss, who brings three. If the boss comes, both below stay at home. So three, plus three without, plus one without. Seven.",
           "highlight": [
             0
           ],
@@ -141,7 +155,7 @@
           }
         },
         {
-          "note": "Without the boss, each side takes its better number. Three plus three is six.",
+          "note": "And without the boss? Then each side takes its better number. Three, and three. That's six.",
           "highlight": [
             0
           ],
@@ -152,7 +166,7 @@
           }
         },
         {
-          "note": "Seven is better. We invite the boss, and the two at the bottom.",
+          "note": "Seven is better. So we invite the boss, and the two at the very bottom. And nobody meets their own boss.",
           "done": [
             0,
             4,

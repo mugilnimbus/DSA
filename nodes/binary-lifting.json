@@ -1,25 +1,39 @@
 {
   "id": "binary-lifting",
-  "title": "Binary lifting",
+  "title": "Binary lifting (jumps of 1, 2, 4, 8)",
   "path": [
     "dsa",
     "trees",
     "tree-queries",
     "binary-lifting"
   ],
-  "summary": "Store the ancestor 1, 2, 4, 8, ... steps up for every node; any distance is a sum of such jumps.",
+  "summary": "Magic boots in the sizes 1, 2, 4, 8. With a few of them, you can cover any distance exactly.",
   "core_problem": {
-    "what_it_solves": "You are asked many times for the ancestor that is k steps above a node, in a tree that does not change. Walking up one step at a time costs O(k), which is slow in a deep tree. Any number k is a sum of powers of two. If every node knows its ancestors at the distances 1, 2, 4, 8 and so on, a few jumps are enough.",
+    "what_it_solves": "In a tree, each entry only knows its parent. Who stands a thousand levels higher? Going step by step takes a thousand steps. So prepare longer jumps: for each entry, write down who is 1, 2, 4, 8, 16 levels above it. Any number can be put together from these jumps, and it never takes more than about twenty for a million levels.",
     "signals": [
       "the k-th ancestor of a node, many times",
       "the lowest common ancestor, many times",
       "follow \"next\" links k times, with a huge k",
       "the tree or the links never change"
     ],
-    "brute_force": "Follow the parent pointer k times: O(n) per question in a deep tree."
+    "brute_force": "Go up step by step: up to a million steps for one question.",
+    "used_in": [
+      {
+        "where": "Common ancestors",
+        "how": "Where do two branches of a tree meet?"
+      },
+      {
+        "where": "Jumping ahead",
+        "how": "Where will I be after a billion steps, if each place always leads to the same next one?"
+      },
+      {
+        "where": "Networks and folders",
+        "how": "Going up many levels at once."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "up[0][v] is the parent of v. Two jumps of length 2^(j-1) make one of length 2^j, so up[j][v] = up[j-1][ up[j-1][v] ]. The table has about log2(n) rows. To go up k steps, look at the bits of k: for each 1 bit j, jump with row j. For a lowest common ancestor, bring both nodes to the same depth, then jump both, from long to short, whenever they would still land on different nodes.",
+    "idea": "The first list says who is one level above each node. For the next list, jump twice: two jumps of 1 make a jump of 2, two jumps of 2 make a jump of 4, and so on. If a jump leads past the top, note that there is nobody. To go k levels up, write k as a sum of powers of two, its binary digits, and make exactly these jumps, in any order.",
     "state": [
       {
         "name": "up",
@@ -146,13 +160,13 @@
       },
       "steps": [
         {
-          "note": "Node six is at the bottom of this tree. Zero is the root.",
+          "note": "A small tree. Zero is at the top, six is at the bottom. The question will be, who is five levels above six?",
           "highlight": [
             6
           ]
         },
         {
-          "note": "Every node knows its parent. That is a jump of one.",
+          "note": "Before that, we prepare. Each one knows who is right above. For the six, that's the five. That's the jump of one.",
           "highlight": [
             6,
             5
@@ -168,7 +182,7 @@
           }
         },
         {
-          "note": "Two jumps of one make a jump of two. So six knows that it reaches four.",
+          "note": "Two jumps of one make a jump of two. From six to five, and from five to four. So the six writes down, two up is four.",
           "highlight": [
             6,
             4
@@ -188,7 +202,7 @@
           }
         },
         {
-          "note": "And two jumps of two make a jump of four. Six reaches two. We store this for every node.",
+          "note": "And two jumps of two make a jump of four. From six to four, from four to two. We write that down for everyone in the tree.",
           "highlight": [
             6,
             2
@@ -216,7 +230,7 @@
           }
         },
         {
-          "note": "Now the question. Five steps above six. Five is four plus one.",
+          "note": "Now the question. Five levels up. Five is one plus four.",
           "highlight": [
             6
           ],
@@ -226,7 +240,7 @@
           "labels": {}
         },
         {
-          "note": "First the jump of one. We are at five.",
+          "note": "First the jump of one. Now we're at the five.",
           "highlight": [
             5
           ],
@@ -244,7 +258,7 @@
           }
         },
         {
-          "note": "Then the jump of four. We land on node one. That is the answer, after only two jumps.",
+          "note": "Then the jump of four. From five straight to the one. That's the answer, with just two jumps.",
           "highlight": [
             1
           ],

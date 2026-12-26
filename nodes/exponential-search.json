@@ -1,24 +1,38 @@
 {
   "id": "exponential-search",
-  "title": "Exponential search",
+  "title": "Exponential search (doubling the step)",
   "path": [
     "dsa",
     "ordered-search",
     "exponential-search"
   ],
-  "summary": "Double a bound until it passes the target, then binary search inside the last step.",
+  "summary": "You do not know where the end is. So take steps that double each time, until you have gone too far. Then look only between the last two steps.",
   "core_problem": {
-    "what_it_solves": "The list is sorted but its end is unknown, or it is very long and the target is probably near the front. Binary search needs the right end before it can start. So find a right end first: look at index 1, 2, 4, 8 and so on until the value is large enough. The target must be between the last two bounds.",
+    "what_it_solves": "Binary search needs to know where the list ends, because it begins in the middle. But sometimes there is no known end, or you guess that the answer is near the front. Then feel your way: look at place 1, 2, 4, 8, 16 and so on, until the value is too big. Now you know between which two places the answer lies, and binary search does the rest.",
     "signals": [
       "a sorted list or stream of unknown length",
       "the target is likely near the beginning",
       "merge a short list with a very long one",
       "find the first bad version when no upper limit is known"
     ],
-    "brute_force": "Walking from the front takes O(p) reads for a target at position p. Binary search over everything takes O(log n), even when the target is among the first items."
+    "brute_force": "Look at one place after the other: the number at place 1,000,000 takes a million looks.",
+    "used_in": [
+      {
+        "where": "Lists without a known end",
+        "how": "Data that keeps arriving, or pages you load one by one."
+      },
+      {
+        "where": "The answer is near the front",
+        "how": "It takes few looks when the place is small, no matter how long the list is."
+      },
+      {
+        "where": "Inside Python's sorting",
+        "how": "When joining two sorted rows, it jumps ahead with doubling steps. There it is called galloping."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Doubling the bound reaches position p after about log2(p) steps. The value at the previous bound was too small and the value at the new bound is large enough, so the target lies between them. That range has about p items, and binary search inside it takes another log2(p) steps.",
+    "idea": "Begin with place 1. While the value there is too small, double the place. When it is not too small any more, or the list ends, stop. The answer lies between the last place that was too small and this one. Search only this part with binary search. If the answer is at place p, both parts together need about 2 · log p looks.",
     "state": [
       {
         "name": "bound",
@@ -67,7 +81,7 @@
       ],
       "steps": [
         {
-          "note": "We are looking for twenty. Test position one. Three is too small.",
+          "note": "Here's a sorted list. We look for the twenty, and pretend that we don't know how long the list is. First we look at place one, a three. Too small.",
           "pointers": {
             "bound": 1
           },
@@ -79,7 +93,7 @@
           }
         },
         {
-          "note": "Double it. Position two holds four. Still too small.",
+          "note": "Double it. Place two, a four. Also too small.",
           "pointers": {
             "bound": 2
           },
@@ -88,7 +102,7 @@
           ]
         },
         {
-          "note": "Double again. Position four holds nine.",
+          "note": "Double again. Place four, a nine. Still too small.",
           "pointers": {
             "bound": 4
           },
@@ -97,7 +111,7 @@
           ]
         },
         {
-          "note": "Position eight holds twenty six. Too big. So twenty is somewhere between position four and position eight.",
+          "note": "Place eight, a twenty six. Too big! So twenty must be between place four and place eight.",
           "pointers": {
             "bound": 8
           },
@@ -110,7 +124,7 @@
           ]
         },
         {
-          "note": "Now we look in the middle of this part. Fifteen, too small. So go right.",
+          "note": "From here on, it's normal binary search. The middle one is fifteen. Too small. So look to the right.",
           "pointers": {
             "bound": null,
             "lo": 4,
@@ -122,7 +136,7 @@
           ]
         },
         {
-          "note": "The next middle is twenty. Found it, at position seven.",
+          "note": "The next one is twenty. Found, at place seven.",
           "pointers": {
             "lo": 7,
             "hi": 8,

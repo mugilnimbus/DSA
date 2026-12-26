@@ -1,24 +1,38 @@
 {
   "id": "binary-heap",
-  "title": "Binary heap",
+  "title": "Binary heap (always the smallest on top)",
   "path": [
     "dsa",
     "structures",
     "binary-heap"
   ],
-  "summary": "A tree inside an array where every parent is smaller than its children, so the smallest item is always on top.",
+  "summary": "A cork rises, a stone sinks. Each new entry finds its height by itself, and the smallest one always floats on top.",
   "core_problem": {
-    "what_it_solves": "You repeatedly need the smallest item of a collection that keeps changing: the next event, the nearest node, the most urgent task. A sorted list finds it at once, but inserting shifts many items. A heap keeps only as much order as needed. The smallest item is on top, and repairing the order after a change touches one path of the tree.",
+    "what_it_solves": "Again and again you need the most urgent one, while new ones keep arriving. Keeping everything sorted is too much work. A heap is only half in order: it is a tree in which every parent is smaller than its children. That is enough to have the smallest one always on top. A new entry begins at the bottom and rises; when the top one leaves, the last one takes its place and sinks. Both take only a few steps.",
     "signals": [
       "take the smallest or largest item again and again",
       "a priority queue",
       "new items arrive while you remove others",
       "you do not need the whole list in order"
     ],
-    "brute_force": "Search an unsorted list for the smallest item, O(n) each time, or insert into a sorted list, O(n) each time."
+    "brute_force": "Keep a sorted list: a new entry among a million pushes about 500,000 others aside.",
+    "used_in": [
+      {
+        "where": "Priority queues",
+        "how": "Whoever is most urgent comes first, in hospitals, printers and operating systems."
+      },
+      {
+        "where": "Finding routes",
+        "how": "Dijkstra always asks for the nearest place."
+      },
+      {
+        "where": "The best few",
+        "how": "Keep only the ten largest of a million values."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "The tree is always full from left to right, so it fits into an array without gaps: the children of index i are at 2i + 1 and 2i + 2, and the parent is at (i - 1) // 2. A new item is appended at the end and rises while it is smaller than its parent. To take the top, put the last item in its place and let it sink: swap it with its smaller child until it fits.",
+    "idea": "Write the tree into a list, row by row. The children of place i are at 2i + 1 and 2i + 2, the parent is at (i - 1) // 2, so no references are needed. To add, put the new entry at the end, and swap it with its parent as long as it is smaller. To take the smallest, remove the first one, put the last one there, and swap it with its smaller child as long as it is bigger. The tree has only about log n levels.",
     "state": [
       {
         "name": "a",
@@ -71,13 +85,13 @@
       ],
       "steps": [
         {
-          "note": "This is called a heap. Two is on top, and every parent is smaller than its children. The rest is in no special order.",
+          "note": "Small numbers are more urgent. The only rule is, a parent is smaller than its children. So the smallest is always on top. The rest isn't sorted. It doesn't have to be.",
           "highlight": [
             0
           ]
         },
         {
-          "note": "A new item, one. It goes to the next free place at the bottom.",
+          "note": "A new one comes in, the one. Very urgent! It begins at the bottom, at the next free place.",
           "tree": [
             2,
             5,
@@ -91,7 +105,7 @@
           ]
         },
         {
-          "note": "It is smaller than its parent, three. So they swap.",
+          "note": "It's smaller than its parent, the three. So it rises. They swap places.",
           "tree": [
             2,
             5,
@@ -112,7 +126,7 @@
           ]
         },
         {
-          "note": "And it is smaller than two. One more swap, and the one is on top. Only one path was touched.",
+          "note": "It's also smaller than two. One more swap, and it floats on top. We only touched one single path.",
           "tree": [
             1,
             5,
@@ -133,7 +147,7 @@
           ]
         },
         {
-          "note": "Now take the smallest out. The top is empty, so the last item, three, moves up there.",
+          "note": "Now the most urgent one is called in. The top is empty. So the last one, the three, sits down there for a moment.",
           "tree": [
             3,
             5,
@@ -147,7 +161,7 @@
           "output": 1
         },
         {
-          "note": "Three is too big for the top. It swaps with its smaller child, the two.",
+          "note": "But three is too big for the top. It sinks. It swaps with its smaller child, the two.",
           "tree": [
             2,
             5,
@@ -167,7 +181,7 @@
           ]
         },
         {
-          "note": "Every parent is smaller again. The heap is ready for the next one.",
+          "note": "And everything is right again. The two is on top, ready to be next.",
           "done": [
             0,
             1,

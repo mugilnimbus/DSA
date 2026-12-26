@@ -1,0 +1,48 @@
+<!doctype html><html lang="en" data-palette="graphite"><meta charset="utf-8"><title>Video pictures</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700&display=swap">
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/kit.css"><link rel="stylesheet" href="../css/app.css">
+<style>body { margin: 12px; overflow: auto; background: var(--bg); } #result { white-space: pre-wrap; font: 600 15px/1.5 var(--font); }
+#all { display: grid; grid-template-columns: repeat(auto-fill, 230px); gap: 10px; } #all .reel-live { zoom: .62; width: 340px; min-height: 440px; padding: 8px; border: 1px solid var(--border); }
+#probe { position: absolute; left: 60px; top: 40px; visibility: hidden; }</style>
+<body><p id="result">Checking…</p><div id="all"></div><div id="probe" class="reel-live"></div>
+<script src="../js/scenes.js"></script><script src="../js/memory.js"></script><script src="../js/board.js"></script><script src="../js/stories.js"></script>
+<script>
+/* All pictures of one video on one page, and a check for text that overlaps, is cut off or does not fit its box.
+   A box that is moving to another place may pass over others.
+   scenes.html#dijkstra        every picture near its end
+   scenes.html#dijkstra,0.5    every picture at half of its time */
+window.addEventListener('hashchange', () => location.reload());
+(async () => {
+  const [id, part] = location.hash.slice(1).split(','), all = document.getElementById('all'), probe = document.getElementById('probe'), result = document.getElementById('result');
+  await document.fonts.load('700 18px "Source Sans 3"');
+  const reel = (await (await fetch('../data/narration.json', { cache: 'no-store' })).json())[id];
+  if (!reel) { result.textContent = `No recorded video: "${id}". Write its id after the #.`; return; }
+  const cue = (b, w, n) => { const h = b.words.filter(([, x]) => x.toLowerCase().replace(/[^a-z0-9]/g, '') === w); return Math.max(0, (h[(n || 1) - 1] || b.words[Math.floor(b.words.length * 0.6)])[0] - b.at); };
+  const about = i => { const b = reel.beats[i]; return { seconds: (reel.beats[i + 1] || { at: reel.seconds }).at - b.at, all: reel.beats, at: b.at, cue: (w, n) => cue(b, w, n), cueOf: (k, w, n) => cue(reel.beats[k], w, n) }; };
+  const seen = e => { let v = 1; for (; e !== probe; e = e.parentElement) v *= +(e.getAttribute('opacity') ?? (e.style.opacity || 1)); return v; };
+  const bad = new Set(); let looked = 0;
+  reel.beats.forEach((b, i) => {
+    if (!b.scene) return;
+    const q = about(i), d = document.createElement('div'), put = m => bad.add(`${b.scene.slice(0, 50)}: ${m}`);
+    d.className = 'reel-live'; all.append(d); d.innerHTML = Scenes.html(b.scene); Scenes.tick(d, b.scene, part ? q.seconds * part : q.seconds - 0.3, q);
+    probe.innerHTML = Scenes.html(b.scene);
+    for (let k = 1; k <= 12; k++) {
+      Scenes.tick(probe, b.scene, q.seconds * k / 12, q); looked++;
+      const frame = probe.getBoundingClientRect(), svg = probe.querySelector('svg')?.getBoundingClientRect();
+      const words = [...probe.querySelectorAll('svg text,b,span,em,li,h4,p')].filter(e => e.textContent.trim() && !e.querySelector('*') && !e.closest('.fly') && seen(e) > 0.35).map(e => {
+        const r = document.createRange(); r.selectNodeContents(e);
+        const a = r.getBoundingClientRect(), h = a.height * (e.tagName === 'text' ? 0.26 : 0.12); // without the empty space above and below the letters
+        return { e, s: e.textContent, l: a.left, r: a.right, t: a.top + h, b: a.bottom - h };
+      });
+      words.forEach((x, n) => {
+        if (x.l < frame.left - 3 || x.r > frame.right + 3 || (svg && x.e.tagName === 'text' && (x.b > svg.bottom + 1 || x.t < svg.top - 1))) put(`"${x.s}" is cut off`);
+        const box = x.e.parentElement.matches('.cell,.tag,.pos,.b-thing') && x.e.parentElement.querySelector(':scope>rect,:scope>circle')?.getBoundingClientRect();
+        if (box && (x.l < box.left + 1 || x.r > box.right - 1)) put(`"${x.s}" does not fit its box`);
+        for (const y of words.slice(n + 1)) if (Math.min(x.r, y.r) - Math.max(x.l, y.l) > 1 && Math.min(x.b, y.b) - Math.max(x.t, y.t) > 1) put(`"${x.s}" overlaps "${y.s}"`);
+      });
+    }
+  });
+  probe.remove();
+  result.textContent = `${id}: ${Math.floor(reel.seconds / 60)}:${String(Math.round(reel.seconds % 60)).padStart(2, '0')} minutes, ${looked} pictures checked, ${bad.size ? `${bad.size} problems\n${[...bad].join('\n')}` : 'no overlaps'}`;
+})();
+</script></body></html>

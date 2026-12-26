@@ -7,9 +7,9 @@
     "shortest-path",
     "bellman-ford"
   ],
-  "summary": "Relax every edge n - 1 times; after that, any edge that still improves proves a reachable negative cycle.",
+  "summary": "The word about a better way spreads one road further in each round. After enough rounds, everybody knows the best one.",
   "core_problem": {
-    "what_it_solves": "You need shortest paths in a directed graph whose edges may have negative weights, or you must decide whether a negative cycle makes the answer meaningless. Dijkstra's greedy rule breaks here: it treats a node as final the moment it is popped, but a negative edge discovered later can still shorten the route through that node. Patching Dijkstra by re-pushing nodes turns it into SPFA, whose worst case is still O(n * m), and trying every simple path is exponential. Bellman-Ford instead relaxes every edge in turn, and after k rounds dist[v] holds the best path that uses at most k edges. A path with no repeated node has at most n - 1 edges, so n - 1 rounds are enough; a round n that still improves something means the gain came from walking a negative cycle.",
+    "what_it_solves": "You look for the cheapest way from one place to all others, and some roads do not cost anything but give you something back, such as downhill for an electric car. Dijkstra's algorithm can be wrong then, because a place that seems finished may get cheaper later. Bellman-Ford simply asks every road, again and again: do you make a place cheaper? After as many rounds as there are places, minus one, nothing can change any more. If something still does, there is a circle in which you gain forever.",
     "signals": [
       "the edge weights can be negative",
       "shortest path in a directed graph given as an edge list",
@@ -18,10 +18,24 @@
       "profit or arbitrage loops between currencies or states",
       "the answer is 'impossible / unbounded' when a cycle keeps improving"
     ],
-    "brute_force": "Run Dijkstra from every source and hope the negative edges are handled by re-pushing nodes: the worst case is still O(n * m) per source, so O(n^2 * m) overall. Enumerating simple paths is exponential. Floyd-Warshall does handle negative edges but costs O(n^3) time and O(n^2) space even when only one source matters."
+    "brute_force": "Follow every possible way. Their number explodes with the number of roads.",
+    "used_in": [
+      {
+        "where": "Electric cars",
+        "how": "The way that needs the least energy, when driving downhill charges the battery."
+      },
+      {
+        "where": "Exchanging money",
+        "how": "Finding a circle of exchanges that ends with more money than it began with."
+      },
+      {
+        "where": "Networks",
+        "how": "RIP, an old rule by which routers tell each other the shortest ways, works in this way."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep one array dist of length n with dist[src] = 0 and every other entry at infinity. Then repeat n - 1 times: walk the whole edge list in a fixed order and, for each edge u -> v with weight w, replace dist[v] by min(dist[v], dist[u] + w). A relaxation never raises a distance, it only lowers it. After the first round dist[v] is the best value reachable with one edge, after the second round the best with two edges, and so on, because a round can extend any already-known path by exactly one edge. Since a node-simple path uses at most n - 1 edges, n - 1 rounds finish the job; if one more round still lowers a value, that value was improved by repeating a negative cycle, so no finite shortest path exists.",
+    "idea": "Set the cost of the start to 0 and of every other place to unknown. In each round, go through all roads. If the cost of its beginning plus the road itself is less than the cost of its end, write down the lower cost. The best way uses each place at most once, so with n places it has at most n - 1 roads, and after n - 1 rounds it has been found. Then check once more. If a road still makes something cheaper, there is a circle that gets cheaper every time.",
     "state": [
       {
         "name": "dist",
@@ -117,7 +131,7 @@
       },
       "steps": [
         {
-          "note": "Initialise dist: dist[0] = 0 because the search starts at node 0, and every other entry is infinity. Nothing has been relaxed yet.",
+          "note": "Here are five places, and six roads. The road from one to two gives back two. We start at place zero. It costs nothing. All the others are unknown.",
           "labels": {
             "0": "0",
             "1": "inf",
@@ -134,7 +148,7 @@
           ]
         },
         {
-          "note": "Round 1 walks the edge list in order: 0->1 sets dist[1] = 0 + 1 = 1, 0->3 sets dist[3] = 5, and 1->4 sets dist[4] = 1 + 7 = 8. The edges 3->4, 2->3 and 1->2 come first in the list but do nothing because their source is still infinity.",
+          "note": "In the first round, we ask each road, do you make something cheaper? Place one costs one. Place three costs five. And place four, one plus seven, that's eight.",
           "labels": {
             "0": "0",
             "1": "1",
@@ -167,7 +181,7 @@
           ]
         },
         {
-          "note": "Round 2: the negative edge 1->2 finally has a finite source, so dist[2] falls from infinity to 1 + (-2) = -1.",
+          "note": "Round two. Place two is reached. One, minus two. That is minus one. So on the way there, we have even gained something.",
           "labels": {
             "0": "0",
             "1": "1",
@@ -190,7 +204,7 @@
           ]
         },
         {
-          "note": "Round 3: 2->3 uses the new dist[2] = -1, so dist[3] drops from 5 to -1 + 1 = 0.",
+          "note": "Round three. From place two, it costs one more to place three. Minus one plus one is zero. Before, it was five. Much cheaper.",
           "labels": {
             "0": "0",
             "1": "1",
@@ -213,7 +227,7 @@
           ]
         },
         {
-          "note": "Round 4: 3->4 improves dist[4] from 8 to 0 + 3 = 3. Each round carried the improvement one edge further along the chain 0->1->2->3->4.",
+          "note": "Round four. Now place four profits, too. Zero plus three is three, instead of eight. The good news has arrived at the last place.",
           "labels": {
             "0": "0",
             "1": "1",
@@ -236,7 +250,7 @@
           ]
         },
         {
-          "note": "The check round finds no edge that still improves, so no negative cycle is reachable from node 0 and the distances are final: [0, 1, -1, 0, 3].",
+          "note": "One more check. No road makes anything cheaper. So these are the best costs. And the best way to place four goes zero, one, two, three, four.",
           "labels": {
             "0": "0",
             "1": "1",

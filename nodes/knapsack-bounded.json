@@ -1,25 +1,39 @@
 {
   "id": "knapsack-bounded",
-  "title": "Bounded knapsack",
+  "title": "Bounded knapsack (packs of 1, 2, 4)",
   "path": [
     "dsa",
     "dynamic-programming",
     "knapsack",
     "knapsack-bounded"
   ],
-  "summary": "Each item exists a limited number of times: pack the copies into bundles of 1, 2, 4, ... and solve a 0/1 knapsack.",
+  "summary": "Do not count single pieces. Pack them into bundles of 1, 2, 4 and so on; with a few bundles, you can make any number.",
   "core_problem": {
-    "what_it_solves": "You fill a bag of limited capacity, and of each item there are only a few copies: three of this, one of that. You want the highest total value. Treating each copy as its own item works, but a count of a million makes a million items. Bundles of 1, 2, 4, 8 copies can express every number with only a few items.",
+    "what_it_solves": "Your bag can only carry so much, and there are several pieces of each thing, but not endlessly many. How many of each do you take? If you treat every single piece on its own, a thousand pieces mean a thousand rounds. But nobody needs single pieces: with bundles of 1, 2, 4, 8 and a rest, you can put together every number. So a thousand pieces become only ten bundles.",
     "signals": [
       "a limited number of copies of each item",
       "coins or notes with a limited supply",
       "0/1 knapsack, but with large counts",
       "pay an exact amount with what you have"
     ],
-    "brute_force": "Turn every copy into its own item: O(total copies * capacity)."
+    "brute_force": "Treat every piece on its own: 1,000 rounds for 1,000 equal pieces.",
+    "used_in": [
+      {
+        "where": "Shopping with a limit",
+        "how": "At most three per customer."
+      },
+      {
+        "where": "Loading",
+        "how": "A few hundred boxes of the same kind, and one truck."
+      },
+      {
+        "where": "Coins",
+        "how": "Paying an amount with the coins that are really in your purse."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "A count of 13 becomes the bundles 1, 2, 4 and the rest 6. With these you can take any number of copies from 0 to 13, and never more. Each bundle is one item with a multiple of the weight and the value. It is used once or not at all, so the 0/1 knapsack solves the problem. The capacity runs from high to low, so that a bundle is not used twice.",
+    "idea": "Split the number of copies into bundles of 1, 2, 4, 8 and so on, and a last bundle with the rest. Each bundle becomes one thing with the sum of the weights and the sum of the values. Now it is an ordinary 0/1 knapsack: for each bundle, go through the sizes of the bag from large to small, and keep the better one of \"without this bundle\" and \"with it, plus the best for the space that is left\".",
     "state": [
       {
         "name": "best",
@@ -69,7 +83,7 @@
       },
       "steps": [
         {
-          "note": "The bag holds seven kilos. The first item weighs two, is worth three, and we have three of them.",
+          "note": "Our bag carries seven kilos. The first thing weighs two kilos, and is worth three dollars. We have three of them. And there's one of the second thing.",
           "dp": [
             0,
             0,
@@ -85,7 +99,7 @@
           }
         },
         {
-          "note": "The first bundle is one copy. Two kilos, worth three. Wherever it fits, the value is three.",
+          "note": "The first bundle is just one piece. Two kilos, three dollars. Wherever it fits, the best value is three.",
           "dp": [
             0,
             0,
@@ -109,7 +123,7 @@
           }
         },
         {
-          "note": "The second bundle holds two copies. Four kilos, worth six. At seven kilos, we add it to the best of three kilos. That is nine.",
+          "note": "The second bundle holds two pieces. Four kilos, six dollars. With seven kilos, three are left over. For those, the best is three. So six plus three is nine.",
           "dp": [
             0,
             0,
@@ -133,7 +147,7 @@
           }
         },
         {
-          "note": "One and two copies make zero, one, two or three. So two bundles cover all three copies.",
+          "note": "With a one and a two, you can take zero, one, two, or three pieces. So two bundles are enough for all three.",
           "dp": [
             0,
             0,
@@ -157,7 +171,7 @@
           }
         },
         {
-          "note": "The other item weighs three, is worth five, and there is only one. At seven kilos, we look at the best for four. Six plus five is eleven.",
+          "note": "Now the other thing. Three kilos, five dollars, and there's only one. With seven kilos, four are left. For those, the best is six. Six plus five is eleven.",
           "dp": [
             0,
             0,
@@ -181,7 +195,7 @@
           }
         },
         {
-          "note": "Eleven is the best. Two copies of the first item, and one of the second.",
+          "note": "Eleven dollars is the best. Two of the first thing, and one of the second. Together exactly seven kilos.",
           "cell": [
             7
           ],

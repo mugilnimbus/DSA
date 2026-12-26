@@ -7,19 +7,33 @@
     "flow-matching",
     "max-flow"
   ],
-  "summary": "Send flow along any path with room left; an edge that carries flow may also give it back.",
+  "summary": "A traffic officer stands at the crossing. If a road is jammed, he can take back an earlier decision and send the cars another way.",
   "core_problem": {
-    "what_it_solves": "A network of pipes leads from a source to a sink, and every pipe has a capacity. How much can flow through in total? Filling one path after another looks right, but an early choice can block a better one. The way out is to let later paths take back flow that was sent before.",
+    "what_it_solves": "How much can get through a network at the same time: cars, water, data, people? Each road has a limit. If you simply send as much as possible along the first way you find, you may block a better solution. The trick is to be allowed to correct yourself: whatever flows along a road may also be sent back and take another way. With this one idea, you always reach the maximum.",
     "signals": [
       "the largest amount that can get from A to B",
       "edges have capacities",
       "how many paths without a common edge are there?",
       "match or assign things with limits"
     ],
-    "brute_force": "Fill paths and never change them: the result depends on the order and can be too small."
+    "brute_force": "Fill one way after the other and never correct anything: this can get stuck far below the maximum.",
+    "used_in": [
+      {
+        "where": "Traffic and evacuation",
+        "how": "How many people can leave a stadium per minute?"
+      },
+      {
+        "where": "Networks",
+        "how": "How much data gets from here to there at the same time?"
+      },
+      {
+        "where": "Assigning",
+        "how": "People to jobs, or flights to crews, can be written as a flow."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "For every edge keep the room that is left. For every unit sent from u to v, add one unit of room from v to u. Using that reverse room means taking the unit back and sending it another way. Search for any path from the source to the sink with room on every edge, send as much as fits, and repeat. When no path is left, the flow is as large as possible: the edges that are full separate the source from the sink.",
+    "idea": "For each road, store how much room is left, and for its opposite direction, how much could be taken back; at the start, that is 0. Look for any way from the source to the goal that still has room everywhere. Send as much as its narrowest road allows: take it away from the room on each road, and add it to the opposite direction. Repeat until no way is left. Then the flow is as large as possible.",
     "state": [
       {
         "name": "room",
@@ -39,8 +53,8 @@
     ],
     "template": {
       "language": "python",
-      "code": "def max_flow(n, edges, source, sink):\n    adj, to, room = [[] for _ in range(n)], [], []\n    for u, v, cap in edges:                  # edge i and its reverse i ^ 1\n        adj[u].append(len(to)); to.append(v); room.append(cap)\n        adj[v].append(len(to)); to.append(u); room.append(0)\n\n    def send(u, amount, seen):\n        if u == sink:\n            return amount\n        seen.add(u)\n        for i in adj[u]:\n            if room[i] > 0 and to[i] not in seen:\n                sent = send(to[i], min(amount, room[i]), seen)\n                if sent:\n                    room[i] -= sent\n                    room[i ^ 1] += sent      # may be taken back later\n                    return sent\n        return 0\n\n    flow = 0\n    while True:\n        sent = send(source, float(\"inf\"), set())\n        if not sent:\n            return flow\n        flow += sent\n",
-      "sample_call": "max_flow(4, [[0, 1, 1], [1, 2, 1], [2, 3, 1], [0, 2, 1], [1, 3, 1]], 0, 3)",
+      "code": "from collections import defaultdict\n\ndef max_flow(edges, source, sink):\n    adj, to, room = defaultdict(list), [], []\n    for u, v, cap in edges:                  # edge i and its reverse i ^ 1\n        adj[u].append(len(to)); to.append(v); room.append(cap)\n        adj[v].append(len(to)); to.append(u); room.append(0)\n\n    def send(u, amount, seen):\n        if u == sink:\n            return amount\n        seen.add(u)\n        for i in adj[u]:\n            if room[i] > 0 and to[i] not in seen:\n                sent = send(to[i], min(amount, room[i]), seen)\n                if sent:\n                    room[i] -= sent\n                    room[i ^ 1] += sent      # may be taken back later\n                    return sent\n        return 0\n\n    flow = 0\n    while True:\n        sent = send(source, float(\"inf\"), set())\n        if not sent:\n            return flow\n        flow += sent\n",
+      "sample_call": "max_flow([[\"S\", \"A\", 1], [\"A\", \"B\", 1], [\"B\", \"T\", 1], [\"S\", \"B\", 1], [\"A\", \"T\", 1]], \"S\", \"T\")",
       "expected": 2
     },
     "complexity": {
@@ -57,53 +71,53 @@
       "kind": "graph",
       "input": {
         "nodes": [
-          0,
-          1,
-          2,
-          3
+          "S",
+          "A",
+          "B",
+          "T"
         ],
         "edges": [
           [
-            0,
-            1,
+            "S",
+            "A",
             1
           ],
           [
-            1,
-            2,
+            "A",
+            "B",
             1
           ],
           [
-            2,
-            3,
+            "B",
+            "T",
             1
           ],
           [
-            0,
-            2,
+            "S",
+            "B",
             1
           ],
           [
-            1,
-            3,
+            "A",
+            "T",
             1
           ]
         ],
         "directed": true,
         "pos": {
-          "0": [
+          "S": [
             0,
             0.5
           ],
-          "1": [
+          "A": [
             0.5,
             0
           ],
-          "2": [
+          "B": [
             0.5,
             1
           ],
-          "3": [
+          "T": [
             1,
             0.5
           ]
@@ -111,10 +125,10 @@
       },
       "steps": [
         {
-          "note": "Zero is the source, three is the sink. Every pipe can carry one unit.",
+          "note": "From S to T. The arrows are streets, and each has room for just one group. How many groups can go at the same time?",
           "highlight": [
-            0,
-            3
+            "S",
+            "T"
           ],
           "weights": [
             "0/1",
@@ -128,25 +142,25 @@
           }
         },
         {
-          "note": "Our first path goes zero, one, two, three. One unit gets through. Three pipes are full.",
+          "note": "The first way we find goes from S to A, then to B, and to T. One group is on its way. These three streets are full now.",
           "highlight": [
-            0,
-            1,
-            2,
-            3
+            "S",
+            "A",
+            "B",
+            "T"
           ],
           "edges": [
             [
-              0,
-              1
+              "S",
+              "A"
             ],
             [
-              1,
-              2
+              "A",
+              "B"
             ],
             [
-              2,
-              3
+              "B",
+              "T"
             ]
           ],
           "weights": [
@@ -161,41 +175,41 @@
           }
         },
         {
-          "note": "Now a second unit goes from zero to two. But the pipe from two to three is full. It looks like the end.",
+          "note": "The second group goes from S to B. But the street from B to T is full. Is that the end?",
           "highlight": [
-            0,
-            2
+            "S",
+            "B"
           ],
           "edges": [
             [
-              0,
-              2
+              "S",
+              "B"
             ]
           ]
         },
         {
-          "note": "But two is getting a unit from one. We can refuse that unit, and send it back to one.",
+          "note": "No! The officer at B is only getting the first group because we sent it there. He says, don't come to me. Take another way from A.",
           "highlight": [
-            2,
-            1
+            "B",
+            "A"
           ],
           "edges": [
             [
-              1,
-              2
+              "A",
+              "B"
             ]
           ]
         },
         {
-          "note": "From one, it takes the free pipe to three. The second unit gets through.",
+          "note": "And from A, there's a free street to T. So the first group goes there. And the second one takes its place.",
           "highlight": [
-            1,
-            3
+            "A",
+            "T"
           ],
           "edges": [
             [
-              1,
-              3
+              "A",
+              "T"
             ]
           ],
           "weights": [
@@ -210,42 +224,42 @@
           }
         },
         {
-          "note": "The pipe in the middle is empty again. That first choice was simply corrected.",
+          "note": "The street in the middle is empty again. Our first decision wasn't good. But it didn't matter, because we could correct it.",
           "edges": [
             [
-              1,
-              2
+              "A",
+              "B"
             ]
           ],
           "highlight": [
-            1,
-            2
+            "A",
+            "B"
           ]
         },
         {
-          "note": "Both pipes at the source are full now, so there is no other path. Two units is the maximum.",
+          "note": "Now both streets out of S are full. More is impossible. So two is the maximum, and we know it for sure.",
           "done": [
-            0,
-            1,
-            2,
-            3
+            "S",
+            "A",
+            "B",
+            "T"
           ],
           "edges": [
             [
-              0,
-              1
+              "S",
+              "A"
             ],
             [
-              0,
-              2
+              "S",
+              "B"
             ],
             [
-              1,
-              3
+              "A",
+              "T"
             ],
             [
-              2,
-              3
+              "B",
+              "T"
             ]
           ],
           "output": 2

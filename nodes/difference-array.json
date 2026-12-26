@@ -7,16 +7,30 @@
     "prefix-sums",
     "difference-array"
   ],
-  "summary": "Write +x where a range starts and -x just after it ends; one running sum then gives every value.",
+  "summary": "Don't write down who is there on every day. Only write down who arrives and who leaves, and then walk through once.",
   "core_problem": {
-    "what_it_solves": "A hotel has many bookings. Each one says: x guests, from day l to day r. You want the number of guests on every day. Adding x to each day of each booking is slow when bookings are long. But the number of guests only changes when a group arrives or leaves. So write down two changes for each booking, and add them up once at the end. The same works for any list where you add a value to a whole range many times, and need the result only at the end.",
+    "what_it_solves": "A hotel has many bookings. Each one says how many guests come, from which day to which day. You want the number of guests on every day. Adding the guests to each day of each booking is slow when stays are long. But the number only changes when a group arrives or leaves. So write down just these two changes for each booking. At the end, walk through the days once and keep count.",
     "signals": [
       "add a value to every element of a range, many times",
       "the final list is asked for, not the list after each update",
       "bookings, trips or shifts that cover several days in a row",
       "how many are active at each moment?"
     ],
-    "brute_force": "For each booking, go through its days and add the guests to each one. A booking of r - l + 1 days costs that many steps, so k bookings over n days cost up to O(k * n)."
+    "brute_force": "Add the guests to every day of every booking: 100,000 bookings of a week each are 700,000 additions.",
+    "used_in": [
+      {
+        "where": "Hotels and events",
+        "how": "How many people are there on each day."
+      },
+      {
+        "where": "Computer networks",
+        "how": "How many connections are open at each moment, from the start and end of each one."
+      },
+      {
+        "where": "Pictures",
+        "how": "Making many rectangles brighter or darker by changing only their corners."
+      }
+    ]
   },
   "general_solution": {
     "idea": "Keep one list of changes, one entry for each day. A booking of x guests from day l to day r writes +x at day l, because they arrive, and -x at day r + 1, because that is the first day without them. Now walk through the days and keep a count. Each day, add its change to the count. The count is the number of guests on that day: everyone who has arrived, minus everyone who has left. If the list has starting values, add the count to each of them.",
@@ -84,7 +98,7 @@
       },
       "steps": [
         {
-          "note": "The bottom row is what we want. The guests on each day. The row above it is for the changes. That is the difference array.",
+          "note": "Two bookings. Three guests from Monday to Wednesday. And two guests from Wednesday to Friday. The last row is what we want to know.",
           "dp": [
             [
               3,
@@ -143,7 +157,7 @@
           ]
         },
         {
-          "note": "First booking. Three guests arrive on Monday. So on Monday, we write plus three.",
+          "note": "First booking. The three arrive on Monday. So on Monday, we write plus three.",
           "dp": [
             [
               3,
@@ -190,7 +204,7 @@
           ]
         },
         {
-          "note": "Wednesday is their last day. On Thursday, they are gone. So on Thursday, we write minus three.",
+          "note": "Wednesday is their last day. On Thursday, they are gone. So we write minus three on Thursday.",
           "dp": [
             [
               3,
@@ -237,7 +251,7 @@
           ]
         },
         {
-          "note": "Second booking. Plus two on Wednesday. Their last day is Friday, so minus two on Saturday.",
+          "note": "Second booking. Plus two on Wednesday. Their last day is Friday. So minus two on Saturday.",
           "dp": [
             [
               3,
@@ -292,7 +306,7 @@
           ]
         },
         {
-          "note": "Now we walk through the week, and keep count. Monday, plus three. So there are three guests.",
+          "note": "Now we walk through the week once, and keep count. Monday, plus three. So three guests.",
           "dp": [
             [
               3,
@@ -342,7 +356,7 @@
           }
         },
         {
-          "note": "Tuesday, no change. Still three.",
+          "note": "Tuesday, nothing at the door. Still three.",
           "dp": [
             [
               3,
@@ -450,7 +464,7 @@
           }
         },
         {
-          "note": "Thursday, minus three. The first group is gone, and two guests are left.",
+          "note": "Thursday, minus three. Only two are left.",
           "dp": [
             [
               3,
@@ -504,7 +518,7 @@
           }
         },
         {
-          "note": "Friday, no change. Still two. And the bottom row is full.",
+          "note": "Friday, nothing. Still two. And the row is full.",
           "dp": [
             [
               3,
@@ -565,7 +579,7 @@
           ]
         },
         {
-          "note": "Let's check Wednesday. Both groups are there. Three plus two is five. It's right.",
+          "note": "Let's check Wednesday. Both groups are in the house. Three plus two is five. Right.",
           "dp": [
             [
               3,

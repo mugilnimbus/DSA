@@ -6,19 +6,33 @@
     "bits-maths",
     "gaussian-elimination"
   ],
-  "summary": "Solve linear equations by clearing one column after the other until each row names one unknown.",
+  "summary": "Two receipts: subtract one from the other, and what is on both of them disappears. One unknown fewer.",
   "core_problem": {
-    "what_it_solves": "Several unknowns and as many equations, for example x + y = 4 and 2x - y = 2. Solving by hand means expressing one unknown and putting it into the others. For 100 unknowns you need a fixed method. Three operations never change the solution: swapping two equations, multiplying one by a number, and subtracting a multiple of one from another.",
+    "what_it_solves": "Several unknown numbers, and several equations in which they are mixed. How do you find them all? The method: use one equation to remove one unknown from all the others. Then the next one. In the end, there is only one unknown left in each row, and its value stands next to it. Computers solve systems with thousands of unknowns like this.",
     "signals": [
       "a system of linear equations",
       "expected values that depend on each other in a circle",
       "switches that flip several lamps, modulo 2",
       "are these vectors independent?"
     ],
-    "brute_force": "Cramer's rule with one determinant per unknown, computed directly: O(n · n!)."
+    "brute_force": "The formula with determinants, term by term: 2,432,902,008,176,640,000 products for 20 unknowns.",
+    "used_in": [
+      {
+        "where": "Looking inside the body",
+        "how": "A scanner measures sums along lines and calculates each point from them."
+      },
+      {
+        "where": "Engineering",
+        "how": "Forces in a bridge, currents in a circuit."
+      },
+      {
+        "where": "Data",
+        "how": "The straight line that fits best through many points."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Write only the numbers into a table, one row per equation. For each column choose a row with a non-zero value, the pivot, and divide the row by it, so that a 1 stands there. Subtract multiples of this row from all others, so that the column has only zeros elsewhere. At the end each row says \"one unknown = one number\". Choose the largest value in the column as the pivot: this keeps rounding errors small.",
+    "idea": "Write the factors of each equation in a row, with the result at the end. For each column, take the row in which the number is largest, and move it up; this keeps rounding errors small. Divide this row so that a 1 stands there. Subtract it from all the other rows as often as needed for a 0 to appear in this column. At the end, each row names one unknown and its value.",
     "state": [
       {
         "name": "rows",
@@ -71,7 +85,7 @@
       ],
       "steps": [
         {
-          "note": "Each row is an equation. The first number belongs to x, the second to y, and the last one is the result.",
+          "note": "Here are two equations with two unknowns. We write only the numbers into a table. How many x, how many y, and the result.",
           "cells": [
             [
               0,
@@ -84,7 +98,7 @@
           ]
         },
         {
-          "note": "In the first column, two is the largest number. So we move that row to the top.",
+          "note": "In the first column, two is the largest number. So this row goes to the top. That keeps the rounding errors small.",
           "grid": [
             [
               2,
@@ -105,7 +119,7 @@
           ]
         },
         {
-          "note": "Divide the row by two. Now there is a one in front.",
+          "note": "We divide this row by two. Now there's a one in front.",
           "grid": [
             [
               1,
@@ -134,7 +148,7 @@
           ]
         },
         {
-          "note": "Subtract it from the second row. The x is gone there. One and a half y is three.",
+          "note": "And now comes the receipt trick. Subtract the top row from the bottom one. The x is gone! One and a half y is three.",
           "grid": [
             [
               1,
@@ -163,7 +177,7 @@
           ]
         },
         {
-          "note": "Now the second column. Divide by one and a half. y is two.",
+          "note": "Divide by one and a half. Then y is two. The first number is found.",
           "grid": [
             [
               1,
@@ -191,7 +205,7 @@
           }
         },
         {
-          "note": "Add half of that row to the first one. The y is gone there as well. x is two.",
+          "note": "Now the y has to disappear from the top row, too. We add half of the bottom row. And x is two.",
           "grid": [
             [
               1,
@@ -220,7 +234,7 @@
           }
         },
         {
-          "note": "Two plus two is four. And four minus two is two. Both equations hold.",
+          "note": "Check it. Two plus two is four. And two times two, minus two, is two. Both are right.",
           "cells": [
             [
               0,

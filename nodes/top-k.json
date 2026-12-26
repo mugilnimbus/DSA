@@ -1,15 +1,15 @@
 {
   "id": "top-k",
-  "title": "Top k",
+  "title": "Top k (the k best)",
   "path": [
     "dsa",
     "stacks-queues",
     "heap",
     "top-k"
   ],
-  "summary": "Keep a min-heap of size k: push every item, pop the root when the heap grows past k, and it ends holding the k best.",
+  "summary": "A club with only k chairs. Whoever wants to come in must beat the weakest one inside.",
   "core_problem": {
-    "what_it_solves": "You must keep only the k largest (or k smallest, or k most frequent) items out of n, and sorting everything to do it feels natural. Sorting costs O(n log n) and does work you throw away: once the array is ordered you discard all but k items. When k is small next to n, or when items arrive one at a time and you must answer at any moment, you only ever need to know the current best k. A min-heap of size k gives you exactly that: the root is always the weakest value you are still keeping, so one comparison decides whether a new item belongs in the answer.",
+    "what_it_solves": "You want the ten best out of millions: the ten most played songs, the ten best search results. Sorting everything only to look at the first ten is a waste. Instead, keep just ten places. Each new value is compared with the weakest one inside. If it is better, the two change places. For that you need to know the weakest at once, and that is what a heap is good at.",
     "signals": [
       "find the kth largest or kth smallest element",
       "return the top k most frequent items",
@@ -18,10 +18,24 @@
       "k is much smaller than n, so ordering the whole input is wasteful",
       "merge k sorted lists and keep only the best k results"
     ],
-    "brute_force": "Sort the whole array and cut off the last k items: O(n log n) time and O(n) space. Scanning for the maximum k times costs O(nk). For a stream, re-sorting after every arrival costs O(n log n) per item."
+    "brute_force": "Sort everything and take the first ten: for 100 million songs, about 2.7 billion comparisons.",
+    "used_in": [
+      {
+        "where": "Search engines",
+        "how": "Lucene, the search library behind Elasticsearch, collects the best hits in this way."
+      },
+      {
+        "where": "Charts",
+        "how": "The most played songs, or the products that sell best."
+      },
+      {
+        "where": "Warnings",
+        "how": "The ten slowest requests of a website."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep one list that is a min-heap and never let it grow past k items. For each incoming value, push it, then if the heap holds k + 1 items pop the root. Because a min-heap stores its smallest element at index 0, that pop removes exactly the weakest value seen so far, and that value can never be in the top k again. After n pushes the heap holds the k largest values, with heap[0] equal to the kth largest. The heap array is the only storage: nothing is sorted, nothing is rescanned, and each push or pop touches only log k levels.",
+    "idea": "Keep a heap with only k values, and the smallest of them on top. For each new value, put it in. If there are now k + 1 values, take the smallest one out. What was thrown out can never belong to the best k, because k better ones are inside. At the end, the heap holds the k best. The one on top is number k.",
     "state": [
       {
         "name": "heap",
@@ -75,7 +89,7 @@
       ],
       "steps": [
         {
-          "note": "Start with an empty heap and k = 2. Push 3: the heap is [3], still under the limit, so nothing is popped.",
+          "note": "Six songs. We want the best two, so there are two chairs. The first has three million plays. It sits down.",
           "pointers": {
             "i": 0
           },
@@ -88,7 +102,7 @@
           "output": null
         },
         {
-          "note": "Push 1: the heap is [1, 3] with the smallest at the front. Two items is exactly k, so no pop yet.",
+          "note": "The second has one. There is still a free chair. Now all are taken. The weakest inside is the one.",
           "pointers": {
             "i": 1
           },
@@ -105,7 +119,7 @@
           ]
         },
         {
-          "note": "Push 5: the heap becomes [1, 3, 5], which is one too many, so the root 1 is popped and is gone for good.",
+          "note": "Then a five. It beats the one. So the one is out, and the five sits down. Now the weakest is the three.",
           "pointers": {
             "i": 2
           },
@@ -123,7 +137,7 @@
           ]
         },
         {
-          "note": "Push 1 again: 1 is smaller than the root 3, so it is pushed and immediately popped; the heap is unchanged.",
+          "note": "Another one. Does it beat the three? No. It doesn't even get in.",
           "pointers": {
             "i": 3
           },
@@ -142,7 +156,7 @@
           ]
         },
         {
-          "note": "Push 2: the heap is [2, 3, 5] and 2 becomes the root, so 2 is popped. The best two so far are still 3 and 5.",
+          "note": "A two. Better than the three? No.",
           "pointers": {
             "i": 4
           },
@@ -162,7 +176,7 @@
           ]
         },
         {
-          "note": "Push 4: the heap is [3, 4, 5]; popping removes 3, leaving 4 and 5 as the two largest seen.",
+          "note": "And a four. Yes. The three is out, and the four sits down.",
           "pointers": {
             "i": 5
           },
@@ -183,7 +197,7 @@
           ]
         },
         {
-          "note": "The input is exhausted: the heap holds the 2 largest values, 4 and 5, and heap[0] is the kth largest. Sorting gives [5, 4].",
+          "note": "Done. In the chairs are the best two. Five, and four. We never sorted the six songs.",
           "pointers": {
             "i": null
           },

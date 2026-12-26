@@ -6,19 +6,33 @@
     "structures",
     "doubly-linked-list"
   ],
-  "summary": "Each node knows its neighbour on both sides, so a node you hold can be removed or moved in constant time.",
+  "summary": "Children stand in a row and hold hands on both sides. If one leaves, the two neighbours simply take each other's hands.",
   "core_problem": {
-    "what_it_solves": "You need to remove an item from the middle of a sequence, or move it to the front, very often. In an array every later item must shift. In a singly linked list you must first walk to the node before it. If every node also stores the node before it, the node itself tells you which two neighbours to join.",
+    "what_it_solves": "In a normal list, everything after a gap has to move up. In a doubly linked list, each entry knows its neighbour on the left and on the right. If you hold an entry in your hand, you can take it out by telling only its two neighbours about each other. Nothing else moves. Putting it in somewhere else is just as quick.",
     "signals": [
       "remove or move an item in constant time when you already hold it",
       "insert and remove at both ends",
       "move back and forward: browser history, music playlist",
       "the inside of an LRU cache"
     ],
-    "brute_force": "Removing from the middle of an array shifts up to n items, O(n). A singly linked list needs an O(n) walk to find the node before."
+    "brute_force": "Move everything in a normal list by one place: up to 999,999 moves for one entry among a million.",
+    "used_in": [
+      {
+        "where": "Recently used things",
+        "how": "The list of what you used last: whatever you touch jumps to the front."
+      },
+      {
+        "where": "Inside Linux",
+        "how": "The heart of the system keeps its tasks and many other things in such lists."
+      },
+      {
+        "where": "Back and forward",
+        "how": "From each entry you can go in both directions."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Every node has prev and next. To remove a node, let its two neighbours point to each other. To insert one, set four pointers. The ends are special cases in a plain list. Two fixed nodes without data, head and tail, remove them: every real node then always has a neighbour on both sides, and the same four lines work everywhere.",
+    "idea": "Each node stores its value and two references: prev for the one before, next for the one after. At both ends stand two fixed nodes without data, so that there is always a neighbour and no special case. To remove a node, connect its two neighbours with each other. To insert it, connect it with the two nodes between which it should stand. To find the node at all, combine the list with a hash map.",
     "state": [
       {
         "name": "head, tail",
@@ -125,7 +139,7 @@
       },
       "steps": [
         {
-          "note": "Every item points forward and backward. At both ends stand two fixed ones, head and tail, without any data.",
+          "note": "Three entries, A, B, and C. Each one knows both of its neighbours. At the two ends stand two helpers, head and tail. They hold no data. They're just there to give a hand.",
           "done": [],
           "highlight": [
             "head",
@@ -133,7 +147,7 @@
           ]
         },
         {
-          "note": "We want to remove B. B itself knows its neighbours, A and C.",
+          "note": "B should go to the front. We don't need to search. B itself knows its neighbours. On the left A, on the right C.",
           "highlight": [
             "B"
           ],
@@ -149,7 +163,7 @@
           ]
         },
         {
-          "note": "Now A points to C, and C points back to A. B is out of the line. Nobody else had to move.",
+          "note": "A and C take each other's hands. And B is out. We changed just two connections.",
           "graph": {
             "nodes": [
               "head",
@@ -224,7 +238,7 @@
           ]
         },
         {
-          "note": "Let's put B at the front. Between head and A.",
+          "note": "Now we put B at the front. That's between head and A.",
           "highlight": [
             "head",
             "A",
@@ -242,7 +256,7 @@
           ]
         },
         {
-          "note": "Four arrows change. B gets both of its neighbours, and both neighbours get B.",
+          "note": "Head gives B a hand, and B gives one to A. That's four connections. Two on each side.",
           "graph": {
             "nodes": [
               "head",
@@ -332,7 +346,7 @@
           ]
         },
         {
-          "note": "B moved to the front in a few steps, no matter how long the line is.",
+          "note": "B stands at the front. Two changes to go, and four to come. Six altogether. And C hasn't noticed anything.",
           "done": [
             "B",
             "A",

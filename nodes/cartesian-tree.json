@@ -1,25 +1,39 @@
 {
   "id": "cartesian-tree",
-  "title": "Cartesian tree",
+  "title": "Cartesian tree (the smallest is the boss)",
   "path": [
     "dsa",
     "trees",
     "special-trees",
     "cartesian-tree"
   ],
-  "summary": "The minimum of an array is the root and both sides repeat the rule; a stack builds it in one pass.",
+  "summary": "The lowest house splits the street into a left and a right part. In each part, again the lowest one splits it.",
   "core_problem": {
-    "what_it_solves": "Many array problems ask for the smallest item of a range, or for the nearest smaller item on each side. One tree holds all these answers. Its root is the smallest item. Everything left of it forms the left subtree by the same rule, and everything right of it the right subtree. Finding the minimum again and again costs O(n^2) in the worst case, but one pass with a stack is enough.",
+    "what_it_solves": "In a list, the smallest number is something special: no range that contains it can have a smaller one. Make it the top of a tree. Everything left of it forms the left branch, everything right of it the right branch, and there the same rule applies. This tree shows at a glance which number rules over which range. And with a stack, it is built in a single pass.",
     "signals": [
       "the minimum or maximum splits the problem into left and right",
       "nearest smaller item on both sides",
       "largest rectangle in a histogram",
       "range minimum as a lowest common ancestor"
     ],
-    "brute_force": "Search the minimum, split, and repeat on both sides: O(n^2) for a sorted array."
+    "brute_force": "Search each part for its smallest number: up to 500 billion looks for a million numbers.",
+    "used_in": [
+      {
+        "where": "The largest rectangle",
+        "how": "The biggest poster that fits on a row of houses."
+      },
+      {
+        "where": "Smallest in a range",
+        "how": "It is found where the ways of both ends meet in the tree."
+      },
+      {
+        "where": "Treaps",
+        "how": "A search tree balanced by chance has exactly this shape."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Read the array from left to right and keep the right edge of the tree on a stack: from the root down to the last item. A new item can only change that edge. Remove every item larger than the new one from the stack. The last one removed becomes the left child of the new item, because it stands to its left and is larger. The new item becomes the right child of what is now on top of the stack.",
+    "idea": "Go through the list from left to right and keep the right edge of the tree on a stack, from the top down. When a new number comes, remove all numbers from the stack that are larger. The last one removed becomes the left child of the new number, because everything larger that stood before belongs below it. What is still on the stack becomes its parent, and the new number becomes the right child. Each number is put on the stack once and removed at most once.",
     "state": [
       {
         "name": "stack",
@@ -66,7 +80,7 @@
       ],
       "steps": [
         {
-          "note": "The list is five, two, six, one, four. We start with the five.",
+          "note": "Our houses are five, two, six, one, and four floors high. We go from left to right, and build a tree. First the five.",
           "tree": [
             5
           ],
@@ -84,7 +98,7 @@
           ]
         },
         {
-          "note": "Two is smaller, so it goes above. The five stands on its left in the list, so it becomes the left child.",
+          "note": "The two is lower. So it goes on top. The five stood on its left, so it hangs on its left.",
           "tree": [
             2,
             5
@@ -102,7 +116,7 @@
           ]
         },
         {
-          "note": "Six is bigger than two. It becomes the right child.",
+          "note": "The six is higher than the two. So it goes below, on the right.",
           "tree": [
             2,
             5,
@@ -121,7 +135,7 @@
           ]
         },
         {
-          "note": "Now one. It is smaller than six, and smaller than two. Both leave the right edge.",
+          "note": "Now the one. We go up along the right edge. It's lower than the six. And it's lower than the two.",
           "highlight": [
             2,
             0
@@ -130,7 +144,7 @@
           "pointers": {}
         },
         {
-          "note": "So one is the new root. Everything before it hangs on its left.",
+          "note": "So it goes to the very top. Everything before it hangs on its left.",
           "tree": [
             1,
             2,
@@ -149,7 +163,7 @@
           ]
         },
         {
-          "note": "Four is bigger than one, so it goes to the right.",
+          "note": "The four is higher than the one. It goes to the right. Done.",
           "tree": [
             1,
             2,
@@ -167,7 +181,7 @@
           "queue": []
         },
         {
-          "note": "From left to right, we still read the list. And the smallest item of any range is where its two ends meet.",
+          "note": "And now you see it at once. The two rules over three houses. So a poster there is three wide, and two high. Six. No other one here is larger.",
           "done": [
             0,
             1,

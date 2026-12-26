@@ -1,24 +1,38 @@
 {
   "id": "fractional-knapsack",
-  "title": "Fractional knapsack",
+  "title": "Fractional knapsack (what can be cut)",
   "path": [
     "dsa",
     "greedy-methods",
     "fractional-knapsack"
   ],
-  "summary": "If items may be cut, take them by value per weight and cut the last one to fit.",
+  "summary": "Fill the sack with the most precious powder first. When it runs out, take the next best, and cut the last one to fit.",
   "core_problem": {
-    "what_it_solves": "You fill a bag of limited capacity with goods that can be divided, such as flour, oil or gold dust. You want the highest total value. Because every kilo can be used, there is no empty space at the end. So it is always right to use each kilo for the good that is worth the most per kilo.",
+    "what_it_solves": "Your bag has limited room, and the goods can be divided, like powder, liquids or time. What do you take so that the value is as large as possible? It does not matter how much something is worth in total, but how much one kilo of it is worth. Sort by this, take everything of the best, then of the next best, and of the last one just as much as still fits. For goods that can be cut, this is guaranteed to be the best.",
     "signals": [
       "items may be split",
       "the best value for a limited budget, time or weight",
       "sort by value per unit",
       "an upper limit for a 0/1 knapsack"
     ],
-    "brute_force": "Try all subsets and which item to cut: O(2^n * n)."
+    "brute_force": "Try all mixtures: 7,161 in whole kilos for only three kinds.",
+    "used_in": [
+      {
+        "where": "Electricity",
+        "how": "The cheapest power stations run first, the next ones only when they are needed."
+      },
+      {
+        "where": "Budgets",
+        "how": "First spend money where each dollar brings the most."
+      },
+      {
+        "where": "A good estimate",
+        "how": "The limit for the ordinary knapsack, as in branch and bound."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Sort the items by value per weight, best first. Take each one completely while it fits. Cut the first one that does not fit and take the part that fills the bag. Why it is right: if some other solution uses less of the best good than possible, exchange one kilo of another good for it. The value never goes down. After enough exchanges it is the greedy solution.",
+    "idea": "Divide the value of each kind by its weight. Sort from the highest value per kilo to the lowest. Go through the list and take as much as possible of each: everything, or only what still fits. When the bag is full, stop. Why is it right? If a kilo of something better were still lying outside, you could swap it for a worse kilo inside and would have more.",
     "state": [
       {
         "name": "room",
@@ -68,7 +82,7 @@
       },
       "steps": [
         {
-          "note": "Three kinds of powder, and room for fifty kilos.",
+          "note": "Three kinds of powder. C is worth the most in total, a hundred twenty dollars. But it's also the heaviest.",
           "dp": [
             [
               60,
@@ -97,7 +111,7 @@
           }
         },
         {
-          "note": "Divide the value by the weight. A is worth six per kilo, B five, and C four.",
+          "note": "So we ask, what's one kilo worth? Sixty divided by ten is six. For B it's five. And for C only four. So C is actually the worst!",
           "dp": [
             [
               60,
@@ -136,7 +150,7 @@
           ]
         },
         {
-          "note": "A has the best price per kilo. We take all of it.",
+          "note": "We begin with A, and take all of it. Ten kilos, for sixty dollars.",
           "dp": [
             [
               60,
@@ -169,7 +183,7 @@
           }
         },
         {
-          "note": "Then all of B. One hundred and sixty, and room for twenty kilos.",
+          "note": "Then B, also all of it. Twenty more kilos, a hundred dollars more.",
           "dp": [
             [
               60,
@@ -202,7 +216,7 @@
           }
         },
         {
-          "note": "C does not fit completely. So we take twenty kilos of it, for four each. Eighty more.",
+          "note": "There's still room for twenty kilos. C has thirty. So we take just twenty of it, for four dollars each. Eighty more.",
           "dp": [
             [
               60,
@@ -241,7 +255,7 @@
           }
         },
         {
-          "note": "Two hundred and forty. Any other mix would swap a good kilo for a worse one.",
+          "note": "Two hundred forty dollars. More is impossible. In any other mixture, you'd swap a good kilo for a worse one.",
           "output": 240,
           "cell": [
             3,

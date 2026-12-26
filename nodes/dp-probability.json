@@ -6,19 +6,33 @@
     "dynamic-programming",
     "dp-probability"
   ],
-  "summary": "Carry a chance for every state from step to step; chances that meet in one state are added.",
+  "summary": "Let beans fall through a board full of pins. At each pin they split up, and where two ways meet, they come together again. The piles below are the chances.",
   "core_problem": {
-    "what_it_solves": "You roll several dice and want the chance of an exact total, or you want to know how many steps a random walk takes on average. Listing every outcome grows exponentially: ten dice have 60 million results. Many outcomes lead to the same state. So keep only one number per state, its chance.",
+    "what_it_solves": "How likely is a certain total with several dice? Listing every possible throw takes far too long, because the number multiplies with each die. But for the next throw, only the total so far matters, not how it came about. So store one chance for each total. With each throw, every chance is divided among the possible next totals, and where several ways lead to the same total, the chances are added.",
     "signals": [
       "the probability of an event after k random steps",
       "an expected number of steps or points",
       "a piece that moves at random",
       "return the answer within 10^-5"
     ],
-    "brute_force": "List all outcomes: sides^dice."
+    "brute_force": "List every throw: 60,466,176 throws with ten dice.",
+    "used_in": [
+      {
+        "where": "Games",
+        "how": "How likely is it to win from here?"
+      },
+      {
+        "where": "Weather and queues",
+        "how": "Systems that jump by chance from one state to the next."
+      },
+      {
+        "where": "Risks",
+        "how": "How likely is it that at least three of ten machines fail?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "p[s] is the chance of being in state s now. For the next step, every state passes its chance on: each possible result gets p[s] times the chance of that result. If several ways lead to the same state, their chances are added. For an expected value go backward: E[s] is the cost of one step plus the average of E over the next states.",
+    "idea": "Start with the total 0 and chance 1. For each die, make a new table. Take each total with its chance q, and give each side of the die its share: add q / sides to the new total. Then the new table replaces the old one. After the last die, read the chance of the total you want. All chances together must always add up to 1.",
     "state": [
       {
         "name": "p",
@@ -64,7 +78,7 @@
       },
       "steps": [
         {
-          "note": "Our dice have three sides. Before the first roll, the total is zero, for sure.",
+          "note": "To keep it small, our dice have only three sides. One, two, three. Before the first throw, the total is zero. For sure. So its chance is one.",
           "dp": [
             1,
             0,
@@ -79,7 +93,7 @@
           ]
         },
         {
-          "note": "The first roll gives one, two or three. Each gets a third.",
+          "note": "The first throw divides this one among three totals. One, two, or three. Each gets a third.",
           "dp": [
             0,
             "1/3",
@@ -105,7 +119,7 @@
           }
         },
         {
-          "note": "Now the second roll. How can we get to four? From one, two or three.",
+          "note": "Now the second throw. How can we get to a total of four? From one, with a three. From two, with a two. And from three, with a one. Three ways meet.",
           "cell": [
             4
           ],
@@ -122,7 +136,7 @@
           ]
         },
         {
-          "note": "Each of these has a third, times a third for the right side. That is one ninth, three times. Three ninths.",
+          "note": "Each way brings a third of a third. That's a ninth. Three ways, so three ninths. We just add up what comes together.",
           "dp": [
             0,
             0,
@@ -140,13 +154,13 @@
           }
         },
         {
-          "note": "For a total of two, there is only one way. One and one. So just one ninth.",
+          "note": "For a total of two, there's only one way. One and one. So it's just one ninth.",
           "cell": [
             2
           ]
         },
         {
-          "note": "The chance for four is one third. And all the chances together still make one.",
+          "note": "So the four is the most likely one, with one third. And if you add up all the chances, you get exactly one. Something always happens.",
           "cell": [
             4
           ],

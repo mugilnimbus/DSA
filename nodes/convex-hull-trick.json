@@ -1,25 +1,39 @@
 {
   "id": "convex-hull-trick",
-  "title": "Convex hull trick",
+  "title": "Convex hull trick (who leads when?)",
   "path": [
     "dsa",
     "dynamic-programming",
     "dp-speedups",
     "convex-hull-trick"
   ],
-  "summary": "When each choice is a line, keep only the lines that are lowest somewhere and walk along them.",
+  "summary": "A race with many runners. Whoever is overtaken before ever having led can go home; you never have to ask about them again.",
   "core_problem": {
-    "what_it_solves": "Many recurrences have the form best[i] = min over j of (m[j] * x[i] + b[j]). Trying every j costs O(n^2). Every j is a straight line, and you ask for the lowest line at the place x. Most lines are never the lowest anywhere. The others form a chain, and it is easy to find the right one.",
+    "what_it_solves": "There are many offers, and each changes evenly: a start value, and a fixed amount per step. For many questions, you want to know which one is lowest at that moment. Trying all offers for each question takes too long. But most of them are never the lowest: before their turn comes, a faster one has already passed. If you remove those, a short row of leaders remains, and the lead only moves forward along this row.",
     "signals": [
       "a DP with a product of something from i and something from j",
       "the cost is a squared sum",
       "the minimum or maximum of many lines at a point",
       "n up to 10^5 or more"
     ],
-    "brute_force": "Compare all lines at every x: O(n * q)."
+    "brute_force": "Ask every line each time: 10,000,000,000 calculations for 100,000 lines and 100,000 questions.",
+    "used_in": [
+      {
+        "where": "Choosing a plan",
+        "how": "Which contract is the cheapest for which use?"
+      },
+      {
+        "where": "Speeding up tables",
+        "how": "Many DP problems ask for the smallest of many straight lines."
+      },
+      {
+        "where": "Races and dates",
+        "how": "From when on is the fast but late one ahead?"
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Add the lines with falling slope. The lowest parts of all lines form a chain that bends only one way. When a new line comes, the last line of the chain may become useless: that is the case when the new line crosses the one before it at the same place or earlier than the last line does. Remove it and test again. If the questions come with rising x, the best line only moves forward in the chain. For questions in any order, use binary search.",
+    "idea": "The lines come sorted by slope, each steeper than the one before. Before adding a new line, look at the last two that were kept. If the new one passes the second to last no later than the last one does, the last one is never the lowest: remove it, and check again. For the questions in rising order, keep a pointer to the current leader. As long as the next line is at least as low, move the pointer on.",
     "state": [
       {
         "name": "hull",
@@ -96,7 +110,7 @@
       ],
       "steps": [
         {
-          "note": "Line A is flat. Line B falls. It crosses A at ten, and it is lower from there on.",
+          "note": "The height is the distance to the goal. Whoever is lower is ahead. A just stands there, fourteen meters away. B walks, and passes A after ten seconds.",
           "lines": [
             [
               0,
@@ -119,7 +133,7 @@
           }
         },
         {
-          "note": "Then line C arrives. It falls faster, and crosses A already at eight.",
+          "note": "Then comes C, and is faster. C passes A after just eight seconds.",
           "lines": [
             [
               0,
@@ -146,7 +160,7 @@
           ]
         },
         {
-          "note": "So B is never the lowest any more. Before eight it is A, after eight it is C. We remove B.",
+          "note": "So B never leads. Before eight seconds, it's A. After that, it's C. We remove B.",
           "lines": [
             [
               0,
@@ -164,7 +178,7 @@
           "sweep": 8
         },
         {
-          "note": "Line D falls even faster. It passes C at twelve. Everyone else still has a place where they are the lowest.",
+          "note": "D begins far away, but is the fastest. D passes C after twelve seconds. The others all had their time in the lead.",
           "lines": [
             [
               0,
@@ -192,7 +206,7 @@
           "sweep": 12
         },
         {
-          "note": "Now the questions. At four, A is the lowest. Fourteen.",
+          "note": "Now the questions. After four seconds? That's before eight. So A is in the lead, with fourteen meters to go.",
           "edges": [
             [
               0,
@@ -209,7 +223,7 @@
           ]
         },
         {
-          "note": "At ten, we move on to C. Its value is ten.",
+          "note": "After ten seconds? We move on to C. Ten meters to go.",
           "edges": [
             [
               4,
@@ -227,7 +241,7 @@
           ]
         },
         {
-          "note": "At thirteen, on to D. The value is two. We only ever move forward through the lines.",
+          "note": "And after thirteen? On to D. Only two meters left. We always just go forward in the row of leaders, never back.",
           "edges": [
             [
               6,

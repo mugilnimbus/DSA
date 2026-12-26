@@ -1,25 +1,39 @@
 {
   "id": "zero-one-bfs",
-  "title": "0-1 BFS",
+  "title": "0-1 BFS (free steps go first)",
   "path": [
     "dsa",
     "graphs",
     "shortest-path",
     "zero-one-bfs"
   ],
-  "summary": "When edges cost 0 or 1, a double-ended queue replaces the heap: free steps go to the front, others to the back.",
+  "summary": "A queue with two doors. Whoever comes for free walks in at the front; whoever has to pay joins at the back.",
   "core_problem": {
-    "what_it_solves": "Every edge costs either nothing or one, for example \"walk freely, but breaking a wall costs 1\". Plain breadth-first search is wrong here, because it treats all steps alike. Dijkstra is right, but its heap does more than needed. With only two costs, the queue never holds more than two different distances. So a double-ended queue is enough to keep it sorted.",
+    "what_it_solves": "You look for the cheapest way, and each step costs either nothing or exactly one. Dijkstra could do it, but it needs a priority queue that keeps sorting. That is not necessary here: only two different costs are ever waiting at the same time, the current one and one more. So a simple queue with two ends is enough. Free steps go to the front, the others to the back, and the queue is always in the right order.",
     "signals": [
       "edges cost only 0 or 1",
       "the minimum number of walls to break or arrows to change",
       "some moves are free and others cost one",
       "a grid too large for a heap"
     ],
-    "brute_force": "Dijkstra with a heap: O(E log V). Correct, but with an unnecessary log factor."
+    "brute_force": "Try every way: on an 8 × 8 board there are 789,360,053,252 of them.",
+    "used_in": [
+      {
+        "where": "Breaking walls",
+        "how": "The way through a maze with as few broken walls as possible."
+      },
+      {
+        "where": "Few changes",
+        "how": "A route on which you change lines as rarely as possible."
+      },
+      {
+        "where": "Turning rarely",
+        "how": "Robots that should drive straight on as long as possible."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Take the node at the front of the deque. A neighbour over a free edge has the same distance, so it goes to the front. A neighbour over an edge of cost 1 is one further away, so it goes to the back. The deque stays sorted: first all nodes of distance d, then those of d + 1. So the front is always a nearest node, exactly as in Dijkstra.",
+    "idea": "Store the lowest cost known for each cell, and begin with the start in a double-ended queue. Take a cell from the front. For each neighbour, calculate the cost through this cell. If it is lower than what is known, store it, and put the neighbour at the front if the step was free, otherwise at the back. The first time the goal is taken from the front, its cost is the lowest possible.",
     "state": [
       {
         "name": "dist",
@@ -74,7 +88,7 @@
       ],
       "steps": [
         {
-          "note": "We start at the top left, and want to go to the bottom right. A one is a wall.",
+          "note": "We start at the top left, and want to go to the bottom right. A one is a wall. So far, we haven't broken anything.",
           "pointers": {
             "at": [
               0,
@@ -95,7 +109,7 @@
           }
         },
         {
-          "note": "Both neighbours are walls. They cost one, so they go to the back of the queue.",
+          "note": "On the right is a wall, and below as well. Each costs one. So both go to the back of the queue.",
           "cells": [
             [
               0,
@@ -112,7 +126,7 @@
           ]
         },
         {
-          "note": "Take the first one. We broke one wall. From here, two free cells. Those go to the front.",
+          "note": "We take the first one, and break the wall on the right. From here, there are two free fields. Both of them go to the front of the queue.",
           "pointers": {
             "at": [
               0,
@@ -149,7 +163,7 @@
           }
         },
         {
-          "note": "The front is always the cheapest. We go to the cell in the middle. To the right it is free again. Below is another wall, so that goes to the back.",
+          "note": "The front is always the cheapest. That's the field in the middle. To the right it's free, so that one goes to the front. Below is a wall. To the back.",
           "pointers": {
             "at": [
               1,
@@ -188,7 +202,7 @@
           ]
         },
         {
-          "note": "One more free step to the right. And below it is the target.",
+          "note": "Again we take the front one. We're on the right side now. And below us is the goal, for free. So it goes to the front.",
           "pointers": {
             "at": [
               1,
@@ -227,7 +241,7 @@
           ]
         },
         {
-          "note": "The target comes out of the queue. One broken wall is the best we can do.",
+          "note": "The goal is at the front, and we take it. One broken wall. And we know for sure that it can't be done with fewer.",
           "pointers": {
             "at": [
               2,

@@ -1,24 +1,38 @@
 {
   "id": "sparse-table",
-  "title": "Sparse table",
+  "title": "Sparse table (the smallest in any range)",
   "path": [
     "dsa",
     "linear-data",
     "sparse-table"
   ],
-  "summary": "Store the minimum of every block whose length is a power of two; two overlapping blocks answer any range.",
+  "summary": "Two boards can cover any gap, and it does not matter if they overlap. Prepare boards of length 1, 2, 4, 8, and any question needs only two.",
   "core_problem": {
-    "what_it_solves": "A list never changes, and you get very many questions like \"what is the smallest value from index l to r?\". Prefix sums do not work for a minimum, because you can not subtract it. But for a minimum it does no harm to count an item twice. So any range can be covered by two overlapping blocks whose minimum was stored before.",
+    "what_it_solves": "You have a long row of numbers that never changes, and many questions: what is the smallest one between here and there? Prepare the answers for all pieces whose length is 1, 2, 4, 8 and so on. Then any range can be covered by just two such pieces. They may overlap, because the smallest number stays the smallest even if you look at it twice.",
     "signals": [
       "minimum or maximum of a range, asked many times",
       "the list never changes",
       "greatest common divisor of a range",
       "answer each question in constant time after some preparation"
     ],
-    "brute_force": "Scan the range for each question: O(n) per question, O(n * q) in total."
+    "brute_force": "Go through all numbers of the range: in a list of a million, about 333,333 looks for one average question.",
+    "used_in": [
+      {
+        "where": "Weather and measurements",
+        "how": "The coldest day between any two dates, asked millions of times."
+      },
+      {
+        "where": "Family trees",
+        "how": "Finding the closest common ancestor can be turned into exactly this question."
+      },
+      {
+        "where": "Comparing texts",
+        "how": "Finding how long two parts of a text are equal, together with a suffix array."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Level 0 is the list itself. In level k, entry i holds the minimum of the 2^k items that start at i. It comes from two entries of the level below: the block at i and the block at i + 2^(k-1). For a question l..r, take the largest power of two that fits. One block starts at l and one ends at r. Together they cover the range, and the overlap does not change a minimum.",
+    "idea": "The first row is the list itself. For the next row, take two neighbouring pieces of the row before and keep the smaller one: that gives all pieces of length 2, then 4, then 8. For a question from l to r, take the largest power of two that fits into the range. One piece begins at l, the other one ends at r. The smaller of the two is the answer. It does not work for sums, because the overlap would be counted twice, and if a number changes, much has to be calculated again.",
     "state": [
       {
         "name": "t[k][i]",
@@ -68,7 +82,7 @@
       ],
       "steps": [
         {
-          "note": "First we prepare. Store the smallest of every two neighbours. Five and two give two. Four and seven give four.",
+          "note": "We prepare the boards. First the ones for two days. We store the smaller one of every two neighbours. Five and two gives two. Two and four, two. And so on.",
           "highlight": [
             0,
             1
@@ -91,7 +105,7 @@
           ]
         },
         {
-          "note": "Two blocks of length two make a block of length four. Again, keep the smaller one.",
+          "note": "Then the ones for four days. For that, we don't look at the days again. Just at two boards of length two. Two and four gives two.",
           "aux": {
             "name": "len 4",
             "values": [
@@ -113,7 +127,7 @@
           ]
         },
         {
-          "note": "Now a question. What is the smallest number from position one to position six?",
+          "note": "That was the preparation. Now a question. What's the smallest number from place one to place six?",
           "window": [
             1,
             6
@@ -124,7 +138,7 @@
           }
         },
         {
-          "note": "That is six numbers. The largest block that fits has length four. Take the one that starts on the left. Its minimum is one.",
+          "note": "That's six numbers. The longest board that fits is four long. The first one begins on the left. Its smallest number is one. It's already written down.",
           "highlight": [
             1,
             2,
@@ -136,7 +150,7 @@
           ]
         },
         {
-          "note": "And take the block that ends on the right. It overlaps the first one, and that is fine. Also one.",
+          "note": "The second board ends on the right. It overlaps with the first. No problem. Its smallest one is also one.",
           "highlight": [
             3,
             4,
@@ -148,7 +162,7 @@
           ]
         },
         {
-          "note": "The smaller of the two is the answer. One, after looking at only two stored numbers.",
+          "note": "The smaller of the two is the answer. One. We only looked at two numbers.",
           "done": [
             4
           ],
@@ -157,7 +171,7 @@
           ]
         },
         {
-          "note": "Another question, from five to seven. Two blocks of length two. Three and six. The answer is three.",
+          "note": "Another question. From place five to seven. That's three numbers, so we take two boards of length two. Three, and six. The answer is three.",
           "window": [
             5,
             7

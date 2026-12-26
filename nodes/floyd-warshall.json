@@ -1,15 +1,15 @@
 {
   "id": "floyd-warshall",
-  "title": "Floyd-Warshall",
+  "title": "Floyd-Warshall (all distances at once)",
   "path": [
     "dsa",
     "graphs",
     "shortest-path",
     "floyd-warshall"
   ],
-  "summary": "Distances between all pairs: allow one more middle node at a time and see which routes get shorter.",
+  "summary": "Open one airport after the other for changing planes. Each time, check for every pair whether the way gets shorter.",
   "core_problem": {
-    "what_it_solves": "You need the shortest distance between every pair of nodes in a graph with up to a few hundred nodes. Edges may be negative, as long as there is no negative cycle. Running a search from each node works, but Dijkstra does not accept negative edges. Floyd-Warshall needs only a table and three loops.",
+    "what_it_solves": "You want a table with the shortest way between all pairs of cities, like the one in a road atlas. Begin with the direct roads. Then allow changing in one more city at a time, and check for each pair: is it shorter to go through this city? When all cities were opened once, the table is complete. The whole method is just three loops, one inside the other.",
     "signals": [
       "shortest distance between all pairs",
       "few nodes, up to about 400",
@@ -17,10 +17,24 @@
       "is there any path from a to b? for all pairs",
       "negative edges, but no negative cycle"
     ],
-    "brute_force": "Bellman-Ford from every node: O(V^2 * E), which is O(V^4) in a dense graph."
+    "brute_force": "Try every route for every pair: 9,864,090 routes for only 10 cities.",
+    "used_in": [
+      {
+        "where": "Distance tables",
+        "how": "From every city to every other one."
+      },
+      {
+        "where": "Small networks",
+        "how": "All shortest ways in one go, also with negative costs, as long as no round trip has a negative sum."
+      },
+      {
+        "where": "Who can reach whom?",
+        "how": "The same method with yes and no instead of distances."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Start with a table of the direct edges. Then allow node 0 as a stop in between, then also node 1, and so on. When node k becomes allowed, the best route from i to j either ignores k, and nothing changes, or goes from i to k and from k to j. Both parts use only stops that were allowed before, so they are already in the table: d[i][j] = min(d[i][j], d[i][k] + d[k][j]).",
+    "idea": "Store the direct distances in a table: 0 from each city to itself, infinite if there is no road. For each city k, go through all pairs i and j. If the way from i to k plus the way from k to j is shorter than what is written there, replace it. The loop over k must be the outer one. Then, after k steps, the table is right for all ways that only use the first k cities as stops.",
     "state": [
       {
         "name": "d",
@@ -97,7 +111,7 @@
       },
       "steps": [
         {
-          "note": "This table shows the direct roads. From zero to one costs three. A dot means there is no road yet.",
+          "note": "Four cities, from zero to three. The table shows only the direct roads. From zero to one, it's three. A dash means, there's no road.",
           "dp": [
             [
               0,
@@ -130,7 +144,7 @@
           ]
         },
         {
-          "note": "Now we may stop in city zero. From three to zero is four, plus three to city one. A new route for seven.",
+          "note": "Now city zero opens for changing. From three to zero is four, and from zero to one is three. So from three to one, it's seven. That's new!",
           "dp": [
             [
               0,
@@ -176,7 +190,7 @@
           }
         },
         {
-          "note": "City one is allowed as well. Zero to one, and one to two. Three plus two is five.",
+          "note": "City one opens. From zero to one is three, from one to two is two. So from zero to two, it's five.",
           "dp": [
             [
               0,
@@ -222,7 +236,7 @@
           }
         },
         {
-          "note": "And three to two becomes seven plus two. Nine.",
+          "note": "And from three to two? Seven to city one, plus two. Nine. Here it uses a way that we've just found.",
           "dp": [
             [
               0,
@@ -265,7 +279,7 @@
           ]
         },
         {
-          "note": "With city two, the direct road from zero to three is no longer the best. Five plus one is six, not nine.",
+          "note": "City two opens. And now it gets interesting. The direct road from zero to three costs nine. But through city two, it's only five plus one. Six!",
           "dp": [
             [
               0,
@@ -311,7 +325,7 @@
           }
         },
         {
-          "note": "Last, city three opens the way back to zero. Now every city can reach every other one.",
+          "note": "At last, city three opens. It leads back to zero. So now there's a way from every city to every other one. The table is finished.",
           "dp": [
             [
               0,

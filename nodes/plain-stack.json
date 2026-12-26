@@ -1,26 +1,37 @@
 {
   "id": "plain-stack",
-  "title": "Plain stack",
+  "title": "Stack",
   "path": [
     "dsa",
     "stacks-queues",
     "plain-stack"
   ],
-  "summary": "Push what is open, pop when it closes; the top is always the most recent unfinished item.",
+  "summary": "A pile of plates: whatever you put down last, you take away first.",
   "core_problem": {
-    "what_it_solves": "Items come in a stream and each one that opens something must be finished later: a bracket that needs its closer, an operand that needs its operator, a directory that needs its parent. The naive way is to search backwards for the matching partner every time you meet a closer, which rescans the same prefix over and over. The key observation is that nesting is last-in-first-out: the closer you just met must belong to the most recent opener you have not closed yet. A single LIFO list holds exactly the open items, so each character is pushed once and popped at most once.",
+    "what_it_solves": "Sometimes the last thing must be finished first: the last change is undone first, the last page you opened is the first one you go back to, and the last bracket you opened must be the first one closed. A stack keeps things in exactly this order. You only add on top, and you only take from the top.",
     "signals": [
-      "a string of brackets or delimiters that must be balanced",
-      "match each closing token with the nearest earlier unmatched opening token",
-      "an expression given in prefix (RPN) form, scanned left to right",
-      "nested text such as a decoded string, HTML tags, or a URL path",
-      "undo history, or 'the last thing added must be removed first'",
-      "an explicit stack is used to walk a tree or graph without recursion"
+      "The last thing opened must be closed first",
+      "You must go back in reverse order",
+      "Things lie inside each other, like brackets or folders"
     ],
-    "brute_force": "On every closer, scan backwards through everything seen so far to find the nearest unmatched opener: O(n) per closer, O(n^2) in total (O(n * depth) for balanced input). Rebuilding the whole expression string after each operator costs the same kind of repeated work."
+    "brute_force": "Search for a pair such as \"()\" in the middle, remove it, and start again: 100,000 brackets inside each other mean 2.5 billion looks.",
+    "used_in": [
+      {
+        "where": "Undo",
+        "how": "Each change goes on top of the pile. Undo takes the top one back."
+      },
+      {
+        "where": "The back button",
+        "how": "The pages you visited lie in a pile."
+      },
+      {
+        "where": "Programs",
+        "how": "When one part of a program calls another, the computer keeps a pile of the places to return to."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Use one list as a LIFO container. When you read an opener, append it: it becomes the most recent unfinished item. When you read a closer, the item that must be finished is the one opened last, which is exactly the top of the list, so pop it and check it is the right kind. If the list is empty when a closer arrives, or the popped opener does not match, the input is invalid. At the end the list must be empty, because every opener found a partner. The same shape solves expression evaluation: operands are pushed, and an operator pops the two most recent operands, applies itself, and pushes the result back, so the top of the stack is always the value being worked on.",
+    "idea": "Go through the text once. An opening bracket goes on top of the pile. A closing bracket must fit the one on top. If it fits, take that one away. If it does not fit, or the pile is empty, the text is wrong. At the end the pile must be empty, or something was never closed.",
     "state": [
       {
         "name": "stack",
@@ -64,7 +75,7 @@
       "input": "{[()]}",
       "steps": [
         {
-          "note": "The stack starts empty and cell 0 is '{', an opener, so it is about to be pushed.",
+          "note": "Here are six brackets. Do they fit together? We start with an empty pile.",
           "stack": [],
           "output": null,
           "pointers": {
@@ -75,7 +86,7 @@
           ]
         },
         {
-          "note": "'{' at index 0 is pushed: it is now the only unfinished item, depth 1.",
+          "note": "The first one opens. So it goes on the pile.",
           "stack": [
             "{"
           ],
@@ -88,7 +99,7 @@
           ]
         },
         {
-          "note": "'[' at index 1 is pushed on top; the top is always the most recent opener.",
+          "note": "The second one opens as well. On top of it.",
           "stack": [
             "{",
             "["
@@ -102,7 +113,7 @@
           ]
         },
         {
-          "note": "'(' at index 2 is pushed; three openers are waiting, so depth is 3.",
+          "note": "And the third one. Now three are open, and they are waiting for their partners.",
           "stack": [
             "{",
             "[",
@@ -117,7 +128,7 @@
           ]
         },
         {
-          "note": "')' at index 3 closes: pop the top '(' , it matches, so cells 2 and 3 are done and depth drops to 2.",
+          "note": "Now one closes. We only look at the top of the pile. Does it fit? Yes, a round one. So we take it away.",
           "stack": [
             "{",
             "["
@@ -135,7 +146,7 @@
           ]
         },
         {
-          "note": "']' at index 4 closes: pop the top '[' , it matches, depth is 1 and only '{' is still open.",
+          "note": "The next one closes. On top is now the square one. It fits. Take it away.",
           "stack": [
             "{"
           ],
@@ -154,7 +165,7 @@
           ]
         },
         {
-          "note": "'}' at index 5 closes: pop the top '{' , it matches, and the stack is empty again.",
+          "note": "And the last one. The curly one is on top. It fits as well. Take it away.",
           "stack": [],
           "output": null,
           "pointers": {
@@ -173,7 +184,7 @@
           ]
         },
         {
-          "note": "The input ended with an empty stack, so every opener found its closer: the answer is True.",
+          "note": "The pile is empty. So every bracket has found its partner. Everything is right.",
           "stack": [],
           "output": true,
           "pointers": {

@@ -1,25 +1,39 @@
 {
   "id": "bidirectional-search",
-  "title": "Bidirectional search",
+  "title": "Bidirectional search (from both ends)",
   "path": [
     "dsa",
     "graphs",
     "shortest-path",
     "bidirectional-search"
   ],
-  "summary": "Search from the start and from the target at once; two small circles replace one very large one.",
+  "summary": "Dig the tunnel from both sides of the mountain. Two small searches that meet are far less work than a single huge one.",
   "core_problem": {
-    "what_it_solves": "Start and target are both known and every step costs the same. Breadth-first search from the start grows quickly: with ten neighbours per node, six levels already hold a million nodes. If a second search starts at the target, each side has to go only half the distance. Two times a thousand nodes is far less than a million.",
+    "what_it_solves": "You look for the shortest connection between two points in a huge network. An ordinary search spreads in all directions from the start, and with each step the number of new places multiplies. So begin a second search at the goal. Each one only has to cover about half of the distance, and half the distance means only a tiny part of the places.",
     "signals": [
       "start and target are both known",
       "many neighbours per node and a long path",
       "steps can be reversed",
       "change one word into another, one letter at a time"
     ],
-    "brute_force": "Breadth-first search from one side: about b^d nodes for b neighbours and distance d."
+    "brute_force": "Search from one side only: with 100 friends each, 1,000,000,000,000 people after 6 steps.",
+    "used_in": [
+      {
+        "where": "Social networks",
+        "how": "How are two people connected with each other?"
+      },
+      {
+        "where": "Navigation",
+        "how": "Route planners search from the start and from the goal at the same time."
+      },
+      {
+        "where": "Puzzles",
+        "how": "The Rubik's cube has been solved from both ends in this way."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Keep the outer ring of both searches as two sets. In each round expand the smaller ring by one step and count the step. When a new node is already in the other ring, the two searches have met, and the number of steps counted is the length of the shortest path. Expanding the smaller side keeps both rings small.",
+    "idea": "Keep two sets: the edge of the search from the start and the edge of the search from the goal. In each round, take the smaller one and replace it by all neighbours that have not been seen. Count one step. If a neighbour belongs to the other edge, the two searches have met, and the number of steps is the length of the shortest way.",
     "state": [
       {
         "name": "front, back",
@@ -142,7 +156,7 @@
       },
       "steps": [
         {
-          "note": "We want to go from zero to seven. One search starts at each end.",
+          "note": "We're looking for the way from zero to seven. One search begins on the left, the other one on the right.",
           "highlight": [
             0,
             7
@@ -152,7 +166,7 @@
           }
         },
         {
-          "note": "The left one grows first. It reaches one and two.",
+          "note": "First the left one takes a step. It reaches the one and the two.",
           "highlight": [
             1,
             2
@@ -178,7 +192,7 @@
           }
         },
         {
-          "note": "Now the right side is smaller, just one node. So that one grows. It reaches six.",
+          "note": "Now there are two on the left, but only one on the right. We always go on with the smaller side. So the right one goes to the six.",
           "highlight": [
             6
           ],
@@ -201,7 +215,7 @@
           }
         },
         {
-          "note": "It is still smaller. Next is five.",
+          "note": "The right side is still smaller. On to the five.",
           "highlight": [
             5
           ],
@@ -225,7 +239,7 @@
           }
         },
         {
-          "note": "And then three and four.",
+          "note": "One more. From the five to the three and the four.",
           "highlight": [
             3,
             4
@@ -255,7 +269,7 @@
           }
         },
         {
-          "note": "Now the left side again. One step from node one, and there is three. The searches meet. Five steps.",
+          "note": "Now both sides are equal. The left one takes a step, from one to three. But the other search is already there! They have met.",
           "highlight": [
             1,
             3
@@ -282,7 +296,7 @@
           "output": 5
         },
         {
-          "note": "That is the shortest path. Each side had to cover only a part of the way.",
+          "note": "Five steps. That's the shortest way. And neither side had to go all the way.",
           "done": [
             0,
             1,

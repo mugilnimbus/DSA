@@ -6,19 +6,33 @@
     "sorting",
     "radix-sort"
   ],
-  "summary": "Sort by the last digit, then the next, and so on; a stable pass for each digit leaves the list sorted.",
+  "summary": "Sort into ten piles by the last digit, put the piles together, and do it again with the next digit. In the end, everything is sorted.",
   "core_problem": {
-    "what_it_solves": "The items are numbers or keys with several digits. Counting sort would need one counter for every possible value, far too many. But a single digit has only ten possible values. Radix sort sorts by one digit at a time, starting with the least important one, and each pass keeps the order that the earlier passes made.",
+    "what_it_solves": "Large numbers can be sorted without ever comparing two of them. Look only at the last digit and put each number on one of ten piles. Put the piles together again, from 0 to 9. Then do the same with the next digit. It sounds wrong to begin with the last digit, but it works, because inside a pile everything keeps the order it already has.",
     "signals": [
       "sort large whole numbers in linear time",
       "keys of a fixed length, such as phone numbers, dates or codes",
       "the range is too large for counting sort",
       "find the maximum gap in linear time"
     ],
-    "brute_force": "A comparison sort takes O(n log n) comparisons. Counting sort on the whole value needs memory for the full range."
+    "brute_force": "Compare the numbers with each other: a million numbers need about 20 million comparisons even with a good method.",
+    "used_in": [
+      {
+        "where": "Punched cards",
+        "how": "Machines sorted cards like this, column by column, long before there were modern computers."
+      },
+      {
+        "where": "Whole numbers",
+        "how": "Very long lists of numbers, postal codes or phone numbers."
+      },
+      {
+        "where": "Texts of the same length",
+        "how": "Letter by letter, from the last to the first."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Put every number into one of ten piles by its last digit, and collect the piles in order. Then do the same with the tens digit, and with the hundreds. It works because each pass is stable: numbers with the same digit keep their order. So after the tens pass, numbers with equal tens digits are still ordered by their ones digit.",
+    "idea": "Take the ones digit first. Make ten piles, 0 to 9, and put each number on the pile of its digit, always at the end. Collect the piles from 0 to 9. Repeat with the tens, the hundreds, and so on, as many times as the longest number has digits. What matters is that each pass keeps the old order of equal digits. The first passes would be wasted otherwise.",
     "state": [
       {
         "name": "place",
@@ -74,7 +88,7 @@
       ],
       "steps": [
         {
-          "note": "Look only at the last digit of each number. Zero, five, five, zero, two, four, two, six.",
+          "note": "Eight numbers. Below, there is room for ten piles. First, we look only at the last digit.",
           "vars": {
             "digit": "ones"
           },
@@ -90,7 +104,7 @@
           ]
         },
         {
-          "note": "Put them into piles by that digit, and collect the piles in order.",
+          "note": "A hundred seventy ends with zero. Two numbers end with five. Ninety goes on pile zero. Eight hundred two, on pile two. Twenty four, and the two, and sixty six.",
           "map": {
             "0": [
               170,
@@ -113,7 +127,7 @@
           }
         },
         {
-          "note": "This is the list after the first pass. The last digits go up from left to right.",
+          "note": "Put the piles together, from zero to nine, always from the bottom. Now the last digits are in order.",
           "array": [
             170,
             90,
@@ -137,7 +151,7 @@
           ]
         },
         {
-          "note": "Now the tens digit. A missing digit counts as zero.",
+          "note": "Now the digit in the middle. If there is none, it counts as zero. So eight hundred two, and the two, go on pile zero. Then the rest.",
           "vars": {
             "digit": "tens"
           },
@@ -165,7 +179,7 @@
           }
         },
         {
-          "note": "Collect again. Inside a pile, the old order stays. That is why the first pass was not wasted.",
+          "note": "Put them together again. Look at pile seven. A hundred seventy came first, then seventy five. Inside a pile, the old order stays. That's the secret.",
           "array": [
             802,
             2,
@@ -183,7 +197,7 @@
           ]
         },
         {
-          "note": "Last, the hundreds digit. Almost all numbers have none, so they land in pile zero, still in order.",
+          "note": "At last, the first digit. Eight, and one. All the others have none, so they go on pile zero. And look, there they are already sorted!",
           "vars": {
             "digit": "hundreds"
           },
@@ -205,7 +219,7 @@
           }
         },
         {
-          "note": "Collect one last time, and everything is sorted. Three digits, three passes.",
+          "note": "Put them together one last time. Two, twenty four, forty five, and so on. Three digits, three rounds. Sorted, without comparing a single pair.",
           "array": [
             2,
             24,

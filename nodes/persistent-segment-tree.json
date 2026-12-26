@@ -7,19 +7,33 @@
     "special-trees",
     "persistent-segment-tree"
   ],
-  "summary": "Keep every old version of an array: an update copies one path and shares the rest of the tree.",
+  "summary": "A new edition of a book. Only the changed pages are printed again; all the others are shared with the old edition.",
   "core_problem": {
-    "what_it_solves": "An array changes many times and you want to ask questions about any earlier version: \"what was the sum of this range after update 3?\". Copying the whole array for each version costs O(n) time and memory. In a segment tree, one update changes only the nodes on the path from the root to one leaf. Copy only those nodes, and let the copies point to all the unchanged parts.",
+    "what_it_solves": "You want to change data and still be able to look at every old version. Copying everything after each change would need far too much space. But if the data is a tree, a change only touches one path from the bottom to the top. So create only these few nodes anew, and let them point to the old ones for everything else. The old top still shows the old version, the new top shows the new one.",
     "signals": [
       "ask about an earlier version of the data",
       "undo, or a history of states",
       "k-th smallest number in a range",
       "updates may not destroy old data"
     ],
-    "brute_force": "Save a full copy of the array after each update: O(n) time and memory per version."
+    "brute_force": "Copy everything after each change: 1,000 versions of a million numbers are a billion numbers.",
+    "used_in": [
+      {
+        "where": "Version history",
+        "how": "Git also stores only what has changed, and lets the new version point to the rest."
+      },
+      {
+        "where": "Undo",
+        "how": "Every old state is still there and complete."
+      },
+      {
+        "where": "Programming languages",
+        "how": "The lists and maps of Clojure work in this way."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Nodes are never changed. An update returns a new node: it makes a new child on the side of the changed leaf and reuses the old child on the other side. This gives a new root with about log2(n) new nodes. Every root is one complete version. A question starts at the root of the version it asks about and works as in a normal segment tree.",
+    "idea": "Never change a node. For an update, walk down to the number, and on the way back create a new node for each one on the path: one child is the new node, the other child is the old one. So each version costs about log n new nodes. Keep a list with the top node of each version. To ask about version v, start at its top node and proceed as in a normal segment tree.",
     "state": [
       {
         "name": "roots",
@@ -128,7 +142,7 @@
       },
       "steps": [
         {
-          "note": "Here is a tree of sums over four numbers. One, two, four and eight. Each circle is called a node. The top one, the root, is fifteen.",
+          "note": "Four numbers at the bottom. One, two, four, eight. Above them are the sums. This is our old version.",
           "highlight": [
             "1",
             "2",
@@ -140,7 +154,7 @@
           }
         },
         {
-          "note": "We want to change the eight to a six. But the old tree must stay as it is.",
+          "note": "Now the eight should become a six. But the old tree must stay exactly as it is.",
           "highlight": [
             "8"
           ],
@@ -156,7 +170,7 @@
           ]
         },
         {
-          "note": "So we make a new six. And above it a new node with the sum ten. Its other child is the old four.",
+          "note": "So we make a new circle with the six. And above it a new sum. Four plus six is ten. For the four, it simply points to the old one.",
           "graph": {
             "nodes": [
               "15",
@@ -259,7 +273,7 @@
           ]
         },
         {
-          "note": "And a new root, thirteen. On the left, it simply points to the old three.",
+          "note": "And a new top. Three plus ten is thirteen. On the left, it points to the old three.",
           "graph": {
             "nodes": [
               "15",
@@ -377,7 +391,7 @@
           }
         },
         {
-          "note": "Three new nodes, and four old ones are used by both versions.",
+          "note": "Only three new circles. The violet rings belong to both versions. Nothing was copied.",
           "visited": [
             "3",
             "1",
@@ -391,7 +405,7 @@
           ]
         },
         {
-          "note": "What is the sum of the last two numbers in the old version? Start at the old root. Twelve.",
+          "note": "What was the sum of the last two in the old version? We begin at the old top, and find twelve.",
           "visited": [],
           "highlight": [
             "15",
@@ -409,7 +423,7 @@
           "output": 12
         },
         {
-          "note": "And in the new version? Start at the new root. Ten.",
+          "note": "And in the new one? We begin at the new top. Ten. Both answers are right, each for its own version.",
           "highlight": [
             "13",
             "10"

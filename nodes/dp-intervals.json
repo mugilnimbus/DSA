@@ -1,97 +1,105 @@
 {
   "id": "dp-intervals",
-  "title": "Interval DP",
+  "title": "Dynamic programming on intervals",
   "path": [
     "dsa",
     "dynamic-programming",
     "dp-intervals"
   ],
-  "summary": "dp[i][j] is the best answer for the range i..j, built by trying every split point k inside it and combining two shorter ranges.",
+  "summary": "Ask which cut comes first. Then two shorter pieces are left, and they have nothing to do with each other.",
   "core_problem": {
-    "what_it_solves": "You have a row of items and the score of a block depends on how that block is broken up: which item is burst last, where the parentheses go, which half is cut first. A plain recursion that tries every split at every range solves the same range over and over, because many different orders pass through the same sub-range, and the number of orders grows like a Catalan number. The saving observation is that there are only about n^2/2 distinct ranges, so each one can be stored once. Filling the table by increasing width guarantees that the two shorter halves a split needs are already final when it is read.",
+    "what_it_solves": "Sometimes the order decides what something costs. A long board has to be cut at fixed marks, and every cut costs as much as the piece is long. Which cut comes first? After the first cut, there are two shorter boards, and each is the same problem again, just smaller. So solve all short pieces first, then the longer ones, and for each piece try every possible first cut.",
     "signals": [
-      "burst, merge, or remove items in a range and the score depends on the neighbours left behind",
-      "split the array into two parts and pay a cost that depends on both halves",
-      "the answer for a[i..j] is built from the answers for shorter ranges",
-      "the order of operations or of parenthesisation changes the total",
-      "a recursive divide-and-conquer solution works but recomputes the same range many times",
-      "n is a few hundred to a thousand, so an O(n^3) table is acceptable"
+      "The order changes the cost",
+      "A row is split into a left and a right part",
+      "Short pieces must be solved before longer ones"
     ],
-    "brute_force": "Recurse on solve(i, j): try every split k, recurse on the two halves and add the cost. Without memoisation the same range is reached from many different parents; the number of burst orders or parenthesizations grows like the Catalan number C(n-1), roughly 4^n / n^1.5."
-  },
-  "general_solution": {
-    "idea": "Define dp[i][j] as the best value for one contiguous range, and write the recurrence by asking which split point k produced it: dp[i][j] = best over k of dp[i][k] + dp[k][j] + cost(i, k, j). The cost term is what the split itself earns, such as a[i] * a[k] * a[j] for Burst Balloons or a[i-1] * a[k] * a[j] for a matrix chain. Fill the table by width length = j - i, never by i alone, because every split reads two ranges that are strictly shorter than the one being written. Each of the O(n^2) entries is written once from O(n) splits, and every entry is final before anything reads it.",
-    "state": [
+    "brute_force": "Try every order of the cuts: 15 cuts have more than 1.3 trillion orders.",
+    "used_in": [
       {
-        "name": "dp[i][j]",
-        "meaning": "best value for the range between the boundaries i and j"
+        "where": "Large calculations",
+        "how": "When many tables of numbers are multiplied, the order can make it many times faster."
       },
       {
-        "name": "length",
-        "meaning": "width j - i of the range being filled; ranges grow from shortest to longest"
+        "where": "Biology",
+        "how": "How an RNA strand folds back on itself is calculated piece by piece, from short to long."
+      },
+      {
+        "where": "Understanding sentences",
+        "how": "Some programs find out how the words of a sentence belong together in this way."
+      }
+    ]
+  },
+  "general_solution": {
+    "idea": "Write down the marks, with both ends of the board. For each piece between two marks, find the cheapest cost. A piece without a mark inside costs nothing. For a longer piece, the first cut costs its full length. Then try each mark inside as the first cut, and look up the costs of the two parts, which are already known. The smallest sum wins. Go from short pieces to long ones; the entry for the whole board is the answer.",
+    "state": [
+      {
+        "name": "marks",
+        "meaning": "all marks, with both ends of the board"
+      },
+      {
+        "name": "best[i][j]",
+        "meaning": "the lowest cost to cut the piece between mark i and mark j"
       },
       {
         "name": "k",
-        "meaning": "split point inside the range: the item burst last, or the corner of the cut"
-      },
-      {
-        "name": "a[i], a[j]",
-        "meaning": "fixed boundaries just outside the range, used by the cost term"
+        "meaning": "the mark that is cut first"
       }
     ],
     "steps": [
-      "Pad the array with sentinels so the first and last items have neighbours",
-      "Define dp[i][j] in one sentence and set the empty ranges to 0",
-      "Loop length from the smallest non-empty width up to n",
-      "For each i, set j = i + length and try every split k inside the range",
-      "Keep the best of dp[i][k] + dp[k][j] + cost(i, k, j)",
-      "Return dp[0][n - 1] (or dp[0][n + 1] with sentinels on both ends)"
+      "Write down the marks, with 0 and the length of the board.",
+      "A piece between two neighbouring marks costs 0.",
+      "Take the pieces from short to long. For each one, try every mark inside as the first cut.",
+      "Its cost is its own length + the cheapest pair of left and right part.",
+      "The entry for the whole board is the answer."
     ],
     "template": {
       "language": "python",
-      "code": "def max_coins(nums):\n    a = [1] + list(nums) + [1]        # sentinels give the first and last balloon a neighbour\n    n = len(a)\n    dp = [[0] * n for _ in range(n)]  # dp[i][j] = best coins for balloons strictly inside i..j\n    for length in range(2, n):         # width of the open range (i, j)\n        for i in range(0, n - length):\n            j = i + length\n            for k in range(i + 1, j):  # one balloon burst while the range is still open\n                dp[i][j] = max(dp[i][j], dp[i][k] + dp[k][j] + a[i] * a[k] * a[j])\n    return dp[0][n - 1]",
-      "sample_call": "max_coins([3, 1, 5, 8])",
-      "expected": 167
+      "code": "def cheapest_cuts(length, cuts):\n    marks = [0] + sorted(cuts) + [length]\n    n = len(marks)\n    best = [[0] * n for _ in range(n)]     # best[i][j] = cost to cut the piece from mark i to mark j\n    for width in range(2, n):              # short pieces first\n        for i in range(n - width):\n            j = i + width\n            first = min(best[i][k] + best[k][j] for k in range(i + 1, j))   # try every first cut\n            best[i][j] = marks[j] - marks[i] + first\n    return best[0][n - 1]\n",
+      "sample_call": "cheapest_cuts(7, [1, 3, 4, 5])",
+      "expected": 16
     },
     "complexity": {
-      "time": "O(n^3)",
+      "time": "O(n^3) | O(n^2)",
       "space": "O(n^2)",
       "why": "there are O(n^2) ranges and each one tries O(n) split points; the table itself holds O(n^2) entries, and only the widths already finished are ever read"
     },
     "pitfalls": [
-      "filling by i instead of by length: a range must be written after every shorter range it splits into, so the outer loop has to be the width",
-      "off-by-one in the padding: with sentinels at both ends the answer is dp[0][n + 1], and the inner split loop runs over k = i + 1 .. j - 1",
-      "mixing an open range (i, j) with an inclusive range (i..j): pick one meaning for dp[i][j] and use it everywhere",
-      "assuming the split is always at one point: some problems (Remove Boxes, Stone Game II) also need a third state for how many items hang off the current block"
+      "Cutting from left to right, because it looks natural: here that costs 20 instead of 16.",
+      "Filling in the table row by row. The short pieces must come first.",
+      "Forgetting the two ends of the board as marks."
     ],
     "animation": {
       "kind": "dp",
       "input": {
-        "cols": [
-          "j=0",
-          "j=1",
-          "j=2",
-          "j=3",
-          "j=4",
-          "j=5"
-        ],
         "rows": [
-          "i=0",
-          "i=1",
-          "i=2",
-          "i=3",
-          "i=4",
-          "i=5"
+          "from 0",
+          "from 1",
+          "from 3",
+          "from 4",
+          "from 5"
+        ],
+        "cols": [
+          "to 1",
+          "to 3",
+          "to 4",
+          "to 5",
+          "to 7"
         ]
       },
       "steps": [
         {
-          "note": "Base: dp[i][i+1] = 0 for every i, because there is no balloon strictly between two neighbours, so an empty range earns nothing.",
           "dp": [
             [
-              null,
               0,
               null,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              0,
               null,
               null,
               null
@@ -101,7 +109,6 @@
               null,
               0,
               null,
-              null,
               null
             ],
             [
@@ -109,47 +116,25 @@
               null,
               null,
               0,
-              null,
               null
             ],
             [
-              null,
-              null,
-              null,
-              null,
-              0,
-              null
-            ],
-            [
-              null,
               null,
               null,
               null,
               null,
               0
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
             ]
           ],
           "cell": [
             0,
-            1
+            0
           ],
-          "vars": {
-            "length": 1
-          }
+          "note": "We begin with the shortest pieces. Between two neighbouring marks, there's nothing to cut. So they cost nothing."
         },
         {
-          "note": "Width 2 fills the single-balloon ranges: dp[0][2] = a0*a1*a2 = 1*3*1 = 3 and dp[1][3] = a1*a2*a3 = 3*1*5 = 15.",
           "dp": [
             [
-              null,
               0,
               3,
               null,
@@ -158,10 +143,16 @@
             ],
             [
               null,
+              0,
+              3,
+              null,
+              null
+            ],
+            [
+              null,
               null,
               0,
-              15,
-              null,
+              2,
               null
             ],
             [
@@ -169,252 +160,146 @@
               null,
               null,
               0,
-              null,
-              null
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              0,
-              null
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              null,
-              0
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
-            ]
-          ],
-          "cell": [
-            0,
-            2
-          ],
-          "deps": [
-            [
-              0,
-              1
-            ],
-            [
-              1,
               3
-            ]
-          ],
-          "vars": {
-            "length": 2,
-            "k": 1
-          }
-        },
-        {
-          "note": "Width 2 again: dp[2][4] = a2*a3*a4 = 1*5*8 = 40 and dp[3][5] = a3*a4*a5 = 5*8*1 = 40.",
-          "dp": [
-            [
-              null,
-              0,
-              3,
-              null,
-              null,
-              null
             ],
             [
-              null,
-              null,
-              0,
-              15,
-              null,
-              null
-            ],
-            [
-              null,
-              null,
-              null,
-              0,
-              40,
-              null
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              0,
-              40
-            ],
-            [
-              null,
               null,
               null,
               null,
               null,
               0
+            ]
+          ],
+          "cell": [
+            3,
+            4
+          ],
+          "note": "Then pieces with one mark inside. There is only one possible cut, and it costs the length of the piece. Zero to three costs three. One to four, three. Three to five, two. And four to seven, three."
+        },
+        {
+          "dp": [
+            [
+              0,
+              3,
+              7,
+              null,
+              null
+            ],
+            [
+              null,
+              0,
+              3,
+              6,
+              null
+            ],
+            [
+              null,
+              null,
+              0,
+              2,
+              6
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
+              3
             ],
             [
               null,
               null,
               null,
               null,
-              null,
-              null
+              0
             ]
           ],
           "cell": [
             2,
             4
           ],
-          "deps": [
+          "note": "Two marks inside. Take three to seven. It's four long, so the first cut costs four. Cut at five first, and only three to five is left to cut. That costs two. Together, six."
+        },
+        {
+          "dp": [
             [
+              0,
+              3,
+              7,
+              10,
+              null
+            ],
+            [
+              null,
+              0,
+              3,
+              6,
+              12
+            ],
+            [
+              null,
+              null,
+              0,
               2,
+              6
+            ],
+            [
+              null,
+              null,
+              null,
+              0,
               3
             ],
             [
-              3,
-              4
-            ]
-          ],
-          "vars": {
-            "length": 2,
-            "k": 3
-          }
-        },
-        {
-          "note": "Width 3 tries both inner balloons: dp[0][3] = max(k=1: 0+15+15 = 30, k=2: 3+0+5 = 8) = 30, dp[1][4] = max(k=2: 0+40+24 = 64, k=3: 15+0+120 = 135) = 135, dp[2][5] = max(k=3: 0+40+5 = 45, k=4: 40+0+8 = 48) = 48.",
-          "dp": [
-            [
-              null,
-              0,
-              3,
-              30,
-              null,
-              null
-            ],
-            [
-              null,
-              null,
-              0,
-              15,
-              135,
-              null
-            ],
-            [
-              null,
-              null,
-              null,
-              0,
-              40,
-              48
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              0,
-              40
-            ],
-            [
-              null,
               null,
               null,
               null,
               null,
               0
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
             ]
           ],
           "cell": [
-            0,
-            3
+            1,
+            4
           ],
-          "deps": [
-            [
-              0,
-              1
-            ],
-            [
-              1,
-              3
-            ],
-            [
-              0,
-              2
-            ],
-            [
-              2,
-              3
-            ]
-          ],
-          "vars": {
-            "length": 3
-          }
+          "note": "Three marks inside. For each one, we try three possible first cuts, and take the cheapest. The costs of the parts are already written down."
         },
         {
-          "note": "Width 4: dp[0][4] peaks at k=1 (0 + 135 + 1*3*8 = 159) and dp[1][5] peaks at k=4 (135 + 0 + 3*8*1 = 159).",
           "dp": [
+            [
+              0,
+              3,
+              7,
+              10,
+              16
+            ],
             [
               null,
               0,
               3,
-              30,
-              159,
-              null
+              6,
+              12
             ],
             [
               null,
               null,
               0,
-              15,
-              135,
-              159
+              2,
+              6
             ],
             [
               null,
               null,
               null,
               0,
-              40,
-              48
+              3
             ],
             [
-              null,
-              null,
-              null,
-              null,
-              0,
-              40
-            ],
-            [
-              null,
               null,
               null,
               null,
               null,
               0
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
             ]
           ],
           "cell": [
@@ -427,159 +312,56 @@
               1
             ],
             [
-              1,
+              2,
               4
-            ],
-            [
-              0,
-              3
-            ],
-            [
-              1,
-              3
-            ],
-            [
-              3,
-              5
             ]
           ],
-          "vars": {
-            "length": 4
-          }
+          "note": "Now the whole board. The first cut costs seven, wherever it is. Then we add what the two parts cost. The cheapest is to cut at three first. Seven, plus three, plus six."
         },
         {
-          "note": "Width 5 covers every real balloon: the best split is k=4, giving dp[0][4] + dp[4][5] + a0*a4*a5 = 159 + 0 + 1*8*1 = 167.",
           "dp": [
+            [
+              0,
+              3,
+              7,
+              10,
+              16
+            ],
             [
               null,
               0,
               3,
-              30,
-              159,
-              167
+              6,
+              12
             ],
             [
               null,
               null,
               0,
-              15,
-              135,
-              159
+              2,
+              6
             ],
             [
               null,
               null,
               null,
               0,
-              40,
-              48
+              3
             ],
             [
-              null,
-              null,
-              null,
-              null,
-              0,
-              40
-            ],
-            [
-              null,
               null,
               null,
               null,
               null,
               0
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
             ]
           ],
           "cell": [
             0,
-            5
+            4
           ],
-          "deps": [
-            [
-              0,
-              4
-            ],
-            [
-              4,
-              5
-            ],
-            [
-              0,
-              1
-            ],
-            [
-              1,
-              5
-            ]
-          ],
-          "vars": {
-            "length": 5,
-            "k": 4
-          },
-          "output": 167
-        },
-        {
-          "note": "The answer is dp[0][5] = 167, reached with 4 widths and a handful of split checks instead of trying all 24 burst orders.",
-          "dp": [
-            [
-              null,
-              0,
-              3,
-              30,
-              159,
-              167
-            ],
-            [
-              null,
-              null,
-              0,
-              15,
-              135,
-              159
-            ],
-            [
-              null,
-              null,
-              null,
-              0,
-              40,
-              48
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              0,
-              40
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              null,
-              0
-            ],
-            [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
-            ]
-          ],
-          "output": 167
+          "output": 16,
+          "note": "Sixteen. Not twenty. And we know which cut comes first. The one at three."
         }
       ]
     }

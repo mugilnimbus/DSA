@@ -6,19 +6,33 @@
     "recursion-search",
     "branch-and-bound"
   ],
-  "summary": "Search all choices, but drop a branch when even its best possible result cannot beat what you already have.",
+  "summary": "You already have 18 gold coins in your hand. A door says \"at most 14 in here\". So you do not even open it.",
   "core_problem": {
-    "what_it_solves": "You want the best solution of a hard problem such as a knapsack with large weights or a round trip. Trying everything takes 2^n steps or more. Often a quick estimate shows that a branch is hopeless: even with everything going well, it can not beat the best solution found so far. Then the whole branch can be skipped.",
+    "what_it_solves": "You look for the best selection among an enormous number. Trying them all takes too long, and a simple rule such as \"always take the best one first\" can be wrong. So search, but with a sign on each door: how good can the result behind it be at the very most? If this is not better than what you already have, leave the door closed. The answer is still guaranteed to be the best.",
     "signals": [
       "the exact best answer of a hard problem",
       "a quick optimistic estimate is available",
       "backtracking is right but too slow",
       "weights or values too large for a DP table"
     ],
-    "brute_force": "Go through all 2^n selections."
+    "brute_force": "Try every selection: 1,099,511,627,776 for 40 things.",
+    "used_in": [
+      {
+        "where": "Planning in companies",
+        "how": "Programs for schedules, routes and production work with this idea."
+      },
+      {
+        "where": "Cutting material",
+        "how": "Getting as many parts as possible out of a board."
+      },
+      {
+        "where": "Round trips",
+        "how": "Exact solutions for tours that are too large for tables."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Branch: decide about one item after the other, with and without it. Bound: for each partial solution compute a value that can not be exceeded. For the knapsack, fill the rest of the bag by value per weight and cut the last item; that is never less than the true best. If the bound is not better than the best complete solution so far, stop. Good solutions found early make the bound work better, so try the promising branch first.",
+    "idea": "Sort the things by value per kilo. At each point of the search, calculate a bound: fill up the bag with the next things, and cut the last one so that it fits exactly. In reality you cannot do better than this. If the bound is not larger than the best real result so far, go back at once. Otherwise try both ways: with the next thing, then without it.",
     "state": [
       {
         "name": "best",
@@ -106,7 +120,7 @@
       },
       "steps": [
         {
-          "note": "Three items for a bag of six kilos. A is three kilos for twelve, B is two for six, C is four for eight.",
+          "note": "Three things. A weighs three kilos, and is worth twelve dollars. B, two kilos and six. C, four kilos and eight. We want the most for six kilos.",
           "highlight": [
             "start"
           ],
@@ -115,7 +129,7 @@
           }
         },
         {
-          "note": "What is possible at most? A, B, and a quarter of C. Twelve plus six plus two is twenty. You can't really cut C, but it can never be more than that.",
+          "note": "What's possible at the very most? We take A and B. One kilo is left. If we could cut C, that would be two dollars more. Twenty. It can't be more than that.",
           "highlight": [
             "start"
           ],
@@ -124,7 +138,7 @@
           }
         },
         {
-          "note": "So we take A, and then B. That is eighteen. One kilo is left, and C does not fit. Our best so far.",
+          "note": "So we take A, and then B. That's eighteen. And C doesn't fit any more. That's our first real result.",
           "highlight": [
             "+A",
             "+B"
@@ -149,7 +163,7 @@
           }
         },
         {
-          "note": "Now A without B. At most twelve, plus three quarters of C. That is eighteen. Not better than what we have. Skip it.",
+          "note": "Now A, but without B. Then at most three quarters of C fit. Twelve plus six is eighteen. Not better than what we have. So this door stays closed.",
           "highlight": [
             "-B"
           ],
@@ -170,7 +184,7 @@
           }
         },
         {
-          "note": "And without A? B and C together are only fourteen. Skip that too.",
+          "note": "And without A? Then B and C are left. Together, that's just fourteen. We don't even need to look inside.",
           "highlight": [
             "-A"
           ],
@@ -194,7 +208,7 @@
           }
         },
         {
-          "note": "Eighteen is the best. We never had to look below those two branches.",
+          "note": "So eighteen is the best. We're sure of it, though we never opened two of the doors.",
           "done": [
             "start",
             "+A",

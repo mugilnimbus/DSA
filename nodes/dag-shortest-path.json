@@ -1,25 +1,39 @@
 {
   "id": "dag-shortest-path",
-  "title": "Shortest path in a DAG",
+  "title": "Shortest path without circles",
   "path": [
     "dsa",
     "graphs",
     "shortest-path",
     "dag-shortest-path"
   ],
-  "summary": "Without cycles, visit the nodes in topological order and every distance is final when you reach it.",
+  "summary": "On a ski slope, everything only goes downhill. So work through the huts from top to bottom, and each one needs to be looked at only once.",
   "core_problem": {
-    "what_it_solves": "The graph is directed and has no cycles (a DAG), such as tasks with dependencies. You want the shortest or the longest path from a start. Dijkstra fails on negative edges and Bellman-Ford takes O(V * E). But without cycles there is an order in which every edge points forward, and one pass in that order is enough.",
+    "what_it_solves": "Some networks have no circles: ski slopes only lead down, days only go forward, a project never goes back to an earlier step. In such a network, you can put all places in an order in which every arrow points forward. If you go through them in this order, everything that leads to a place is already known when you reach it. So one pass is enough, and even negative costs, such as refunds, are no problem.",
     "signals": [
       "a directed graph without cycles",
       "negative edges are allowed",
       "the longest path, for example in a project plan",
       "tasks with durations and dependencies"
     ],
-    "brute_force": "Bellman-Ford works on every graph but takes O(V * E)."
+    "brute_force": "Try every route: with 40 forks one after the other, 1,099,511,627,776 routes.",
+    "used_in": [
+      {
+        "where": "Project plans",
+        "how": "With the longest path instead of the shortest: the steps that must not be delayed."
+      },
+      {
+        "where": "Trips and timetables",
+        "how": "Each connection leads to a later time, so there are no circles."
+      },
+      {
+        "where": "Line breaks",
+        "how": "Dividing a paragraph into lines so that it looks as even as possible."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "In a topological order all edges into a node come from nodes before it. So when it is a node's turn, every possible way to it has already been tried and its distance is final. Then use the node to improve its neighbours. The order does not depend on the weights, so negative edges do no harm. For the longest path, keep the larger value instead of the smaller one.",
+    "idea": "Count for each node how many arrows lead to it. Put the nodes with 0 into a queue. Take one out: its distance is final. For each of its arrows, check whether the way through this node is shorter than the best known one, and lower the counter of the node it leads to. When a counter reaches 0, everything that leads there is known, and the node goes into the queue.",
     "state": [
       {
         "name": "order",
@@ -131,7 +145,7 @@
       },
       "steps": [
         {
-          "note": "No circles here. In the order zero, one, two, three, four, every arrow points forward. Zero costs nothing.",
+          "note": "Five huts, from top to bottom. The numbers are prices. A minus means, you get money back. We're at the top, so zero costs nothing.",
           "highlight": [
             0
           ],
@@ -151,7 +165,7 @@
           ]
         },
         {
-          "note": "From zero, we reach one for two, and two for four.",
+          "note": "From the top, two slopes. To hut one it costs two, to hut two it costs four.",
           "highlight": [
             0
           ],
@@ -174,7 +188,7 @@
           }
         },
         {
-          "note": "Next is one. No other arrow can still reach it, so its two is final. Through one, node two costs only one. That is better than four.",
+          "note": "Next is hut one. From there to hut two you get one back. Two minus one is one. That's better than four! And to hut three it's seven.",
           "highlight": [
             1
           ],
@@ -200,7 +214,7 @@
           }
         },
         {
-          "note": "Now two, with a final cost of one. Three improves from seven to four. Four costs seven for now.",
+          "note": "Then hut two. Its price of one is final now. To hut three, one plus three. Four is better than seven. And to the valley, seven.",
           "highlight": [
             2
           ],
@@ -227,7 +241,7 @@
           }
         },
         {
-          "note": "Then three. The last road gives two back. Four minus two is two.",
+          "note": "At last, hut three. The last slope gives two back. Four minus two is two. Better than seven.",
           "highlight": [
             3
           ],
@@ -251,7 +265,7 @@
           }
         },
         {
-          "note": "Done after one pass. The cheapest route goes through every node, and costs two.",
+          "note": "Finished. The cheapest way costs two, and it goes through all the huts. We used each slope just once.",
           "done": [
             0,
             1,

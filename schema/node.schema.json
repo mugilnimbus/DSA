@@ -61,6 +61,30 @@
         "brute_force": {
           "type": "string",
           "minLength": 30
+        },
+        "used_in": {
+          "description": "Where people meet this algorithm in real life. Only facts that can be checked.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "where",
+              "how"
+            ],
+            "properties": {
+              "where": {
+                "type": "string",
+                "minLength": 3
+              },
+              "how": {
+                "type": "string",
+                "minLength": 15
+              }
+            }
+          }
         }
       }
     },
@@ -136,6 +160,30 @@
             },
             "expected": {
               "description": "Value the sample call returns, as JSON (tuples become lists)."
+            },
+            "walkthrough": {
+              "description": "What each important line does, in plain words. code is copied from the template.",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "why"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 3
+                  },
+                  "why": {
+                    "type": "string",
+                    "minLength": 15
+                  }
+                }
+              }
             }
           }
         },

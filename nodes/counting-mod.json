@@ -7,19 +7,33 @@
     "counting-maths",
     "counting-mod"
   ],
-  "summary": "Prepare factorials and their inverses once; every 'n choose k' is then two multiplications.",
+  "summary": "A good chef chops everything beforehand. When the orders come in, each dish only has to be put together.",
   "core_problem": {
-    "what_it_solves": "How many ways are there to choose k of n things? The formula is n! / (k! · (n-k)!). For large n the number has thousands of digits, so the answer is asked modulo a prime p, and often for many pairs of n and k. Pascal's triangle needs O(n^2) entries. With factorials it goes faster, but the division needs modular inverses.",
+    "what_it_solves": "In how many ways can you choose k things out of n? The formula multiplies and divides, but the numbers get enormous, so programs only keep the remainder after dividing by a prime. And division does not work with remainders. The solution: prepare two lists once, one with the products 1 · 2 · 3 … and one with the numbers that undo them. Then each question needs only two multiplications.",
     "signals": [
       "count selections, paths in a grid or arrangements",
       "the answer modulo 10^9 + 7",
       "many questions of the form \"n choose k\"",
       "permutations with repeated items"
     ],
-    "brute_force": "Build Pascal's triangle: O(n^2) time and memory."
+    "brute_force": "Calculate each question anew: 1,000,000 steps for 500,000 out of 1,000,000.",
+    "used_in": [
+      {
+        "where": "Chances",
+        "how": "Lotteries and card games: how many hands are there?"
+      },
+      {
+        "where": "Counting tasks",
+        "how": "Millions of questions about \"how many ways\"."
+      },
+      {
+        "where": "Routes in a grid",
+        "how": "The number of ways right and down is such a choice."
+      }
+    ]
   },
   "general_solution": {
-    "idea": "Compute 0!, 1!, ..., N! modulo p in one pass. Compute the inverse of N! with one fast power. Then go backward: the inverse of (i-1)! is the inverse of i! times i. After that, C(n, k) = n! · inv(k!) · inv((n-k)!) modulo p, in constant time. This needs p to be a prime larger than N.",
+    "idea": "Choose a prime p that is larger than every n. Fill the list of factorials from the front. For the last one, calculate the inverse once with fast power. Fill the list of inverses from the back: the inverse of (i - 1)! is the inverse of i! times i. Then n choose k is n! times the inverse of k! times the inverse of (n - k)!, always with the remainder.",
     "state": [
       {
         "name": "fact",
@@ -74,7 +88,7 @@
       },
       "steps": [
         {
-          "note": "We only keep remainders after dividing by seven. The top row is one times two times three, and so on. Four gives twenty four, that leaves three.",
+          "note": "For our example, we only keep what's left after dividing by seven. The first row of bowls. One, times two, times three, and so on. Six times four is twenty four. That leaves three.",
           "dp": [
             [
               1,
@@ -105,7 +119,7 @@
           ]
         },
         {
-          "note": "Now the second row. It holds the number that turns the one above back into one. For the last one, that is one.",
+          "note": "The second row holds the numbers that undo the ones above. Multiplied, they give one. For the last bowl, that's simply one.",
           "dp": [
             [
               1,
@@ -171,7 +185,7 @@
           ]
         },
         {
-          "note": "Five times four is twenty. That leaves six. And so on, down to zero.",
+          "note": "Five times four is twenty, that leaves six. And so on, down to zero. Now all the bowls are full.",
           "dp": [
             [
               1,
@@ -202,7 +216,7 @@
           ]
         },
         {
-          "note": "Now two out of five. Take the top number at five, times the lower number at two, times the lower number at three.",
+          "note": "Now an order. In how many ways can you choose two out of five? We take the top bowl at five. And the lower bowls at two, and at three. For the two you take, and the three you leave.",
           "cell": [
             0,
             5
@@ -222,7 +236,7 @@
           }
         },
         {
-          "note": "One times four times six is twenty four. That leaves three. The real answer is ten, and ten leaves three as well.",
+          "note": "One times four times six is twenty four. That leaves three. Is it right? The real answer is ten. And ten leaves three, too.",
           "cell": [
             0,
             5
