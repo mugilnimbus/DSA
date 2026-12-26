@@ -65,7 +65,7 @@
       ],
       "steps": [
         {
-          "note": "Start at the bottom. The left leaf is three. With it, the sum is three. Without it, zero.",
+          "note": "Start at the bottom. The one on the left brings three. With them, the sum is three. Without them, zero.",
           "highlight": [
             4
           ],
@@ -77,7 +77,7 @@
           }
         },
         {
-          "note": "The other leaf is one. In is one, out is zero.",
+          "note": "The other one brings one. With them, one. Without them, zero.",
           "highlight": [
             6
           ],
@@ -90,7 +90,7 @@
           }
         },
         {
-          "note": "Now the two. If we take it, its child must stay out. That is two. If we don't, the child may count. Three.",
+          "note": "Now the two. If they come, the one below must stay home. That is two. If they don't, the one below may come. Three.",
           "highlight": [
             1,
             4
@@ -106,7 +106,7 @@
           }
         },
         {
-          "note": "The three on the right. In is three, because its child stays out. Out is one.",
+          "note": "The three on the right. With them, three, because the one below stays home. Without them, one.",
           "highlight": [
             2,
             6
@@ -124,7 +124,7 @@
           }
         },
         {
-          "note": "The root is three. With it, both children are out. Three plus three plus one is seven.",
+          "note": "The boss at the top brings three. With them, both people below stay home. Three plus three plus one is seven.",
           "highlight": [
             0
           ],
@@ -141,7 +141,7 @@
           }
         },
         {
-          "note": "Without the root, each child takes its better number. Three plus three is six.",
+          "note": "Without the boss, each side takes its better number. Three plus three is six.",
           "highlight": [
             0
           ],
@@ -152,7 +152,7 @@
           }
         },
         {
-          "note": "Seven is better. We take the root, and the two leaves.",
+          "note": "Seven is better. We invite the boss, and the two at the bottom.",
           "done": [
             0,
             4,

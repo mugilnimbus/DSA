@@ -636,7 +636,10 @@
             ]
           ]
         }
-      ]
+      ],
+      "names": {
+        "heap": "Waiting list: number, row (smallest first)"
+      }
     }
   },
   "problems": [

@@ -1,7 +1,11 @@
 {
   "id": "tree-bfs",
   "title": "Tree BFS (level order)",
-  "path": ["dsa", "trees", "tree-bfs"],
+  "path": [
+    "dsa",
+    "trees",
+    "tree-bfs"
+  ],
   "summary": "A queue holds one level; pop it all, push the children, and the queue now holds the next level.",
   "core_problem": {
     "what_it_solves": "You need to look at a tree one level at a time: list the values of each level, find the first or last node of each level, or find the node nearest to the root that meets a condition. Depth-first recursion visits nodes in the wrong order for this, going deep into one branch before it sees the rest of the level. Breadth-first search with a queue visits every node of depth d before any node of depth d + 1.",
@@ -17,9 +21,18 @@
   "general_solution": {
     "idea": "Put the root in a queue. At the start of each round, the queue holds exactly one level, so record its length. Pop that many nodes, handle each one, and push its children to the back. When the round ends, the queue holds exactly the next level. Because nodes leave in the order they arrived, no node of a deeper level is handled before the current level is finished.",
     "state": [
-      {"name": "queue", "meaning": "nodes waiting to be visited; at the start of a round, exactly one level"},
-      {"name": "size", "meaning": "number of nodes in the current level, read before popping"},
-      {"name": "level", "meaning": "values collected from the current level"}
+      {
+        "name": "queue",
+        "meaning": "nodes waiting to be visited; at the start of a round, exactly one level"
+      },
+      {
+        "name": "size",
+        "meaning": "number of nodes in the current level, read before popping"
+      },
+      {
+        "name": "level",
+        "meaning": "values collected from the current level"
+      }
     ],
     "steps": [
       "If the root is empty, return an empty answer",
@@ -32,7 +45,19 @@
       "language": "python",
       "code": "from collections import deque\n\nclass TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\ndef build_tree(values):\n    \"\"\"Build a tree from a level-order list with None for gaps.\"\"\"\n    if not values or values[0] is None:\n        return None\n    root = TreeNode(values[0])\n    queue, i = deque([root]), 1\n    while queue and i < len(values):\n        node = queue.popleft()\n        if i < len(values) and values[i] is not None:\n            node.left = TreeNode(values[i])\n            queue.append(node.left)\n        i += 1\n        if i < len(values) and values[i] is not None:\n            node.right = TreeNode(values[i])\n            queue.append(node.right)\n        i += 1\n    return root\n\ndef level_order(values):\n    root = build_tree(values)\n    if root is None:\n        return []\n    result, queue = [], deque([root])\n    while queue:\n        level = []\n        for _ in range(len(queue)):      # exactly the current level\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        result.append(level)\n    return result",
       "sample_call": "level_order([3, 9, 20, None, None, 15, 7])",
-      "expected": [[3], [9, 20], [15, 7]]
+      "expected": [
+        [
+          3
+        ],
+        [
+          9,
+          20
+        ],
+        [
+          15,
+          7
+        ]
+      ]
     },
     "complexity": {
       "time": "O(n)",
@@ -48,24 +73,205 @@
     "animation": {
       "kind": "tree",
       "caption": "Level order of the tree [3, 9, 20, null, null, 15, 7]. Node ids are positions in that list.",
-      "input": [3, 9, 20, null, null, 15, 7],
+      "input": [
+        3,
+        9,
+        20,
+        null,
+        null,
+        15,
+        7
+      ],
       "steps": [
-        {"queue": [3], "output": [], "pointers": {"root": 0}, "note": "Put the root, 3, in the queue. The queue now holds level 0."},
-        {"highlight": [0], "visited": [0], "queue": [9, 20], "vars": {"size": 1}, "output": [[3]], "edges": [[0, 1], [0, 2]], "pointers": {}, "note": "Level 0 has size 1. Pop 3, record it, and push its children 9 and 20."},
-        {"highlight": [1], "visited": [0, 1], "queue": [20], "vars": {"size": 2}, "output": [[3]], "note": "Level 1 has size 2. Pop 9: it has no children, so nothing is pushed."},
-        {"highlight": [2], "visited": [0, 1, 2], "queue": [15, 7], "vars": {"size": 2}, "output": [[3], [9, 20]], "edges": [[2, 5], [2, 6]], "note": "Pop 20 and push 15 and 7. Level 1 is done: [9, 20]. The queue holds exactly level 2."},
-        {"highlight": [5], "visited": [0, 1, 2, 5], "queue": [7], "vars": {"size": 2}, "note": "Level 2 has size 2. Pop 15, a leaf."},
-        {"highlight": [6], "visited": [0, 1, 2, 5, 6], "queue": [], "vars": {"size": 2}, "output": [[3], [9, 20], [15, 7]], "note": "Pop 7. Level 2 is done and the queue is empty, so every level is collected."}
-      ]
+        {
+          "queue": [
+            3
+          ],
+          "output": [],
+          "pointers": {
+            "root": 0
+          },
+          "note": "Put the root, 3, in the queue. The queue now holds level 0."
+        },
+        {
+          "highlight": [
+            0
+          ],
+          "visited": [
+            0
+          ],
+          "queue": [
+            9,
+            20
+          ],
+          "vars": {
+            "size": 1
+          },
+          "output": [
+            [
+              3
+            ]
+          ],
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "pointers": {},
+          "note": "Level 0 has size 1. Pop 3, record it, and push its children 9 and 20."
+        },
+        {
+          "highlight": [
+            1
+          ],
+          "visited": [
+            0,
+            1
+          ],
+          "queue": [
+            20
+          ],
+          "vars": {
+            "size": 2
+          },
+          "output": [
+            [
+              3
+            ]
+          ],
+          "note": "Level 1 has size 2. Pop 9: it has no children, so nothing is pushed."
+        },
+        {
+          "highlight": [
+            2
+          ],
+          "visited": [
+            0,
+            1,
+            2
+          ],
+          "queue": [
+            15,
+            7
+          ],
+          "vars": {
+            "size": 2
+          },
+          "output": [
+            [
+              3
+            ],
+            [
+              9,
+              20
+            ]
+          ],
+          "edges": [
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "note": "Pop 20 and push 15 and 7. Level 1 is done: [9, 20]. The queue holds exactly level 2."
+        },
+        {
+          "highlight": [
+            5
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            5
+          ],
+          "queue": [
+            7
+          ],
+          "vars": {
+            "size": 2
+          },
+          "note": "Level 2 has size 2. Pop 15, a leaf."
+        },
+        {
+          "highlight": [
+            6
+          ],
+          "visited": [
+            0,
+            1,
+            2,
+            5,
+            6
+          ],
+          "queue": [],
+          "vars": {
+            "size": 2
+          },
+          "output": [
+            [
+              3
+            ],
+            [
+              9,
+              20
+            ],
+            [
+              15,
+              7
+            ]
+          ],
+          "note": "Pop 7. Level 2 is done and the queue is empty, so every level is collected."
+        }
+      ],
+      "names": {
+        "queue": "Line, or queue (front first)"
+      }
     }
   },
   "problems": [
-    {"name": "Binary Tree Level Order Traversal", "source": "LeetCode 102", "how": "the template: one list per round of the queue"},
-    {"name": "Binary Tree Right Side View", "source": "LeetCode 199", "how": "in each round, keep the value of the last node popped"},
-    {"name": "Minimum Depth of Binary Tree", "source": "LeetCode 111", "how": "count rounds and return as soon as a popped node is a leaf"},
-    {"name": "Binary Tree Zigzag Level Order Traversal", "source": "LeetCode 103", "how": "collect each level as usual, then reverse every second level"},
-    {"name": "Average of Levels in Binary Tree", "source": "LeetCode 637", "how": "sum each round's values and divide by the round's size"},
-    {"name": "Populating Next Right Pointers in Each Node", "source": "LeetCode 116", "how": "within a round, link each popped node to the node popped after it"}
+    {
+      "name": "Binary Tree Level Order Traversal",
+      "source": "LeetCode 102",
+      "how": "the template: one list per round of the queue"
+    },
+    {
+      "name": "Binary Tree Right Side View",
+      "source": "LeetCode 199",
+      "how": "in each round, keep the value of the last node popped"
+    },
+    {
+      "name": "Minimum Depth of Binary Tree",
+      "source": "LeetCode 111",
+      "how": "count rounds and return as soon as a popped node is a leaf"
+    },
+    {
+      "name": "Binary Tree Zigzag Level Order Traversal",
+      "source": "LeetCode 103",
+      "how": "collect each level as usual, then reverse every second level"
+    },
+    {
+      "name": "Average of Levels in Binary Tree",
+      "source": "LeetCode 637",
+      "how": "sum each round's values and divide by the round's size"
+    },
+    {
+      "name": "Populating Next Right Pointers in Each Node",
+      "source": "LeetCode 116",
+      "how": "within a round, link each popped node to the node popped after it"
+    }
   ],
-  "related": ["tree-dfs", "bfs-shortest-path", "graph-traversal"]
+  "related": [
+    "tree-dfs",
+    "bfs-shortest-path",
+    "graph-traversal"
+  ]
 }

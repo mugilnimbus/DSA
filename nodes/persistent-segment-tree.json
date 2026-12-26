@@ -128,7 +128,7 @@
       },
       "steps": [
         {
-          "note": "Here is a tree of sums over four numbers. One, two, four and eight. The root is fifteen.",
+          "note": "Here is a tree of sums over four numbers. One, two, four and eight. Each circle is called a node. The top one, the root, is fifteen.",
           "highlight": [
             "1",
             "2",
@@ -156,7 +156,7 @@
           ]
         },
         {
-          "note": "So we make a new leaf, six. And a new parent with the sum ten. Its other child is the old four.",
+          "note": "So we make a new six. And above it a new node with the sum ten. Its other child is the old four.",
           "graph": {
             "nodes": [
               "15",

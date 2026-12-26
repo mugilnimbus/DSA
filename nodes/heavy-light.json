@@ -188,7 +188,7 @@
           ]
         },
         {
-          "note": "In the array, each chain is one block. So the sum of any piece of a chain is a range question.",
+          "note": "In the list, each chain is one block. So any piece of a chain can be added up quickly.",
           "labels": {
             "0": "#0",
             "1": "#1",

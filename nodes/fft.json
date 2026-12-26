@@ -77,7 +77,7 @@
       },
       "steps": [
         {
-          "note": "Our example is small. One plus two x, times three plus four x. We need the values at a few points. At one, the first is three.",
+          "note": "Our example is small. The curve one plus two x, times the curve three plus four x. How high are they at a few points? At one, the first is three.",
           "dp": [
             [
               3,
@@ -108,7 +108,7 @@
           }
         },
         {
-          "note": "At minus one, it is minus one. The even part is the same for both points. Only the odd part changes its sign. That saves half of the work.",
+          "note": "At minus one, it is minus one. Only the part with x changes its sign. So one calculation helps with two points. That saves half of the work.",
           "dp": [
             [
               3,
@@ -141,7 +141,7 @@
           ]
         },
         {
-          "note": "The other two points are i and minus i. They are complex numbers, and their square is minus one. Here too, one calculation is enough for two points.",
+          "note": "The other two points are special numbers, called i and minus i. Their square is minus one. Again, one calculation helps with both.",
           "dp": [
             [
               3,
@@ -174,7 +174,7 @@
           ]
         },
         {
-          "note": "The same for the second one.",
+          "note": "The same for the second curve.",
           "dp": [
             [
               3,

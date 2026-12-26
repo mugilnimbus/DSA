@@ -129,7 +129,7 @@
       },
       "steps": [
         {
-          "note": "Visit the nodes and number them. Zero, one, two.",
+          "note": "Each circle here is called a node. Visit the nodes and number them. Zero, one, two.",
           "highlight": [
             0,
             1,

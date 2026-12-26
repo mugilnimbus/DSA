@@ -543,7 +543,10 @@
           "output": 5
         }
       ],
-      "caption": "Each cell shows its distance from the start, counting the start as 1. # is a wall."
+      "caption": "Each cell shows its distance from the start, counting the start as 1. # is a wall.",
+      "names": {
+        "queue": "Edge of the ripple (front first)"
+      }
     }
   },
   "problems": [

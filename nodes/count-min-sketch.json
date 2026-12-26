@@ -71,7 +71,7 @@
       },
       "steps": [
         {
-          "note": "Two rows with five counters. Each row has its own hash function.",
+          "note": "Two rows with five counters. In each row, a different fixed formula picks the counter for a video.",
           "dp": [
             [
               0,
@@ -100,7 +100,7 @@
           ]
         },
         {
-          "note": "The number seven comes in. It adds one in the first row, and one in the second row.",
+          "note": "Video number seven is watched. It adds one in the first row, and one in the second row.",
           "dp": [
             [
               0,
@@ -132,7 +132,7 @@
           }
         },
         {
-          "note": "Then a three. It uses two other counters.",
+          "note": "Then video three. It uses two other counters.",
           "dp": [
             [
               0,
@@ -196,7 +196,7 @@
           }
         },
         {
-          "note": "Now twelve. In the first row, it shares a counter with seven. In the second row, it does not.",
+          "note": "Now video twelve. In the first row, it shares a counter with seven. In the second row, it does not.",
           "dp": [
             [
               0,

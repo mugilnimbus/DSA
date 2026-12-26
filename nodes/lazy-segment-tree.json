@@ -67,7 +67,7 @@
       ],
       "steps": [
         {
-          "note": "The leaves are our list, one, two, three, four. Every node above holds the sum of its part.",
+          "note": "The bottom row is our list, one, two, three, four. Each circle is called a node. Every node above holds the sum of its part.",
           "tree": [
             10,
             3,
@@ -118,7 +118,7 @@
           }
         },
         {
-          "note": "The root becomes twenty. The two leaves are still old, and that is all right. Nobody has asked for them.",
+          "note": "The top becomes twenty. The bottom row is still old, and that is all right. Nobody has asked for it.",
           "tree": [
             20,
             13,
@@ -163,7 +163,7 @@
           }
         },
         {
-          "note": "So the note moves down first. The leaves become six and seven.",
+          "note": "So the note moves down first. The two numbers become six and seven.",
           "tree": [
             20,
             13,

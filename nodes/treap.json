@@ -65,7 +65,7 @@
       ],
       "steps": [
         {
-          "note": "Key one gets the priority forty. It is alone, so it is the root.",
+          "note": "Number one gets the priority forty. It is alone, so it is at the top.",
           "tree": [
             1
           ],
@@ -74,7 +74,7 @@
           }
         },
         {
-          "note": "Key two goes to the right. But its priority is seventy, which is higher than forty.",
+          "note": "Number two goes to the right. But its priority is seventy, which is higher than forty.",
           "tree": [
             1,
             null,
@@ -89,7 +89,7 @@
           }
         },
         {
-          "note": "So it rotates up. Two is the root now, and one is its left child.",
+          "note": "So it moves up. Two is at the top now, and one hangs on its left.",
           "tree": [
             2,
             1
@@ -103,7 +103,7 @@
           }
         },
         {
-          "note": "Key three has priority twenty. It goes to the right, and stays at the bottom.",
+          "note": "Number three has priority twenty. It goes to the right, and stays at the bottom.",
           "tree": [
             2,
             1,
@@ -119,7 +119,7 @@
           }
         },
         {
-          "note": "Key four lands below three. Its priority is ninety, the highest of all.",
+          "note": "Number four lands below three. Its priority is ninety, the highest of all.",
           "tree": [
             2,
             1,
@@ -140,7 +140,7 @@
           }
         },
         {
-          "note": "It rotates past three.",
+          "note": "It moves up past three.",
           "tree": [
             2,
             1,
@@ -160,7 +160,7 @@
           }
         },
         {
-          "note": "And then past two. Now it is the root.",
+          "note": "And then past two. Now it is at the top.",
           "tree": [
             4,
             2,
@@ -179,7 +179,7 @@
           }
         },
         {
-          "note": "From left to right, the keys are sorted. From top to bottom, the priorities fall. Both orders at once.",
+          "note": "From left to right, the numbers are sorted. From top to bottom, the priorities fall. Both orders at once.",
           "done": [
             0,
             1,

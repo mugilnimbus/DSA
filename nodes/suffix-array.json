@@ -184,7 +184,7 @@
           ]
         },
         {
-          "note": "Where is ana? All endings that start with it stand side by side. Binary search finds them. Positions three and one.",
+          "note": "Where is ana? All endings that start with it stand side by side. So we look in the middle of the list, like in a dictionary. Positions three and one.",
           "aux_highlight": [
             1,
             2

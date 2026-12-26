@@ -285,7 +285,7 @@
           }
         },
         {
-          "note": "And we are there, with five steps. We never went into the bottom left corner. Dijkstra would have looked there too.",
+          "note": "And we are there, with five steps. We never went into the bottom left corner. A simple search would have looked there too.",
           "pointers": {
             "at": [
               2,

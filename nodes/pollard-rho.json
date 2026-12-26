@@ -97,7 +97,7 @@
           }
         },
         {
-          "note": "The slow one goes to five. The fast one takes two steps, to twenty six. The difference is twenty one. No common divisor.",
+          "note": "The slow one goes to five. The fast one takes two steps, to twenty six. The difference is twenty one. Nothing divides both that and our number.",
           "dp": [
             [
               5,

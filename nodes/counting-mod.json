@@ -74,7 +74,7 @@
       },
       "steps": [
         {
-          "note": "We calculate modulo seven. The factorials are one, one, two, six. Four factorial is twenty four, that leaves three. And five factorial leaves one.",
+          "note": "We only keep remainders after dividing by seven. The top row is one times two times three, and so on. Four gives twenty four, that leaves three.",
           "dp": [
             [
               1,
@@ -105,7 +105,7 @@
           ]
         },
         {
-          "note": "Now the second row. It holds the number that turns each factorial back into one. For the last one, that is one.",
+          "note": "Now the second row. It holds the number that turns the one above back into one. For the last one, that is one.",
           "dp": [
             [
               1,
@@ -202,7 +202,7 @@
           ]
         },
         {
-          "note": "Now two out of five. Five factorial, times the inverse of two factorial, times the inverse of three factorial.",
+          "note": "Now two out of five. Take the top number at five, times the lower number at two, times the lower number at three.",
           "cell": [
             0,
             5

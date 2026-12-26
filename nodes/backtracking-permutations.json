@@ -422,7 +422,11 @@
             ]
           ]
         }
-      ]
+      ],
+      "names": {
+        "stack": "In the row (newest first)",
+        "map": "Who is used"
+      }
     }
   },
   "problems": [

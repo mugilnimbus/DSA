@@ -127,7 +127,7 @@
           }
         },
         {
-          "note": "Two numbers left. Twelve beats nine. The peak is twelve, at index three.",
+          "note": "Two numbers left. Twelve beats nine. The peak is twelve, at position three.",
           "window": [
             3,
             3

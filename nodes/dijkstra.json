@@ -317,7 +317,10 @@
           ],
           "output": 7
         }
-      ]
+      ],
+      "names": {
+        "heap": "Reachable: cost, node"
+      }
     }
   },
   "problems": [

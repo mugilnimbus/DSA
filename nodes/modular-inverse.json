@@ -119,7 +119,7 @@
           }
         },
         {
-          "note": "For large numbers, we don't try them all. Seven is prime, so three to the power of seven minus two gives the same. Two hundred and forty three leaves five.",
+          "note": "For large numbers, there is a shortcut. Seven is prime. So multiply three by itself, seven minus two times. Two hundred and forty three leaves five.",
           "cell": [
             4
           ],

@@ -86,7 +86,7 @@
           ]
         },
         {
-          "note": "Add an a. A new state, one, and an arrow to it. The machine knows one substring.",
+          "note": "Add an a. A new state, one, and an arrow to it. The machine knows one piece.",
           "graph": {
             "nodes": [
               0,
@@ -126,7 +126,7 @@
           }
         },
         {
-          "note": "Add a b. State two follows after a. But b alone is a substring too, so the start gets an arrow as well.",
+          "note": "Add a b. State two follows after a. But b alone is a piece too, so the start gets an arrow as well.",
           "graph": {
             "nodes": [
               0,
@@ -347,7 +347,7 @@
           }
         },
         {
-          "note": "Count the paths from the start. a, a b, a b b, b, and b b. Five different substrings, in five small states.",
+          "note": "Count the paths from the start. a, a b, a b b, b, and b b. Five different pieces, in five small states.",
           "done": [
             0,
             1,

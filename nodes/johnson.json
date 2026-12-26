@@ -150,7 +150,7 @@
           "highlight": []
         },
         {
-          "note": "First, one run of Bellman-Ford gives each node a height. Zero, minus two, minus three, minus one.",
+          "note": "First, a slower search gives each node a height. Zero, minus two, minus three, minus one.",
           "labels": {
             "0": "h 0",
             "1": "h -2",
@@ -237,7 +237,7 @@
           ]
         },
         {
-          "note": "Now Dijkstra works. From zero to three it finds the cost zero.",
+          "note": "Now the fast search works, the one called Dijkstra. From zero to three it finds the cost zero.",
           "done": [
             0,
             1,

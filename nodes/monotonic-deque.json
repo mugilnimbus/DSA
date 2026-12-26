@@ -221,7 +221,10 @@
             7
           ]
         }
-      ]
+      ],
+      "names": {
+        "queue": "Can still win (positions, best first)"
+      }
     }
   },
   "problems": [

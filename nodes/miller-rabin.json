@@ -67,7 +67,7 @@
       },
       "steps": [
         {
-          "note": "Let's test five hundred and sixty one. For a prime, two to the power of five hundred and sixty must leave a one.",
+          "note": "We test five hundred and sixty one. Multiply two by itself, five hundred and sixty times. For a prime, the remainder must be one.",
           "dp": [
             null,
             null,
@@ -93,7 +93,7 @@
           ]
         },
         {
-          "note": "So we look at the way there. Five hundred and sixty is thirty five, doubled four times. Two to the thirty five leaves two hundred and sixty three.",
+          "note": "So we look at the way there. After thirty five twos, the remainder is two hundred and sixty three. Then we double the number of twos, four times.",
           "dp": [
             263,
             null,
@@ -106,7 +106,7 @@
           ]
         },
         {
-          "note": "Square it. One hundred and sixty six. Again. Sixty seven.",
+          "note": "Square it. The remainder is one hundred and sixty six. Again. Sixty seven.",
           "dp": [
             263,
             166,
@@ -142,7 +142,7 @@
           ]
         },
         {
-          "note": "For a prime, only one and minus one have the square one. Minus one would be five hundred and sixty here. But we came from sixty seven.",
+          "note": "For a prime, only one itself or one below the number may lead to one. Here that is five hundred and sixty. But we came from sixty seven.",
           "cell": [
             2
           ],

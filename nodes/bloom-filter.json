@@ -74,7 +74,7 @@
       },
       "steps": [
         {
-          "note": "Ten bits, all off. Each number will have two bits, computed by two hash functions.",
+          "note": "Ten switches, all off. A fixed formula gives each number two of them. Such a formula is called a hash function.",
           "dp": [
             0,
             0,
@@ -121,7 +121,7 @@
           ]
         },
         {
-          "note": "Add the number four. Its bits are three and zero. Switch both on.",
+          "note": "Add the number four. Its switches are three and zero. Turn both on.",
           "dp": [
             1,
             0,
@@ -147,7 +147,7 @@
           }
         },
         {
-          "note": "Add nine. Its bits are eight and five.",
+          "note": "Add nine. Its switches are eight and five.",
           "dp": [
             1,
             0,
@@ -173,7 +173,7 @@
           }
         },
         {
-          "note": "Was five added? Its bits are six and seven. They are off. So no, for certain.",
+          "note": "Was five added? Its switches are six and seven. They are off. So no, for certain.",
           "cell": [
             6
           ],
@@ -188,7 +188,7 @@
           "output": "no"
         },
         {
-          "note": "Was four added? Bits three and zero are both on. So probably yes.",
+          "note": "Was four added? Switches three and zero are both on. So probably yes.",
           "cell": [
             3
           ],
@@ -203,7 +203,7 @@
           "output": "probably yes"
         },
         {
-          "note": "Was three added? Its bits are zero and three. Both are on, but only because of the four. A false alarm.",
+          "note": "Was three added? Its switches are zero and three. Both are on, but only because of the four. A false alarm.",
           "cell": [
             0
           ],
@@ -218,7 +218,7 @@
           "output": "probably yes"
         },
         {
-          "note": "So a no is always true, and a yes needs a second look. With more bits per item, false alarms become rare.",
+          "note": "So a no is always true, and a yes needs a second look. With more switches per number, false alarms become rare.",
           "cell": [
             0
           ],

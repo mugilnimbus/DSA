@@ -129,7 +129,7 @@
           }
         },
         {
-          "note": "With real letters, we keep only a remainder, so two words can share a number. That is why we check the letters once. They match, at index three.",
+          "note": "With real letters, we keep only a remainder, so two words can share a number. That is why we check the letters once. They match, at position three.",
           "done": [
             3,
             4,

@@ -90,7 +90,7 @@
           ]
         },
         {
-          "note": "We want the sum from index one to index seven.",
+          "note": "We want the sum from position one to position seven.",
           "window": [
             1,
             7

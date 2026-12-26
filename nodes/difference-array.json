@@ -7,344 +7,655 @@
     "prefix-sums",
     "difference-array"
   ],
-  "summary": "Record +x at the start and -x after the end of each range update; one prefix sum applies them all.",
+  "summary": "Write +x where a range starts and -x just after it ends; one running sum then gives every value.",
   "core_problem": {
-    "what_it_solves": "You get many updates that each add a value to every cell of a range, and you only need the final array (or a few snapshots). Touching each range cell by cell costs O(length) per update, so k updates over an n-cell array cost O(k * n). The key observation is that a range add is fully described by just two numbers: how much starts at index l and how much stops after index r. Store those two marks in a difference array, then one left-to-right running sum turns the marks into the real values.",
+    "what_it_solves": "A hotel has many bookings. Each one says: x guests, from day l to day r. You want the number of guests on every day. Adding x to each day of each booking is slow when bookings are long. But the number of guests only changes when a group arrives or leaves. So write down two changes for each booking, and add them up once at the end. The same works for any list where you add a value to a whole range many times, and need the result only at the end.",
     "signals": [
-      "apply an add to every element of a range, many times",
-      "the final array is asked for, not the array after each update",
-      "k updates over an array of length n with k large",
-      "bookings, trips, or reservations that cover a continuous interval",
-      "a count grid built from many rectangle or interval additions"
+      "add a value to every element of a range, many times",
+      "the final list is asked for, not the list after each update",
+      "bookings, trips or shifts that cover several days in a row",
+      "how many are active at each moment?"
     ],
-    "brute_force": "Loop from l to r and add x for every update: O(r - l + 1) per update, so O(k * n) in the worst case."
+    "brute_force": "For each booking, go through its days and add the guests to each one. A booking of r - l + 1 days costs that many steps, so k bookings over n days cost up to O(k * n)."
   },
   "general_solution": {
-    "idea": "Keep a diff array of length n + 1, all zeros. For an update that adds x to indices l..r, do diff[l] += x and diff[r + 1] -= x. The first mark starts the extra x at index l; the second mark cancels it from index r + 1 onward. Because the running sum of diff up to index i equals the total of all marks at or before i, a mark at l contributes +x to every i >= l while its cancelling mark contributes -x to every i >= r + 1, so the running sum is exactly the amount added to cell i. The array must have one extra slot so the cancelling mark of a range ending at n - 1 has somewhere to live.",
+    "idea": "Keep one list of changes, one entry for each day. A booking of x guests from day l to day r writes +x at day l, because they arrive, and -x at day r + 1, because that is the first day without them. Now walk through the days and keep a count. Each day, add its change to the count. The count is the number of guests on that day: everyone who has arrived, minus everyone who has left. If the list has starting values, add the count to each of them.",
     "state": [
       {
-        "name": "diff",
-        "meaning": "diff[i] holds the change that starts at index i; length n + 1"
+        "name": "change",
+        "meaning": "change[i] is how the number of guests differs from the day before"
       },
       {
-        "name": "run",
-        "meaning": "running sum of diff, the total added to the current cell"
+        "name": "count",
+        "meaning": "the guests who are here today, the sum of all changes so far"
       },
       {
         "name": "out",
-        "meaning": "result cell = original value + run"
+        "meaning": "the answer for each day"
       }
     ],
     "steps": [
-      "Allocate diff with n + 1 zeros",
-      "For each update (l, r, x): diff[l] += x and diff[r + 1] -= x",
-      "Walk the array left to right, keeping a running total of diff",
-      "Add the running total to the original value to get the final cell",
-      "Return the result array"
+      "Make a list of n + 1 zeros for the changes.",
+      "For each booking, add x at its first day.",
+      "Subtract x at the day after its last day.",
+      "Go through the days from left to right and add each change to the count.",
+      "The count is the answer for that day."
     ],
     "template": {
       "language": "python",
-      "code": "def apply_ranges(nums, ops):\n    n = len(nums)\n    diff = [0] * (n + 1)          # one extra slot for the mark after the last cell\n    for l, r, x in ops:\n        diff[l] += x              # extra x starts here\n        diff[r + 1] -= x         # extra x stops after r\n    out, run = [], 0\n    for i in range(n):\n        run += diff[i]           # running sum = total added to cell i\n        out.append(nums[i] + run)\n    return out",
-      "sample_call": "apply_ranges([1, 2, 3, 4, 5], [[0, 1, 3], [2, 4, -2]])",
+      "code": "def guests_per_day(n, bookings):\n    change = [0] * (n + 1)             # one extra day, for groups that stay to the end\n    for first, last, guests in bookings:\n        change[first] += guests        # they arrive\n        change[last + 1] -= guests     # the first day without them\n    out, count = [], 0\n    for day in range(n):\n        count += change[day]\n        out.append(count)\n    return out\n",
+      "sample_call": "guests_per_day(5, [[0, 2, 3], [2, 4, 2]])",
       "expected": [
-        4,
+        3,
+        3,
         5,
-        1,
         2,
-        3
+        2
       ]
     },
     "complexity": {
       "time": "O(n + k)",
       "space": "O(n)",
-      "why": "each of the k updates writes two cells in O(1), then one pass over the n cells builds the running sum"
+      "why": "Each of the k bookings writes two numbers, however long it is. Then one walk over the n days adds them up."
     },
     "pitfalls": [
-      "diff needs n + 1 slots: an update ending at index n - 1 writes to index n, which would raise IndexError",
-      "the -x mark goes at r + 1, not r, or the last cell of the range is not counted",
-      "add the original values back in: diff alone gives the total added, not the final array",
-      "if queries are interleaved with updates and you must answer between them, a difference array is stale: use a Fenwick tree instead"
+      "Writing the minus at the last day: they are still there on that day. It belongs to the day after.",
+      "Forgetting the extra entry: a booking that ends on the last day writes to change[n].",
+      "Reading the change list as the answer: it holds only the differences. The running sum is the answer.",
+      "Asking for values between the updates: then the sum must be repeated each time. Use a Fenwick tree instead."
     ],
     "animation": {
-      "kind": "array",
-      "input": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
+      "kind": "dp",
+      "input": {
+        "rows": [
+          "booking 1",
+          "booking 2",
+          "change",
+          "guests"
+        ],
+        "cols": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat"
+        ]
+      },
       "steps": [
         {
-          "note": "Start with a diff row of six zeros; the last slot exists only to cancel a range that ends at index 4.",
-          "aux": {
-            "name": "diff",
-            "values": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          "vars": {
-            "run": 0
-          }
-        },
-        {
-          "note": "Update [0, 1, +3]: put +3 at index 0 and -3 at index 2, the cell just after the range ends.",
-          "highlight": [
-            0,
-            1
-          ],
-          "aux": {
-            "name": "diff",
-            "values": [
+          "note": "The bottom row is what we want. The guests on each day. The row above it is for the changes. That is the difference array.",
+          "dp": [
+            [
               3,
-              0,
-              -3,
-              0,
-              0,
-              0
+              3,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              2,
+              2,
+              2,
+              null
+            ],
+            [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "?",
+              "?",
+              "?",
+              "?",
+              "?",
+              null
             ]
-          },
-          "aux_highlight": [
-            0,
-            2
+          ],
+          "deps": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ]
           ]
         },
         {
-          "note": "Update [2, 4, -2]: index 2 now holds -3 + -2 = -5, and the extra slot at index 5 becomes +2 to cancel the -2 past the end.",
-          "highlight": [
-            2,
-            3,
-            4
-          ],
-          "aux": {
-            "name": "diff",
-            "values": [
+          "note": "First booking. Three guests arrive on Monday. So on Monday, we write plus three.",
+          "dp": [
+            [
               3,
+              3,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              2,
+              2,
+              2,
+              null
+            ],
+            [
+              "+3",
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "?",
+              "?",
+              "?",
+              "?",
+              "?",
+              null
+            ]
+          ],
+          "cell": [
+            2,
+            0
+          ],
+          "deps": [
+            [
               0,
-              -5,
-              0,
+              0
+            ]
+          ]
+        },
+        {
+          "note": "Wednesday is their last day. On Thursday, they are gone. So on Thursday, we write minus three.",
+          "dp": [
+            [
+              3,
+              3,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              2,
+              2,
+              2,
+              null
+            ],
+            [
+              "+3",
+              null,
+              null,
+              "-3",
+              null,
+              null
+            ],
+            [
+              "?",
+              "?",
+              "?",
+              "?",
+              "?",
+              null
+            ]
+          ],
+          "cell": [
+            2,
+            3
+          ],
+          "deps": [
+            [
               0,
               2
             ]
-          },
-          "aux_highlight": [
-            2,
-            5
           ]
         },
         {
-          "note": "Sweep left to right: at index 0 the running sum is 3, so the cell becomes 1 + 3 = 4.",
-          "pointers": {
-            "i": 0
-          },
-          "highlight": [
+          "note": "Second booking. Plus two on Wednesday. Their last day is Friday, so minus two on Saturday.",
+          "dp": [
+            [
+              3,
+              3,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              2,
+              2,
+              2,
+              null
+            ],
+            [
+              "+3",
+              null,
+              "+2",
+              "-3",
+              null,
+              "-2"
+            ],
+            [
+              "?",
+              "?",
+              "?",
+              "?",
+              "?",
+              null
+            ]
+          ],
+          "cell": [
+            2,
+            5
+          ],
+          "deps": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "note": "Now we walk through the week, and keep count. Monday, plus three. So there are three guests.",
+          "dp": [
+            [
+              3,
+              3,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              2,
+              2,
+              2,
+              null
+            ],
+            [
+              "+3",
+              null,
+              "+2",
+              "-3",
+              null,
+              "-2"
+            ],
+            [
+              3,
+              "?",
+              "?",
+              "?",
+              "?",
+              null
+            ]
+          ],
+          "cell": [
+            3,
             0
           ],
-          "done": [
-            0
+          "deps": [
+            [
+              2,
+              0
+            ]
           ],
           "vars": {
-            "run": 3
-          },
-          "output": [
-            4
-          ],
-          "aux_highlight": [
-            0
-          ],
-          "array": [
-            4,
-            2,
-            3,
-            4,
-            5
-          ]
+            "count": 3
+          }
         },
         {
-          "note": "Index 1 adds diff[1] = 0, so the running sum stays 3 and the cell becomes 2 + 3 = 5.",
-          "pointers": {
-            "i": 1
-          },
-          "highlight": [
+          "note": "Tuesday, no change. Still three.",
+          "dp": [
+            [
+              3,
+              3,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              2,
+              2,
+              2,
+              null
+            ],
+            [
+              "+3",
+              null,
+              "+2",
+              "-3",
+              null,
+              "-2"
+            ],
+            [
+              3,
+              3,
+              "?",
+              "?",
+              "?",
+              null
+            ]
+          ],
+          "cell": [
+            3,
             1
           ],
-          "done": [
-            0,
-            1
+          "deps": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              0
+            ]
           ],
           "vars": {
-            "run": 3
-          },
-          "output": [
-            4,
-            5
+            "count": "3 + 0 = 3"
+          }
+        },
+        {
+          "note": "Wednesday, plus two. Now there are five.",
+          "dp": [
+            [
+              3,
+              3,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              2,
+              2,
+              2,
+              null
+            ],
+            [
+              "+3",
+              null,
+              "+2",
+              "-3",
+              null,
+              "-2"
+            ],
+            [
+              3,
+              3,
+              5,
+              "?",
+              "?",
+              null
+            ]
           ],
-          "aux_highlight": [
-            1
-          ],
-          "array": [
-            4,
-            5,
+          "cell": [
             3,
-            4,
-            5
-          ]
-        },
-        {
-          "note": "Index 2 adds -5, dropping the running sum to 3 - 5 = -2, so the cell becomes 3 - 2 = 1.",
-          "pointers": {
-            "i": 2
-          },
-          "highlight": [
             2
           ],
-          "done": [
-            0,
-            1,
-            2
+          "deps": [
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              1
+            ]
           ],
           "vars": {
-            "run": -2
-          },
-          "output": [
-            4,
-            5,
-            1
-          ],
-          "aux_highlight": [
-            2
-          ],
-          "array": [
-            4,
-            5,
-            1,
-            4,
-            5
-          ]
+            "count": "3 + 2 = 5"
+          }
         },
         {
-          "note": "Index 3 adds diff[3] = 0, so the running sum stays -2 and the cell becomes 4 - 2 = 2.",
-          "pointers": {
-            "i": 3
-          },
-          "highlight": [
+          "note": "Thursday, minus three. The first group is gone, and two guests are left.",
+          "dp": [
+            [
+              3,
+              3,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              2,
+              2,
+              2,
+              null
+            ],
+            [
+              "+3",
+              null,
+              "+2",
+              "-3",
+              null,
+              "-2"
+            ],
+            [
+              3,
+              3,
+              5,
+              2,
+              "?",
+              null
+            ]
+          ],
+          "cell": [
+            3,
             3
           ],
-          "done": [
-            0,
-            1,
-            2,
-            3
+          "deps": [
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              2
+            ]
           ],
           "vars": {
-            "run": -2
-          },
-          "output": [
-            4,
-            5,
-            1,
-            2
-          ],
-          "aux_highlight": [
-            3
-          ],
-          "array": [
-            4,
-            5,
-            1,
-            2,
-            5
-          ]
+            "count": "5 - 3 = 2"
+          }
         },
         {
-          "note": "Index 4 adds diff[4] = 0, so the cell becomes 5 - 2 = 3 and the sweep is finished.",
-          "pointers": {
-            "i": 4
-          },
-          "highlight": [
-            4
+          "note": "Friday, no change. Still two. And the bottom row is full.",
+          "dp": [
+            [
+              3,
+              3,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              2,
+              2,
+              2,
+              null
+            ],
+            [
+              "+3",
+              null,
+              "+2",
+              "-3",
+              null,
+              "-2"
+            ],
+            [
+              3,
+              3,
+              5,
+              2,
+              2,
+              null
+            ]
           ],
-          "done": [
-            0,
-            1,
-            2,
+          "cell": [
             3,
             4
           ],
+          "deps": [
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              3
+            ]
+          ],
           "vars": {
-            "run": -2
+            "count": "2 + 0 = 2"
           },
           "output": [
-            4,
+            3,
+            3,
             5,
-            1,
             2,
-            3
-          ],
-          "aux_highlight": [
-            4
-          ],
-          "array": [
-            4,
-            5,
-            1,
-            2,
-            3
+            2
           ]
         },
         {
-          "note": "The mark at index 5 is never read: it only cancels the -2 for cells past the end of the array.",
-          "done": [
-            0,
-            1,
-            2,
+          "note": "Let's check Wednesday. Both groups are there. Three plus two is five. It's right.",
+          "dp": [
+            [
+              3,
+              3,
+              3,
+              null,
+              null,
+              null
+            ],
+            [
+              null,
+              null,
+              2,
+              2,
+              2,
+              null
+            ],
+            [
+              "+3",
+              null,
+              "+2",
+              "-3",
+              null,
+              "-2"
+            ],
+            [
+              3,
+              3,
+              5,
+              2,
+              2,
+              null
+            ]
+          ],
+          "cell": [
             3,
-            4
+            2
           ],
+          "deps": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "vars": {
+            "count": null
+          },
           "output": [
-            4,
+            3,
+            3,
             5,
-            1,
             2,
-            3
-          ],
-          "aux_highlight": [
-            5
+            2
           ]
         }
-      ]
+      ],
+      "names": {
+        "output": "Guests on each day"
+      }
     }
   },
   "problems": [
     {
       "name": "Range Addition",
       "source": "LeetCode 370",
-      "how": "start from a zero array, apply each (start, end, increment) as two marks, then one prefix sum gives the result"
+      "how": "The pattern itself: many range updates on a list of zeros."
     },
     {
       "name": "Corporate Flight Bookings",
       "source": "LeetCode 1109",
-      "how": "each booking [first, last] adds 1 to a seat range: mark +1 at first and -1 at last + 1, then prefix sum over seats"
+      "how": "Flights are the days, and seats are the guests."
     },
     {
       "name": "Car Pooling",
       "source": "LeetCode 1094",
-      "how": "build a diff array over locations 0..199 with +count at the start and -count at the end, then check the running sum against capacity"
+      "how": "Passengers get in and out. The count may never be larger than the car. Here they leave at the end point itself, not one later."
     },
     {
-      "name": "Range Addition II",
-      "source": "LeetCode 598",
-      "how": "count how many operations cover each cell with a difference grid, then take the largest count"
+      "name": "Maximum Population Year",
+      "source": "LeetCode 1854",
+      "how": "+1 in the year of birth, -1 in the year of death, then find the largest count."
     },
     {
-      "name": "My Calendar I",
-      "source": "LeetCode 729",
-      "how": "when the day range is small, mark booked days in a difference array and read the running sum to test overlap"
+      "name": "Shifting Letters II",
+      "source": "LeetCode 2381",
+      "how": "Each shift is +1 or -1 on a range. The running sum tells how far each letter moves."
     }
   ],
   "related": [

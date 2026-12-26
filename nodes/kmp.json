@@ -174,7 +174,7 @@
           ]
         },
         {
-          "note": "And here is the d. All five letters match. The word starts at index two.",
+          "note": "And here is the d. All five letters match. The word starts at position two.",
           "window": [
             2,
             6

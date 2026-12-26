@@ -193,7 +193,7 @@
           "output": true
         },
         {
-          "note": "And this is how. Take one stone from the pile of five. Then both piles have the value two. Two XOR two is zero, and the other player loses.",
+          "note": "And this is how. Take one stone from the pile of five. Then both piles have the value two. Equal values cancel out to zero, and the other player loses.",
           "cell": [
             4
           ],

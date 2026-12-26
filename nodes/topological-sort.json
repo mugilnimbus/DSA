@@ -340,7 +340,10 @@
           ]
         }
       ],
-      "caption": "The small number under a node is its in-degree: how many arrows into it are still waiting."
+      "caption": "The small number under a node is its in-degree: how many arrows into it are still waiting.",
+      "names": {
+        "queue": "Free to do (front first)"
+      }
     }
   },
   "problems": [

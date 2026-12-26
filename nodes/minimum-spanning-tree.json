@@ -374,7 +374,10 @@
             ]
           ]
         }
-      ]
+      ],
+      "names": {
+        "map": "Village → leader of its group"
+      }
     }
   },
   "problems": [

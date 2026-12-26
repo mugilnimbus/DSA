@@ -125,7 +125,7 @@
       },
       "steps": [
         {
-          "note": "Every node points forward and backward. At both ends stand two fixed nodes, head and tail, without any data.",
+          "note": "Every item points forward and backward. At both ends stand two fixed ones, head and tail, without any data.",
           "done": [],
           "highlight": [
             "head",
@@ -242,7 +242,7 @@
           ]
         },
         {
-          "note": "Four pointers change. B gets both of its neighbours, and both neighbours get B.",
+          "note": "Four arrows change. B gets both of its neighbours, and both neighbours get B.",
           "graph": {
             "nodes": [
               "head",
@@ -332,7 +332,7 @@
           ]
         },
         {
-          "note": "B moved to the front in constant time, no matter how long the line is.",
+          "note": "B moved to the front in a few steps, no matter how long the line is.",
           "done": [
             "B",
             "A",

@@ -78,7 +78,7 @@
           ]
         },
         {
-          "note": "The last node on the left side is three. Its right pointer is empty. So we let it point back to four.",
+          "note": "The last node on the left side is three. It has nothing on its right. So we put a signpost there, back to four.",
           "pointers": {
             "cur": 0,
             "pre": 4

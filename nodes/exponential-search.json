@@ -67,7 +67,7 @@
       ],
       "steps": [
         {
-          "note": "We are looking for twenty. Test index one. Three is too small.",
+          "note": "We are looking for twenty. Test position one. Three is too small.",
           "pointers": {
             "bound": 1
           },
@@ -79,7 +79,7 @@
           }
         },
         {
-          "note": "Double it. Index two holds four. Still too small.",
+          "note": "Double it. Position two holds four. Still too small.",
           "pointers": {
             "bound": 2
           },
@@ -88,7 +88,7 @@
           ]
         },
         {
-          "note": "Double again. Index four holds nine.",
+          "note": "Double again. Position four holds nine.",
           "pointers": {
             "bound": 4
           },
@@ -97,7 +97,7 @@
           ]
         },
         {
-          "note": "Index eight holds twenty six. Too big. So twenty is somewhere between index four and index eight.",
+          "note": "Position eight holds twenty six. Too big. So twenty is somewhere between position four and position eight.",
           "pointers": {
             "bound": 8
           },
@@ -110,7 +110,7 @@
           ]
         },
         {
-          "note": "Now a normal binary search. The middle is fifteen, too small. Go right.",
+          "note": "Now we look in the middle of this part. Fifteen, too small. So go right.",
           "pointers": {
             "bound": null,
             "lo": 4,
@@ -122,7 +122,7 @@
           ]
         },
         {
-          "note": "The next middle is twenty. Found it, at index seven.",
+          "note": "The next middle is twenty. Found it, at position seven.",
           "pointers": {
             "lo": 7,
             "hi": 8,

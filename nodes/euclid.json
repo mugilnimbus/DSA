@@ -144,7 +144,7 @@
           ]
         },
         {
-          "note": "Twelve divided by six leaves nothing. So six is the greatest common divisor.",
+          "note": "Twelve divided by six leaves nothing. So six is the largest number that divides both.",
           "dp": [
             [
               48,

@@ -67,7 +67,7 @@
       ],
       "steps": [
         {
-          "note": "The third smallest belongs at index two. Our first pivot is the last number, three.",
+          "note": "The third smallest belongs at position two, because we count from zero. Our first pivot, the number to split around, is the last one, three.",
           "pointers": {
             "pivot": 5
           },
@@ -83,7 +83,7 @@
           ]
         },
         {
-          "note": "Only two is smaller than three. After the split, the three stands at index one.",
+          "note": "Only two is smaller than three. After the split, the three stands at position one.",
           "array": [
             2,
             3,
@@ -123,7 +123,7 @@
           ]
         },
         {
-          "note": "Now seven stands at index four. That is too far. So we keep only what is left of it.",
+          "note": "Now seven stands at position four. That is too far. So we keep only what is left of it.",
           "array": [
             2,
             3,
@@ -144,7 +144,7 @@
           ]
         },
         {
-          "note": "Two numbers remain. The pivot six stays at index three, still one too far.",
+          "note": "Two numbers remain. The pivot six stays at position three, still one too far.",
           "pointers": {
             "pivot": 3
           },
@@ -157,7 +157,7 @@
           ]
         },
         {
-          "note": "Only index two is left. The answer is four.",
+          "note": "Only position two is left. The answer is four.",
           "pointers": {
             "pivot": null
           },

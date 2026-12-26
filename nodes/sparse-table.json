@@ -113,7 +113,7 @@
           ]
         },
         {
-          "note": "Now a question. What is the smallest number from index one to index six?",
+          "note": "Now a question. What is the smallest number from position one to position six?",
           "window": [
             1,
             6

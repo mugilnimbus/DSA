@@ -165,7 +165,7 @@
           ]
         },
         {
-          "note": "Forty joins thirty in the same leaf. Fifty would be too much there.",
+          "note": "Forty joins thirty in the same node. Fifty would be too much there.",
           "graph": {
             "nodes": [
               "20",

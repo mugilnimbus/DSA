@@ -73,7 +73,7 @@
       ],
       "steps": [
         {
-          "note": "Read the list as a tree, row by row. Four is on top, nine and two below it, then seven and five.",
+          "note": "The first number is the top, the next two hang below it, and so on. Four is on top, nine and two below it, then seven and five.",
           "pointers": {
             "top": 0
           }
@@ -122,7 +122,7 @@
           ]
         },
         {
-          "note": "The largest number, nine, is on top. Swap it with the last item, and close the heap in front of it.",
+          "note": "The largest number, nine, is on top. Swap it with the last item, and leave it there for good.",
           "tree": [
             5,
             7,
@@ -179,7 +179,7 @@
           ]
         },
         {
-          "note": "Then five moves behind the heap, and four comes to the top.",
+          "note": "Then five goes in front of the seven, and four comes to the top.",
           "tree": [
             4,
             2,

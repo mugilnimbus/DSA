@@ -69,7 +69,7 @@
       ],
       "steps": [
         {
-          "note": "Walk through the tree, depth first. Seven is the first one on our list.",
+          "note": "Walk through the tree, always going down first. Seven is the first one on our list.",
           "pointers": {
             "at": 0
           },

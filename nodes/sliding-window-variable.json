@@ -232,7 +232,10 @@
             "best": 3
           }
         }
-      ]
+      ],
+      "names": {
+        "map": "Letter → last seen at"
+      }
     }
   },
   "problems": [

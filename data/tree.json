@@ -184,11 +184,13 @@
               "id": "difference-array",
               "title": "Difference array",
               "kind": "pattern",
-              "summary": "Record +x at the start and -x after the end of each range update; one prefix sum applies them all.",
+              "summary": "Write +x where a range starts and -x just after it ends; one running sum then gives every value.",
               "seed_problems": [
                 "Range Addition",
                 "Corporate Flight Bookings",
-                "Car Pooling"
+                "Car Pooling",
+                "Maximum Population Year",
+                "Shifting Letters II"
               ],
               "level": 2
             }

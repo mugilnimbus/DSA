@@ -207,7 +207,10 @@
             5
           ]
         }
-      ]
+      ],
+      "names": {
+        "map": "Seen: price → position"
+      }
     }
   },
   "problems": [

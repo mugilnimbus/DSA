@@ -128,7 +128,7 @@
       },
       "steps": [
         {
-          "note": "Visit zero, one and two. They get the numbers zero, one, two, and go onto a stack.",
+          "note": "Visit zero, one and two. They get the numbers zero, one, two, and go onto a waiting pile.",
           "highlight": [
             0,
             1,
@@ -156,7 +156,7 @@
           ]
         },
         {
-          "note": "Two has an arrow back to zero, which is still on the stack. So the oldest it can reach is zero.",
+          "note": "Two has an arrow back to zero, which is still on the pile. So the oldest it can reach is zero.",
           "highlight": [
             2,
             0
@@ -226,7 +226,7 @@
           ]
         },
         {
-          "note": "Three can not reach anything older than itself. So it is the first of its group. Take everything down to three off the stack.",
+          "note": "Three can not reach anything older than itself. So it is the first of its group. Take everything down to three off the pile.",
           "done": [
             3,
             4
@@ -292,7 +292,10 @@
             ]
           ]
         }
-      ]
+      ],
+      "names": {
+        "stack": "Pile (newest first)"
+      }
     }
   },
   "problems": [

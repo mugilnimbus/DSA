@@ -71,7 +71,7 @@
       ],
       "steps": [
         {
-          "note": "This is a heap. Two is on top, and every parent is smaller than its children. The rest is in no special order.",
+          "note": "This is called a heap. Two is on top, and every parent is smaller than its children. The rest is in no special order.",
           "highlight": [
             0
           ]

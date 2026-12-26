@@ -359,7 +359,10 @@
             ]
           ]
         }
-      ]
+      ],
+      "names": {
+        "stack": "Current pick (newest first)"
+      }
     }
   },
   "problems": [

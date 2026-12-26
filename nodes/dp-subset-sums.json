@@ -77,7 +77,7 @@
       },
       "steps": [
         {
-          "note": "The labels are sets. Zero one one means that the first two items are in. Each set has its own value.",
+          "note": "The labels are mixes. Zero one one means that the last two ingredients are in. Each mix has its own value.",
           "dp": [
             1,
             2,
@@ -90,7 +90,7 @@
           ]
         },
         {
-          "note": "Round one is for the last bit. Every set that has it adds the value of the same set without it. Two plus one is three.",
+          "note": "Round one is for the last ingredient. Every mix that has it adds the value of the same mix without it. Two plus one is three.",
           "dp": [
             1,
             3,
@@ -114,7 +114,7 @@
           }
         },
         {
-          "note": "The last set gets one plus two. Three.",
+          "note": "The last mix gets one plus two. Three.",
           "cell": [
             7
           ],
@@ -125,7 +125,7 @@
           ]
         },
         {
-          "note": "Round two, for the middle bit. This set adds the one at zero zero one. Three plus three is six. That is already all four of its subsets.",
+          "note": "Round two, for the middle one. This mix adds the one at zero zero one. Three plus three is six. That is already all four mixes inside it.",
           "dp": [
             1,
             3,
@@ -149,7 +149,7 @@
           }
         },
         {
-          "note": "Round three, for the first bit. The full set has four, and adds six.",
+          "note": "Round three, for the first one. The full mix has four, and adds six.",
           "dp": [
             1,
             3,
@@ -173,7 +173,7 @@
           }
         },
         {
-          "note": "Ten is the sum of all eight values. And every other set has its own sum as well.",
+          "note": "Ten is the sum of all eight values. And every other mix has its own sum as well.",
           "cell": [
             7
           ],

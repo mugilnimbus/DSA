@@ -80,7 +80,7 @@
           }
         },
         {
-          "note": "Eighteen is less than half way from two to forty. So our guess is index three.",
+          "note": "Eighteen is less than half way from two to forty. So our guess is position three.",
           "pointers": {
             "lo": 0,
             "hi": 9,
@@ -91,7 +91,7 @@
           ]
         },
         {
-          "note": "We find ten there. Too small. So everything up to index three is out.",
+          "note": "We find ten there. Too small. So everything up to position three is out.",
           "pointers": {
             "lo": 4,
             "hi": 9,
@@ -126,7 +126,7 @@
           ]
         },
         {
-          "note": "Now the first value is eighteen, so the guess is exact. Found, at index five.",
+          "note": "Now the first value is eighteen, so the guess is exact. Found, at position five.",
           "pointers": {
             "lo": 5,
             "hi": 9,

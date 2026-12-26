@@ -255,7 +255,10 @@
           }
         }
       ],
-      "caption": "The map shows the parent of each node. A node that is its own parent is a leader."
+      "caption": "The map shows the parent of each node. A node that is its own parent is a leader.",
+      "names": {
+        "map": "Node → leader"
+      }
     }
   },
   "problems": [

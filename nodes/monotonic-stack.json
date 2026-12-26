@@ -303,7 +303,10 @@
             0
           ]
         }
-      ]
+      ],
+      "names": {
+        "stack": "Waiting (newest first)"
+      }
     }
   },
   "problems": [
